@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/auth";
 import { useFetch } from "@/hooks/useFetch";
 import { getCommunities, getPhotos } from "@/services/galleryService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
@@ -192,12 +193,12 @@ function PhotoGrid({ church, community, onBack }) {
     <div>
       <button
         onClick={onBack}
-        className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
+        className="hidden md:flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
       >
         <img src={ArrowLeft} alt="" className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
         목록으로
       </button>
-      <div className="border-b border-bluegrey-3 mb-6" />
+      <div className="hidden md:block border-b border-bluegrey-3 mb-6" />
 
       {loading ? (
         <div className="flex justify-center py-20">
@@ -254,17 +255,17 @@ function CommunityStoryCard({ community, onSelect, disabled = false }) {
     >
       <svg
         style={{ color: getPrimaryBorderColor(community.id) }}
-        className="w-50 h-50 md:w-55 md:h-55"
+        className="w-20 h-20 md:w-55 md:h-55"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
         <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
       </svg>
       <div className="max-w-[140px]">
-        <p className={`text-headline-5 mb-2 font-semibold truncate ${disabled ? "text-grey-6" : "text-grey-11"}`}>
+        <p className={`text-body-3 md:text-headline-5 mb-1 md:mb-2 font-semibold truncate ${disabled ? "text-grey-6" : "text-grey-11"}`}>
           {community.name}
         </p>
-        <p className="text-body-5 text-grey-6 truncate">{community.desc}</p>
+        <p className="text-body-6 md:text-body-5 text-grey-6 truncate">{community.desc}</p>
       </div>
     </button>
   );
@@ -299,7 +300,12 @@ export default function Gallery() {
 
   return (
     <div>
-      <div className="relative h-[200px] bg-blue-9 flex items-end overflow-hidden">
+      <MobilePageHeader
+        title={selected ? selected.name : "갤러리"}
+        onBack={selected ? () => setSelected(null) : undefined}
+        className="md:hidden"
+      />
+      <div className="hidden md:flex relative h-[200px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">{selected ? selected.name : "갤러리"}</h1>
@@ -328,7 +334,7 @@ export default function Gallery() {
               생성된 공동체가 없습니다.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-12 gap-x-8 justify-items-center">
+            <div className="grid grid-cols-3 sm:grid-cols-3 gap-y-6 gap-x-4 md:gap-y-12 md:gap-x-8 justify-items-center">
                 {communities.map((community) => (
                   <CommunityStoryCard
                     key={community.id}

@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import FallbackImage from "@/components/church/FallbackImage";
 
 // 주일학교 부서명 -> 갤러리 공동체명 (갤러리 쪽 명칭이 다른 경우만 매핑)
@@ -95,7 +96,7 @@ export default function SundaySchool() {
   return (
     <div>
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
-      <h1 className="md:hidden px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">{dept.key}</h1>
+      <MobilePageHeader title={dept.key} className="md:hidden" />
       <div
         className="hidden md:flex relative h-[150px] bg-blue-9 flex-col justify-end overflow-hidden"
         style={

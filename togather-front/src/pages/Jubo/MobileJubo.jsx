@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import { useFetch } from "@/hooks/useFetch";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText } from "@/utils/bibleVerse";
@@ -544,7 +545,7 @@ export default function MobileJubo({ church, issue, onSelectIssue }) {
 
   return (
     <div className="relative w-full min-h-[calc(100dvh-72px-60px)]">
-      <h1 className="px-5 pt-4.5 pb-0.5 text-sub-tit-3 font-bold text-grey-11">스마트 주보</h1>
+      <MobilePageHeader title="스마트 주보" />
       <WeekNav
         issue={issue}
         canOlder={canOlder}

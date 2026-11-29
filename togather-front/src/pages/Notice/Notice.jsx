@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = ["전체", "공지", "행사", "소식"];
@@ -96,7 +97,7 @@ export default function Notice() {
   return (
     <>
       {/* 헤더 — 모바일은 흰 배경 + 제목만 */}
-      <h1 className="md:hidden px-5 pt-4.5 pb-4 text-sub-tit-3 font-bold text-grey-11">공지사항</h1>
+      <MobilePageHeader title="공지사항" className="md:hidden" />
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden mb-8">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
@@ -111,7 +112,7 @@ export default function Notice() {
           <div className="w-full md:w-[300px] flex flex-col gap-6">
             {/* 검색 */}
             <div className="relative">
-              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-grey-5 brightness-75 group-focus-within:brightness-50 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-grey-5 brightness-75 group-focus-within:brightness-50 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
@@ -122,17 +123,17 @@ export default function Notice() {
                   setClientPage(1);
                 }}
                 placeholder="제목 검색"
-                className="w-full pl-10 pr-4 py-2.5 border border-bluegrey-3 rounded-xl text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-primary outline-none transition-all group"
+                className="w-full h-10 md:h-auto pl-9 md:pl-10 pr-4 py-2.5 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-primary outline-none transition-all group"
               />
             </div>
 
             {/* 모바일 필터 */}
-            <div className="flex flex-wrap gap-2 md:hidden">
+            <div className="flex flex-wrap gap-1.5 md:hidden">
               {TABS.map((t) => (
                 <button
                   key={t}
                   onClick={() => handleTabChange(t)}
-                  className={`px-5 py-2 rounded-full text-body-3 font-semibold transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full text-body-5 font-semibold transition-all ${
                     t === tab ? "bg-primary text-white" : "border border-bluegrey-3 text-grey-8 hover:border-blue-5 hover:text-primary"
                   }`}
                 >
@@ -171,35 +172,35 @@ export default function Notice() {
                       setSelected(null);
                       setSearchParams({});
                     }}
-                    className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
+                    className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-5 md:text-body-4 mb-4 group"
                   >
-                    <img src={ArrowLeft} alt="" className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <img src={ArrowLeft} alt="" className="w-4 h-4 md:w-5 md:h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
                     목록으로
                   </button>
                   <div className="border-b border-bluegrey-3 mb-6" />
 
                   <div className="border border-grey-3 rounded-2xl overflow-hidden">
                     {/* 상세 헤더 */}
-                    <div className="border-b border-grey-3 px-8 py-6">
+                    <div className="border-b border-grey-3 px-4 py-4 md:px-8 md:py-6">
                       <div className="flex items-center gap-2 mb-3">
                         {selected.featured && <IconPin />}
                         <span
-                          className="text-body-5 font-bold px-1 py-1 rounded-md"
+                          className="text-body-6 md:text-body-5 font-bold px-1 py-1 rounded-md"
                           style={TAG_STYLES[selected.type] ?? TAG_STYLES["공지"]}
                         >
                           {selected.type}
                         </span>
                       </div>
-                      <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">{selected.title}</h2>
-                      <div className="flex items-center gap-1 text-body-5 text-grey-6">
+                      <h2 className="text-sub-tit-5 md:text-sub-tit-3 font-bold text-grey-11 mb-3">{selected.title}</h2>
+                      <div className="flex items-center gap-1 text-body-6 md:text-body-5 text-grey-6">
                         <span>{selected.author}</span>
                         <span>|</span>
                         <span>{formatDate(selected.date)}</span>
                       </div>
                     </div>
                     {/* 본문 */}
-                    <div className="px-8 py-8 min-h-[150px]">
-                      <p className="text-body-3 text-grey-9 leading-relaxed whitespace-pre-wrap">
+                    <div className="px-4 py-5 md:px-8 md:py-8 min-h-[150px]">
+                      <p className="text-body-4 md:text-body-3 text-grey-9 leading-relaxed whitespace-pre-wrap">
                         {selected.body}
                       </p>
                     </div>
@@ -211,7 +212,7 @@ export default function Notice() {
                   <div className="flex flex-col min-h-[700px]">
                     <div className="border border-grey-3 rounded-2xl overflow-hidden min-h-[715px] flex flex-col">
                       {/* 테이블 헤더 */}
-                      <div className="grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-3 py-3 text-body-5 font-semibold text-grey-7">
+                      <div className="grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">구분</span>
                         <span className="text-center">제목</span>
                         <span className="hidden md:block text-center">작성자</span>
@@ -219,7 +220,7 @@ export default function Notice() {
                       </div>
 
                       {paged.length === 0 ? (
-                        <div className="flex-1 flex items-center justify-center text-grey-5 text-body-3">
+                        <div className="flex-1 flex items-center justify-center text-grey-5 text-body-5 md:text-body-3">
                           공지사항이 없습니다.
                         </div>
                       ) : (
@@ -233,22 +234,22 @@ export default function Notice() {
                                   setSelected(n);
                                   setSearchParams({ id: n.id });
                                 }}
-                                className={`w-full grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-3 py-4 text-left transition-colors hover:bg-grey-1 ${
+                                className={`w-full grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
                                   i < paged.length - 1 ? "border-b border-grey-3" : ""
                                 } ${n.featured ? "bg-blue-1/30" : ""}`}
                               >
                                 <span className="flex justify-center">
                                   <span
-                                    className="text-body-5 font-bold px-2.5 py-1 rounded-md text-center"
+                                    className="text-body-6 md:text-body-5 font-bold px-2 md:px-2.5 py-1 rounded-md text-center"
                                     style={tagStyle}
                                   >
                                     {n.type}
                                   </span>
                                 </span>
-                                <span className="pl-4 flex items-center gap-2 min-w-0">
+                                <span className="pl-3 md:pl-4 flex items-center gap-2 min-w-0">
                                   {n.featured && <IconPin className="shrink-0 text-primary" />}
                                   <span
-                                    className={`truncate text-body-3 ${n.featured ? "font-semibold text-grey-11" : "text-grey-10"}`}
+                                    className={`truncate text-body-5 md:text-body-3 ${n.featured ? "font-semibold text-grey-11" : "text-grey-10"}`}
                                   >
                                     {n.title}
                                   </span>

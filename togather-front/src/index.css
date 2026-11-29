@@ -58,6 +58,18 @@
   initial-value: 0px;
 }
 
+/* 모바일에서는 스크롤은 되돼 스크롤바 자체는 안 보이게 — 네이티브 앱 느낌을 위해
+ * 전체 화면의 모든 스크롤 영역에 공통 적용한다(가로 탭/칩, 바텀시트 본문 등 포함). */
+@media (max-width: 767.98px) {
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   html,
   body,

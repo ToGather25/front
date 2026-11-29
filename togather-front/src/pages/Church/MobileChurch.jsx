@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import KakaoMap from "@/components/common/KakaoMap";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -491,7 +492,7 @@ export default function MobileChurch({ initialTab }) {
 
   return (
     <div className="w-full">
-      <h1 className="px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">교회 소개</h1>
+      <MobilePageHeader title="교회 소개" />
       <div className="flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2">
         {TABS.map((t) => (
           <button
