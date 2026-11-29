@@ -5,6 +5,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = [
@@ -93,7 +94,7 @@ export default function Nurture() {
   return (
     <div>
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
-      <h1 className="md:hidden px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">양육·훈련</h1>
+      <MobilePageHeader title="양육·훈련" className="md:hidden" />
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
@@ -130,16 +131,18 @@ export default function Nurture() {
         {/* 구역모임 */}
         {activeTab === "구역모임" && (
           <div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">구역모임</h2>
-            <p className="text-body-2 text-grey-7 mb-8">
-              지역별로 모여 말씀을 나누고 서로를 섬기는 구역 공동체입니다.
-            </p>
+            <div className="hidden md:block mb-8">
+              <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">구역모임</h2>
+              <p className="text-body-2 text-grey-7">
+                지역별로 모여 말씀을 나누고 서로를 섬기는 구역 공동체입니다.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {ZONES.map((zone) => (
-                <div key={zone.name} className="border border-bluegrey-3 rounded-2xl p-6 bg-white">
-                  <h3 className="text-sub-tit-5 font-bold text-grey-11 mb-4">{zone.name}</h3>
-                  <dl className="space-y-3 text-body-4">
+                <div key={zone.name} className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 bg-white">
+                  <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{zone.name}</h3>
+                  <dl className="space-y-2 md:space-y-3 text-body-5 md:text-body-4">
                     <div className="flex gap-3">
                       <dt className="text-grey-5 font-medium w-10 shrink-0">구역장</dt>
                       <div className="text-grey-5">|</div>
@@ -170,7 +173,7 @@ export default function Nurture() {
         {/* 오늘의 묵상 */}
         {activeTab === "오늘의 묵상" && (
           <div className="w-full">
-            <div className="flex items-center justify-between mb-4">
+            <div className="hidden md:flex items-center justify-between mb-4">
               <h2 className="text-sub-tit-2 font-bold text-grey-11">오늘의 묵상</h2>
               <a
                 href={QT_URL}
@@ -223,21 +226,23 @@ export default function Nurture() {
         {/* 제자훈련 */}
         {activeTab === "제자훈련" && (
           <div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">제자훈련</h2>
-            <p className="text-body-2 text-grey-7 mb-8">
-              그리스도의 제자로 세워지기 위한 체계적인 훈련 과정입니다.
-            </p>
+            <div className="hidden md:block mb-8">
+              <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">제자훈련</h2>
+              <p className="text-body-2 text-grey-7">
+                그리스도의 제자로 세워지기 위한 체계적인 훈련 과정입니다.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
               {/* 안내 배너 */}
-              <div className="rounded-2xl border border-bluegrey-3 bg-white px-8 py-10 h-full flex flex-col gap-8">
+              <div className="rounded-2xl border border-bluegrey-3 bg-white px-5 py-6 md:px-8 md:py-10 h-full flex flex-col gap-5 md:gap-8">
                 <div>
-                  <h3 className="text-sub-tit-2 font-bold text-grey-11 mb-10">
+                  <h3 className="text-sub-tit-4 md:text-sub-tit-2 font-bold text-grey-11 mb-5 md:mb-10">
                     {church.name} 제자훈련학교
                   </h3>
                   <dl className="flex flex-col gap-2">
                     {DISCIPLE_TRAINING_INFO.map(({ label, value }) => (
-                      <div key={label} className="flex gap-3 text-body-3">
+                      <div key={label} className="flex gap-3 text-body-4 md:text-body-3">
                         <dt className="text-grey-5 font-medium w-10 shrink-0">{label}</dt>
                         <div className="text-grey-4">|</div>
                         <dd className="text-grey-9 font-medium">{value}</dd>
@@ -246,13 +251,13 @@ export default function Nurture() {
                   </dl>
                 </div>
 
-                <p className="text-body-4 text-primary leading-relaxed whitespace-pre-line rounded-xl">
+                <p className="text-body-5 md:text-body-4 text-primary leading-relaxed whitespace-pre-line rounded-xl">
                   {DISCIPLE_TRAINING_NOTE}
                 </p>
               </div>
 
               {/* 단계별 과정 — 타임라인 */}
-              <ol className="rounded-2xl border border-bluegrey-3 bg-white px-8 py-10">
+              <ol className="rounded-2xl border border-bluegrey-3 bg-white px-5 py-6 md:px-8 md:py-10">
                 {DISCIPLE_TRAINING.map(({ name, schedule, location, desc }, idx) => (
                   <li key={name} className="group relative flex gap-4">
                     {/* rail: 점 + 세로선 */}
@@ -264,13 +269,13 @@ export default function Nurture() {
                     </div>
                     {/* 내용 */}
                     <div
-                      className={`flex-1 -mt-0.5 ${idx < DISCIPLE_TRAINING.length - 1 ? "mb-8" : ""}`}
+                      className={`flex-1 -mt-0.5 ${idx < DISCIPLE_TRAINING.length - 1 ? "mb-5 md:mb-8" : ""}`}
                     >
-                      <h3 className="text-sub-tit-5 font-bold text-grey-11 mb-1 transition-colors group-hover:text-primary">
+                      <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-1 transition-colors group-hover:text-primary">
                         {name}
                       </h3>
-                      <p className="text-body-4 text-grey-6 mb-2">{desc}</p>
-                      <p className="text-body-5 text-grey-5">
+                      <p className="text-body-5 md:text-body-4 text-grey-6 mb-2">{desc}</p>
+                      <p className="text-body-6 md:text-body-5 text-grey-5">
                         {schedule} · {location}
                       </p>
                     </div>
@@ -284,16 +289,18 @@ export default function Nurture() {
         {/* 양육프로그램 */}
         {activeTab === "양육프로그램" && (
           <div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">양육프로그램</h2>
-            <p className="text-body-2 text-grey-7 mb-8">
-              단계별 신앙 성장을 위한 양육 프로그램을 운영합니다.
-            </p>
+            <div className="hidden md:block mb-8">
+              <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">양육프로그램</h2>
+              <p className="text-body-2 text-grey-7">
+                단계별 신앙 성장을 위한 양육 프로그램을 운영합니다.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {NURTURE_PROGRAMS.map((prog) => (
-                <div key={prog.title} className="border border-bluegrey-3 rounded-2xl p-6 bg-white">
-                  <h3 className="text-sub-tit-5 font-bold text-grey-11 mb-4">{prog.title}</h3>
-                  <dl className="space-y-2 text-body-4">
+                <div key={prog.title} className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 bg-white">
+                  <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
+                  <dl className="space-y-2 text-body-5 md:text-body-4">
                     <div className="flex gap-3">
                       <dt className="text-grey-5 font-medium w-10 shrink-0">난이도</dt>
                       <div className="text-grey-5">|</div>
@@ -360,8 +367,8 @@ export default function Nurture() {
             ) : (
               /* 목록 보기 — 스마트 주보 목록 화면과 같은 느낌: 제목/필터 없이 검색 바로 아래 표 */
               <div>
-                <div className="relative max-w-md mb-8">
-                  <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-grey-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="relative max-w-md mb-5 md:mb-8">
+                  <svg className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-grey-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                   <input
@@ -372,20 +379,20 @@ export default function Nurture() {
                       setBoardPage(1);
                     }}
                     placeholder="게시글 검색"
-                    className="w-full h-[46px] pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
+                    className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
                   />
                 </div>
 
                 {boardPosts.length === 0 ? (
-                  <div className="py-24 text-center text-grey-6 text-body-3">
+                  <div className="py-24 text-center text-grey-6 text-body-5 md:text-body-3">
                     {boardQuery ? "검색 결과가 없습니다." : "등록된 게시글이 없습니다."}
                   </div>
                 ) : (
                   <>
-                    <div className="border-t border-b border-grey-3 mb-8">
-                      <div className="grid grid-cols-[100px_1fr_140px_120px] bg-grey-1 border-b border-grey-3 py-4 px-4 text-body-5 font-semibold text-grey-7">
+                    <div className="border-t border-b border-grey-3 mb-5 md:mb-8">
+                      <div className="grid grid-cols-[56px_1fr_72px_64px] md:grid-cols-[100px_1fr_140px_120px] bg-grey-1 border-b border-grey-3 py-2.5 px-2 md:py-4 md:px-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">분류</span>
-                        <span className="text-left px-3">제목</span>
+                        <span className="text-left px-2 md:px-3">제목</span>
                         <span className="text-center">작성자</span>
                         <span className="text-center">날짜</span>
                       </div>
@@ -393,23 +400,23 @@ export default function Nurture() {
                         <button
                           key={post.id}
                           onClick={() => setSelectedPost(post)}
-                          className="w-full grid grid-cols-[100px_1fr_140px_120px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors px-4 py-4 text-left"
+                          className="w-full grid grid-cols-[56px_1fr_72px_64px] md:grid-cols-[100px_1fr_140px_120px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors px-2 py-2.5 md:px-4 md:py-4 text-left"
                         >
                           <div className="flex justify-center">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-body-5 font-semibold text-center w-fit ${CATEGORY_COLORS[post.category]}`}
+                              className={`px-1.5 py-0.5 rounded-full text-body-6 md:text-body-5 font-semibold text-center w-fit ${CATEGORY_COLORS[post.category]}`}
                             >
                               {post.category}
                             </span>
                           </div>
-                          <span className="text-body-3 text-grey-10 px-3 truncate text-left">{post.title}</span>
-                          <span className="text-body-5 text-grey-6 text-center">{post.author}</span>
-                          <span className="text-body-5 text-grey-5 text-center">{post.date}</span>
+                          <span className="text-body-5 md:text-body-3 text-grey-10 px-2 md:px-3 truncate text-left">{post.title}</span>
+                          <span className="text-body-6 md:text-body-5 text-grey-6 text-center">{post.author}</span>
+                          <span className="text-body-6 md:text-body-5 text-grey-5 text-center">{post.date}</span>
                         </button>
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-center gap-1">
+                    <div className="flex items-center justify-center gap-0.5 md:gap-1">
                       <PageBtn
                         onClick={() => setBoardPage((p) => Math.max(1, p - 1))}
                         disabled={boardPage === 1}
@@ -503,7 +510,7 @@ function PageBtn({ onClick, disabled, active, label }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-9 h-9 rounded-lg text-body-3 font-medium transition-colors ${
+      className={`w-7 h-7 md:w-9 md:h-9 rounded-lg text-body-5 md:text-body-3 font-medium transition-colors ${
         active
           ? "bg-blue-7 text-white"
           : disabled
