@@ -73,7 +73,7 @@ export default function WordBroadcast() {
 
     async function load() {
       try {
-        const data = await getLiveScreen(church.id);
+        const data = await getLiveScreen(church.id, church.social?.youtubeChannelId);
         if (!cancelled) setScreen(data);
       } catch (err) {
         console.error("[WordBroadcast] 실시간 예배 화면 조회 실패:", err);
@@ -89,7 +89,7 @@ export default function WordBroadcast() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [church.id]);
+  }, [church.id, church.social?.youtubeChannelId]);
 
   const status = loading && !screen ? "loading" : (screen?.state ?? "NONE");
   const liveVideoId = extractYoutubeVideoId(screen?.youtubeLiveUrl);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
@@ -55,7 +56,7 @@ export default function WordSermon() {
     let cancelled = false;
     setLoading(true);
     setError(false);
-    getRecentSermons(church.id, { limit: FETCH_LIMIT })
+    getRecentSermons(church.social?.youtubeChannelId, { limit: FETCH_LIMIT })
       .then((list) => {
         if (cancelled) return;
         setAllSermons(list);
@@ -70,7 +71,7 @@ export default function WordSermon() {
     return () => {
       cancelled = true;
     };
-  }, [church.id]);
+  }, [church.social?.youtubeChannelId]);
 
   const sermons = useMemo(() => {
     if (!query) return allSermons;
@@ -96,7 +97,7 @@ export default function WordSermon() {
   return (
     <div>
       {/* Hero — 모바일은 흰 배경 + 제목만 */}
-      <h1 className="md:hidden px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">예배·방송</h1>
+      <MobilePageHeader title="예배·방송" className="md:hidden" />
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
@@ -107,13 +108,13 @@ export default function WordSermon() {
       <WordTabBar />
 
       {activeTab === "예배 목록" && (
-      <div className="max-w-[1400px] mx-auto px-4 py-10 md:px-8 md:py-12">
+      <div className="max-w-[1400px] mx-auto px-4 py-5 md:px-8 md:py-12">
         {/* 검색바 */}
-        <form onSubmit={handleSearch} className="flex gap-3 mb-10 max-w-2xl">
+        <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
           <div className="relative flex-1">
             <img
               src={IcoSearch}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
+              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4"
               alt=""
             />
             <input
@@ -121,13 +122,13 @@ export default function WordSermon() {
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               placeholder="설교 제목 검색"
-              className="w-full h-[46px] pl-10 pr-10 border border-bluegrey-3 rounded-xl text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
+              className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-9 md:pr-10 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
             />
             {inputVal && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-4 hover:text-grey-7 text-lg leading-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-4 hover:text-grey-7 text-base md:text-lg leading-none"
               >
                 ✕
               </button>
@@ -135,7 +136,7 @@ export default function WordSermon() {
           </div>
           <button
             type="submit"
-            className="h-[46px] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
+            className="hidden md:block h-[46px] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
           >
             검색
           </button>
@@ -143,16 +144,16 @@ export default function WordSermon() {
 
         {/* 로딩 중 */}
         {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-10">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
               <div
                 key={i}
                 className="rounded-2xl border border-bluegrey-3 overflow-hidden animate-pulse"
               >
                 <div className="w-full bg-grey-2" style={{ aspectRatio: "16/9" }} />
-                <div className="p-4 space-y-2">
-                  <div className="h-4 bg-grey-2 rounded w-4/5" />
-                  <div className="h-3 bg-grey-2 rounded w-2/5" />
+                <div className="p-3 md:p-4 space-y-2">
+                  <div className="h-3 md:h-4 bg-grey-2 rounded w-4/5" />
+                  <div className="h-2.5 md:h-3 bg-grey-2 rounded w-2/5" />
                 </div>
               </div>
             ))}
@@ -161,21 +162,21 @@ export default function WordSermon() {
 
         {/* 조회 실패 */}
         {!loading && error && (
-          <div className="py-24 text-center text-grey-6 text-body-2">
+          <div className="py-24 text-center text-grey-6 text-body-4 md:text-body-2">
             <p className="mb-4">데이터를 불러오지 못했습니다.</p>
           </div>
         )}
 
         {/* 검색했는데 결과 없음 */}
         {!loading && !error && sermons.length === 0 && query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-2">
+          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-4 md:text-body-2">
             검색 결과가 없습니다. 다른 검색어를 입력해 주세요.
           </div>
         )}
 
         {/* 검색 안 했을 때 (데이터 없는 상태) */}
         {!loading && !error && sermons.length === 0 && !query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-2">
+          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-4 md:text-body-2">
             설교 데이터를 불러오는 중입니다.
           </div>
         )}
@@ -183,7 +184,7 @@ export default function WordSermon() {
         {/* 4×3 그리드 */}
         {!loading && !error && sermons.length > 0 && (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-10">
               {pageSermons.map((s) => (
                 <button
                   key={s.videoId}
@@ -212,11 +213,11 @@ export default function WordSermon() {
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent to-grey-11/60 group-hover:to-grey-11/70 transition-colors" />
 
                   {/* 콘텐츠 */}
-                  <div className="relative z-10 h-full flex flex-col justify-end p-5 pb-6">
-                    <h3 className="text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-2">
+                  <div className="relative z-10 h-full flex flex-col justify-end p-3 md:p-5 pb-4 md:pb-6">
+                    <h3 className="text-body-5 md:text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-1 md:mb-2">
                       <span className="hover-underline inline-block">{s.title}</span>
                     </h3>
-                    <div className="flex items-center gap-2 text-body-5 text-white/90">
+                    <div className="flex items-center gap-2 text-body-6 md:text-body-5 text-white/90">
                       <span>{s.date}</span>
                     </div>
                   </div>
@@ -225,7 +226,7 @@ export default function WordSermon() {
             </div>
 
             {/* 페이지네이션 */}
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex items-center justify-center gap-0.5 md:gap-1">
               <PageBtn
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
@@ -270,7 +271,7 @@ function PageBtn({ onClick, disabled, active, label }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-9 h-9 rounded-lg text-body-3 font-medium transition-colors ${
+      className={`w-7 h-7 md:w-9 md:h-9 rounded-lg text-body-5 md:text-body-3 font-medium transition-colors ${
         active
           ? "bg-blue-7 text-white"
           : disabled

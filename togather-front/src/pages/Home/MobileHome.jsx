@@ -53,7 +53,7 @@ function SectionHeader({ title, badge, live, to }) {
           </span>
         )}
         {live && (
-          <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold shadow-[0_2px_6px_rgba(239,68,68,0.45)]">
             <span className="w-1.5 h-1.5 rounded-full bg-white" />
             LIVE
           </span>
@@ -194,7 +194,7 @@ function NoticeAlertSection({ notices }) {
   );
 }
 
-function VideoSection({ youtubeUrl, pastor, title, dateLabel, isLive }) {
+function VideoSection({ youtubeUrl, title, subtitle, isLive }) {
   return (
     <section className="px-5 py-10 bg-bluegrey-2">
       <SectionHeader title="예배 영상" live={isLive} to="/말씀/설교" />
@@ -207,10 +207,12 @@ function VideoSection({ youtubeUrl, pastor, title, dateLabel, isLive }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
-            <p className="text-white text-[16px] font-bold leading-snug">{title}</p>
-            <span className="self-start py-1 rounded bg-black/40 text-white text-[12px] font-medium">
-              {dateLabel ? `${dateLabel} | ${pastor}` : pastor}
-            </span>
+            <p className="text-white text-[16px] font-bold leading-snug line-clamp-2">{title}</p>
+            {subtitle && (
+              <span className="self-start py-1 rounded bg-black/40 text-white text-[12px] font-medium line-clamp-1">
+                {subtitle}
+              </span>
+            )}
           </div>
         </div>
       </a>
@@ -264,12 +266,22 @@ export default function MobileHome() {
     [church.id],
     [],
   );
-  const { data: liveScreen } = useFetch(() => getLiveScreen(church.id), [church.id], null);
+  const { data: liveScreen } = useFetch(
+    () => getLiveScreen(church.id, church.social?.youtubeChannelId),
+    [church.id, church.social?.youtubeChannelId],
+    null,
+  );
   const sundaySermon = sermonResponse.sermons.find((s) => s.worshipType?.startsWith("주일"));
   const isLive = liveScreen?.state === "LIVE";
   const videoDateLabel = sundaySermon?.sermonDate
     ? new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR")
     : "";
+  const videoTitle = isLive ? (liveScreen?.sermon?.title || "실시간 예배") : (sundaySermon?.title ?? "");
+  const videoSubtitle = isLive
+    ? (liveScreen?.sermon?.description?.split("\n")[0] || "실시간 예배 중")
+    : videoDateLabel
+      ? `${videoDateLabel} | ${sundaySermon?.preacher || church.pastor || "담임목사"}`
+      : (sundaySermon?.preacher || church.pastor || "담임목사");
 
   return (
     <div className="flex flex-col bg-white">
@@ -284,9 +296,8 @@ export default function MobileHome() {
               ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
               : church.social?.youtube
         }
-        pastor={`${sundaySermon?.preacher || church.pastor || "담임목사"}`}
-        title={sundaySermon?.title ?? ""}
-        dateLabel={videoDateLabel}
+        title={videoTitle}
+        subtitle={videoSubtitle}
         isLive={isLive}
       />
       <NoticeAlertSection notices={noticeResponse.data} />
