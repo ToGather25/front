@@ -146,7 +146,7 @@ export default function LoginPage() {
               disabled={isPending}
               className="w-full py-3.5 mt-1 bg-blue-7 text-white rounded-xl text-btn-normal font-bold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
             >
-              {isPending ? "확인 중..." : "로그인"}
+              {isPending ? "로그인 중..." : "로그인"}
             </button>
           </form>
 
