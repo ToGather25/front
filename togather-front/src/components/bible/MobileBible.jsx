@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import BibleSourceNotice from "./BibleSourceNotice";
@@ -126,7 +126,7 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function TopBar({ title, onBack, onMenu }) {
+function TopBar({ title, onBack }) {
   return (
     <header className="h-14 grid grid-cols-[36px_1fr_36px] items-center px-2 border-b border-bluegrey-2 shrink-0">
       {onBack ? (
@@ -137,27 +137,117 @@ function TopBar({ title, onBack, onMenu }) {
         <span />
       )}
       <h2 className="text-center text-body-3 font-bold text-grey-11 truncate">{title}</h2>
-      {onMenu ? (
-        <button type="button" onClick={onMenu} aria-label="메뉴" className="w-9 h-9 flex items-center justify-center text-grey-9 justify-self-end">
-          <Icon d="M4 7h16M4 12h16M4 17h16" size={22} />
-        </button>
-      ) : (
-        <span />
-      )}
+      <span />
     </header>
   );
 }
 
+/** 오른쪽 하단 floating "+" 버튼 — 탭하면 랭킹/내 구절/내 현황/모드 전환이 작은 메뉴로 펼쳐진다
+ * (전체 화면 "메뉴" 페이지 대신 요즘 앱에서 흔한 floating action 메뉴 형태). */
+/** 열릴 때마다 새로 마운트되므로 entered는 항상 false로 시작해 매번 나타나는
+ * 애니메이션이 재생된다(부모에서 리셋해 줄 필요가 없다). */
+function FloatingMenuBox({ items, onSelect }) {
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div
+      className={`w-38 bg-white border border-bluegrey-3 rounded-2xl shadow-xl overflow-hidden origin-bottom-right transition-all duration-200 py-2 ${
+        entered ? "opacity-100 scale-100" : "opacity-0 scale-90"
+      }`}
+    >
+      {items.map((item, i) => (
+        <button
+          key={item.label}
+          type="button"
+          onClick={() => onSelect(item.target)}
+          className={`w-full px-4 py-2 text-body-5 font-semibold text-left whitespace-nowrap ${
+            item.target === "exit" ? "text-red-400" : "text-grey-10"
+          } ${i > 0 ? "border-t border-bluegrey-1" : ""}`}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FloatingMenu({ mode, onNavigate }) {
+  const [open, setOpen] = useState(false);
+
+  const items = [
+    { label: mode === "READ" ? "성경 필사로 전환" : "성경 읽기로 전환", target: "mode" },
+    { label: "내 현황", target: "status" },
+    { label: "내 구절", target: "verses" },
+    { label: "랭킹", target: "ranking" },
+    { label: "나가기", target: "exit" },
+  ];
+
+  return (
+    <div className="fixed right-5 bottom-6 z-40 flex flex-col items-end gap-3">
+      {open && (
+        <FloatingMenuBox
+          items={items}
+          onSelect={(target) => {
+            onNavigate(target);
+            setOpen(false);
+          }}
+        />
+      )}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+        className={`w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center transition-transform duration-200 ${open ? "rotate-45" : ""}`}
+      >
+        <Icon d="M12 5v14M5 12h14" size={26} strokeWidth={2.2} />
+      </button>
+    </div>
+  );
+}
+
 /** 책(구약/신약) + 장(또는 절) 선택 바텀시트 — 공용 */
+/** 열릴 때는 아래서 위로 올라오고, 닫을 때(배경 탭이든 손잡이 탭이든)는 아래로
+ * 미끄러지며 사라진다 — 닫힘 전환이 끝나는 시점에 실제 onClose로 언마운트한다. */
 function PickerSheet({ title, tabs, onClose, children }) {
+  const [closing, setClosing] = useState(false);
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  function handleClose() {
+    setClosing(true);
+    setTimeout(() => onClose(), 200);
+  }
+
+  const visible = entered && !closing;
+
   return (
     <div className="fixed inset-0 z-[60]">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[80vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 px-5 pb-6">
-        <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
-        <h3 className="text-body-3 font-bold text-grey-11 mb-3">{title}</h3>
-        {tabs}
-        {children}
+      <button
+        type="button"
+        aria-label="닫기"
+        onClick={handleClose}
+        className={`absolute inset-0 bg-grey-12/45 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-0"}`}
+      />
+      <div
+        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[22px] pt-2.5 pb-6 transition-transform duration-200 ${
+          visible ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="px-5 shrink-0">
+          <button type="button" onClick={handleClose} aria-label="닫기" className="block w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
+          <h3 className="text-body-3 font-bold text-grey-11 mb-3">{title}</h3>
+          {tabs}
+        </div>
+        <div className="px-5 overflow-y-auto">{children}</div>
       </div>
     </div>
   );
@@ -221,6 +311,74 @@ function NumberSheet({ title, count, current, onSelect, onClose, labelSuffix }) 
           </button>
         ))}
       </div>
+    </PickerSheet>
+  );
+}
+
+/** 필사용 "장·절 선택" — 장을 먼저 고르면 그 장의 절 목록이 바로 아래에 나타난다. */
+function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }) {
+  const [tab, setTab] = useState("chapter");
+  const [localChapter, setLocalChapter] = useState(chapter);
+  const verses = useMemo(() => getVerses(book, localChapter), [book, localChapter]);
+
+  return (
+    <PickerSheet
+      title="장·절 선택"
+      onClose={onClose}
+      tabs={
+        <div className="grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-3">
+          {[
+            ["chapter", "장"],
+            ["verse", "절"],
+          ].map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setTab(v)}
+              className={`h-9 rounded-md text-body-5 ${v === tab ? "bg-white text-primary font-bold shadow-sm" : "text-grey-6"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {tab === "chapter" ? (
+        <div className="grid grid-cols-5 gap-2">
+          {chapters.map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => {
+                setLocalChapter(n);
+                setTab("verse");
+              }}
+              className={`h-10 rounded-lg border text-body-5 ${
+                n === localChapter ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+              }`}
+            >
+              {n}장
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-5 gap-2">
+          {verses.map((v) => (
+            <button
+              key={v.num}
+              type="button"
+              onClick={() => onSelect(localChapter, v.num)}
+              className={`h-10 rounded-lg border text-body-5 ${
+                localChapter === chapter && v.num === verse
+                  ? "bg-primary border-primary text-white font-bold"
+                  : "border-bluegrey-3 text-grey-9"
+              }`}
+            >
+              {v.num}절
+            </button>
+          ))}
+        </div>
+      )}
     </PickerSheet>
   );
 }
@@ -430,7 +588,7 @@ function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, 
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
         <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
-          장·절 선택
+          장/절 선택
         </button>
       </div>
       <FontSizeRow size={fontSize} onChange={onFontSize} />
@@ -518,7 +676,10 @@ function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, 
 export default function MobileBible({ mode }) {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
-  const [screen, setScreen] = useState("choose");
+  const { state } = useLocation();
+  // FAB에서 모드를 전환하면 라우트가 바뀌어 이 컴포넌트가 새로 마운트된다 — 이미
+  // 선택을 마친 상태이므로 초기 선택화면을 다시 보여주지 않고 바로 본문으로 간다.
+  const [screen, setScreen] = useState(state?.skipChoose ? "main" : "choose");
   const [book, setBook] = useState("창");
   const [chapter, setChapter] = useState(1);
   const [verse, setVerse] = useState(1);
@@ -578,14 +739,13 @@ export default function MobileBible({ mode }) {
   }, [mode, currentUser]);
 
   const chapters = useMemo(() => getChapters(book), [book]);
-  const verses = useMemo(() => getVerses(book, chapter), [book, chapter]);
 
   function openModeRoute(targetMode) {
     if (targetMode === mode) {
       setScreen("main");
       return;
     }
-    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/필사");
+    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/필사", { state: { skipChoose: true } });
   }
 
   function selectBook(abbr) {
@@ -627,7 +787,7 @@ export default function MobileBible({ mode }) {
       {screen === "choose" && (
         <>
           <TopBar title="성경" onBack={() => navigate(-1)} />
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8">
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 pb-20">
             <p className="text-body-3 text-grey-7 mb-2">오늘 하실 신앙 생활은 무엇인가요?</p>
             <button
               type="button"
@@ -649,7 +809,7 @@ export default function MobileBible({ mode }) {
 
       {screen === "main" && (
         <>
-          <TopBar title={`성경 ${modeLabel}`} onBack={() => setScreen("choose")} onMenu={() => setScreen("menu")} />
+          <TopBar title={`성경 ${modeLabel}`} onBack={() => setScreen("choose")} />
           {!progressLoaded ? (
             <div className="flex-1" />
           ) : mode === "READ" ? (
@@ -672,7 +832,7 @@ export default function MobileBible({ mode }) {
               verse={verse}
               fontSize={fontSize}
               onOpenBook={() => setSheet("book")}
-              onOpenChapter={() => setSheet("verse")}
+              onOpenChapter={() => setSheet("chapterverse")}
               onOpenVerse={(n) => setVerse(n)}
               onFontSize={setFontSize}
               onCompleted={(v) =>
@@ -745,28 +905,15 @@ export default function MobileBible({ mode }) {
         </>
       )}
 
-      {screen === "menu" && (
-        <>
-          <TopBar title="메뉴" onBack={() => setScreen("main")} />
-          <div className="flex-1 flex flex-col px-5 py-2">
-            {[
-              ["성경 읽기", () => openModeRoute("READ")],
-              ["성경 필사", () => openModeRoute("WRITE")],
-              ["랭킹", () => setScreen("ranking")],
-              ["내 구절", () => setScreen("verses")],
-              ["내 현황", () => setScreen("status")],
-            ].map(([label, action]) => (
-              <button
-                key={label}
-                type="button"
-                onClick={action}
-                className="py-4 border-b border-bluegrey-1 text-left text-body-3 font-semibold text-grey-10"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </>
+      {screen !== "choose" && (
+        <FloatingMenu
+          mode={mode}
+          onNavigate={(target) => {
+            if (target === "mode") openModeRoute(mode === "READ" ? "WRITE" : "READ");
+            else if (target === "exit") void navigate("/");
+            else setScreen(target);
+          }}
+        />
       )}
 
       {sheet === "book" && <BookSheet current={book} onSelect={selectBook} onClose={() => setSheet(null)} />}
@@ -780,17 +927,18 @@ export default function MobileBible({ mode }) {
           labelSuffix="장"
         />
       )}
-      {sheet === "verse" && (
-        <NumberSheet
-          title="절 선택"
-          count={verses.length || 1}
-          current={verse}
-          onSelect={(n) => {
-            setVerse(n);
+      {sheet === "chapterverse" && (
+        <ChapterVerseSheet
+          book={book}
+          chapters={chapters}
+          chapter={chapter}
+          verse={verse}
+          onSelect={(c, v) => {
+            setChapter(c);
+            setVerse(v);
             setSheet(null);
           }}
           onClose={() => setSheet(null)}
-          labelSuffix="절"
         />
       )}
     </div>
