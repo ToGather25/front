@@ -30,26 +30,37 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
 }
 
 function FilterChips({ active, onToggle }) {
+  const chips = EVENT_CATEGORIES.filter((c) => c !== "내 공동체");
   return (
-    <div className="flex gap-2 px-5 pb-3 overflow-x-auto">
-      {EVENT_CATEGORIES.map((cat) => {
-        const ds = getDepartmentStyle(cat);
-        const on = active.includes(cat);
-        return (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => onToggle(cat)}
-            aria-pressed={on}
-            className={`shrink-0 h-8.5 px-3.5 rounded-lg border text-body-5 flex items-center gap-1.5 ${
-              on ? "border-primary bg-bluegrey-1 text-primary font-semibold" : "border-bluegrey-3 text-grey-7"
-            }`}
-          >
-            <span className={`w-2 h-2 rounded-full ${ds.dot}`} />
-            {cat}
-          </button>
-        );
-      })}
+    <div className="flex items-center justify-between gap-2 px-5 pb-3">
+      <div className="flex gap-2 overflow-x-auto">
+        {chips.map((cat) => {
+          const on = active.includes(cat);
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => onToggle(cat)}
+              aria-pressed={on}
+              className={`shrink-0 h-8.5 px-3.5 rounded-md border text-body-5 ${
+                on ? "border-primary bg-bluegrey-1 text-primary font-semibold" : "border-bluegrey-3 text-grey-7"
+              }`}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        onClick={() => onToggle("내 공동체")}
+        aria-pressed={active.includes("내 공동체")}
+        className={`shrink-0 h-8.5 px-3.5 rounded-md text-body-5 font-semibold text-white transition-colors ${
+          active.includes("내 공동체") ? "bg-blue-9" : "bg-blue-8"
+        }`}
+      >
+        내 공동체
+      </button>
     </div>
   );
 }
@@ -275,7 +286,7 @@ export default function MobileEvents({ church }) {
             <div className="grid grid-cols-7">
               {cells.map((cell) => {
                 if (!cell.inMonth) {
-                  return <div key={cell.key} className="min-h-14 border-t border-bluegrey-1 p-1" />;
+                  return <div key={cell.key} className="min-h-17 border-t border-r border-bluegrey-1 p-1" />;
                 }
                 const dayEvents = eventsForDate(cell.dateStr);
                 const isSelected = selectedDate === cell.dateStr;
@@ -286,21 +297,29 @@ export default function MobileEvents({ church }) {
                     key={cell.key}
                     type="button"
                     onClick={() => setSelectedDate(cell.dateStr)}
-                    className={`min-h-14 border-t border-bluegrey-1 p-1 flex flex-col items-center gap-0.5 ${
+                    className={`min-h-17 border-t border-r border-bluegrey-1 p-1 flex flex-col items-start gap-0.5 text-left ${
                       isSelected ? "bg-bluegrey-1" : ""
                     }`}
                   >
                     <span
-                      className={`w-5.5 h-5.5 flex items-center justify-center rounded-full text-caption ${
+                      className={`w-5 h-5 flex items-center justify-center rounded-full text-caption shrink-0 ${
                         isToday ? "bg-primary text-white font-bold" : "text-grey-10"
                       }`}
                     >
                       {cell.day}
                     </span>
-                    <div className="flex gap-0.5">
-                      {dayEvents.slice(0, 3).map((e) => (
-                        <span key={e.id} className={`w-1.5 h-1.5 rounded-full ${getDepartmentStyle(e.department).dot}`} />
+                    <div className="flex flex-col gap-0.5 w-full">
+                      {dayEvents.slice(0, 2).map((e) => (
+                        <span
+                          key={e.id}
+                          className={`block w-full truncate rounded-xs px-1 text-[8px] leading-[13px] ${getDepartmentStyle(e.department).chip}`}
+                        >
+                          {e.title}
+                        </span>
                       ))}
+                      {dayEvents.length > 2 && (
+                        <span className="text-[8px] leading-[13px] text-grey-5 px-1">+{dayEvents.length - 2}</span>
+                      )}
                     </div>
                   </button>
                 );
