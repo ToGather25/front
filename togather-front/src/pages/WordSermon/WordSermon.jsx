@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import WordTabBar from "@/components/word/WordTabBar";
@@ -7,7 +7,7 @@ import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
 import MobileWorshipInfo from "./MobileWorshipInfo";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import { getRecentSermons } from "@/services/sermonService";
+import { getRecentSermons, searchSermons } from "@/services/sermonService";
 
 const PAGE_SIZE = 12;
 // YouTube playlistItems는 한 번 호출로 최대 50개까지만 주므로, 검색/페이지네이션은
@@ -33,6 +33,7 @@ function SermonThumb() {
 
 export default function WordSermon() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "예배 목록";
 
@@ -51,6 +52,47 @@ export default function WordSermon() {
   const [query, setQuery] = useState("");
   const [inputVal, setInputVal] = useState("");
   const [page, setPage] = useState(1);
+  const [worshipFilter, setWorshipFilter] = useState(location.state?.worshipType ?? "전체");
+
+  const worshipOptions = useMemo(() => {
+    const names = [
+      ...(church.worshipSchedule?.regular ?? []),
+      ...(church.worshipSchedule?.departments ?? []),
+    ].map((w) => w.name);
+    return Array.from(new Set(names));
+  }, [church.worshipSchedule]);
+
+  // 예배 안내 탭의 예배 카드에서 넘어온 경우 — 같은 라우트라 리마운트되지 않으므로
+  // state 변화를 직접 감지해 필터를 동기화한다(탭 자체는 URL의 tab 쿼리로 이미 전환됨).
+  useEffect(() => {
+    if (location.state?.worshipType) {
+      setWorshipFilter(location.state.worshipType);
+      setPage(1);
+    }
+  }, [location.state]);
+
+  // 유튜브 영상 제목에는 "1부 예배" 같은 세부 명칭이 안 붙는 경우가 많아 제목만으로는
+  // 매칭이 안 되는 경우가 많다 — 관리자 설교 DB(실제 worshipType 필드 보유)에서 해당
+  // 예배의 날짜들을 받아와, 같은 날짜의 영상을 위로 정렬하는 방식으로 매칭 정확도를 높인다.
+  const [matchDates, setMatchDates] = useState(new Set());
+  useEffect(() => {
+    if (worshipFilter === "전체") {
+      setMatchDates(new Set());
+      return;
+    }
+    let cancelled = false;
+    searchSermons(church.id, { worshipType: worshipFilter, size: 100 })
+      .then(({ sermons: list }) => {
+        if (cancelled) return;
+        setMatchDates(new Set(list.map((s) => s.sermonDate?.replaceAll("-", "."))));
+      })
+      .catch(() => {
+        if (!cancelled) setMatchDates(new Set());
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [church.id, worshipFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,10 +116,17 @@ export default function WordSermon() {
   }, [church.social?.youtubeChannelId]);
 
   const sermons = useMemo(() => {
-    if (!query) return allSermons;
-    const q = query.toLowerCase();
-    return allSermons.filter((s) => s.title?.toLowerCase().includes(q));
-  }, [allSermons, query]);
+    let list = allSermons;
+    if (query) {
+      const q = query.toLowerCase();
+      list = list.filter((s) => s.title?.toLowerCase().includes(q));
+    }
+    if (worshipFilter !== "전체") {
+      const isMatch = (s) => matchDates.has(s.date) || s.title?.includes(worshipFilter);
+      list = [...list].sort((a, b) => (isMatch(a) ? 0 : 1) - (isMatch(b) ? 0 : 1));
+    }
+    return list;
+  }, [allSermons, query, worshipFilter, matchDates]);
 
   const totalPages = Math.max(1, Math.ceil(sermons.length / PAGE_SIZE));
   const pageSermons = sermons.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -111,10 +160,10 @@ export default function WordSermon() {
       <div className="max-w-[1400px] mx-auto px-4 py-5 md:px-8 md:py-12">
         {/* 검색바 */}
         <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
-          <div className="relative flex-1">
+          <div className="flex items-center flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
             <img
               src={IcoSearch}
-              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4"
+              className="ml-3 md:ml-4 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"
               alt=""
             />
             <input
@@ -122,17 +171,33 @@ export default function WordSermon() {
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               placeholder="설교 제목 검색"
-              className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-9 md:pr-10 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
+              className="flex-1 min-w-0 h-full pl-2 pr-2 bg-transparent text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 outline-none"
             />
             {inputVal && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-4 hover:text-grey-7 text-base md:text-lg leading-none"
+                className="shrink-0 mr-2 text-grey-4 hover:text-grey-7 text-base md:text-lg leading-none"
               >
                 ✕
               </button>
             )}
+            <span className="w-px h-5 bg-bluegrey-2 shrink-0" />
+            <select
+              value={worshipFilter}
+              onChange={(e) => {
+                setWorshipFilter(e.target.value);
+                setPage(1);
+              }}
+              className="shrink-0 h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none max-w-[108px] md:max-w-[140px]"
+            >
+              <option value="전체">예배 선택</option>
+              {worshipOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
           </div>
           <button
             type="submit"
@@ -181,10 +246,41 @@ export default function WordSermon() {
           </div>
         )}
 
-        {/* 4×3 그리드 */}
+        {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}
         {!loading && !error && sermons.length > 0 && (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-10">
+            <div className="md:hidden flex flex-col mb-6">
+              {pageSermons.map((s, idx) => (
+                <button
+                  key={s.videoId}
+                  onClick={() => navigate(`/말씀/설교/${s.videoId}`)}
+                  className={`flex items-center gap-3 py-3 text-left ${
+                    idx < pageSermons.length - 1 ? "border-b border-bluegrey-2" : ""
+                  }`}
+                >
+                  <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-grey-2 shrink-0">
+                    {s.thumbnailUrl ? (
+                      <img src={s.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <svg className="w-6 h-6 text-grey-4" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-body-5 font-bold text-grey-11 line-clamp-2 mb-1">{s.title}</p>
+                    <p className="text-caption text-grey-6">{s.date}</p>
+                  </div>
+                  <svg className="w-4 h-4 shrink-0 text-grey-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+
+            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
               {pageSermons.map((s) => (
                 <button
                   key={s.videoId}
@@ -213,11 +309,11 @@ export default function WordSermon() {
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent to-grey-11/60 group-hover:to-grey-11/70 transition-colors" />
 
                   {/* 콘텐츠 */}
-                  <div className="relative z-10 h-full flex flex-col justify-end p-3 md:p-5 pb-4 md:pb-6">
-                    <h3 className="text-body-5 md:text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-1 md:mb-2">
+                  <div className="relative z-10 h-full flex flex-col justify-end p-5 pb-6">
+                    <h3 className="text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-2">
                       <span className="hover-underline inline-block">{s.title}</span>
                     </h3>
-                    <div className="flex items-center gap-2 text-body-6 md:text-body-5 text-white/90">
+                    <div className="flex items-center gap-2 text-body-5 text-white/90">
                       <span>{s.date}</span>
                     </div>
                   </div>
