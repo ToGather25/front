@@ -14,9 +14,10 @@ import tempfile
 import urllib.request
 
 
-def validate_image(image):
-    if not re.fullmatch(r"ghcr\.io/togather25/front@sha256:[0-9a-f]{64}", image):
-        raise ValueError("Expected a ToGather frontend image pinned to sha256")
+def validate_image(image, component="frontend"):
+    repository = {"frontend": "front", "backend": "back"}[component]
+    if not re.fullmatch(r"ghcr\.io/togather25/" + repository + r"@sha256:[0-9a-f]{64}", image):
+        raise ValueError("Expected the selected ToGather component image pinned to sha256")
     return image
 
 
@@ -87,7 +88,9 @@ def main():
     parser.add_argument("--state-file")
     parser.add_argument("--instance")
     parser.add_argument("--region", default="ap-northeast-2")
-    parser.add_argument("--image", type=validate_image)
+    parser.add_argument("--image")
+    parser.add_argument("--component", choices=["frontend", "backend"], default="frontend")
+    parser.add_argument("--pull-only", action="store_true", help="Stage an image during initial bootstrap; do not start or update services")
     parser.add_argument("--registry-user")
     args = parser.parse_args()
     if args.cleanup_state:
@@ -97,6 +100,7 @@ def main():
         parser.error("deploy requires --instance, --image, --registry-user and --state-file")
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.instance):
         raise ValueError("Invalid instance name")
+    validate_image(args.image, args.component)
     token = os.environ.get("GHCR_TOKEN", "")
     if not token or "\n" in token:
         raise ValueError("GHCR_TOKEN must contain the current job token")
@@ -142,7 +146,10 @@ def main():
                 state_file.write_text(json.dumps({"instance": args.instance, "region": args.region, "cidr": runner_cidr}))
                 state_file.chmod(0o600)
                 aws(args.region, "open-instance-public-ports", "--instance-name", args.instance, "--port-info", json.dumps(opening))
-            command = shlex.join(["sudo", "-n", "python3", "/opt/togather/scripts/deploy/server_deploy.py", "frontend", args.image, "--registry-user", args.registry_user])
+            remote = ["sudo", "-n", "python3", "/opt/togather/scripts/deploy/server_deploy.py", args.component, args.image, "--registry-user", args.registry_user]
+            if args.pull_only:
+                remote.append("--pull-only")
+            command = shlex.join(remote)
             subprocess.run([
                 "ssh", "-i", str(private), "-o", f"CertificateFile={certificate}",
                 "-o", f"UserKnownHostsFile={known_hosts}", "-o", "StrictHostKeyChecking=yes",

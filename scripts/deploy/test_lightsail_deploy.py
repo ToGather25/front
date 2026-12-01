@@ -13,6 +13,14 @@ class DeploymentIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_image(invalid)
 
+    def test_backend_images_cannot_be_confused_with_frontend_releases(self):
+        backend = "ghcr.io/togather25/back@sha256:" + "b" * 64
+        self.assertEqual(validate_image(backend, "backend"), backend)
+        with self.assertRaises(ValueError):
+            validate_image(backend, "frontend")
+        with self.assertRaises(ValueError):
+            validate_image("ghcr.io/togather25/front@sha256:" + "a" * 64, "backend")
+
     def test_host_key_is_pinned_to_the_authenticated_aws_response(self):
         blob = b"test public key bytes"
         encoded = base64.b64encode(blob).decode()
