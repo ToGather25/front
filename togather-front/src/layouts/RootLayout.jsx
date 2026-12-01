@@ -498,9 +498,9 @@ function MobileHeader({ onMenuOpen, visible, barRef }) {
           <ChurchLogo className="h-24 w-25 object-contain" alt="" />
         </Link>
         <div className="flex items-center">
-          <span aria-hidden="true" className="p-1.5">
+          {/* <span aria-hidden="true" className="p-1.5">
             <img src={IcoBell} className="w-6 h-6" alt="" />
-          </span>
+          </span> */}
           <button onClick={onMenuOpen} className="p-1.5 -mr-1" aria-label="메뉴 열기">
             <img src={IcoMenu} className="w-6 h-6" alt="" />
           </button>
