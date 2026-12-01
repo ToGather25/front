@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
-import { useFetch } from "@/hooks/useFetch";
 import Section from "@/components/common/Section";
 import defaultBanner from "@/assets/default_banner.png";
-import { getLiveScreen, searchSermons } from "@/services/sermonService";
+import { getLiveScreen } from "@/services/sermonService";
 import ArrowExternal from "@/assets/web-icon/arrow-external.svg";
 
 function VideoThumb({ isLive, onClick, sermon }) {
@@ -38,7 +37,7 @@ function VideoThumb({ isLive, onClick, sermon }) {
 
       {/* Live badge */}
       {isLive && (
-        <span className="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm shadow-[0_2px_6px_rgba(239,68,68,0.45)]">
+        <span className="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           LIVE
         </span>
@@ -59,7 +58,7 @@ export default function WorshipSection() {
     let cancelled = false;
     const fetchLiveStatus = async () => {
       try {
-        const live = await getLiveScreen(church.id, church.social?.youtubeChannelId);
+        const live = await getLiveScreen(church.id);
         if (!cancelled) setScreen(live);
       } catch (err) {
         console.error("[WorshipSection] 라이브 예배 상태 조회 실패:", err);
@@ -71,32 +70,15 @@ export default function WorshipSection() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [church.id, church.social?.youtubeChannelId, loading]);
-
-  const { data: sermonResponse = { sermons: [] } } = useFetch(
-    () => searchSermons(church.id, { size: 10 }),
-    [church.id],
-    { sermons: [] },
-  );
-  const sundaySermon = sermonResponse.sermons.find((s) => s.worshipType?.startsWith("주일"));
+  }, [church.id, loading]);
 
   const isLive = screen?.state === "LIVE";
 
-  const sermon = isLive
-    ? {
-        title: screen.sermon?.title || "실시간 예배",
-        date: "실시간 예배 중",
-        verse: screen.sermon?.description?.split("\n")[0] ?? "",
-      }
-    : {
-        title: sundaySermon?.title ?? "",
-        date: sundaySermon?.sermonDate
-          ? `${new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR")} · ${sundaySermon.worshipType ?? ""}`
-          : "",
-        verse: sundaySermon
-          ? `${sundaySermon.scripture ?? ""} · ${sundaySermon.preacher || church.pastor || "담임목사"}`
-          : "",
-      };
+  const sermon = {
+    date: "2026년 3월 17일 · 주일 1부 예배",
+    title: isLive ? (screen.sermon?.title ?? "사랑으로 부르신\n그 자리에서") : "사랑으로 부르신\n그 자리에서",
+    verse: `요한일서 4:7–12 · ${church.pastor || "담임목사"}`,
+  };
 
   return (
     <Section className="pt-[120px] pb-[100px] bg-white">

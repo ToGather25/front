@@ -1,6 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { searchSermons } from "@/services/sermonService";
+import { getLiveScreen, searchSermons } from "@/services/sermonService";
 import { lookupVerseText } from "@/utils/bibleVerse";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import defaultBanner from "@/assets/default_banner.png";
@@ -16,19 +16,35 @@ export default function MessageSection() {
     [church.id],
     [],
   );
+  const { data: liveScreen } = useFetch(
+    () => getLiveScreen(church.id, church.social?.youtubeChannelId),
+    [church.id, church.social?.youtubeChannelId],
+    null,
+  );
+  const isLive = liveScreen?.state === "LIVE";
   const sundaySermon = sermons.find((s) => s.worshipType?.startsWith("주일"));
-  const sermon = sundaySermon && {
-    title: sundaySermon.title,
-    date: new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR"),
-    preacher: sundaySermon.preacher || church.pastor || "담임목사",
-    scripture: sundaySermon.scripture || "",
-    youtubeUrl:
-      sundaySermon.youtubeVideoId ?? sundaySermon.videoId
-        ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
-        : null,
-    thumbnail: sundaySermon.thumbnail || defaultBanner,
-    isLive: false,
-  };
+  const sermon = isLive
+    ? {
+        title: liveScreen.sermon?.title || "실시간 예배",
+        date: "실시간 예배 중",
+        preacher: "",
+        scripture: liveScreen.sermon?.description?.split("\n")[0] ?? "",
+        youtubeUrl: liveScreen.youtubeLiveUrl,
+        thumbnail: defaultBanner,
+        isLive: true,
+      }
+    : sundaySermon && {
+        title: sundaySermon.title,
+        date: new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR"),
+        preacher: sundaySermon.preacher || church.pastor || "담임목사",
+        scripture: sundaySermon.scripture || "",
+        youtubeUrl:
+          sundaySermon.youtubeVideoId ?? sundaySermon.videoId
+            ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
+            : (church.social?.youtube ?? null),
+        thumbnail: sundaySermon.thumbnail || defaultBanner,
+        isLive: false,
+      };
   const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
 
   return (
@@ -73,7 +89,7 @@ export default function MessageSection() {
                   </h3>
                   <div className="text-white space-y-1">
                     <p className="text-headline-6">
-                      {sermon.date} | {sermon.preacher}
+                      {sermon.preacher ? `${sermon.date} | ${sermon.preacher}` : sermon.date}
                     </p>
                   </div>
                 </div>
@@ -94,7 +110,7 @@ export default function MessageSection() {
 
                 {/* LIVE 배지 */}
                 {sermon.isLive && (
-                  <span className="absolute top-6 left-6 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm z-20">
+                  <span className="absolute top-6 left-6 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm z-20 shadow-[0_2px_6px_rgba(239,68,68,0.45)]">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                     LIVE
                   </span>
