@@ -7,7 +7,7 @@ import { Pagination, ModalOverlay } from "./shared";
 const PRAYER_PAGE_SIZE = 4;
 const PRAYER_TYPES = ["기도", "상담"];
 
-export default function PrayerTab({ prayers, setPrayers, loading, loadError }) {
+export default function PrayerTab({ prayers, setPrayers, loading, loadError, onRetry }) {
   const { church } = useChurch();
   const [prayerForm, setPrayerForm] = useState({ type: "기도", content: "" });
   const [prayerFilter, setPrayerFilter] = useState("전체");

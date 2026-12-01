@@ -11,6 +11,7 @@ export default function Ministers() {
     data: ministers = [],
     loading,
     error,
+    refetch,
   } = useFetch(() => getMinisters(church.id), [church.id], []);
 
   return (

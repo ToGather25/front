@@ -10,6 +10,7 @@ const PrayerTopicsSectionEditor = forwardRef(function PrayerTopicsSectionEditor(
     data: initial,
     loading: prefillLoading,
     error: prefillError,
+    refetch: refetchPrefill,
   } = useFetch(() => getPrayerTopics(churchId), [churchId], null);
   const [rows, setRows] = useState([]);
 

@@ -10,6 +10,7 @@ const NewsSectionEditor = forwardRef(function NewsSectionEditor({ churchId }, re
     data: initial,
     loading: prefillLoading,
     error: prefillError,
+    refetch: refetchPrefill,
   } = useFetch(() => getNews(churchId), [churchId], null);
   const [groups, setGroups] = useState([]);
 

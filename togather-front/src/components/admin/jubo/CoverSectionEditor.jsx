@@ -11,6 +11,7 @@ const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId }, 
     data: initial,
     loading: prefillLoading,
     error: prefillError,
+    refetch: refetchPrefill,
   } = useFetch(() => getCover(churchId), [churchId], null);
   const [photos, setPhotos] = useState(EMPTY_PHOTOS);
 

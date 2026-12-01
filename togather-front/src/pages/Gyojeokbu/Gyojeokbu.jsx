@@ -116,6 +116,7 @@ export default function Gyojeokbu({ onOpenMember }) {
     data: members,
     loading,
     error,
+    refetch,
   } = useFetch(() => getMemberDirectory(), [church.id], []);
 
   // 구역은 교회마다 이름이 다르고 관리자가 직접 만들고 지우므로(기획서 2-2), 하드코딩된

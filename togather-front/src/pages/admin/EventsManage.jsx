@@ -232,6 +232,7 @@ function EventRegistrationsModal({ event, onClose }) {
     data: registrations = [],
     loading,
     error,
+    refetch,
   } = useFetch(() => getEventRegistrations(church.id, event.id), [church.id, event.id], []);
 
   return (

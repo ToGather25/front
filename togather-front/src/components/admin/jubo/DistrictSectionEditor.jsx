@@ -10,6 +10,7 @@ const DistrictSectionEditor = forwardRef(function DistrictSectionEditor({ church
     data: initial,
     loading: prefillLoading,
     error: prefillError,
+    refetch: refetchPrefill,
   } = useFetch(() => getDistricts(churchId), [churchId], null);
   const [rows, setRows] = useState([]);
 

@@ -12,7 +12,7 @@ function IconMail() {
   return <img src={MailIcon} className="w-[13px] h-[13px]" alt="" />;
 }
 
-export default function InquiryTab({ profile, inquiries, setInquiries, loading, loadError }) {
+export default function InquiryTab({ profile, inquiries, setInquiries, loading, loadError, onRetry }) {
   const { church } = useChurch();
   const [inquiryForm, setInquiryForm] = useState({ title: "", content: "" });
   const [inquiryPage, setInquiryPage] = useState(1);

@@ -10,6 +10,7 @@ export default function Offering() {
     data: offering = [],
     loading,
     error,
+    refetch,
   } = useFetch(() => getOffering(church.id), [church.id], []);
 
   return (

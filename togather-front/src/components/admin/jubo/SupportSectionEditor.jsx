@@ -10,6 +10,7 @@ const SupportSectionEditor = forwardRef(function SupportSectionEditor({ churchId
     data: initial,
     loading: prefillLoading,
     error: prefillError,
+    refetch: refetchPrefill,
   } = useFetch(() => getSupport(churchId), [churchId], null);
   const [rows, setRows] = useState([]);
 
