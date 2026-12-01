@@ -272,7 +272,6 @@ function StaffTab({ church }) {
     <div className="px-5 py-4 flex flex-col gap-5">
       <div className="bg-bluegrey-2 -mx-5 -mt-4 px-5 py-4">
         <div className="pb-3">
-          <p className="text-body-3 font-bold text-grey-11 mb-2">교역자 검색</p>
           <div className="flex items-center gap-2 px-4 h-11 rounded-full bg-white border border-bluegrey-3">
             <img src={IcoSearch} className="w-4 h-4 shrink-0" alt="" />
             <input
@@ -348,10 +347,13 @@ function FloorTab({ church }) {
 function DirectionTab({ church }) {
   const lots = church.parking?.lots ?? [];
   const [selectedLot, setSelectedLot] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   async function handleCopyAddress() {
     try {
       await navigator.clipboard.writeText(church.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
     } catch {
       // 클립보드 미지원 환경 — 조용히 무시
     }
@@ -359,14 +361,19 @@ function DirectionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-6">
-      <KakaoMap level={church.location.level} address={church.address} className="w-full h-48 rounded-xl overflow-hidden" />
+      <div>
+        <h3 className="text-body-3 font-bold text-grey-11 mb-3">교회 위치</h3>
+        <KakaoMap level={church.location.level} address={church.address} className="w-full h-48 rounded-xl overflow-hidden" />
+      </div>
       <button
         type="button"
         onClick={handleCopyAddress}
         className="flex items-center justify-between p-3.5 rounded-xl border border-bluegrey-2 text-left"
       >
         <span className="text-body-5 text-grey-9">{church.address}</span>
-        <span className="text-caption text-primary font-semibold shrink-0 ml-2">복사</span>
+        <span className="text-caption text-primary font-semibold shrink-0 ml-2">
+          {copied ? "복사되었습니다" : "복사"}
+        </span>
       </button>
 
       <div>
@@ -488,12 +495,22 @@ const TAB_CONTENT = {
 export default function MobileChurch({ initialTab }) {
   const { church } = useChurch();
   const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "인사말");
+
+  // 사이드 메뉴(드로어)에서 같은 /교회소개 경로의 다른 tab 쿼리로 이동하면 컴포넌트가
+  // 리마운트되지 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
+  useEffect(() => {
+    if (TABS.includes(initialTab)) setTab(initialTab);
+  }, [initialTab]);
+
   const ActiveContent = TAB_CONTENT[tab];
 
   return (
     <div className="w-full">
       <MobilePageHeader title="교회 소개" />
-      <div className="flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2">
+      <div
+        className="flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        style={{ top: "var(--header-offset)" }}
+      >
         {TABS.map((t) => (
           <button
             key={t}
