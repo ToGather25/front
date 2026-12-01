@@ -119,7 +119,7 @@ function TabBar({ active, onChange }) {
   );
 }
 
-function Box({ title, note, children }) {
+function Box({ title, children }) {
   return (
     <section className="border border-bluegrey-2 rounded-xl bg-white overflow-hidden">
       {title && (

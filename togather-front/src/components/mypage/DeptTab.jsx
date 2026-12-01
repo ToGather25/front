@@ -21,7 +21,6 @@ export default function DeptTab({ profile }) {
     data: groups,
     loading: groupsLoading,
     error: groupsError,
-    refetch: refetchGroups,
   } = useFetch(() => getMyGroups(), [church.id], []);
 
   return (

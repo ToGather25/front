@@ -12,7 +12,6 @@ const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor({ ch
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getSermonNote(churchId), [churchId], null);
   const [note, setNote] = useState(EMPTY);
 

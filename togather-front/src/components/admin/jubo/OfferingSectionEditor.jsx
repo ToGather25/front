@@ -10,7 +10,6 @@ const OfferingSectionEditor = forwardRef(function OfferingSectionEditor({ church
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getOffering(churchId), [churchId], null);
   const [groups, setGroups] = useState([]);
 

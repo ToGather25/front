@@ -10,7 +10,6 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor({ chur
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getMinisters(churchId), [churchId], null);
   const [groups, setGroups] = useState([]);
 

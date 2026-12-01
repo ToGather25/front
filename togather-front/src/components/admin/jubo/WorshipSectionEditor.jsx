@@ -10,20 +10,15 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor({ churchId
     data: initialServices,
     loading: servicesLoading,
     error: servicesError,
-    refetch: refetchServices,
   } = useFetch(() => getWorshipServices(churchId), [churchId], null);
   const {
     data: initialOrderMap,
     loading: orderLoading,
     error: orderError,
-    refetch: refetchOrder,
   } = useFetch(() => getWorshipOrder(churchId), [churchId], null);
   const prefillLoading = servicesLoading || orderLoading;
   const prefillError = servicesError || orderError;
-  function refetchPrefill() {
-    refetchServices();
-    refetchOrder();
-  }
+
 
   // services는 {id, label, time} — id는 프론트 로컬 전용 키로, 라벨이 비어있거나
   // 중복되는 동안(편집 중)에도 순서표(orderMap)가 서로 덮어쓰지 않도록 라벨 대신 id로 관리한다.

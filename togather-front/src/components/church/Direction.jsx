@@ -7,14 +7,7 @@ export default function Direction() {
   const lots = church.parking.lots;
   const [selectedLot, setSelectedLot] = useState(0);
 
-  const handleCopyAddress = async () => {
-    try {
-      await navigator.clipboard.writeText(church.address);
-      alert("주소가 복사되었습니다.");
-    } catch {
-      alert("주소 복사에 실패했습니다.");
-    }
-  };
+
 
   return (
     <div className="flex flex-col md:flex-row md:gap-12 md:items-stretch">

@@ -244,7 +244,7 @@ export default function WorshipManage() {
   const [scheduling, setScheduling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [reloadToken, setReloadToken] = useState(0);
+  const [reloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;

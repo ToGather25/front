@@ -10,7 +10,6 @@ const VolunteerSectionEditor = forwardRef(function VolunteerSectionEditor({ chur
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getVolunteer(churchId), [churchId], null);
   const [rows, setRows] = useState([]);
 

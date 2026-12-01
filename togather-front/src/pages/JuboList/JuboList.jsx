@@ -50,7 +50,7 @@ function startOfWeek(date) {
 export default function JuboList({ hideHeader = false }) {
   const { church } = useChurch();
   const navigate = useNavigate();
-  const { data: issues, loading, error, refetch } = useFetch(
+  const { data: issues, loading, error } = useFetch(
     () => getJuboIssues(church.id),
     [church.id],
     [],

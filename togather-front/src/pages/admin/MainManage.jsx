@@ -308,7 +308,6 @@ export default function MainManage() {
     data: initialSchedule,
     loading: scheduleLoading,
     error: scheduleError,
-    refetch: refetchSchedule,
   } = useFetch(getWorshipSchedule, [church.id], null);
   const { data: initialProfile } = useFetch(() => getChurchProfile(church.id), [church.id], null);
 

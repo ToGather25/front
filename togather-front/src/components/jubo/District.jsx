@@ -10,7 +10,6 @@ export default function District() {
     data: districts = [],
     loading,
     error,
-    refetch,
   } = useFetch(() => getDistricts(church.id), [church.id], []);
 
   return (

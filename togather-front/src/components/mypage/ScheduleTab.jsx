@@ -7,7 +7,7 @@ import { Pagination, InputField, ModalOverlay, StatusBadge } from "./shared";
 
 const PAGE_SIZE = 5;
 
-export default function ScheduleTab({ schedules, setSchedules, loading, loadError, onRetry }) {
+export default function ScheduleTab({ schedules, setSchedules, loading, loadError }) {
   const { church } = useChurch();
   const [scheduleForm, setScheduleForm] = useState({ datetime: "", title: "", location: "" });
   const [schedulePage, setSchedulePage] = useState(1);

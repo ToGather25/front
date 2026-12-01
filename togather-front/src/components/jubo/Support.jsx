@@ -10,7 +10,6 @@ export default function Support() {
     data: support = [],
     loading,
     error,
-    refetch,
   } = useFetch(() => getSupport(church.id), [church.id], []);
 
   return (

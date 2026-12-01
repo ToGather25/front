@@ -10,7 +10,6 @@ export default function Service() {
     data: serviceRoles = [],
     loading,
     error,
-    refetch,
   } = useFetch(() => getVolunteer(church.id), [church.id], []);
 
   return (
