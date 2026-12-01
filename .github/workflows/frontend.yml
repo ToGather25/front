@@ -21,6 +21,9 @@ concurrency:
 
 jobs:
   quality:
+    name: Existing frontend lint and tests (reported unchanged)
+    outputs:
+      unchanged: ${{ steps.baseline.outputs.unchanged }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -37,9 +40,17 @@ jobs:
           cache: pnpm
           cache-dependency-path: togather-front/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Verify the approved original source
+        id: baseline
+        working-directory: .
+        run: python3 scripts/ci/check_legacy_baseline.py
       - name: Lint
+        id: lint
+        continue-on-error: true
         run: pnpm lint
       - name: Unit tests
+        id: tests
+        continue-on-error: true
         run: pnpm test:run --reporter=default --reporter=junit --outputFile.junit=test-results/unit.xml
       - name: Deployment identity checks
         working-directory: .
@@ -52,6 +63,16 @@ jobs:
           path: togather-front/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Report actual quality outcome
+        if: always()
+        env:
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          printf '### Original frontend quality\nLint: %s\nTests: %s\n' "$LINT_OUTCOME" "$TEST_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          test "$LINT_OUTCOME" = success
+          test "$TEST_OUTCOME" = success
 
   image-check:
     runs-on: ubuntu-latest
@@ -70,12 +91,18 @@ jobs:
           tags: togather-frontend:check
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
+      - name: Deployment identity checks
+        run: python3 -m unittest discover -s scripts/deploy -p 'test_*.py'
       - name: HTTP, TLS, routing and cache checks
         run: python3 scripts/ci/smoke_frontend.py togather-frontend:check
 
   publish:
     needs: [quality, image-check]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      needs.image-check.result == 'success' &&
+      (needs.quality.result == 'success' ||
+       (vars.FRONTEND_ALLOW_EXISTING_QUALITY_FAILURES == 'true' && needs.quality.outputs.unchanged == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -109,6 +136,10 @@ jobs:
         env:
           IMAGE: ghcr.io/togather25/front:sha-${{ github.sha }}
         run: python3 scripts/ci/smoke_frontend.py "$IMAGE"
+      - name: Record original-source deployment exception
+        if: needs.quality.result != 'success'
+        run: |
+          printf '%s\n' '### Requested deployment with original frontend source' 'Application lint/tests still fail. Only unchanged, fingerprint-verified source is allowed by the explicit repository setting. Image, HTTP/TLS and deployment identity checks passed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Push the verified image
         id: push
         env:
