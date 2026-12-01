@@ -7,7 +7,9 @@ import { getDaysInMonth, getFirstDayOfMonth, toDateKey, parseLocalDate } from "@
 import WordTabBar from "@/components/word/WordTabBar";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import { useJuboPdfDownload } from "@/components/jubo/useJuboPdfDownload";
+import { resolveJuboVersion } from "@/components/jubo/juboVersions";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import EmptyState from "@/components/common/EmptyState";
 
 const PAGE_SIZE = 8;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -57,7 +59,17 @@ export default function JuboList({ hideHeader = false }) {
   );
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const { PrintArea, download } = useJuboPdfDownload();
+  // 목록에는 템플릿 버전이 다른 이슈가 섞여 있을 수 있어, 다운로드를 누른 이슈의
+  // 버전에 맞는 printRows를 그때그때 다시 계산한다(Jubo.jsx는 이슈가 하나뿐이라
+  // 고정값으로 넘기지만, 여기서는 매번 바뀔 수 있다).
+  const [downloadingIssue, setDownloadingIssue] = useState(null);
+  const { printRows } = resolveJuboVersion(church, downloadingIssue?.juboTemplateVersion);
+  const { PrintArea, download: downloadPdf } = useJuboPdfDownload(printRows);
+
+  function download(issue) {
+    setDownloadingIssue(issue);
+    downloadPdf(issue);
+  }
 
   const filtered = (issues ?? []).filter(
     (issue) => (issue.sermonTitle ?? '').includes(query) || (issue.verse ?? '').includes(query),
@@ -79,12 +91,12 @@ export default function JuboList({ hideHeader = false }) {
         </>
       )}
 
-      <div className="max-w-[1400px] mx-auto px-4 py-10 md:px-8 md:py-12">
-        <div className="flex items-center gap-3 mb-10">
+      <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-10 md:px-8 md:py-12">
+        <div className="flex items-center gap-2 md:gap-3 mb-5 md:mb-10">
           <div className="relative max-w-md flex-1">
             <img
               src={IcoSearch}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
+              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4"
               alt=""
             />
             <input
@@ -95,17 +107,28 @@ export default function JuboList({ hideHeader = false }) {
                 setPage(1);
               }}
               placeholder="설교 제목, 말씀 검색"
-              className="w-full h-[46px] pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
+              className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
             />
           </div>
-          <DateJumpPicker
-            issues={issues ?? []}
-            onSelectWeek={(issue) => navigate(`/주보?issue=${issue.id}`)}
-          />
+          <div className="hidden md:block">
+            <DateJumpPicker
+              issues={issues ?? []}
+              onSelectWeek={(issue) => navigate(`/주보?issue=${issue.id}`)}
+            />
+          </div>
         </div>
 
         {loading && (
-          <div className="border-t border-b border-grey-3 mb-10 animate-pulse">
+          <div className="md:hidden flex flex-col animate-pulse">
+            {Array.from({ length: PAGE_SIZE }, (_, i) => (
+              <div key={i} className="py-3.5 border-b border-bluegrey-2 last:border-b-0 flex items-center">
+                <div className="h-3.5 bg-grey-2 rounded w-2/5" />
+              </div>
+            ))}
+          </div>
+        )}
+        {loading && (
+          <div className="hidden md:block border-t border-b border-grey-3 mb-10 animate-pulse">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
               <div key={i} className="h-[87px] border-b border-grey-3 last:border-b-0 px-6 flex items-center">
                 <div className="h-4 bg-grey-2 rounded w-2/5" />
@@ -115,26 +138,68 @@ export default function JuboList({ hideHeader = false }) {
         )}
 
         {!loading && error && (
-          <div className="py-24 flex flex-col items-center gap-4 text-center text-grey-6 text-body-2">
-            <p>데이터를 불러오지 못했습니다.</p>
-          </div>
+          <EmptyState message="데이터를 불러오지 못했습니다." className="min-h-60 md:min-h-[60vh]" />
         )}
 
         {!loading && !error && filtered.length === 0 && query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-2">
-            검색 결과가 없습니다. 다른 검색어를 입력해 주세요.
-          </div>
+          <EmptyState
+            message="검색 결과가 없습니다. 다른 검색어를 입력해 주세요."
+            className="min-h-60 md:min-h-[60vh]"
+          />
         )}
 
         {!loading && !error && filtered.length === 0 && !query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-2">
-            주보 데이터를 불러오는 중입니다.
-          </div>
+          <EmptyState message="주보 데이터를 불러오는 중입니다." className="min-h-60 md:min-h-[60vh]" />
         )}
 
         {!loading && !error && filtered.length > 0 && (
           <>
-            <div className="border-t border-b border-grey-3 mb-8">
+            {/* 모바일: 한 줄짜리 리스트 — 예배 목록과 같은 톤 */}
+            <div className="md:hidden flex flex-col mb-6">
+              {pageItems.map((issue, idx) => (
+                <div
+                  key={issue.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => void navigate(`/주보?issue=${issue.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      void navigate(`/주보?issue=${issue.id}`);
+                    }
+                  }}
+                  className={`flex items-center gap-3 py-3.5 text-left cursor-pointer ${
+                    idx < pageItems.length - 1 ? "border-b border-bluegrey-2" : ""
+                  }`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-body-5 font-bold text-grey-11 truncate">
+                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보`}
+                    </p>
+                    <p className="text-caption text-grey-6 mt-0.5">{issue.dateLabel}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      download(issue);
+                    }}
+                    aria-label="PDF 다운로드"
+                    className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full border border-bluegrey-3 text-grey-7"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                    </svg>
+                  </button>
+                  <svg className="w-4 h-4 shrink-0 text-grey-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+                  </svg>
+                </div>
+              ))}
+            </div>
+
+            {/* 데스크톱: 테이블 */}
+            <div className="hidden md:block border-t border-b border-grey-3 mb-8">
               {/* 테이블 헤더 */}
               <div className="grid grid-cols-[72px_1fr_140px_140px] bg-grey-1 border-b border-grey-3 py-4 text-body-5 font-semibold text-grey-7">
                 <span className="text-center">번호</span>

@@ -3,7 +3,27 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { addMySchedule, updateMySchedule, deleteMySchedule } from "@/services/myPageService";
 import { formatMonthDay, getWeekdayLabel, parseLocalDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import EmptyState from "@/components/common/EmptyState";
 import { Pagination, InputField, ModalOverlay, StatusBadge } from "./shared";
+
+function ddayLabel(dateStr) {
+  const target = parseLocalDate(dateStr);
+  if (!target) return "";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((target - today) / 86400000);
+  if (diff === 0) return "D-day";
+  return diff > 0 ? `D-${diff}` : `D+${-diff}`;
+}
+
+function groupLabel(dateStr) {
+  const d = parseLocalDate(dateStr);
+  if (!d) return "";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isToday = d.getTime() === today.getTime();
+  return `${isToday ? "오늘 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일(${getWeekdayLabel(d.getDay())})`;
+}
 
 const PAGE_SIZE = 5;
 
@@ -111,67 +131,147 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   const pagedSchedules = schedules.slice((schedulePage - 1) * PAGE_SIZE, schedulePage * PAGE_SIZE);
 
-  return (
-    <div className="bg-white border border-grey-3 rounded-2xl p-8 flex flex-col min-h-[750px]">
-      <div className="flex items-center justify-between mb-6 shrink-0">
-        <h2 className="text-sub-tit-4 font-bold text-grey-11">내 일정</h2>
-        <button
-          onClick={() => setModal("add-schedule")}
-          className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
-        >
-          일정 추가
-        </button>
-      </div>
+  const groupedSchedules = [];
+  for (const item of pagedSchedules) {
+    const last = groupedSchedules[groupedSchedules.length - 1];
+    if (last && last.date === item.date) last.items.push(item);
+    else groupedSchedules.push({ date: item.date, items: [item] });
+  }
 
-      {loading ? (
-        <div className="flex-1 flex items-center justify-center">
-          <BubbleLoader size="sm" />
+  return (
+    <>
+      {/* ── Mobile ── */}
+      <div className="md:hidden">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-body-3 font-bold text-grey-11">내 일정</h2>
         </div>
-      ) : loadError ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-          <p className="text-body-4 text-grey-7">일정을 불러오지 못했습니다.</p>
-        </div>
-      ) : schedules.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-body-4 text-grey-5">등록된 일정이 없습니다.</p>
-        </div>
-      ) : (
-        <>
-          <div className="flex-1 space-y-3">
-            {pagedSchedules.map((item) => {
-              const d = parseLocalDate(item.date);
-              return (
-                <button
-                  type="button"
-                  key={item.id}
-                  onClick={() => openEdit(item)}
-                  className="w-full flex items-center gap-4 border border-bluegrey-3 hover:bg-grey-1 rounded-xl pl-3 pr-5 py-3 text-left transition-colors"
-                >
-                  <div className="shrink-0 w-[72px] rounded-xl border border-bluegrey-3 bg-white py-2.5 text-center">
-                    <p className="text-body-4 font-bold text-primary">
-                      {formatMonthDay(item.date).replace("/", ".")}
-                    </p>
-                    <p className="text-body-5 text-primary">{d ? getWeekdayLabel(d.getDay()) : ""}</p>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
-                    {item.memo && <p className="text-body-5 text-grey-6 mt-0.5">{item.memo}</p>}
-                  </div>
-                  <StatusBadge status={item.status ?? "참석 예정"} />
-                </button>
-              );
-            })}
+
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <BubbleLoader size="sm" />
           </div>
-          <div className="shrink-0">
+        ) : loadError ? (
+          <p className="text-body-5 text-grey-7 text-center py-12">일정을 불러오지 못했습니다.</p>
+        ) : schedules.length === 0 ? (
+          <EmptyState message="등록된 일정이 없습니다." className="min-h-40" />
+        ) : (
+          <>
+            <div className="space-y-5">
+              {groupedSchedules.map((group) => (
+                <div key={group.date}>
+                  <p className="text-body-6 font-semibold text-grey-7 mb-2">{groupLabel(group.date)}</p>
+                  <div className="space-y-2.5">
+                    {group.items.map((item) => {
+                      const { location, time } = splitMemo(item.memo);
+                      return (
+                        <button
+                          type="button"
+                          key={item.id}
+                          onClick={() => openEdit(item)}
+                          className="w-full flex items-center gap-3 bg-white rounded-xl p-3.5 shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left"
+                        >
+                          <span className="shrink-0 text-body-5 font-medium text-grey-6 w-11">
+                            {time || "-"}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
+                            {location && (
+                              <p className="text-body-6 text-grey-5 truncate mt-0.5">{location}</p>
+                            )}
+                          </div>
+                          <span className="shrink-0 text-body-6 font-bold text-primary">
+                            {ddayLabel(item.date)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
             <Pagination
               total={schedules.length}
               perPage={PAGE_SIZE}
               current={schedulePage}
               onChange={setSchedulePage}
             />
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setModal("add-schedule")}
+          aria-label="일정 추가"
+          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      {/* ── Desktop ── */}
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[750px]">
+        <div className="flex items-center justify-between mb-6 shrink-0">
+          <h2 className="text-sub-tit-4 font-bold text-grey-11">내 일정</h2>
+          <button
+            onClick={() => setModal("add-schedule")}
+            className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
+          >
+            일정 추가
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <BubbleLoader size="sm" />
           </div>
-        </>
-      )}
+        ) : loadError ? (
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+            <p className="text-body-4 text-grey-7">일정을 불러오지 못했습니다.</p>
+          </div>
+        ) : schedules.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center">
+            <p className="text-body-4 text-grey-5">등록된 일정이 없습니다.</p>
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 space-y-3">
+              {pagedSchedules.map((item) => {
+                const d = parseLocalDate(item.date);
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    onClick={() => openEdit(item)}
+                    className="w-full flex items-center gap-4 border border-bluegrey-3 hover:bg-grey-1 rounded-xl pl-3 pr-5 py-3 text-left transition-colors"
+                  >
+                    <div className="shrink-0 w-[72px] rounded-xl border border-bluegrey-3 bg-white py-2.5 text-center">
+                      <p className="text-body-4 font-bold text-primary">
+                        {formatMonthDay(item.date).replace("/", ".")}
+                      </p>
+                      <p className="text-body-5 text-primary">{d ? getWeekdayLabel(d.getDay()) : ""}</p>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
+                      {item.memo && <p className="text-body-5 text-grey-6 mt-0.5">{item.memo}</p>}
+                    </div>
+                    <StatusBadge status={item.status ?? "참석 예정"} />
+                  </button>
+                );
+              })}
+            </div>
+            <div className="shrink-0">
+              <Pagination
+                total={schedules.length}
+                perPage={PAGE_SIZE}
+                current={schedulePage}
+                onChange={setSchedulePage}
+              />
+            </div>
+          </>
+        )}
+      </div>
 
       {modal === "add-schedule" && (
         <ModalOverlay onClose={() => setModal(null)}>
@@ -191,10 +291,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
               placeholder="예) 새가족 모임"
             />
             <InputField
-              label="장소"
+              label="장소 · 메모 (선택)"
               value={scheduleForm.location}
               onChange={(e) => setScheduleForm((f) => ({ ...f, location: e.target.value }))}
-              placeholder="예) 본당"
+              placeholder="장소나 메모를 입력하세요"
             />
           </div>
           {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
@@ -232,7 +332,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
               onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
             />
             <InputField
-              label="장소"
+              label="장소 · 메모 (선택)"
               value={editForm.location}
               onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
             />
@@ -270,6 +370,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
           </div>
         </ModalOverlay>
       )}
-    </div>
+    </>
   );
 }

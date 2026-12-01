@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
 import FallbackImage from "@/components/church/FallbackImage";
+import MobileSundaySchool from "./MobileSundaySchool";
 
 // 주일학교 부서명 -> 갤러리 공동체명 (갤러리 쪽 명칭이 다른 경우만 매핑)
 const GALLERY_COMMUNITY_MAP = {
@@ -95,10 +95,18 @@ export default function SundaySchool() {
 
   return (
     <div>
-      {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
-      <MobilePageHeader title={dept.key} className="md:hidden" />
+      <div className="md:hidden">
+        <MobileSundaySchool
+          departments={DEPARTMENTS}
+          dept={dept}
+          onSelect={(key) => setSearchParams({ tab: key })}
+          galleryName={GALLERY_COMMUNITY_MAP[dept.key] ?? dept.key}
+        />
+      </div>
+
+      <div className="hidden md:block">
       <div
-        className="hidden md:flex relative h-[150px] bg-blue-9 flex-col justify-end overflow-hidden"
+        className="relative h-[150px] bg-blue-9 flex flex-col justify-end overflow-hidden"
         style={
           dept.bgImage
             ? {
@@ -165,6 +173,7 @@ export default function SundaySchool() {
       {/* Content */}
       <div className="max-w-[1400px] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40">
         <DeptContent dept={dept} />
+      </div>
       </div>
     </div>
   );

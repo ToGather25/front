@@ -4,7 +4,8 @@ import { addMyInquiry } from "@/services/myPageService";
 import { formatDotDate } from "@/utils/date";
 import MailIcon from "@/assets/web-icon/mypage-mail.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import { StatusBadge, Pagination, InputField, ReadonlyField, IconBack } from "./shared";
+import EmptyState from "@/components/common/EmptyState";
+import { StatusBadge, Pagination, InputField, ReadonlyField, ModalOverlay, IconBack } from "./shared";
 
 const PAGE_SIZE = 5;
 
@@ -17,6 +18,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
   const [inquiryForm, setInquiryForm] = useState({ title: "", content: "" });
   const [inquiryPage, setInquiryPage] = useState(1);
   const [inquiryWriteMode, setInquiryWriteMode] = useState(false);
+  const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [addError, setAddError] = useState("");
 
@@ -29,6 +31,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
       setInquiries((prev) => [created, ...prev]);
       setInquiryForm({ title: "", content: "" });
       setInquiryWriteMode(false);
+      setMobileModalOpen(false);
       setInquiryPage(1);
     } catch {
       setAddError("문의 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -40,7 +43,109 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
   const pagedInquiries = inquiries.slice((inquiryPage - 1) * PAGE_SIZE, inquiryPage * PAGE_SIZE);
 
   return (
-    <div className="bg-white border border-grey-3 rounded-2xl p-8 flex flex-col min-h-[600px]">
+    <>
+      {/* ── Mobile ── */}
+      <div className="md:hidden">
+        <h2 className="text-body-3 font-bold text-grey-11 mb-4">문의 내역</h2>
+
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <BubbleLoader size="sm" />
+          </div>
+        ) : loadError ? (
+          <p className="text-body-5 text-grey-7 text-center py-12">문의 내역을 불러오지 못했습니다.</p>
+        ) : inquiries.length === 0 ? (
+          <EmptyState message="등록된 문의 내역이 없습니다." className="min-h-40" />
+        ) : (
+          <>
+            <div className="space-y-2.5">
+              {pagedInquiries.map((item) => (
+                <div key={item.id} className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)]">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  <p className="text-body-6 text-grey-6 mt-1">
+                    {formatDotDate(item.createdAt?.slice(0, 10))}
+                  </p>
+                  {item.answer && (
+                    <div className="mt-2.5 pl-3 border-l-2 border-grey-3 flex items-start gap-1.5">
+                      <span className="mt-0.5 shrink-0">
+                        <IconMail />
+                      </span>
+                      <p className="text-body-6 text-grey-6">문의 답변: {item.answer}</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <Pagination
+              total={inquiries.length}
+              perPage={PAGE_SIZE}
+              current={inquiryPage}
+              onChange={setInquiryPage}
+            />
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setInquiryForm({ title: "", content: "" });
+            setAddError("");
+            setMobileModalOpen(true);
+          }}
+          aria-label="문의하기"
+          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        {mobileModalOpen && (
+          <ModalOverlay onClose={() => setMobileModalOpen(false)}>
+            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">문의하기</h3>
+            <div className="space-y-4">
+              <InputField
+                label="제목"
+                value={inquiryForm.title}
+                onChange={(e) => setInquiryForm((f) => ({ ...f, title: e.target.value }))}
+                placeholder="문의 제목을 입력해 주세요."
+              />
+              <div>
+                <label className="block text-body-5 text-grey-7 mb-1">문의 내용</label>
+                <textarea
+                  value={inquiryForm.content}
+                  onChange={(e) => setInquiryForm((f) => ({ ...f, content: e.target.value }))}
+                  placeholder="내용을 입력하세요"
+                  rows={5}
+                  className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
+                />
+              </div>
+            </div>
+            {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setMobileModalOpen(false)}
+                className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleAddInquiry}
+                disabled={submitting}
+                className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submitting ? "접수 중..." : "확인"}
+              </button>
+            </div>
+          </ModalOverlay>
+        )}
+      </div>
+
+      {/* ── Desktop ── */}
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[600px]">
       {!inquiryWriteMode ? (
         <>
           <div className="flex items-center justify-between mb-6">
@@ -155,6 +260,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
           </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

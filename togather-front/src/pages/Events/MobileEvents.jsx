@@ -6,6 +6,8 @@ import { EVENT_CATEGORIES, getDepartmentStyle } from "@/config/events.config";
 import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import RegistrationButton from "@/components/events/RegistrationButton";
 import EventSearchBar from "@/components/events/EventSearchBar";
+import EmptyState from "@/components/common/EmptyState";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -29,11 +31,22 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ active, onToggle }) {
+function FilterChips({ active, onToggle, onSelectAll }) {
   const chips = EVENT_CATEGORIES.filter((c) => c !== "내 공동체");
+  const allActive = active.length === 0;
   return (
     <div className="flex items-center justify-between gap-2 px-5 pb-3">
       <div className="flex gap-2 overflow-x-auto">
+        <button
+          type="button"
+          onClick={onSelectAll}
+          aria-pressed={allActive}
+          className={`shrink-0 h-8.5 px-3.5 rounded-md border text-body-5 ${
+            allActive ? "border-primary bg-bluegrey-1 text-primary font-semibold" : "border-bluegrey-3 text-grey-7"
+          }`}
+        >
+          전체
+        </button>
         {chips.map((cat) => {
           const on = active.includes(cat);
           return (
@@ -185,6 +198,7 @@ export default function MobileEvents({ church }) {
   });
   const [activeCategories, setActiveCategories] = useState([]);
   const [showPicker, setShowPicker] = useState(false);
+  const [dayDetailDate, setDayDetailDate] = useState(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -209,7 +223,6 @@ export default function MobileEvents({ church }) {
   }
 
   const cells = buildCalendarCells(year, month);
-  const selectedEvents = selectedDate ? eventsForDate(selectedDate) : [];
 
   // 목록 뷰 — 이번 달 중 일정이 있는 날짜만, 날짜순으로 묶어 보여준다.
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -268,7 +281,11 @@ export default function MobileEvents({ church }) {
         ))}
       </div>
 
-      <FilterChips active={activeCategories} onToggle={toggleCategory} />
+      <FilterChips
+        active={activeCategories}
+        onToggle={toggleCategory}
+        onSelectAll={() => setActiveCategories([])}
+      />
 
       {view === "grid" ? (
         <>
@@ -296,7 +313,10 @@ export default function MobileEvents({ church }) {
                   <button
                     key={cell.key}
                     type="button"
-                    onClick={() => setSelectedDate(cell.dateStr)}
+                    onClick={() => {
+                      setSelectedDate(cell.dateStr);
+                      setDayDetailDate(cell.dateStr);
+                    }}
                     className={`min-h-17 border-t border-r border-bluegrey-1 p-1 flex flex-col items-start gap-0.5 text-left ${
                       isSelected ? "bg-bluegrey-1" : ""
                     }`}
@@ -326,22 +346,11 @@ export default function MobileEvents({ church }) {
               })}
             </div>
           </div>
-
-          <div className="mx-5 my-3.5 py-2.5 rounded-lg bg-bluegrey-1 text-center text-body-5 font-semibold text-primary">
-            {selectedDate ? formatKoreanDate(selectedDate) : ""} 일정{selectedEvents.length > 0 ? ` · ${selectedEvents.length}건` : ""}
-          </div>
-          <div className="px-5 flex flex-col gap-3 pb-6">
-            {selectedEvents.length > 0 ? (
-              selectedEvents.map((e) => <EventCard key={e.id} event={e} />)
-            ) : (
-              <p className="py-8 text-center text-body-5 text-grey-5">이 날은 등록된 일정이 없어요.</p>
-            )}
-          </div>
         </>
       ) : (
         <div className="px-5 flex flex-col gap-5 pb-6">
           {groupedByDay.length === 0 ? (
-            <p className="py-8 text-center text-body-5 text-grey-5">조건에 맞는 일정이 없어요.</p>
+            <EmptyState message="조건에 맞는 일정이 없어요." />
           ) : (
             groupedByDay.map((g) => (
               <div key={g.dateStr} className="flex flex-col gap-3">
@@ -354,6 +363,19 @@ export default function MobileEvents({ church }) {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {dayDetailDate && (
+        <div className="fixed inset-0 z-[55] bg-white flex flex-col">
+          <MobilePageHeader title={formatKoreanDate(dayDetailDate)} onBack={() => setDayDetailDate(null)} />
+          <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
+            {eventsForDate(dayDetailDate).length > 0 ? (
+              eventsForDate(dayDetailDate).map((e) => <EventCard key={e.id} event={e} />)
+            ) : (
+              <EmptyState message="이 날은 등록된 일정이 없어요." />
+            )}
+          </div>
         </div>
       )}
 

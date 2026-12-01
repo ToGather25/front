@@ -1,5 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useNavigate } from "react-router";
+import EmptyState from "@/components/common/EmptyState";
 
 function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
   return (
@@ -63,6 +64,14 @@ export default function MobileWorshipInfo() {
   // 예배가 위로 정렬되어 보이게 한다(같은 라우트라 WordSermon이 state 변화를 감지해 반영).
   function handleSelect(worshipType) {
     void navigate("/말씀?tab=예배 목록", { state: { worshipType } });
+  }
+
+  if (sundayWorship.length === 0 && weekdayWorship.length === 0 && departments.length === 0) {
+    return (
+      <div className="px-5 py-4">
+        <EmptyState message="등록된 예배 안내가 없습니다." />
+      </div>
+    );
   }
 
   return (

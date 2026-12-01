@@ -15,6 +15,7 @@ import HeartHandBlue from "@/assets/web-icon/mypage-heart-hand-blue.svg";
 import HeartHandWhite from "@/assets/web-icon/mypage-heart-hand-white.svg";
 import ChatBlue from "@/assets/web-icon/mypage-chat-blue.svg";
 import ChatWhite from "@/assets/web-icon/mypage-chat-white.svg";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import InfoTab from "@/components/mypage/InfoTab";
 import DeptTab from "@/components/mypage/DeptTab";
 import ScheduleTab from "@/components/mypage/ScheduleTab";
@@ -27,6 +28,14 @@ const TABS = [
   { key: "schedule", label: "일정", iconActive: CalWhite, iconInactive: CalBlue },
   { key: "prayer", label: "기도 / 상담", iconActive: HeartHandWhite, iconInactive: HeartHandBlue },
   { key: "inquiry", label: "문의하기", iconActive: ChatWhite, iconInactive: ChatBlue },
+];
+
+// 모바일은 "부서/직책" 탭을 따로 두지 않고 그 내용을 내 정보 탭에 병합한다.
+const MOBILE_TABS = [
+  { key: "info", label: "내 정보" },
+  { key: "schedule", label: "일정" },
+  { key: "prayer", label: "기도/상담" },
+  { key: "inquiry", label: "문의 내역" },
 ];
 
 export default function MyPage() {
@@ -171,12 +180,38 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-4 pt-6 pb-36 md:px-8 md:pt-10 md:pb-40">
-        <h1 className="text-headline-4 font-bold text-grey-11 mb-8">마이페이지</h1>
+      <div className="md:hidden">
+        <MobilePageHeader title="마이페이지" />
+      </div>
+      {/* 탭바의 containing block이 짧으면(헤더만 감싸는 wrapper) sticky가 그 높이만큼만
+          유지되고 사라진다 — 콘텐츠와 같은 긴 부모(min-h-screen 루트) 아래 형제로 둬야
+          스크롤 내내 고정된다. */}
+      <div
+        className="md:hidden flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        style={{ top: "var(--header-offset)" }}
+      >
+        {MOBILE_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setActiveTab(t.key)}
+            className={`shrink-0 py-3 text-body-5 border-b-2 -mb-px whitespace-nowrap ${
+              activeTab === t.key || (t.key === "info" && activeTab === "dept")
+                ? "border-primary text-primary font-bold"
+                : "border-transparent text-grey-6"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 pt-4 pb-36 md:px-8 md:pt-10 md:pb-40">
+        <h1 className="hidden md:block text-headline-4 font-bold text-grey-11 mb-8">마이페이지</h1>
 
         <div className="flex flex-col md:flex-row md:gap-6 md:items-start">
           {/* ── Sidebar ── */}
-          <aside className="md:w-60 md:shrink-0 space-y-6">
+          <aside className="hidden md:block md:w-60 md:shrink-0 space-y-6">
             <div className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)] rounded-2xl p-5">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-grey-2 flex items-center justify-center text-body-3 font-bold text-white shrink-0">
@@ -235,7 +270,7 @@ export default function MyPage() {
                 <BubbleLoader size="sm" />
               </div>
             ) : (activeTab === "info" || activeTab === "dept") && profileError ? (
-              <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-3">
+              <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
                 <p>내 정보를 불러오지 못했습니다.</p>
               </div>
             ) : (

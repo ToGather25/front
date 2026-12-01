@@ -788,7 +788,7 @@ export default function MobileBible({ mode }) {
         <>
           <TopBar title="성경" onBack={() => navigate(-1)} />
           <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 pb-20">
-            <p className="text-body-3 text-grey-7 mb-2">오늘 하실 신앙 생활은 무엇인가요?</p>
+            <p className="text-sub-tit-3 font-semibold text-grey-9 mb-2">오늘 하실 신앙 활동은 무엇인가요?</p>
             <button
               type="button"
               onClick={() => openModeRoute("READ")}
@@ -801,7 +801,7 @@ export default function MobileBible({ mode }) {
               onClick={() => openModeRoute("WRITE")}
               className="w-full h-16 rounded-2xl border border-bluegrey-3 text-grey-10 text-sub-tit-5 font-bold"
             >
-              성경 필사
+              성경 쓰기
             </button>
           </div>
         </>

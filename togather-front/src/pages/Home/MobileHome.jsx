@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import { searchSermons, getLiveScreen } from "@/services/sermonService";
 import { getPhotos } from "@/services/galleryService";
+import EmptyState from "@/components/common/EmptyState";
 import { lookupVerseText } from "@/utils/bibleVerse";
 import defaultBanner from "@/assets/default_banner.png";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
@@ -171,25 +172,29 @@ function NoticeAlertSection({ notices }) {
           <span className="text-[12px] text-grey-6 shrink-0">{top.date}</span>
         </Link>
       )}
-      <div className="flex flex-col rounded-xl bg-white px-4 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
-        {rest.slice(0, 3).map((n, i) => (
-          <Link
-            key={n.id}
-            to={`/공지사항?id=${n.id}`}
-            className={`flex gap-3 py-3.5 ${
-              i > 0 ? "border-t border-dashed border-bluegrey-3" : ""
-            }`}
-          >
-            <span className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`} />
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-bold text-grey-11 leading-snug truncate">
-                {n.title}
-              </p>
-              <p className="text-[12px] text-grey-6 mt-0.5">{n.date}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
+      {notices.length === 0 ? (
+        <EmptyState message="등록된 공지가 없습니다." />
+      ) : rest.length === 0 ? null : (
+        <div className="flex flex-col rounded-xl bg-white px-4 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+          {rest.slice(0, 3).map((n, i) => (
+            <Link
+              key={n.id}
+              to={`/공지사항?id=${n.id}`}
+              className={`flex gap-3 py-3.5 ${
+                i > 0 ? "border-t border-dashed border-bluegrey-3" : ""
+              }`}
+            >
+              <span className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`} />
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-bold text-grey-11 leading-snug truncate">
+                  {n.title}
+                </p>
+                <p className="text-[12px] text-grey-6 mt-0.5">{n.date}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -221,10 +226,12 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive }) {
 }
 
 function GallerySection({ photos }) {
-  if (!photos.length) return null;
   return (
     <section className="px-5 py-6">
       <SectionHeader title="갤러리" to="/갤러리" />
+      {photos.length === 0 ? (
+        <EmptyState message="등록된 사진이 없습니다." />
+      ) : (
       <div className="flex gap-3 overflow-x-auto -mx-5 px-5 scrollbar-hide">
         {photos.map((p) => (
           <Link
@@ -245,6 +252,7 @@ function GallerySection({ photos }) {
           </Link>
         ))}
       </div>
+      )}
     </section>
   );
 }

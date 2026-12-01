@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = [
@@ -384,9 +385,10 @@ export default function Nurture() {
                 </div>
 
                 {boardPosts.length === 0 ? (
-                  <div className="py-24 text-center text-grey-6 text-body-5 md:text-body-3">
-                    {boardQuery ? "검색 결과가 없습니다." : "등록된 게시글이 없습니다."}
-                  </div>
+                  <EmptyState
+                    message={boardQuery ? "검색 결과가 없습니다." : "등록된 게시글이 없습니다."}
+                    className="min-h-60 mb-5 md:mb-8"
+                  />
                 ) : (
                   <>
                     <div className="border-t border-b border-grey-3 mb-5 md:mb-8">
@@ -447,7 +449,7 @@ export default function Nurture() {
         {activeTab === "성경읽기/쓰기" && (
           <div className="flex flex-col items-center py-10">
             <h2 className="text-sub-tit-1 font-bold text-grey-12 mb-16 text-center">
-              오늘 하실 신앙 생활은 무엇인가요?
+              오늘 하실 신앙 활동은 무엇인가요?
             </h2>
             <div className="flex flex-col md:flex-row gap-6 items-center justify-center">
               <Link

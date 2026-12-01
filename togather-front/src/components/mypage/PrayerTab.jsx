@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMyPrayer } from "@/services/myPageService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import EmptyState from "@/components/common/EmptyState";
 import { Pagination, ModalOverlay } from "./shared";
 
 const PRAYER_PAGE_SIZE = 4;
@@ -46,7 +47,93 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
   );
 
   return (
-    <div className="bg-white border border-grey-3 rounded-2xl p-8 flex flex-col min-h-[840px]">
+    <>
+      {/* ── Mobile ── */}
+      <div className="md:hidden">
+        <div className="flex items-center justify-between mb-3.5">
+          <h2 className="text-body-3 font-bold text-grey-11">기도 / 상담 내역</h2>
+        </div>
+        <div className="flex gap-2 mb-4">
+          {["전체", ...PRAYER_TYPES].map((f) => (
+            <button
+              key={f}
+              onClick={() => handlePrayerFilter(f)}
+              className={`text-body-6 rounded-full px-3.5 py-1.5 transition-colors ${
+                prayerFilter === f
+                  ? "bg-primary text-white"
+                  : "border border-grey-3 text-grey-8 bg-white"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <BubbleLoader size="sm" />
+          </div>
+        ) : loadError ? (
+          <p className="text-body-5 text-grey-7 text-center py-12">기도/상담 내역을 불러오지 못했습니다.</p>
+        ) : filteredPrayers.length === 0 ? (
+          <EmptyState message="등록된 기도/상담 내역이 없습니다." className="min-h-40" />
+        ) : (
+          <>
+            <div className="space-y-2.5">
+              {pagedPrayers.map((item) => {
+                const reply = item.reply;
+                return (
+                  <div key={item.id} className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)]">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`shrink-0 text-body-6 rounded-md px-2 py-0.5 font-bold ${
+                          item.type === "기도" ? "bg-primary/10 text-primary" : "bg-orange/20 text-orange"
+                        }`}
+                      >
+                        {item.type}
+                      </span>
+                      <p className="text-body-4 font-bold text-grey-11 truncate">
+                        {item.title ?? item.content}
+                      </p>
+                    </div>
+                    {item.title && <p className="text-body-6 text-grey-7 mt-1.5">{item.content}</p>}
+                    {reply && (
+                      <div className="mt-2.5 pt-2.5 border-t border-grey-2">
+                        <div className="flex items-start gap-1.5">
+                          <span className="text-primary font-bold shrink-0 text-body-6">↳</span>
+                          <p className="text-body-6 text-grey-6">
+                            <span className="font-semibold text-grey-8">{reply.author}</span> — {reply.text}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <Pagination
+              total={filteredPrayers.length}
+              perPage={PRAYER_PAGE_SIZE}
+              current={prayerPage}
+              onChange={setPrayerPage}
+            />
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setModal("add-prayer")}
+          aria-label="기도/상담 신청하기"
+          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      {/* ── Desktop ── */}
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[840px]">
       <div className="flex items-center justify-between mb-5 shrink-0">
         <h2 className="text-sub-tit-4 font-bold text-grey-11">기도 / 상담 내역</h2>
         <button
@@ -134,6 +221,7 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
           </div>
         </>
       )}
+      </div>
 
       {modal === "add-prayer" && (
         <ModalOverlay onClose={() => setModal(null)}>
@@ -191,6 +279,6 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
           </div>
         </ModalOverlay>
       )}
-    </div>
+    </>
   );
 }

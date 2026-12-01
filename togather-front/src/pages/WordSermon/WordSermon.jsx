@@ -37,14 +37,6 @@ export default function WordSermon() {
   const [searchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "예배 목록";
 
-  // "스마트 주보" 탭은 여기서 JuboList(발행 목록) 화면을 보여줄 뿐 전용 모바일 화면이
-  // 없다 — 모바일에서는 실제 모바일 화면(MobileJubo)을 가진 /주보로 바로 보낸다.
-  useEffect(() => {
-    if (activeTab === "스마트 주보" && window.innerWidth < 768) {
-      void navigate("/주보", { replace: true });
-    }
-  }, [activeTab, navigate]);
-
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
   const [loading, setLoading] = useState(true);

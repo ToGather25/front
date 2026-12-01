@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -297,7 +298,7 @@ function StaffTab({ church }) {
         </div>
       </div>
       {isEmpty ? (
-        <p className="text-center text-body-5 text-grey-5 py-10">해당하는 교역자가 없습니다.</p>
+        <EmptyState message="해당하는 교역자가 없습니다." />
       ) : (
         visibleGroups.map(
           ([label, list]) =>
@@ -321,7 +322,11 @@ function StaffTab({ church }) {
 function FloorTab({ church }) {
   const floorGuide = church.floorGuide ?? [];
   if (floorGuide.length === 0) {
-    return <p className="px-5 py-10 text-center text-body-5 text-grey-5">등록된 층별 안내가 없습니다.</p>;
+    return (
+      <div className="px-5 py-5">
+        <EmptyState message="등록된 층별 안내가 없습니다." />
+      </div>
+    );
   }
   return (
     <div className="px-5 py-5">
@@ -458,7 +463,11 @@ function TransportTab({ church }) {
   const validRoutes = routes.filter((r) => r.waypoints?.length > 0);
 
   if (validRoutes.length === 0 && notes.length === 0) {
-    return <p className="px-5 py-10 text-center text-body-5 text-grey-5">등록된 차량운행 안내가 없습니다.</p>;
+    return (
+      <div className="px-5 py-5">
+        <EmptyState message="등록된 차량운행 안내가 없습니다." />
+      </div>
+    );
   }
 
   return (

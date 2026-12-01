@@ -1,25 +1,6 @@
 // 교적부 목록(Gyojeokbu)과 상세 페이지(GyojeokbuDetail)가 함께 쓰는 조각.
 
-const AVATAR_COLORS = [
-  ["#3d5588", "#eceef3"],
-  ["#2b3c61", "#d0d6e2"],
-  ["#60749d", "#eceef3"],
-  ["#344874", "#d0d6e2"],
-  ["#4b3734", "#f5ede9"],
-  ["#cc6600", "#fff0e0"],
-  ["#1a7bc0", "#e3f2fd"],
-  ["#008848", "#e0f5eb"],
-];
-
-/** avatarTone 같은 저장된 필드 없이도 같은 이름이면 항상 같은 색이 나오도록 이름에서 직접 색을 뽑는다. */
-function toneFromName(name) {
-  let hash = 0;
-  for (const ch of name || "") hash = (hash * 31 + ch.charCodeAt(0)) % AVATAR_COLORS.length;
-  return hash + 1;
-}
-
-export function Avatar({ name, tone, size = "sm" }) {
-  const [bg, fg] = AVATAR_COLORS[((tone ?? toneFromName(name)) - 1) % AVATAR_COLORS.length];
+export function Avatar({ name, size = "sm" }) {
   const dim =
     size === "xl"
       ? "w-24 h-24 text-headline-4"
@@ -27,19 +8,37 @@ export function Avatar({ name, tone, size = "sm" }) {
         ? "w-16 h-16 text-sub-tit-2"
         : "w-9 h-9 text-body-3";
   return (
-    <div
-      className={`${dim} rounded-full flex items-center justify-center font-bold shrink-0`}
-      style={{ background: bg, color: fg }}
-    >
+    <div className={`${dim} rounded-full flex items-center justify-center font-bold shrink-0 bg-blue-3 text-white`}>
       {(name || "?").slice(0, 1)}
     </div>
   );
 }
 
-export function RoleChip({ role }) {
+/** 역할별 파스텔 배지 색 — 정확히 일치하는 역할명이 없으면 부분 문자열로 매칭하고,
+ * 그래도 없으면 기본 회색 톤을 쓴다. */
+const ROLE_CHIP_STYLES = [
+  [/안수집사|집사/, "bg-[#e3f5ea] text-[#2f9e5c]"],
+  [/장로|권사/, "bg-[#fff1dd] text-[#c67c1f]"],
+  [/청년/, "bg-[#e5f1fb] text-[#2f7bbf]"],
+  [/아동|학생|유년|초등|유치/, "bg-[#f3e8fb] text-[#8b5cc9]"],
+  [/성도/, "bg-[#fff8e1] text-[#b8941f]"],
+];
+const DEFAULT_ROLE_CHIP_STYLE = "bg-[#eef1f5] text-[#6b7685]";
+
+function roleChipStyle(role) {
+  const match = ROLE_CHIP_STYLES.find(([re]) => re.test(role || ""));
+  return match ? match[1] : DEFAULT_ROLE_CHIP_STYLE;
+}
+
+export function RoleChip({ role, compact = false }) {
+  const displayRole = role || "성도";
   return (
-    <span className="inline-flex px-3.5 py-1.5 rounded-full bg-blue-1 text-blue-6 text-body-4 font-semibold whitespace-nowrap">
-      {role}
+    <span
+      className={`inline-flex items-center rounded-md font-medium leading-none whitespace-nowrap ${roleChipStyle(displayRole)} ${
+        compact ? "px-1.5 py-1 text-body-6" : "px-3 py-1.5 text-body-5"
+      }`}
+    >
+      {displayRole}
     </span>
   );
 }

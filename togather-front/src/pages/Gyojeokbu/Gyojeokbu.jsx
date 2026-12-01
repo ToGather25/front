@@ -8,9 +8,22 @@ import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import { Avatar, RoleChip } from "./shared";
 
 const PAGE_SIZE = 8;
+
+/** 이름 첫 글자의 한글 초성(자음)을 뽑는다 — 모바일 명부 목록을 초성별로 묶어 보여줄 때 쓴다. */
+const HANGUL_INITIALS = [
+  "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
+  "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
+];
+function getInitialConsonant(name) {
+  const code = name?.charCodeAt(0);
+  if (!code || code < 0xac00 || code > 0xd7a3) return "#";
+  return HANGUL_INITIALS[Math.floor((code - 0xac00) / 588)];
+}
 
 /* ── Mobile card row ── */
 function MemberCard({ m, searchQ, onClick }) {
@@ -29,16 +42,19 @@ function MemberCard({ m, searchQ, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-bluegrey-1 text-left transition-colors active:bg-bluegrey-1"
+      className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left transition-colors active:bg-bluegrey-1"
     >
       <Avatar name={m.name} />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-body-3 font-semibold text-grey-12">{highlight(m.name)}</span>
-          <RoleChip role={m.role} />
+        <div className="flex items-center gap-1.5 mb-0.5">
+          <span className="text-body-4 font-bold text-grey-12 truncate">{highlight(m.name)}</span>
+          <RoleChip role={m.role} compact />
         </div>
-        <div className="flex items-center gap-1.5 text-body-5 text-grey-5">
-          <span>{[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}</span>
+        <div className="flex items-center gap-1 text-caption text-grey-5 truncate">
+          <span className="truncate">
+            {[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}
+            {m.phone ? ` · ${m.phone}` : ""}
+          </span>
         </div>
       </div>
       <svg
@@ -147,6 +163,19 @@ export default function Gyojeokbu({ onOpenMember }) {
 
   const pageItems = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // 모바일: 페이지 분할 없이 전체 목록을 초성별로 묶어서 보여준다(이름 가나다순).
+  const groupedByConsonant = useMemo(() => {
+    const sorted = [...matches].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const groups = [];
+    for (const m of sorted) {
+      const key = getInitialConsonant(m.name);
+      const last = groups[groups.length - 1];
+      if (last && last.key === key) last.items.push(m);
+      else groups.push({ key, items: [m] });
+    }
+    return groups;
+  }, [matches]);
+
   if (!currentUser) {
     return (
       <LoginRequiredModal
@@ -158,14 +187,68 @@ export default function Gyojeokbu({ onOpenMember }) {
 
   return (
     <div className="bg-white">
-      <div className="max-w-[1400px] mx-auto px-4 pt-10 pb-20 md:px-8 md:pt-14 md:pb-28">
-        {/* Page title */}
-        <h1 className="text-[28px] md:text-[36px] font-semibold tracking-[-0.72px] text-black mb-8 md:mb-10">
+      <MobilePageHeader title="교적부" className="md:hidden" />
+      <div className="max-w-[1400px] mx-auto px-4 md:pt-14 md:px-8 md:pb-28">
+        {/* Page title (desktop) */}
+        <h1 className="hidden md:block text-[36px] font-semibold tracking-[-0.72px] text-black mb-10">
           교적부
         </h1>
 
-        {/* Filter + Search */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
+        <div className="bg-bluegrey-2 md:bg-transparent -mx-4 md:mx-0 px-4 md:px-0 pb-10 md:pb-0">
+        {/* Search + Filter — 모바일: 검색이 위, 필터가 아래로 쌓임 / 데스크톱: 필터+검색 한 줄 */}
+        <div className="md:hidden flex flex-col gap-3 pt-5 pb-5">
+          <div
+            className={`flex items-center gap-2 px-4 h-10 rounded-xl bg-white border shadow-[0_0_8px_rgba(0,0,0,0.08)] w-full transition-colors ${
+              searchFocused ? "border-blue-6" : "border-transparent"
+            }`}
+          >
+            <img src={IcoSearch} className="w-3.5 h-3.5 shrink-0" alt="" />
+            <input
+              type="text"
+              placeholder="이름 또는 휴대폰 번호로 검색하세요."
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(1);
+              }}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              className="flex-1 min-w-0 bg-transparent border-0 outline-none text-body-5 text-grey-11 placeholder:text-bluegrey-9"
+            />
+            {q && (
+              <button
+                onClick={() => {
+                  setQ("");
+                  setPage(1);
+                }}
+                aria-label="검색어 지우기"
+                className="w-4 h-4 rounded-full bg-bluegrey-7 text-white text-caption flex items-center justify-center shrink-0"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <div className="flex gap-1.5 flex-wrap">
+            {filterDefs.map((f) => (
+              <button
+                key={f.k}
+                onClick={() => {
+                  setFilter(f.k);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-full text-body-5 font-semibold whitespace-nowrap transition-colors border border-bluegrey-4 ${
+                  filter === f.k
+                    ? "bg-primary text-white"
+                    : "bg-bluegrey-2 text-bluegrey-9"
+                }`}
+              >
+                {f.k === "전체" ? `전체 ${members.length}` : f.k}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden md:flex md:items-center md:justify-between gap-4 mb-8">
           <div className="flex gap-2.5 flex-wrap">
             {filterDefs.map((f) => (
               <button
@@ -186,7 +269,7 @@ export default function Gyojeokbu({ onOpenMember }) {
           </div>
 
           <div
-            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-bluegrey-2 border w-full md:w-[300px] shrink-0 transition-colors ${
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-bluegrey-2 border w-[300px] shrink-0 transition-colors ${
               searchFocused ? "border-blue-6" : "border-transparent"
             }`}
           >
@@ -225,25 +308,37 @@ export default function Gyojeokbu({ onOpenMember }) {
               <BubbleLoader size="sm" />
             </div>
           ) : error ? (
-            <div className="py-24 flex flex-col items-center gap-3 text-grey-5 text-body-3">
-              <p>교적부를 불러오지 못했습니다.</p>
-            </div>
+            <EmptyState message="교적부를 불러오지 못했습니다." className="min-h-60 md:min-h-[260px]" />
           ) : matches.length === 0 ? (
-            <div className="py-24 text-center border-y border-bluegrey-7">
-              <div className="text-sub-tit-3 font-bold text-grey-12 tracking-[-0.5px] mb-2">
-                검색 결과가 없습니다.
+            <>
+              <div className="md:hidden">
+                <EmptyState message="검색 결과가 없습니다." className="min-h-60" />
               </div>
-              <div className="text-body-3 text-grey-5">
-                이름, 구역, 부서, 소그룹명을 다시 확인해 주세요.
+              <div className="hidden md:block py-24 text-center border-y border-bluegrey-7">
+                <div className="text-sub-tit-3 font-bold text-grey-12 tracking-[-0.5px] mb-2">
+                  검색 결과가 없습니다.
+                </div>
+                <div className="text-body-3 text-grey-5">
+                  이름, 구역, 부서, 소그룹명을 다시 확인해 주세요.
+                </div>
               </div>
-            </div>
+            </>
           ) : (
             <>
-              {/* 모바일: 카드 리스트 — 컬럼이 많은 테이블은 좁은 화면에서 텍스트가
-                  세로로 깨져 읽을 수 없다 */}
-              <div className="md:hidden border-y border-bluegrey-3">
-                {pageItems.map((m) => (
-                  <MemberCard key={m.id} m={m} searchQ={q} onClick={() => openMember(m.id)} />
+              {/* 모바일: 이름 초성별로 묶은 전체 목록 — 컬럼이 많은 테이블은 좁은 화면에서
+                  텍스트가 세로로 깨져 읽을 수 없어 카드 리스트로 대체한다 */}
+              <div className="md:hidden">
+                {groupedByConsonant.map((group) => (
+                  <div key={group.key}>
+                    <div className="flex items-center gap-2 py-2">
+                      <span className="text-caption font-bold text-grey-6">{group.key}</span>
+                      <span className="flex-1 h-px bg-bluegrey-4" />
+                      <span className="text-caption font-semibold text-blue">{group.items.length}</span>
+                    </div>
+                    {group.items.map((m) => (
+                      <MemberCard key={m.id} m={m} searchQ={q} onClick={() => openMember(m.id)} />
+                    ))}
+                  </div>
                 ))}
               </div>
 
@@ -281,15 +376,18 @@ export default function Gyojeokbu({ onOpenMember }) {
           )}
         </div>
 
-        {/* Pagination */}
+        {/* Pagination — 모바일은 초성별 전체 목록이라 페이지 분할이 없다 */}
         {matches.length > PAGE_SIZE && (
-          <NumberedPagination
-            total={matches.length}
-            perPage={PAGE_SIZE}
-            current={page}
-            onChange={setPage}
-          />
+          <div className="hidden md:block">
+            <NumberedPagination
+              total={matches.length}
+              perPage={PAGE_SIZE}
+              current={page}
+              onChange={setPage}
+            />
+          </div>
         )}
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import { useFetch } from "@/hooks/useFetch";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText } from "@/utils/bibleVerse";
@@ -267,7 +268,11 @@ function NewsPane({ news }) {
   const [openIndex, setOpenIndex] = useState(news.length > 0 ? 0 : -1);
 
   if (news.length === 0) {
-    return <p className="px-5 py-10 text-center text-body-5 text-grey-5">등록된 소식이 없습니다.</p>;
+    return (
+      <div className="px-5 py-3.5">
+        <EmptyState message="등록된 소식이 없습니다." />
+      </div>
+    );
   }
 
   return (
@@ -308,7 +313,11 @@ function NewsPane({ news }) {
 function ServePane({ issue }) {
   const volunteer = issue.sections.volunteer;
   if (volunteer.length === 0) {
-    return <p className="px-5 py-10 text-center text-body-5 text-grey-5">등록된 봉사 안내가 없습니다.</p>;
+    return (
+      <div className="px-5 py-3.5">
+        <EmptyState message="등록된 봉사 안내가 없습니다." />
+      </div>
+    );
   }
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
@@ -530,14 +539,26 @@ function WeeksSheet({ issues, currentId, onSelect, onClose }) {
   );
 }
 
-export default function MobileJubo({ church, issue, onSelectIssue }) {
+export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
   const [tab, setTab] = useState("예배");
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
 
   const { data: issues = [] } = useFetch(() => getJuboIssues(church.id), [church.id], []);
 
-  if (!issue) return null;
+  if (!issue) {
+    return (
+      <div className="relative w-full min-h-[calc(100dvh-72px-60px)]">
+        <MobilePageHeader title="스마트 주보" />
+        <div className="px-5 py-3.5">
+          <EmptyState
+            message={loading ? "주보를 불러오는 중입니다." : "발행된 주보가 없습니다."}
+            className="min-h-[50vh]"
+          />
+        </div>
+      </div>
+    );
+  }
 
   const currentIndex = issues.findIndex((i) => String(i.id) === String(issue.id));
   const canOlder = currentIndex !== -1 && currentIndex < issues.length - 1;

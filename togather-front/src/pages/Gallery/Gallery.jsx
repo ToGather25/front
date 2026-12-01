@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getCommunities, getPhotos } from "@/services/galleryService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
@@ -205,7 +206,7 @@ function PhotoGrid({ church, community, onBack }) {
           <BubbleLoader size="sm" />
         </div>
       ) : photos.length === 0 ? (
-        <div className="text-center py-20 text-body-4 text-bluegrey-5">사진이 없습니다.</div>
+        <EmptyState message="사진이 없습니다." className="min-h-60" />
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1 md:gap-1.5 mt-1 md:mt-1.5">
           {photos.map((photo, idx) => (
@@ -330,9 +331,7 @@ export default function Gallery() {
           <BubbleLoader size="sm" />
         </div>
           ) : communities.length === 0 ? (
-            <div className="min-h-[320px] flex items-center justify-center text-center text-grey-5 text-body-3">
-              생성된 공동체가 없습니다.
-            </div>
+            <EmptyState message="생성된 공동체가 없습니다." className="min-h-80" />
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-3 gap-y-6 gap-x-4 md:gap-y-12 md:gap-x-8 justify-items-center">
                 {communities.map((community) => (
