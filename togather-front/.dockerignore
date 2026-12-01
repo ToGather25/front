@@ -1,0 +1,16 @@
+.git
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+.aws
+.local-archive
+.codex
+.claude
+docs
