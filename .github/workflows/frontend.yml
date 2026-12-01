@@ -152,6 +152,7 @@ jobs:
   deploy:
     needs: publish
     if: >-
+      always() && !cancelled() && needs.publish.result == 'success' &&
       (vars.AWS_DEPLOY_ENABLED == 'true' || vars.AWS_BOOTSTRAP_PULL_ONLY == 'true') &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || inputs.deploy)
