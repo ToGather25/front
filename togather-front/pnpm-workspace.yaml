@@ -3,9 +3,9 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - vite@8.2.1
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.3.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
   vitest: 5.0.5
-  vite-plus: 1.3.0
+  vite-plus: 1.6.0
   "@vitest/ui": 5.0.5
 overrides:
   vite: "catalog:"
@@ -24,6 +24,7 @@ overrides:
   "@vitest/mocker": ">=4.1.12"
   glob: ">=14.0.2"
   minimatch: ">=11.0.1"
+  terser: ">=5.51.3"
 peerDependencyRules:
   allowAny:
     - vite
