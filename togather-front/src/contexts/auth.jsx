@@ -102,16 +102,18 @@ export function AuthProvider({ children }) {
     return res.data;
   }
 
-  async function logout() {
+  function logout() {
+    // 로컬 상태 정리를 먼저 하고 서버 알림은 백그라운드로 보낸다 — 원래는
+    // API 응답을 기다린 뒤에야 화면이 바뀌어서, 응답이 느리면 첫 클릭이
+    // 아무 반응 없는 것처럼 보이고(실제로는 처리 중) 사용자가 재차 눌러야
+    // 했다. 이 호출은 어차피 실패해도 무시하는 best-effort라 기다릴 이유가 없다.
     const refreshToken = localStorage.getItem("refreshToken");
-    try {
-      await api.post("/auth/logout", { refreshToken });
-    } catch {
-      // best-effort — 실패해도 로컬 상태 정리는 진행한다
-    }
     setCurrentUser(null);
     localStorage.clear();
     void navigate("/");
+    api.post("/auth/logout", { refreshToken }).catch(() => {
+      // best-effort — 실패해도 로컬 상태는 이미 정리됨
+    });
   }
 
   return (
