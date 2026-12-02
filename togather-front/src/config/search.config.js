@@ -6,7 +6,7 @@ export const ALL_KEYWORDS = [
   { label: "수요 예배", to: "/말씀/설교", category: "예배" },
   { label: "금요 예배", to: "/말씀/설교", category: "예배" },
   { label: "성경 타자", to: "/말씀/필사", category: "말씀" },
-  { label: "성경 필사", to: "/말씀/필사", category: "말씀" },
+  { label: "성경 쓰기", to: "/말씀/필사", category: "말씀" },
   { label: "성경 읽기", to: "/말씀/읽기", category: "말씀" },
   { label: "스마트 주보", to: "/주보/목록", category: "주보" },
   { label: "헌금 안내", to: "/주보?tab=예물", category: "주보" },

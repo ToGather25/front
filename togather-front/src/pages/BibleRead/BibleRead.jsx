@@ -530,10 +530,10 @@ export default function BibleRead() {
                     setBookOpen(false);
                     setChapterOpen(false);
                   }}
-                  className="h-9 px-4 rounded-full bg-grey-2 hover:bg-grey-3 transition-colors"
+                  className="h-9 px-4 rounded-full bg-grey-2 hover:bg-grey-3 transition-colors text-grey-8"
                 >
-                  <span className="text-[15px] font-medium text-grey-8">가</span>
-                  <span className="text-[11px] font-medium text-grey-8">가</span>
+                  <span className="text-body-5 font-bold mb-1.5 mr-0.5">가</span>
+                  <span className="text-body-3 font-semibold mt-0.5">가</span>
                 </button>
                 {fontSizeOpen &&
                   createPortal(

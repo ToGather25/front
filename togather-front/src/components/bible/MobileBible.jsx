@@ -107,6 +107,32 @@ function getVerses(bookAbbr, chapter) {
   return arr.sort((a, b) => a.num - b.num);
 }
 
+/** 키보드가 뜬 만큼의 높이(px)를 반환한다 — iOS/Android 모두 visualViewport가
+ * 키보드만큼 줄어드는 반면 window.innerHeight(레이아웃 뷰포트)는 그대로라,
+ * 그 차이가 곧 키보드 높이다. 하단 바를 이 값만큼 띄우면 키보드에 가려지지 않는다. */
+function useKeyboardInset() {
+  const [inset, setInset] = useState(0);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    function update() {
+      setInset(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+    }
+
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return inset;
+}
+
 function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   return (
     <svg
@@ -180,7 +206,7 @@ function FloatingMenu({ mode, onNavigate }) {
   const [open, setOpen] = useState(false);
 
   const items = [
-    { label: mode === "READ" ? "성경 필사로 전환" : "성경 읽기로 전환", target: "mode" },
+    { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
     { label: "내 현황", target: "status" },
     { label: "내 구절", target: "verses" },
     { label: "랭킹", target: "ranking" },
@@ -213,9 +239,14 @@ function FloatingMenu({ mode, onNavigate }) {
 /** 책(구약/신약) + 장(또는 절) 선택 바텀시트 — 공용 */
 /** 열릴 때는 아래서 위로 올라오고, 닫을 때(배경 탭이든 손잡이 탭이든)는 아래로
  * 미끄러지며 사라진다 — 닫힘 전환이 끝나는 시점에 실제 onClose로 언마운트한다. */
+const SHEET_DRAG_CLOSE_THRESHOLD = 80;
+
 function PickerSheet({ title, tabs, onClose, children }) {
   const [closing, setClosing] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const draggingRef = useRef(false);
+  const startYRef = useRef(0);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setEntered(true));
@@ -225,6 +256,29 @@ function PickerSheet({ title, tabs, onClose, children }) {
   function handleClose() {
     setClosing(true);
     setTimeout(() => onClose(), 200);
+  }
+
+  // 핸들/제목 영역에서만 드래그를 받는다 — 본문(children)은 자체 스크롤이 있어
+  // 거기까지 드래그로 닫히면 스크롤과 충돌한다.
+  function handleTouchStart(e) {
+    draggingRef.current = true;
+    startYRef.current = e.touches[0].clientY;
+  }
+
+  function handleTouchMove(e) {
+    if (!draggingRef.current) return;
+    const delta = e.touches[0].clientY - startYRef.current;
+    if (delta > 0) setDragY(delta);
+  }
+
+  function handleTouchEnd() {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    if (dragY > SHEET_DRAG_CLOSE_THRESHOLD) {
+      handleClose();
+    } else {
+      setDragY(0);
+    }
   }
 
   const visible = entered && !closing;
@@ -238,11 +292,18 @@ function PickerSheet({ title, tabs, onClose, children }) {
         className={`absolute inset-0 bg-grey-12/45 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[22px] pt-2.5 pb-6 transition-transform duration-200 ${
-          visible ? "translate-y-0" : "translate-y-full"
+        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[22px] pt-2.5 pb-6 ${
+          dragY === 0 ? "transition-transform duration-200" : ""
         }`}
+        style={{ transform: visible ? `translateY(${dragY}px)` : "translateY(100%)" }}
       >
-        <div className="px-5 shrink-0">
+        <div
+          className="px-5 shrink-0 touch-none"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+        >
           <button type="button" onClick={handleClose} aria-label="닫기" className="block w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
           <h3 className="text-body-3 font-bold text-grey-11 mb-3">{title}</h3>
           {tabs}
@@ -383,22 +444,49 @@ function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }
   );
 }
 
-function FontSizeRow({ size, onChange }) {
+/** 글씨 크기 조절 — 아이콘 버튼을 누르면 하단 시트로 작게/보통/크게를 고른다 */
+function FontSizeControl({ size, onChange }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex gap-2 px-5 py-2.5">
-      {[["s", "작게"], ["m", "보통"], ["l", "크게"]].map(([v, label]) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => onChange(v)}
-          className={`h-8.5 px-3.5 rounded-lg border text-body-5 ${
-            v === size ? "bg-bluegrey-1 border-primary text-primary font-semibold" : "border-bluegrey-3 text-grey-6"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="글씨 크기 조절"
+        className="h-8.5 w-9 rounded-lg border border-bluegrey-3 flex items-center justify-center leading-none text-grey-7 shrink-0"
+      >
+        <span className="text-body-6 font-bold mb-1.5 mr-0.5">가</span>
+        <span className="text-body-4 font-semibold mt-0.5">가</span>
+      </button>
+      {open && (
+        <PickerSheet title="글씨 크기" onClose={() => setOpen(false)}>
+          <div className="flex gap-3 pb-2">
+            {[
+              { key: "s", label: "작게", gaSize: "text-caption" },
+              { key: "m", label: "보통", gaSize: "text-body-1" },
+              { key: "l", label: "크게", gaSize: "text-sub-tit-2" },
+            ].map(({ key, label, gaSize }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  onChange(key);
+                  setOpen(false);
+                }}
+                className={`flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-xl border-2 transition-colors ${
+                  key === size
+                    ? "bg-primary border-primary text-white"
+                    : "bg-white border-bluegrey-3 text-grey-9"
+                }`}
+              >
+                <span className={`${gaSize} font-medium leading-none`}>가</span>
+                <span className="text-body-5">{label}</span>
+              </button>
+            ))}
+          </div>
+        </PickerSheet>
+      )}
+    </>
   );
 }
 
@@ -478,12 +566,14 @@ function ReadMain({
           {BOOK_MAP[book]} {chapter}장
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
-        <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
-          장 선택
-        </button>
+        <div className="flex items-center gap-2">
+          <FontSizeControl size={fontSize} onChange={onFontSize} />
+          <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
+            장 선택
+          </button>
+        </div>
       </div>
-      <FontSizeRow size={fontSize} onChange={onFontSize} />
-      <div className="flex items-center justify-between px-5 py-2">
+      <div className="flex items-center justify-between px-5 pt-2 pb-4">
         <span className="text-caption text-grey-6">{verses.length}개 구절</span>
         <button type="button" onClick={toggleAll} className="text-caption font-semibold text-primary">
           {allChecked ? "전체 해제" : "전체 선택"}
@@ -493,7 +583,7 @@ function ReadMain({
         {verses.map((v, idx) => {
           const saveKey = `${book}-${chapter}-${v.num}`;
           return (
-            <div key={v.num} className="flex items-start gap-3">
+            <div key={v.num} className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => toggleVerse(idx)}
@@ -516,13 +606,13 @@ function ReadMain({
                 aria-pressed={!!savedVerses[saveKey]}
                 className={`mt-0.5 shrink-0 ${savedVerses[saveKey] ? "text-red-400" : "text-grey-4"}`}
               >
-                <Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" size={18} />
+                <Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" size={20} />
               </button>
             </div>
           );
         })}
       </div>
-      <div className="px-5 pb-6">
+      <div className="px-5 pb-10">
         <BibleSourceNotice />
       </div>
     </div>
@@ -530,11 +620,24 @@ function ReadMain({
 }
 
 /** ────────── 필사 본문 ────────── */
-function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, onOpenVerse, onFontSize, onCompleted }) {
+function WriteMain({
+  book,
+  chapter,
+  verse,
+  fontSize,
+  onOpenBook,
+  onOpenChapter,
+  onOpenVerse,
+  onFontSize,
+  savedVerses,
+  onToggleSave,
+}) {
   const { currentUser } = useAuth();
   const [typed, setTyped] = useState("");
   const [isCorrect, setIsCorrect] = useState(null);
+  const [todayCount, setTodayCount] = useState(0);
   const textareaRef = useRef(null);
+  const keyboardInset = useKeyboardInset();
 
   useEffect(() => {
     setTyped("");
@@ -554,6 +657,8 @@ function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, 
   const idx = verses.findIndex((v) => v.num === verse);
   const nextVerse = verses[idx + 1] ?? null;
   const isDone = isCorrect === true;
+  const position = idx + 1;
+  const chapterProgress = verses.length > 0 ? (position / verses.length) * 100 : 0;
 
   useEffect(() => {
     if (!isDone || !nextVerse) return;
@@ -572,26 +677,45 @@ function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, 
     }
     if (val === target) {
       setIsCorrect(true);
-      updateBibleProgress("WRITE", { book, chapter, verse, completed: true })
-        .then(() => onCompleted({ book, chapter, verse, text: target }))
-        .catch((err) => console.error("[MobileBible] 진도 저장 실패:", err));
+      setTodayCount((c) => c + 1);
+      updateBibleProgress("WRITE", { book, chapter, verse, completed: true }).catch((err) =>
+        console.error("[MobileBible] 진도 저장 실패:", err),
+      );
     } else {
       setIsCorrect(null);
     }
   }
 
   return (
+    <>
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
         <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
           {BOOK_MAP[book]} {chapter}장 {verse}절
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
-        <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
-          장/절 선택
-        </button>
+        <div className="flex items-center gap-2">
+          <FontSizeControl size={fontSize} onChange={onFontSize} />
+          <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
+            장/절 선택
+          </button>
+        </div>
       </div>
-      <FontSizeRow size={fontSize} onChange={onFontSize} />
+      <div className="px-5 py-3 flex items-center gap-3">
+        <div className="relative flex-1 h-1 bg-bluegrey-2 rounded-full">
+          <div
+            className="absolute left-0 top-0 h-full bg-primary rounded-full transition-all duration-300"
+            style={{ width: `${chapterProgress}%` }}
+          />
+          <div
+            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary transition-all duration-300"
+            style={{ left: `calc(${chapterProgress}% - 6px)` }}
+          />
+        </div>
+        <span className="text-caption text-grey-5 shrink-0">
+          {position} / {verses.length}절
+        </span>
+      </div>
       <div className="flex-1 px-5 py-2 cursor-text" onClick={() => !isDone && textareaRef.current?.focus()}>
         <div className="flex items-center gap-2 mb-3">
           <span className="text-caption font-semibold text-primary">
@@ -666,10 +790,32 @@ function WriteMain({ book, chapter, verse, fontSize, onOpenBook, onOpenChapter, 
           </p>
         )}
       </div>
-      <div className="px-5 pb-6">
+      <div className="px-5 pb-16">
         <BibleSourceNotice />
       </div>
     </div>
+    {/* 오늘 쓴 절 수 + 저장 — 이 페이지는 RootLayout 밖(AuthOnlyLayout)이라 전역
+        바텀 네비가 없다. 평소엔 화면 맨 아래 붙어 있다가, 키보드가 뜬 만큼만
+        visualViewport 기준으로 띄워서 키보드에 가려지지 않게 한다. */}
+    <div
+      className="fixed left-0 right-0 z-30 bg-white border-t border-bluegrey-2 px-5 pt-3 flex items-center justify-between transition-[bottom] duration-150"
+      style={{
+        bottom: keyboardInset,
+        paddingBottom: keyboardInset > 0 ? "0.9rem" : "calc(0.9rem + env(safe-area-inset-bottom))",
+      }}
+    >
+      <p className="text-body-5 text-grey-7 font-medium">오늘 쓴 절 수 : {todayCount}절</p>
+      <button
+        type="button"
+        onClick={() => onToggleSave({ num: verse, text: target })}
+        aria-label="구절 저장"
+        aria-pressed={!!savedVerses[`${book}-${chapter}-${verse}`]}
+        className={`shrink-0 ${savedVerses[`${book}-${chapter}-${verse}`] ? "text-red-400" : "text-grey-4"}`}
+      >
+        <Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" size={20} />
+      </button>
+    </div>
+    </>
   );
 }
 
@@ -686,7 +832,7 @@ export default function MobileBible({ mode }) {
   const [fontSize, setFontSize] = useState("m");
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
   const [savedVerses, setSavedVerses] = useState({});
-  const [completedVerses, setCompletedVerses] = useState([]);
+  const [writeSavedVerses, setWriteSavedVerses] = useState({});
   const [completedChapters, setCompletedChapters] = useState(null);
   // 마지막 위치 복원이 끝나기 전에 읽기/쓰기 화면이 먼저 열리면, 그 화면의 위치 저장
   // effect가 기본값(창 1장)으로 서버를 덮어써 버린다 — 복원이 끝날 때까지 화면 진입을
@@ -713,21 +859,13 @@ export default function MobileBible({ mode }) {
       .finally(() => setProgressLoaded(true));
   }, [mode, currentUser]);
 
-  // 필사 모드의 "내 구절"은 실제로 완료된 절 기록이다 — 진입 시 한 번 받아온다.
+  // 필사 모드: 마지막 위치를 진입 시 한 번 받아온다. "내 구절"은 완료 기록이 아니라
+  // ♥로 저장한 구절이라 로컬 state(writeSavedVerses)만으로 관리한다(읽기와 동일).
   useEffect(() => {
     if (mode !== "WRITE" || !currentUser || loadedProgress.current) return;
     loadedProgress.current = true;
     getBibleProgress("WRITE")
-      .then(({ completed, lastPosition }) => {
-        setCompletedVerses(
-          (completed ?? []).map((c) => ({
-            key: `${c.book}-${c.chapter}-${c.verse}`,
-            bookName: BOOK_MAP[c.book] ?? c.book,
-            chapter: c.chapter,
-            num: c.verse,
-            text: getVerses(c.book, c.chapter).find((v) => v.num === c.verse)?.text ?? "",
-          })),
-        );
+      .then(({ lastPosition }) => {
         if (lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
@@ -763,6 +901,17 @@ export default function MobileBible({ mode }) {
   function toggleSaveVerse(v) {
     const key = `${book}-${chapter}-${v.num}`;
     setSavedVerses((prev) => {
+      if (prev[key]) {
+        const { [key]: _removed, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [key]: { key, book: BOOK_MAP[book], chapter, num: v.num, text: v.text } };
+    });
+  }
+
+  function toggleSaveWriteVerse(v) {
+    const key = `${book}-${chapter}-${v.num}`;
+    setWriteSavedVerses((prev) => {
       if (prev[key]) {
         const { [key]: _removed, ...rest } = prev;
         return rest;
@@ -835,22 +984,8 @@ export default function MobileBible({ mode }) {
               onOpenChapter={() => setSheet("chapterverse")}
               onOpenVerse={(n) => setVerse(n)}
               onFontSize={setFontSize}
-              onCompleted={(v) =>
-                setCompletedVerses((prev) =>
-                  prev.some((p) => p.key === `${v.book}-${v.chapter}-${v.verse}`)
-                    ? prev
-                    : [
-                        ...prev,
-                        {
-                          key: `${v.book}-${v.chapter}-${v.verse}`,
-                          bookName: BOOK_MAP[v.book],
-                          chapter: v.chapter,
-                          num: v.verse,
-                          text: v.text,
-                        },
-                      ],
-                )
-              }
+              savedVerses={writeSavedVerses}
+              onToggleSave={toggleSaveWriteVerse}
             />
           )}
         </>
@@ -872,17 +1007,15 @@ export default function MobileBible({ mode }) {
           <TopBar title="내 구절" onBack={() => setScreen("main")} />
           <BibleVersesView
             mode={mode === "READ" ? "read" : "write"}
-            items={mode === "READ" ? Object.values(savedVerses) : completedVerses}
+            items={Object.values(mode === "READ" ? savedVerses : writeSavedVerses)}
             mockItems={mode === "READ" ? MOCK_SAVED_VERSES : []}
-            onRemove={
-              mode === "READ"
-                ? (key) =>
-                    setSavedVerses((prev) => {
-                      const { [key]: _removed, ...rest } = prev;
-                      return rest;
-                    })
-                : undefined
-            }
+            onRemove={(key) => {
+              const setter = mode === "READ" ? setSavedVerses : setWriteSavedVerses;
+              setter((prev) => {
+                const { [key]: _removed, ...rest } = prev;
+                return rest;
+              });
+            }}
             onSelect={(v) => {
               const abbr = BOOK_ABBREV[v.book] ?? BOOK_ABBREV[v.bookName] ?? book;
               setBook(abbr);

@@ -32,7 +32,7 @@ function RankTable({ title, rows, unit }) {
       </div>
       <div className="border border-t-0 border-bluegrey-3 rounded-b-xl overflow-hidden flex flex-col flex-1">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 flex-1 text-grey-4">
+          <div className="flex flex-col items-center justify-center gap-2 flex-1 text-grey-4 py-4">
             <svg
               className="w-8 h-8"
               fill="none"

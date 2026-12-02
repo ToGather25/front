@@ -30,11 +30,11 @@ export default function BibleVersesView({
     return true;
   });
 
-  const emptyMessage = mode === "read" ? "저장된 구절이 없습니다." : "필사한 구절이 없습니다.";
+  const emptyMessage = "저장된 구절이 없습니다.";
   const emptySubMessage =
     mode === "read"
-      ? "성경 읽기에서 ♥를 눌러 구절을 저장하세요."
-      : "성경 쓰기에서 구절을 완성하면 자동으로 저장됩니다.";
+      ? "성경 읽기에서 하트를 눌러 구절을 저장하세요."
+      : "성경 쓰기에서 하트를 눌러 구절을 저장하세요.";
 
   return (
     <div className="flex-1 overflow-y-auto flex flex-col">
@@ -64,35 +64,13 @@ export default function BibleVersesView({
       <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6">
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <svg
-              className="w-12 h-12 text-grey-4 mb-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mode === "read" ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"
-                />
-              )}
-            </svg>
             <p className="text-body-3 text-grey-6">{emptyMessage}</p>
             <p className="text-body-4 text-grey-4 mt-1">{emptySubMessage}</p>
           </div>
         ) : (
           <>
-            {/* 모바일: 본문 없이 장·절 참조만 — 누르면 해당 절로 이동 */}
-            <div className="md:hidden divide-y divide-bluegrey-1">
+            {/* 모바일: 본문을 그대로 보여주는 카드 — 누르면 해당 절로 이동 */}
+            <div className="md:hidden flex flex-col gap-3">
               {filtered.map((v) => {
                 const displayBook = v.book || v.bookName || "";
                 const displayVerse = v.num ?? v.verse;
@@ -100,29 +78,25 @@ export default function BibleVersesView({
                 return (
                   <div
                     key={v.key}
-                    className={`flex items-center gap-2 transition-all duration-200 ${
+                    className={`bg-bluegrey-1 rounded-2xl px-5 py-4 transition-all duration-200 ${
                       isRemoving ? "scale-0 opacity-0" : "scale-100 opacity-100"
                     }`}
                   >
-                    <button
-                      onClick={() => onSelect?.(v)}
-                      className="flex-1 min-w-0 flex items-center justify-between gap-2 py-3.5 text-left"
-                    >
-                      <span className="text-body-3 text-grey-10 font-medium truncate">
+                    <button onClick={() => onSelect?.(v)} className="w-full text-left">
+                      <p className="text-body-4 text-grey-10 leading-relaxed">{v.text}</p>
+                      <p className="text-body-5 text-grey-6 text-right mt-3">
                         {displayBook} {v.chapter}장 {displayVerse}절
-                      </span>
-                      <svg
-                        className="w-4 h-4 text-grey-4 shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
-                      </svg>
+                      </p>
                     </button>
-                    {mode === "read" && onRemove && (
-                      <button onClick={() => handleRemove(v.key)} className="p-1 shrink-0">
+                    {onRemove && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemove(v.key);
+                        }}
+                        aria-label="저장 해제"
+                        className="block ml-auto mt-2 p-1"
+                      >
                         <img src={IcoHeartRed} className="w-5 h-5" alt="" />
                       </button>
                     )}
@@ -153,7 +127,7 @@ export default function BibleVersesView({
                         {displayBook} {v.chapter}장 {displayVerse}절
                       </p>
                     </button>
-                    {mode === "read" && onRemove && (
+                    {onRemove && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();

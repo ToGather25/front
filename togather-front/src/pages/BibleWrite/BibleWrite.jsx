@@ -775,7 +775,7 @@ export default function BibleWrite() {
                 </div>
 
                 {/* 하단 바 */}
-                <div className="shrink-0 border-t border-bluegrey-3 h-25 flex items-center justify-between px-4 md:px-10 bg-white">
+                <div className="shrink-0 border-t border-bluegrey-3 h-15 flex items-center justify-between px-4 md:px-10 bg-white">
                   <p className="text-body-4 text-grey-8 font-medium">
                     오늘 쓴 절 수 : {completedVerses.length}절
                   </p>
