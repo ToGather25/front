@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import PopupClose from "@/assets/web-icon/popup-close.svg";
 import ArrowBack from "@/assets/web-icon/mypage-arrow-back.svg";
+import { useHideHeaderOnScroll } from "@/hooks/useHideHeaderOnScroll";
 import {
   getDaysInMonth,
   getFirstDayOfMonth,
@@ -344,5 +345,39 @@ export function Pagination({ total, perPage, current, onChange }) {
         </svg>
       </button>
     </div>
+  );
+}
+
+/** 모바일 탭 전용 "+" 플로팅 버튼 — 하단 탭바가 보일 때는 그 위로 띄우고,
+ * 스크롤로 탭바가 숨으면 화면 바닥에 더 가깝게 내려와 자리를 채운다. */
+export function FabButton({ onClick, ariaLabel }) {
+  const { visible: navVisible } = useHideHeaderOnScroll();
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className="fixed right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40 transition-[bottom] duration-150"
+      style={{
+        bottom: navVisible
+          ? "calc(var(--bottom-nav-h) + 12px)"
+          : "calc(1.5rem + env(safe-area-inset-bottom))",
+      }}
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
   );
 }

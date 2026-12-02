@@ -3,7 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { addMyPrayer } from "@/services/myPageService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, ModalOverlay } from "./shared";
+import { Pagination, ModalOverlay, FabButton } from "./shared";
 
 const PRAYER_PAGE_SIZE = 4;
 const PRAYER_TYPES = ["기도", "상담"];
@@ -74,7 +74,12 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
             <BubbleLoader size="sm" />
           </div>
         ) : loadError ? (
-          <p className="text-body-5 text-grey-7 text-center py-12">기도/상담 내역을 불러오지 못했습니다.</p>
+          <div className="flex flex-col items-center gap-2 py-12">
+            <p className="text-body-5 text-grey-7">기도/상담 내역을 불러오지 못했습니다.</p>
+            <button onClick={onRetry} className="text-body-5 text-primary underline">
+              다시 시도
+            </button>
+          </div>
         ) : filteredPrayers.length === 0 ? (
           <EmptyState message="등록된 기도/상담 내역이 없습니다." className="min-h-40" />
         ) : (
@@ -120,16 +125,7 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
           </>
         )}
 
-        <button
-          type="button"
-          onClick={() => setModal("add-prayer")}
-          aria-label="기도/상담 신청하기"
-          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
+        <FabButton ariaLabel="기도/상담 신청하기" onClick={() => setModal("add-prayer")} />
       </div>
 
       {/* ── Desktop ── */}
@@ -168,6 +164,9 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
           <p className="text-body-4 text-grey-7">
             기도/상담 내역을 불러오지 못했습니다.
           </p>
+          <button onClick={onRetry} className="text-body-4 text-primary underline">
+            다시 시도
+          </button>
         </div>
       ) : prayers.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">

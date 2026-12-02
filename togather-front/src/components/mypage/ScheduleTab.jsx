@@ -4,7 +4,7 @@ import { addMySchedule, updateMySchedule, deleteMySchedule } from "@/services/my
 import { formatMonthDay, getWeekdayLabel, parseLocalDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, InputField, ModalOverlay, StatusBadge } from "./shared";
+import { Pagination, InputField, ModalOverlay, StatusBadge, FabButton } from "./shared";
 
 function ddayLabel(dateStr) {
   const target = parseLocalDate(dateStr);
@@ -151,7 +151,12 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             <BubbleLoader size="sm" />
           </div>
         ) : loadError ? (
-          <p className="text-body-5 text-grey-7 text-center py-12">일정을 불러오지 못했습니다.</p>
+          <div className="flex flex-col items-center gap-2 py-12">
+            <p className="text-body-5 text-grey-7">일정을 불러오지 못했습니다.</p>
+            <button onClick={onRetry} className="text-body-5 text-primary underline">
+              다시 시도
+            </button>
+          </div>
         ) : schedules.length === 0 ? (
           <EmptyState message="등록된 일정이 없습니다." className="min-h-40" />
         ) : (
@@ -198,16 +203,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
           </>
         )}
 
-        <button
-          type="button"
-          onClick={() => setModal("add-schedule")}
-          aria-label="일정 추가"
-          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
+        <FabButton ariaLabel="일정 추가" onClick={() => setModal("add-schedule")} />
       </div>
 
       {/* ── Desktop ── */}
@@ -229,6 +225,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
         ) : loadError ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
             <p className="text-body-4 text-grey-7">일정을 불러오지 못했습니다.</p>
+            <button onClick={onRetry} className="text-body-4 text-primary underline">
+              다시 시도
+            </button>
           </div>
         ) : schedules.length === 0 ? (
           <div className="flex-1 flex items-center justify-center">

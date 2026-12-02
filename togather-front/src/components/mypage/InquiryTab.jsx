@@ -5,7 +5,7 @@ import { formatDotDate } from "@/utils/date";
 import MailIcon from "@/assets/web-icon/mypage-mail.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { StatusBadge, Pagination, InputField, ReadonlyField, ModalOverlay, IconBack } from "./shared";
+import { StatusBadge, Pagination, InputField, ReadonlyField, ModalOverlay, IconBack, FabButton } from "./shared";
 
 const PAGE_SIZE = 5;
 
@@ -53,7 +53,12 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
             <BubbleLoader size="sm" />
           </div>
         ) : loadError ? (
-          <p className="text-body-5 text-grey-7 text-center py-12">문의 내역을 불러오지 못했습니다.</p>
+          <div className="flex flex-col items-center gap-2 py-12">
+            <p className="text-body-5 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
+            <button onClick={onRetry} className="text-body-5 text-primary underline">
+              다시 시도
+            </button>
+          </div>
         ) : inquiries.length === 0 ? (
           <EmptyState message="등록된 문의 내역이 없습니다." className="min-h-40" />
         ) : (
@@ -88,20 +93,14 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
           </>
         )}
 
-        <button
-          type="button"
+        <FabButton
+          ariaLabel="문의하기"
           onClick={() => {
             setInquiryForm({ title: "", content: "" });
             setAddError("");
             setMobileModalOpen(true);
           }}
-          aria-label="문의하기"
-          className="fixed bottom-24 right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40"
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
+        />
 
         {mobileModalOpen && (
           <ModalOverlay onClose={() => setMobileModalOpen(false)}>
@@ -169,6 +168,9 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
           ) : loadError ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
               <p className="text-body-4 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
+              <button onClick={onRetry} className="text-body-4 text-primary underline">
+                다시 시도
+              </button>
             </div>
           ) : inquiries.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
