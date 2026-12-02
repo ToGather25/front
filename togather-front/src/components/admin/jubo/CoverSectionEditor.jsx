@@ -47,6 +47,7 @@ const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId }, 
       {prefillError && (
         <div className="mb-3 flex items-center gap-2">
           <p className="text-caption text-grey-5">직전 발행본을 불러오지 못했습니다.</p>
+          <button type="button" onClick={refetchPrefill} className="text-caption text-primary font-semibold">다시 시도</button>
         </div>
       )}
       <div className="grid grid-cols-3 gap-4 mb-4">

@@ -244,7 +244,6 @@ export default function WorshipManage() {
   const [scheduling, setScheduling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,7 +264,7 @@ export default function WorshipManage() {
     return () => {
       cancelled = true;
     };
-  }, [church.id, reloadToken]);
+  }, [church.id]);
 
   const filtered = filter === "전체" ? sermons : sermons.filter((s) => s.worshipType === filter);
 

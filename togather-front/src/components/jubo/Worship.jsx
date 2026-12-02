@@ -10,13 +10,11 @@ export default function Worship() {
     data: services = [],
     loading: servicesLoading,
     error: servicesError,
-    refetch: refetchServices,
   } = useFetch(() => getWorshipServices(church.id), [church.id], []);
   const {
     data: orderMap = {},
     loading: orderLoading,
     error: orderError,
-    refetch: refetchOrder,
   } = useFetch(() => getWorshipOrder(church.id), [church.id], {});
   const [selected, setSelected] = useState(null);
 
@@ -24,11 +22,6 @@ export default function Worship() {
   const order = activeLabel ? (orderMap[activeLabel] ?? []) : [];
   const loading = servicesLoading || orderLoading;
   const error = servicesError || orderError;
-
-  function handleRetry() {
-    refetchServices();
-    refetchOrder();
-  }
 
   return (
     <div className="flex flex-col md:flex-row border border-bluegrey-3 rounded-xl overflow-hidden">
