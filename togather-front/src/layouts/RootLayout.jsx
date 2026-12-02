@@ -718,7 +718,7 @@ function IconMyPage({ active }) {
 // ─────────────────────────────────────────────────────
 // Bottom Navigation Bar (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-const HIDE_BOTTOM_NAV_ON = ["/login", "/register"];
+const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/갤러리"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register"];
 
 function BottomNav({ visible }) {
