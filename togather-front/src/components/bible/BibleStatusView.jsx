@@ -122,7 +122,7 @@ function GoalModal({ onClose, onSave }) {
         {/* 헤더 */}
         <div className="flex items-center justify-between px-7 py-4 border-b border-bluegrey-3 shrink-0">
           <div>
-            <h3 className="text-sub-tit-4 font-bold text-grey-11">{label}</h3>
+            <h3 className="text-sub-tit-5 font-bold text-grey-11">{label}</h3>
             <p className="text-body-5 text-grey-5 mt-0.5">이번 달에 읽을 성경 권을 선택해 주세요</p>
           </div>
           <button onClick={onClose} className="text-grey-5 hover:text-grey-9 text-xl leading-none">
@@ -133,8 +133,8 @@ function GoalModal({ onClose, onSave }) {
         {/* 목표 절 수 + 전체 선택 */}
         <div className="px-7 py-3 bg-blue-1 border-b border-blue-2 shrink-0 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-body-4 text-blue-7">이번 달 목표 구절 수</span>
-            <span className="text-sub-tit-4 font-bold text-primary">
+            <span className="text-body-5 text-blue-7">이번 달 목표 구절 수</span>
+            <span className="text-sub-tit-5 font-bold text-primary">
               {totalVerses > 0 ? totalVerses.toLocaleString() + "절" : "—"}
             </span>
           </div>
@@ -154,7 +154,7 @@ function GoalModal({ onClose, onSave }) {
         <div className="overflow-y-auto px-7 py-5 flex-1">
           {/* 구약 */}
           <div className="flex items-center justify-between mb-3">
-            <p className="text-body-4 font-semibold text-grey-8">구약</p>
+            <p className="text-body-5 font-semibold text-grey-8">구약</p>
             <button
               onClick={() => toggleGroup(OT, allOTSelected)}
               className="text-body-5 text-blue-6 hover:text-blue-8 transition-colors"
@@ -180,7 +180,7 @@ function GoalModal({ onClose, onSave }) {
 
           {/* 신약 */}
           <div className="flex items-center justify-between mb-3">
-            <p className="text-body-4 font-semibold text-grey-8">신약</p>
+            <p className="text-body-5 font-semibold text-grey-8">신약</p>
             <button
               onClick={() => toggleGroup(NT, allNTSelected)}
               className="text-body-5 text-blue-6 hover:text-blue-8 transition-colors"
@@ -212,7 +212,7 @@ function GoalModal({ onClose, onSave }) {
           </span>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 border border-bluegrey-3 rounded-xl text-body-4 text-grey-8 hover:bg-bluegrey-1 transition-colors"
+            className="px-6 py-2.5 border border-bluegrey-3 rounded-xl text-body-5 text-grey-8 hover:bg-bluegrey-1 transition-colors"
           >
             취소
           </button>
@@ -222,7 +222,7 @@ function GoalModal({ onClose, onSave }) {
               onClose();
             }}
             disabled={selected.size === 0}
-            className="px-6 py-2.5 bg-primary text-white rounded-xl text-body-4 font-semibold hover:bg-blue-7 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-6 py-2.5 bg-primary text-white rounded-xl text-body-5 font-semibold hover:bg-blue-7 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             설정 완료
           </button>
@@ -253,7 +253,7 @@ function GoalBanner({ totalPct, monthGoalPct, hasGoal, onGoalSaved }) {
         {/* 전체 완독률 */}
         <div className="border border-bluegrey-3 rounded-2xl px-5 py-4">
           <p className="text-body-5 text-grey-6 mb-2">전체 완독률</p>
-          <p className="text-sub-tit-2 font-bold text-grey-11 mb-3">{totalPct}%</p>
+          <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">{totalPct}%</p>
           <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-7 rounded-full transition-all duration-500"
@@ -275,7 +275,7 @@ function GoalBanner({ totalPct, monthGoalPct, hasGoal, onGoalSaved }) {
           </div>
           {goalSet ? (
             <>
-              <p className="text-sub-tit-2 font-bold text-grey-11 mb-3">{pct}%</p>
+              <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">{pct}%</p>
               <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-blue-5 rounded-full transition-all duration-500"
@@ -288,7 +288,7 @@ function GoalBanner({ totalPct, monthGoalPct, hasGoal, onGoalSaved }) {
             </>
           ) : (
             <div className="flex flex-col items-start gap-2 mt-1">
-              <p className="text-body-4 text-grey-5">단기 목표부터 세워보세요!</p>
+              <p className="text-body-5 text-grey-5">단기 목표부터 세워보세요!</p>
               <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden w-full">
                 <div className="h-full w-0" />
               </div>
@@ -345,7 +345,7 @@ function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode
     <div className="border border-bluegrey-3 rounded-2xl p-6">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-baseline gap-2">
-          <p className="text-body-3 font-bold text-grey-11">{yr}년 {mo + 1}월</p>
+          <p className="text-body-4 font-bold text-grey-11">{yr}년 {mo + 1}월</p>
           {streakDays > 0 && (
             <p className="text-body-5 text-grey-5">
               {streakDays}일 연속 {mode === "write" ? "필사중" : "읽기중"}!
@@ -356,7 +356,7 @@ function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode
           {!isThisMonth && (
             <button
               onClick={() => setCalDate(new Date())}
-              className="px-2 py-0.5 text-caption text-blue-7 border border-blue-4 rounded-full hover:bg-blue-1 transition-colors mr-1"
+              className="px-2 py-0.5 text-caption-smaller text-blue-7 border border-blue-4 rounded-full hover:bg-blue-1 transition-colors mr-1"
             >
               오늘
             </button>
@@ -377,7 +377,7 @@ function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode
       </div>
       <div className="grid grid-cols-7 text-center mb-1">
         {["월", "화", "수", "목", "금", "토", "일"].map((d) => (
-          <span key={d} className="text-caption text-grey-5 font-medium pb-1">
+          <span key={d} className="text-caption-smaller text-grey-5 font-medium pb-1">
             {d}
           </span>
         ))}
@@ -402,7 +402,7 @@ function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode
                   )}
                   {/* 날짜 원 */}
                   <span
-                    className={`relative z-10 w-8 h-8 flex items-center justify-center text-body-4 font-medium rounded-full transition-colors ${
+                    className={`relative z-10 w-8 h-8 flex items-center justify-center text-body-5 font-medium rounded-full transition-colors ${
                       read
                         ? "bg-blue-7 text-white"
                         : isToday
@@ -525,7 +525,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
       </div>
 
       {listBooks.length === 0 ? (
-        <p className="text-body-4 text-grey-5 py-4 text-center">
+        <p className="text-body-5 text-grey-5 py-4 text-center">
           {bookTab === "exclude" ? "완료되지 않은 성경이 없습니다" : "데이터가 없습니다"}
         </p>
       ) : viewMode === "list" ? (
@@ -546,7 +546,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-body-4 font-medium text-grey-9 group-hover:text-primary transition-colors">
+                    <span className="text-body-5 font-medium text-grey-9 group-hover:text-primary transition-colors">
                       {BOOK_MAP[abbr]}
                     </span>
                     <span className="text-body-5 text-grey-5">{pct}%</span>
@@ -599,7 +599,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
                 }`}
               >
                 <span className="text-body-5 font-bold leading-none">{abbr}</span>
-                {pct > 0 && <span className="text-caption leading-none opacity-70">{pct}%</span>}
+                {pct > 0 && <span className="text-caption-smaller leading-none opacity-70">{pct}%</span>}
               </button>
             );
           })}
@@ -648,7 +648,7 @@ export default function BibleStatusView({ bookProgress = {}, config = {}, mode =
           <div className="grid grid-cols-2 gap-3">
             {statCards.map(({ label, value }) => (
               <div key={label} className="border border-bluegrey-3 rounded-xl px-4 py-4">
-                <p className="text-sub-tit-3 font-bold text-grey-11 leading-tight">{value}</p>
+                <p className="text-sub-tit-4 font-bold text-grey-11 leading-tight">{value}</p>
                 <p className="text-body-5 text-grey-5 mt-1">{label}</p>
               </div>
             ))}

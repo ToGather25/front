@@ -120,8 +120,8 @@ export default function Mission() {
         {/* 전도회 소개 */}
         {activeTab === "전도회 소개" && (
           <div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">전도회 소개</h2>
-            <p className="text-body-2 text-grey-7 mb-8 whitespace-pre-line">
+            <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
+            <p className="text-body-3 text-grey-7 mb-8 whitespace-pre-line">
               {EVANGELISM_INFO.description}
             </p>
 
@@ -134,7 +134,7 @@ export default function Mission() {
                 </div>
                 <div>
                   <p className="text-body-5 text-grey-5 mb-0.5">회장</p>
-                  <p className="text-body-3 font-semibold text-grey-11">
+                  <p className="text-body-4 font-semibold text-grey-11">
                     {EVANGELISM_INFO.leader.name}
                   </p>
                   <p className="text-body-5 text-grey-6">{EVANGELISM_INFO.leader.tel}</p>
@@ -152,14 +152,14 @@ export default function Mission() {
                 </div>
                 <div>
                   <p className="text-body-5 text-grey-5 mb-0.5">정기 일정</p>
-                  <p className="text-body-3 font-semibold text-grey-11">
+                  <p className="text-body-4 font-semibold text-grey-11">
                     {EVANGELISM_INFO.schedule}
                   </p>
                 </div>
               </div>
             </div>
 
-            <h3 className="text-sub-tit-4 font-semibold text-grey-10 mb-4">주요 사역</h3>
+            <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4">주요 사역</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
                 <div
@@ -182,9 +182,9 @@ export default function Mission() {
                     </svg>
                   </div>
                   <div className="flex-1">
-                    <p className="text-body-2 font-semibold text-grey-11 mb-1">{name}</p>
-                    <p className="text-body-4 text-grey-6">{schedule}</p>
-                    <p className="text-body-4 text-grey-7 mt-0.5">{location}</p>
+                    <p className="text-body-3 font-semibold text-grey-11 mb-1">{name}</p>
+                    <p className="text-body-5 text-grey-6">{schedule}</p>
+                    <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
                   </div>
                 </div>
               ))}
@@ -200,12 +200,12 @@ export default function Mission() {
                 <div key={type}>
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-1 h-6 bg-primary rounded-sm" />
-                    <h2 className="text-sub-tit-2 font-bold text-grey-11">
+                    <h2 className="text-sub-tit-3 font-bold text-grey-11">
                       {MISSION_CONTENT[type].title}
                     </h2>
                   </div>
 
-                  <p className="text-body-2 text-grey-7 mb-6">
+                  <p className="text-body-3 text-grey-7 mb-6">
                     {MISSION_CONTENT[type].description}
                   </p>
 
@@ -237,7 +237,7 @@ export default function Mission() {
                           </svg>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                          <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
                           <p className="text-body-5 text-grey-6">{schedule}</p>
                           <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
                         </div>
@@ -253,8 +253,8 @@ export default function Mission() {
         {/* 선교지 소식 */}
         {activeTab === "선교지 소식" && (
           <div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">선교지 소식</h2>
-            <p className="text-body-2 text-grey-7 mb-8">
+            <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
+            <p className="text-body-3 text-grey-7 mb-8">
               현지에서 전해오는 생생한 선교 소식을 전합니다.
             </p>
 
@@ -281,7 +281,7 @@ export default function Mission() {
                     </svg>
                   </div>
                   <div className="p-5">
-                    <p className="text-body-2 font-semibold text-grey-11 line-clamp-2">
+                    <p className="text-body-3 font-semibold text-grey-11 line-clamp-2">
                       {news.title}
                     </p>
                     <div className="flex items-center justify-between gap-2 mt-2">
