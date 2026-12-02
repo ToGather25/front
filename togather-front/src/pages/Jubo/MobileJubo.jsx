@@ -365,20 +365,27 @@ function OfferPane({ church, offering }) {
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
       <Box title="온라인 헌금 계좌" note="현금을 준비하지 못한 경우 계좌로 드릴 수 있습니다.">
-        <div className="mx-4.5 mb-4 p-4 rounded-xl bg-bluegrey-1 flex flex-col gap-1.5">
+        <div className="relative mx-4.5 mb-4 p-4 rounded-xl bg-bluegrey-1 flex flex-col gap-1.5">
           {profile?.offeringAccountNumber ? (
             <>
-              <small className="text-caption text-grey-6">{profile.offeringBankName}</small>
-              <div className="text-sub-tit-5 font-bold text-primary tabular-nums">{profile.offeringAccountNumber}</div>
-              <div className="text-body-5 text-grey-7">예금주: {profile.offeringAccountHolder}</div>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="mt-1.5 self-start h-9.5 px-4 rounded-full bg-primary text-white text-body-5 font-semibold flex items-center gap-1.5"
+                aria-label="계좌번호 복사"
+                className="absolute top-3 right-3 text-grey-6"
               >
-                <Icon d="M8.5 8.5h11v11h-11zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" size={16} />
-                {copied ? "복사되었습니다" : "계좌번호 복사"}
+                <Icon d="M8.5 8.5h11v11h-11zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" size={18} />
               </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="pr-8 text-left text-primary underline underline-offset-2 decoration-primary/40"
+              >
+                <span className="text-caption font-medium">{profile.offeringBankName}</span>{" "}
+                <span className="text-sub-tit-5 font-bold tabular-nums">{profile.offeringAccountNumber}</span>
+              </button>
+              <div className="text-body-5 text-grey-7">예금주: {profile.offeringAccountHolder}</div>
+              {copied && <span className="text-caption text-primary font-semibold">복사되었습니다</span>}
               {profile.offeringNote && <p className="text-caption text-grey-6 mt-1">{profile.offeringNote}</p>}
             </>
           ) : (
