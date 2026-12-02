@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import ToastStack from "@/components/common/ToastStack";
 import { useFetch } from "@/hooks/useFetch";
+import { useToasts } from "@/hooks/useToasts";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText } from "@/utils/bibleVerse";
 
@@ -51,14 +53,11 @@ function shortDateLabel(dateLabel) {
 }
 
 /** 주보 week-nav: 이전/다음 주보 이동 + 날짜 버튼(지난 주보 시트) + 공유 */
-function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks }) {
-  const [copied, setCopied] = useState(false);
-
+function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks, onCopied }) {
   async function handleShare() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      onCopied("링크가 복사되었습니다");
     } catch {
       // 클립보드 미지원 환경 — 조용히 무시
     }
@@ -95,7 +94,7 @@ function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks }) {
         </button>
       </div>
       <button type="button" onClick={handleShare} aria-label="공유" className="w-9 h-9 flex items-center justify-center text-grey-8">
-        {copied ? <span className="text-caption text-primary font-semibold">복사됨</span> : <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />}
+        <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />
       </button>
     </div>
   );
@@ -126,6 +125,7 @@ function Box({ title, note, children }) {
       {title && (
         <div className="px-4.5 pt-4.5 pb-1">
           <h3 className="text-sub-tit-5 font-bold text-grey-11">{title}</h3>
+          {note && <p className="text-caption text-grey-6 mt-0.5">{note}</p>}
         </div>
       )}
       {children}
@@ -348,15 +348,13 @@ function ServePane({ issue }) {
 }
 
 /** ────────── 예물 탭 ────────── */
-function OfferPane({ church, offering }) {
-  const [copied, setCopied] = useState(false);
+function OfferPane({ church, offering, onCopied }) {
   const profile = church.profile;
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(profile.offeringAccountNumber);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      onCopied("계좌번호가 복사되었습니다");
     } catch {
       // 클립보드 미지원 환경 — 조용히 무시
     }
@@ -385,7 +383,6 @@ function OfferPane({ church, offering }) {
                 <span className="text-sub-tit-5 font-bold tabular-nums">{profile.offeringAccountNumber}</span>
               </button>
               <div className="text-body-5 text-grey-7">예금주: {profile.offeringAccountHolder}</div>
-              {copied && <span className="text-caption text-primary font-semibold">복사되었습니다</span>}
               {profile.offeringNote && <p className="text-caption text-grey-6 mt-1">{profile.offeringNote}</p>}
             </>
           ) : (
@@ -550,6 +547,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
   const [tab, setTab] = useState("예배");
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
+  const { toasts, pushToast } = useToasts();
 
   const { data: issues = [] } = useFetch(() => getJuboIssues(church.id), [church.id], []);
 
@@ -581,6 +579,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
         onOlder={() => canOlder && onSelectIssue(issues[currentIndex + 1].id)}
         onNewer={() => canNewer && onSelectIssue(issues[currentIndex - 1].id)}
         onOpenWeeks={() => setSubScreen("weeks")}
+        onCopied={pushToast}
       />
       <TabBar active={tab} onChange={setTab} />
 
@@ -596,7 +595,9 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
       )}
       {tab === "소식" && <NewsPane news={issue.sections.news} />}
       {tab === "봉사" && <ServePane issue={issue} />}
-      {tab === "예물" && <OfferPane church={church} offering={issue.sections.offering} />}
+      {tab === "예물" && (
+        <OfferPane church={church} offering={issue.sections.offering} onCopied={pushToast} />
+      )}
       {tab === "후원" && <SupportPane support={issue.sections.support} />}
 
       {subScreen === "verse" && (
@@ -613,6 +614,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
           onClose={() => setSubScreen(null)}
         />
       )}
+      <ToastStack toasts={toasts} />
     </div>
   );
 }

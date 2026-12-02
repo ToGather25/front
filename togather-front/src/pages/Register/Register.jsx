@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { getErrorMessage } from "@/utils/apiErrors";
+import { useToasts } from "@/hooks/useToasts";
+import ToastStack from "@/components/common/ToastStack";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import MobileRegister from "@/pages/Register/MobileRegister";
 import { YEAR_OPTIONS, MONTH_OPTIONS, daysInMonth } from "@/pages/Register/registerFields";
@@ -23,14 +25,13 @@ export default function Register() {
   });
   const [status, setStatus] = useState("idle");
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const { toasts, pushToast } = useToasts();
 
   async function handleCopyContact() {
     try {
       await navigator.clipboard.writeText(adminContact);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      pushToast("연락처가 복사되었습니다");
     } catch {
       // 클립보드 API 미지원 환경 — 조용히 무시(연락처는 여전히 화면에 보임)
     }
@@ -153,7 +154,7 @@ export default function Register() {
               className="flex items-center justify-center gap-1.5 text-body-4 text-grey-7 mb-8 hover:text-blue-7 transition-colors"
             >
               <img src={IcoPhone} className="w-4 h-4 opacity-80" alt="" />
-              {copied ? "복사되었습니다" : adminContact}
+              {adminContact}
             </button>
             <button
               onClick={() => setShowDuplicateModal(false)}
@@ -429,7 +430,7 @@ export default function Register() {
               className="flex items-center justify-center gap-1.5 text-body-4 text-grey-7 mb-6 mx-auto hover:text-blue-7 transition-colors"
             >
               <img src={IcoPhone} className="w-4 h-4 opacity-80" alt="" />
-              {copied ? "복사되었습니다" : adminContact}
+              {adminContact}
             </button>
             <button
               onClick={() => setShowDuplicateModal(false)}
@@ -440,6 +441,7 @@ export default function Register() {
           </div>
         </div>
       )}
+      <ToastStack toasts={toasts} />
     </>
   );
 }

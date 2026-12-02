@@ -4,6 +4,8 @@ import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
 import KakaoMapRoute from "@/components/common/KakaoMapRoute";
+import ToastStack from "@/components/common/ToastStack";
+import { useToasts } from "@/hooks/useToasts";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
@@ -368,13 +370,12 @@ function FloorTab({ church }) {
 function DirectionTab({ church }) {
   const lots = church.parking?.lots ?? [];
   const [selectedLot, setSelectedLot] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const { toasts, pushToast } = useToasts();
 
   async function handleCopyAddress() {
     try {
       await navigator.clipboard.writeText(church.address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      pushToast("주소가 복사되었습니다");
     } catch {
       // 클립보드 미지원 환경 — 조용히 무시
     }
@@ -392,10 +393,9 @@ function DirectionTab({ church }) {
         className="flex items-center justify-between p-3.5 rounded-xl border border-bluegrey-2 text-left"
       >
         <span className="text-body-5 text-grey-9">{church.address}</span>
-        <span className="text-caption text-primary font-semibold shrink-0 ml-2">
-          {copied ? "복사되었습니다" : "복사"}
-        </span>
+        <span className="text-caption text-primary font-semibold shrink-0 ml-2">복사</span>
       </button>
+      <ToastStack toasts={toasts} />
 
       <div>
         <h3 className="text-body-3 font-bold text-grey-11 mb-3">대중교통</h3>
