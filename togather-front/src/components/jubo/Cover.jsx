@@ -92,9 +92,9 @@ export default function Cover({ issue }) {
         >
           <p className="text-field-desc font-semibold text-blue-3 tracking-widest">[실천사항]</p>
           <div className="flex flex-col items-center gap-1">
-            {items.map(({ label }) => (
-              <p key={label} className="text-body-3 font-bold text-white">
-                {label}
+            {items.map(({ title }) => (
+              <p key={title} className="text-body-3 font-bold text-white">
+                {title}
               </p>
             ))}
           </div>
