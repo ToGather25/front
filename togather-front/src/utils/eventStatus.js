@@ -74,6 +74,13 @@ export function getRegistrationState(event, now = new Date()) {
   return { status: REG_STATUS.OPEN, label: LABEL[REG_STATUS.OPEN], disabled: false };
 }
 
+/** 행사 신청 API 에러 코드 → 사용자 안내 문구 */
+export const REGISTER_ERROR_MESSAGES = {
+  EV002: "신청을 받지 않는 행사입니다.",
+  EV004: "신청 기간이 아닙니다.",
+  EV005: "신청 정원이 모두 찼습니다.",
+};
+
 /** 신청 불가 사유를 사용자 안내 문구로 변환 */
 export function getRegistrationMessage(state) {
   if (!state) return "";

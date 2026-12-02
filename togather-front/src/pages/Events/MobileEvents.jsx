@@ -31,50 +31,50 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ active, onToggle, onSelectAll }) {
-  const chips = EVENT_CATEGORIES.filter((c) => c !== "내 공동체");
-  const allActive = active.length === 0;
+function FilterChips({ enabled, onToggle }) {
   return (
-    <div className="flex items-center justify-between gap-2 px-5 pb-3">
-      <div className="flex gap-2 overflow-x-auto">
-        <button
-          type="button"
-          onClick={onSelectAll}
-          aria-pressed={allActive}
-          className={`shrink-0 h-8.5 px-3.5 rounded-md border text-body-5 ${
-            allActive ? "border-primary bg-bluegrey-1 text-primary font-semibold" : "border-bluegrey-3 text-grey-7"
-          }`}
-        >
-          전체
-        </button>
-        {chips.map((cat) => {
-          const on = active.includes(cat);
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => onToggle(cat)}
-              aria-pressed={on}
-              className={`shrink-0 h-8.5 px-3.5 rounded-md border text-body-5 ${
-                on ? "border-primary bg-bluegrey-1 text-primary font-semibold" : "border-bluegrey-3 text-grey-7"
-              }`}
-            >
-              {cat}
-            </button>
-          );
-        })}
-      </div>
-      <button
-        type="button"
-        onClick={() => onToggle("내 공동체")}
-        aria-pressed={active.includes("내 공동체")}
-        className={`shrink-0 h-8.5 px-3.5 rounded-md text-body-5 font-semibold text-white transition-colors ${
-          active.includes("내 공동체") ? "bg-blue-9" : "bg-blue-8"
-        }`}
-      >
-        내 공동체
-      </button>
+    <div className="flex gap-2 overflow-x-auto">
+      {EVENT_CATEGORIES.map((cat) => {
+        const ds = getDepartmentStyle(cat);
+        const on = enabled.includes(cat);
+        return (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => onToggle(cat)}
+            aria-pressed={on}
+            className={`shrink-0 h-7 px-2.5 rounded-full border border-transparent flex items-center gap-1 text-caption-smaller ${
+              on ? ds.chip : "text-grey-5"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? ds.dot : "bg-bluegrey-5"}`} />
+            {cat}
+          </button>
+        );
+      })}
     </div>
+  );
+}
+
+function ViewToggleButton({ view, onToggle }) {
+  const isGrid = view === "grid";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={!isGrid}
+      className="shrink-0 flex items-center gap-1 text-body-5 text-grey-7"
+    >
+      {isGrid ? "목록" : "달력"}
+      <Icon
+        d={
+          isGrid
+            ? "M4 6h16M4 12h16M4 18h16"
+            : "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
+        }
+        size={18}
+      />
+    </button>
   );
 }
 
@@ -196,7 +196,7 @@ export default function MobileEvents({ church }) {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   });
-  const [activeCategories, setActiveCategories] = useState([]);
+  const [enabledCategories, setEnabledCategories] = useState(() => [...EVENT_CATEGORIES]);
   const [showPicker, setShowPicker] = useState(false);
   const [dayDetailDate, setDayDetailDate] = useState(null);
 
@@ -211,9 +211,9 @@ export default function MobileEvents({ church }) {
   const allEvents = [...events, ...buildRegularWorshipEvents(year, month, church.worshipSchedule)];
 
   const toggleCategory = (cat) =>
-    setActiveCategories((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
+    setEnabledCategories((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
 
-  const matchesFilter = (e) => activeCategories.length === 0 || activeCategories.includes(e.department);
+  const matchesFilter = (e) => enabledCategories.includes(e.department);
   const eventsForDate = (dateStr) => allEvents.filter((e) => e.date === dateStr && matchesFilter(e));
 
   function changeMonth(delta) {
@@ -268,24 +268,10 @@ export default function MobileEvents({ church }) {
         <EventSearchBar />
       </div>
 
-      <div className="mx-5 mb-3 grid grid-cols-2 bg-bluegrey-1 rounded-xl p-1">
-        {[["grid", "달력"], ["list", "목록"]].map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setView(v)}
-            className={`h-9 rounded-lg text-body-5 ${v === view ? "bg-white text-primary font-bold shadow-sm" : "text-grey-6"}`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2 px-5 pb-3">
+        <FilterChips enabled={enabledCategories} onToggle={toggleCategory} />
+        <ViewToggleButton view={view} onToggle={() => setView((v) => (v === "grid" ? "list" : "grid"))} />
       </div>
-
-      <FilterChips
-        active={activeCategories}
-        onToggle={toggleCategory}
-        onSelectAll={() => setActiveCategories([])}
-      />
 
       {view === "grid" ? (
         <>

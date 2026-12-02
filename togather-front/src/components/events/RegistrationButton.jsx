@@ -2,15 +2,15 @@ import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { registerForEvent } from "@/services/eventsService";
-import { getRegistrationState, getRegistrationMessage, REG_BTN_TONE, REG_STATUS } from "@/utils/eventStatus";
+import {
+  getRegistrationState,
+  getRegistrationMessage,
+  REG_BTN_TONE,
+  REG_STATUS,
+  REGISTER_ERROR_MESSAGES,
+} from "@/utils/eventStatus";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import EventRegistrationModal from "@/components/events/EventRegistrationModal";
-
-const REGISTER_ERROR_MESSAGES = {
-  EV002: "신청을 받지 않는 행사입니다.",
-  EV004: "신청 기간이 아닙니다.",
-  EV005: "신청 정원이 모두 찼습니다.",
-};
 
 /**
  * 행사 신청 버튼. canRegister:false인 행사는 아무것도 렌더링하지 않는다.

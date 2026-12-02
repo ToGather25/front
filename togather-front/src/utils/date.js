@@ -71,3 +71,20 @@ export function formatTimeRange(startTime, endTime) {
 export function getWeekdayLabel(idx) {
   return WEEKDAY_KO[idx] ?? "";
 }
+
+/** "2026-04-06" → "4월 6일 (월)" (연도 생략, 요일 포함) */
+export function formatShortDateWithWeekday(dateStr) {
+  const d = parseLocalDate(dateStr);
+  if (!d) return "";
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${getWeekdayLabel(d.getDay())})`;
+}
+
+/** 오늘 기준 D-day 라벨. 지난 날짜면 null */
+export function formatDday(dateStr, now = new Date()) {
+  const target = parseLocalDate(dateStr);
+  if (!target) return null;
+  const today = startOfDay(now);
+  const diff = Math.round((target - today) / 86400000);
+  if (diff < 0) return null;
+  return diff === 0 ? "D-day" : `D-${diff}`;
+}
