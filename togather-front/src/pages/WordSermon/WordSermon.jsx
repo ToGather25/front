@@ -199,22 +199,42 @@ export default function WordSermon() {
           </button>
         </form>
 
-        {/* 로딩 중 */}
+        {/* 로딩 중 — 실제 목록과 같은 레이아웃(모바일: 리스트 / 데스크톱: 카드)으로 스켈레톤을 보여줘야
+            로딩이 끝났을 때 카드→리스트로 레이아웃이 튀어 보이지 않는다. */}
         {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-10">
-            {Array.from({ length: PAGE_SIZE }, (_, i) => (
-              <div
-                key={i}
-                className="rounded-2xl border border-bluegrey-3 overflow-hidden animate-pulse"
-              >
-                <div className="w-full bg-grey-2" style={{ aspectRatio: "16/9" }} />
-                <div className="p-3 md:p-4 space-y-2">
-                  <div className="h-3 md:h-4 bg-grey-2 rounded w-4/5" />
-                  <div className="h-2.5 md:h-3 bg-grey-2 rounded w-2/5" />
+          <>
+            <div className="md:hidden flex flex-col mb-6">
+              {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                <div
+                  key={i}
+                  className={`flex items-center gap-3 py-3 animate-pulse ${
+                    i < PAGE_SIZE - 1 ? "border-b border-bluegrey-2" : ""
+                  }`}
+                >
+                  <div className="w-24 h-16 rounded-lg bg-grey-2 shrink-0" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="h-3.5 bg-grey-2 rounded w-4/5" />
+                    <div className="h-3 bg-grey-2 rounded w-2/5" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
+              {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-bluegrey-3 overflow-hidden animate-pulse"
+                >
+                  <div className="w-full bg-grey-2" style={{ aspectRatio: "16/9" }} />
+                  <div className="p-4 space-y-2">
+                    <div className="h-4 bg-grey-2 rounded w-4/5" />
+                    <div className="h-3 bg-grey-2 rounded w-2/5" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         {/* 조회 실패 */}

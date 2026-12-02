@@ -209,10 +209,10 @@ export default function Notice() {
               ) : (
                 /* 목록 */
                 <>
-                  <div className="flex flex-col min-h-[700px]">
-                    <div className="border border-grey-3 rounded-2xl overflow-hidden min-h-[715px] flex flex-col">
+                  <div className="flex flex-col">
+                    <div className="border border-grey-3 rounded-2xl overflow-hidden flex flex-col">
                       {/* 테이블 헤더 */}
-                      <div className="grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
+                      <div className="grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">구분</span>
                         <span className="text-center">제목</span>
                         <span className="hidden md:block text-center">작성자</span>
@@ -220,11 +220,11 @@ export default function Notice() {
                       </div>
 
                       {paged.length === 0 ? (
-                        <div className="flex-1 flex items-center justify-center text-grey-5 text-body-5 md:text-body-3">
+                        <div className="py-20 flex items-center justify-center text-grey-5 text-body-5 md:text-body-3">
                           공지사항이 없습니다.
                         </div>
                       ) : (
-                        <div className="flex-1 flex flex-col">
+                        <div className="flex flex-col">
                           {paged.map((n, i) => {
                             const tagStyle = TAG_STYLES[n.type] ?? TAG_STYLES["공지"];
                             return (
@@ -234,7 +234,7 @@ export default function Notice() {
                                   setSelected(n);
                                   setSearchParams({ id: n.id });
                                 }}
-                                className={`w-full grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
+                                className={`w-full grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
                                   i < paged.length - 1 ? "border-b border-grey-3" : ""
                                 } ${n.featured ? "bg-blue-1/30" : ""}`}
                               >
@@ -267,7 +267,6 @@ export default function Notice() {
                       )}
                     </div>
 
-                    {paged.length > 0 && <div className="flex-1" />}
                     <NumberedPagination
                       total={isFiltered ? filtered.length : noticesTotal}
                       perPage={PAGE_SIZE}

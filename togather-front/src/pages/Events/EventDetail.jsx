@@ -62,27 +62,24 @@ function EventDetailDesktop({ event, ds, refetch }) {
       </Link>
       <hr className="border-bluegrey-3 mb-6" />
 
-      <div className="flex items-start justify-between">
-        <div>
-          <span
-            className={`inline-flex w-fit px-2 py-0.5 rounded-full text-body-5 font-semibold ${ds.chip}`}
-          >
-            {event.department}
-          </span>
-          <p className="text-sub-tit-4 font-bold text-grey-11 mt-2">{event.title}</p>
-          <p className="text-body-3 text-grey-7 mt-1">{event.location}</p>
-        </div>
-        <div className="flex flex-col items-end text-right gap-1.5 text-body-4 text-grey-7 shrink-0">
-          {event.canRegister && typeof event.capacity === "number" && (
-            <span className="text-body-3 font-bold text-primary">
-              신청 인원 : {event.registeredCount ?? 0} / {event.capacity}명
-            </span>
-          )}
-          <span>날짜 : {formatKoreanDate(event.date)}</span>
-          {event.startTime && (
-            <span>시간 : {formatTimeRange(event.startTime, event.endTime)}</span>
-          )}
-        </div>
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-6">
+        <span
+          className={`inline-flex w-fit px-2 py-0.5 rounded-full text-body-5 font-semibold ${ds.chip}`}
+        >
+          {event.department}
+        </span>
+        <span className="text-body-3 font-bold text-primary text-right">
+          {event.canRegister && typeof event.capacity === "number" &&
+            `신청 인원 : ${event.registeredCount ?? 0} / ${event.capacity}명`}
+        </span>
+
+        <p className="text-sub-tit-4 font-bold text-grey-11 mt-2">{event.title}</p>
+        <span className="text-body-4 text-grey-7 text-right mt-2">날짜 : {formatKoreanDate(event.date)}</span>
+
+        <p className="text-body-3 text-grey-7 mt-1">{event.location}</p>
+        <span className="text-body-4 text-grey-7 text-right mt-1">
+          {event.startTime && `시간 : ${formatTimeRange(event.startTime, event.endTime)}`}
+        </span>
       </div>
       <hr className="border-bluegrey-3 mt-6 mb-6" />
 
