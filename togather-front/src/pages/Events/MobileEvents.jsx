@@ -33,7 +33,7 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
 
 function FilterChips({ enabled, onToggle }) {
   return (
-    <div className="flex gap-2 overflow-x-auto">
+    <div className="flex gap-1 overflow-x-auto">
       {EVENT_CATEGORIES.map((cat) => {
         const ds = getDepartmentStyle(cat);
         const on = enabled.includes(cat);
@@ -43,7 +43,7 @@ function FilterChips({ enabled, onToggle }) {
             type="button"
             onClick={() => onToggle(cat)}
             aria-pressed={on}
-            className={`shrink-0 h-7 px-2.5 rounded-full border border-transparent flex items-center gap-1 text-caption-smaller ${
+            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[10px] ${
               on ? ds.chip : "text-grey-5"
             }`}
           >

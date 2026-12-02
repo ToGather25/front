@@ -331,7 +331,7 @@ export default function Gallery() {
           <BubbleLoader size="sm" />
         </div>
           ) : communities.length === 0 ? (
-            <EmptyState message="생성된 공동체가 없습니다." className="min-h-80" />
+            <EmptyState message="생성된 공동체가 없습니다." className="min-h-80 border-none" />
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-3 gap-y-6 gap-x-4 md:gap-y-12 md:gap-x-8 justify-items-center">
                 {communities.map((community) => (

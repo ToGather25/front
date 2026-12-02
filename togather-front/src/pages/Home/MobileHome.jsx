@@ -129,26 +129,23 @@ function QuickMenu() {
 
 function ThisWeekMessageSection({ sermon }) {
   const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
-  const dateLabel = sermon?.sermonDate
-    ? `${new Date(sermon.sermonDate).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })} 주일 예배`
-    : "";
 
   return (
     <section className="px-5 py-6">
-      <SectionHeader title="이번주 말씀" badge={dateLabel} />
-      <div className="rounded-xl bg-white py-5 my-5 px-4 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+      <SectionHeader title="이번주 말씀" />
+      <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 my-5 px-4">
         {sermon ? (
           <>
             <p
-              className="text-body-4 px-6 py-2 font-bold text-grey-11 leading-relaxed"
+              className="text-body-4 px-6 py-2 font-semibold text-grey-10 leading-relaxed"
               style={{ fontFamily: '"Gowun Batang", serif' }}
             >
               "{verseText || sermon.scripture}"
             </p>
-            <p className="text-body-5 text-grey-6 text-right">—  {sermon.scripture}</p>
+            <p className="text-body-5 text-bluegrey-7 text-right">—  {sermon.scripture}</p>
           </>
         ) : (
-          <p className="text-[13px] text-grey-6 text-center py-4">아직 준비된 말씀이 없습니다</p>
+          <p className="text-[13px] text-bluegrey-7 text-center py-4">아직 준비된 말씀이 없습니다</p>
         )}
       </div>
     </section>
