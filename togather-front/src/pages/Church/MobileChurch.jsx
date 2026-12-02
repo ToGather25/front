@@ -3,6 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
+import KakaoMapRoute from "@/components/common/KakaoMapRoute";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
@@ -14,6 +15,18 @@ import Vision4 from "@/assets/web-icon/vision-4.png";
 const VISION_ICONS = [Vision1, Vision2, Vision3, Vision4];
 
 const TABS = ["인사말", "교회 비전", "교회 연혁", "섬기는 사람들", "층별 안내", "오시는 길", "차량운행 안내"];
+
+/**
+ * 점-선 타임라인 리스트의 연결선 색.
+ * 첫/마지막 항목만 리스트 맨 위·아래 끝에서 옅게 사라지고, 그 사이는 끊김 없이 이어진다.
+ */
+function timelineLineBackground(isFirst, isLast) {
+  const color = "var(--color-bluegrey-3)";
+  if (isFirst && isLast) return `linear-gradient(to bottom, transparent, ${color} 20%, ${color} 80%, transparent)`;
+  if (isFirst) return `linear-gradient(to bottom, transparent, ${color} 20%)`;
+  if (isLast) return `linear-gradient(to bottom, ${color}, ${color} 80%, transparent)`;
+  return color;
+}
 
 function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
   return (
@@ -333,9 +346,12 @@ function FloorTab({ church }) {
       <ul className="flex flex-col">
         {floorGuide.map(({ floor, rooms }, i) => (
           <li key={floor} className="flex gap-3">
-            <div className="flex flex-col items-center shrink-0 pt-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-grey-5 shrink-0" />
-              {i < floorGuide.length - 1 && <span className="flex-1 w-px bg-bluegrey-2 my-1" />}
+            <div className="relative w-1.5 shrink-0">
+              <span
+                className="absolute inset-y-0 left-[3px] w-px"
+                style={{ background: timelineLineBackground(i === 0, i === floorGuide.length - 1) }}
+              />
+              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-grey-5" />
             </div>
             <p className="pb-4">
               <span className="block text-body-4 font-bold text-grey-11">{floor}</span>
@@ -431,14 +447,13 @@ function DirectionTab({ church }) {
 }
 
 /** ────────── 차량운행 안내 ────────── */
-function RouteCard({ route }) {
-  const [open, setOpen] = useState(false);
+function RouteCard({ church, route, open, onToggle }) {
   const waypoints = route.waypoints ?? [];
   const summary = waypoints.length > 0 ? `${waypoints[0].label} ~ ${waypoints[waypoints.length - 1].label}` : "";
 
   return (
-    <div className="p-4 rounded-xl border border-bluegrey-2">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-center justify-between text-left">
+    <div className={`p-4 rounded-xl border ${open ? "border-primary" : "border-bluegrey-2"}`}>
+      <button type="button" onClick={onToggle} className="w-full flex items-center justify-between text-left">
         <p>
           <span className="block text-body-4 font-bold text-grey-11">{route.name}</span>
           <span className="text-caption text-grey-6">{summary}</span>
@@ -446,12 +461,14 @@ function RouteCard({ route }) {
         <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} className={`shrink-0 text-grey-5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && waypoints.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-bluegrey-1 flex flex-col gap-1.5">
-          {waypoints.map((wp, i) => (
-            <p key={i} className="text-caption text-grey-7">
-              {wp.label} <span className="text-grey-5">{wp.time}</span>
-            </p>
-          ))}
+        <div className="mt-3 pt-3 border-t border-bluegrey-1 flex flex-col gap-3">
+          <p className="text-caption text-grey-7">{waypoints.map((wp) => wp.label).join(" → ")}</p>
+          <KakaoMapRoute
+            address={church.address}
+            level={church.location?.level}
+            routes={[route]}
+            className="w-full h-40 rounded-lg overflow-hidden bg-bluegrey-1"
+          />
         </div>
       )}
     </div>
@@ -461,6 +478,7 @@ function RouteCard({ route }) {
 function TransportTab({ church }) {
   const { routes = [], notes = [] } = church.transportGuide ?? {};
   const validRoutes = routes.filter((r) => r.waypoints?.length > 0);
+  const [openIdx, setOpenIdx] = useState(null);
 
   if (validRoutes.length === 0 && notes.length === 0) {
     return (
@@ -472,11 +490,27 @@ function TransportTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        {validRoutes.map((route) => (
-          <RouteCard key={route.name} route={route} />
+      <ul className="flex flex-col">
+        {validRoutes.map((route, idx) => (
+          <li key={route.name} className="flex gap-3">
+            <div className="relative w-1.5 shrink-0">
+              <span
+                className="absolute inset-y-0 left-[3px] w-px"
+                style={{ background: timelineLineBackground(idx === 0, idx === validRoutes.length - 1) }}
+              />
+              <span className="absolute top-[36px] left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-grey-5" />
+            </div>
+            <div className={`flex-1 min-w-0 ${idx < validRoutes.length - 1 ? "pb-3" : ""}`}>
+              <RouteCard
+                church={church}
+                route={route}
+                open={openIdx === idx}
+                onToggle={() => setOpenIdx((v) => (v === idx ? null : idx))}
+              />
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
       {notes.length > 0 && (
         <ul className="flex flex-col gap-2">
           {notes.map((note, i) => (

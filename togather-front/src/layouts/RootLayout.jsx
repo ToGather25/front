@@ -537,7 +537,11 @@ function MobileDrawer({ isOpen, onClose }) {
       >
         {/* 프로필 (로그인 상태일 때만) */}
         {currentUser && (
-          <div className="px-5 py-4 border-b border-bluegrey-3 shrink-0">
+          <Link
+            to="/mypage"
+            onClick={onClose}
+            className="px-5 py-4 border-b border-bluegrey-3 shrink-0"
+          >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[15px] font-bold text-white shrink-0">
                 {currentUser.name?.[0]}
@@ -546,7 +550,7 @@ function MobileDrawer({ isOpen, onClose }) {
                 {currentUser.name}님
               </span>
             </div>
-          </div>
+          </Link>
         )}
 
         {/* 네비게이션 — 데스크톱 메가메뉴와 같은 church.nav를 쓴다(하드코딩 중복 방지) */}
@@ -717,7 +721,7 @@ function IconMyPage({ active }) {
 const HIDE_BOTTOM_NAV_ON = ["/login", "/register"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register"];
 
-function BottomNav() {
+function BottomNav({ visible }) {
   // useLocation().pathname은 한글 경로에서 percent-encoding된 채로 오므로, 아래
   // match 비교들이 리터럴 한글 문자열과 맞춰지도록 디코딩해서 사용한다.
   const { pathname: rawPathname } = useLocation();
@@ -779,7 +783,8 @@ function BottomNav() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-gradient-to-b from-bluegrey-1/0 to-bluegrey-1 pt-[10px] pb-[calc(21px+env(safe-area-inset-bottom))] pointer-events-none md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-gradient-to-b from-bluegrey-1/0 to-bluegrey-1 pt-[10px] pb-[calc(21px+env(safe-area-inset-bottom))] pointer-events-none md:hidden transition-transform duration-300 ease-in-out"
+      style={{ transform: visible ? "translateY(0)" : "translateY(100%)" }}
     >
       <nav
         ref={railRef}
@@ -912,8 +917,8 @@ function Layout() {
         </div>
       )}
 
-      {/* 모바일 바텀 네비 */}
-      <BottomNav />
+      {/* 모바일 바텀 네비 — 헤더와 같은 스크롤 방향 신호를 공유해 함께 숨겨지고 나타난다 */}
+      <BottomNav visible={headerVisible} />
 
       {/* 검색 오버레이 */}
       <SearchOverlay />
