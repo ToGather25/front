@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
@@ -214,25 +214,35 @@ function FloatingMenu({ mode, onNavigate }) {
   ];
 
   return (
-    <div className="fixed right-5 bottom-6 z-40 flex flex-col items-end gap-3">
+    <>
       {open && (
-        <FloatingMenuBox
-          items={items}
-          onSelect={(target) => {
-            onNavigate(target);
-            setOpen(false);
-          }}
+        <button
+          type="button"
+          aria-label="메뉴 닫기"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-30"
         />
       )}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
-        className={`w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center transition-transform duration-200 ${open ? "rotate-45" : ""}`}
-      >
-        <Icon d="M12 5v14M5 12h14" size={26} strokeWidth={2.2} />
-      </button>
-    </div>
+      <div className="fixed right-5 bottom-6 z-40 flex flex-col items-end gap-3">
+        {open && (
+          <FloatingMenuBox
+            items={items}
+            onSelect={(target) => {
+              onNavigate(target);
+              setOpen(false);
+            }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          className={`w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center transition-transform duration-200 ${open ? "rotate-45" : ""}`}
+        >
+          <Icon d="M12 5v14M5 12h14" size={26} strokeWidth={2.2} />
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -637,7 +647,16 @@ function WriteMain({
   const [isCorrect, setIsCorrect] = useState(null);
   const [todayCount, setTodayCount] = useState(0);
   const textareaRef = useRef(null);
+  const footerRef = useRef(null);
+  const [footerHeight, setFooterHeight] = useState(0);
   const keyboardInset = useKeyboardInset();
+
+  // 하단 바 높이를 실제로 측정해서, 출처 문구가 그 위에 정확히 오도록(추측값
+  // 대신) 스크롤 영역 바닥 여백을 맞춘다 — 키보드가 떠서 바가 움직일 때는
+  // 신경쓰지 않는다(키보드 위에서는 가려져도 무방).
+  useLayoutEffect(() => {
+    if (footerRef.current) setFooterHeight(footerRef.current.offsetHeight);
+  }, []);
 
   useEffect(() => {
     setTyped("");
@@ -790,14 +809,17 @@ function WriteMain({
           </p>
         )}
       </div>
-      <div className="px-5 pb-16">
+      <div className="px-5" style={{ paddingBottom: footerHeight || 64 }}>
         <BibleSourceNotice />
       </div>
     </div>
     {/* 오늘 쓴 절 수 + 저장 — 이 페이지는 RootLayout 밖(AuthOnlyLayout)이라 전역
         바텀 네비가 없다. 평소엔 화면 맨 아래 붙어 있다가, 키보드가 뜬 만큼만
-        visualViewport 기준으로 띄워서 키보드에 가려지지 않게 한다. */}
+        visualViewport 기준으로 띄워서 키보드에 가려지지 않게 한다. 위 출처 문구의
+        여백은 이 바의 실제 높이를 측정해 정확히 맞춘다(키보드가 떠서 바가 움직일
+        때는 신경쓰지 않는다 — 그때는 가려져도 무방하다). */}
     <div
+      ref={footerRef}
       className="fixed left-0 right-0 z-30 bg-white border-t border-bluegrey-2 px-5 pt-3 flex items-center justify-between transition-[bottom] duration-150"
       style={{
         bottom: keyboardInset,
