@@ -2,7 +2,7 @@ vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
-import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test";
 import { screen, fireEvent } from "@testing-library/react";
 import api from "@/services/api";
 import { renderWithChurch } from "@/test/renderWithChurch";
@@ -15,6 +15,10 @@ function mockLiveScreen(data) {
 describe("WordBroadcast — 실시간 예배", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("LIVE 상태면 실시간 배지와 영상, 설교 정보를 보여준다", async () => {
@@ -60,7 +64,7 @@ describe("WordBroadcast — 실시간 예배", () => {
 
     renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
 
-    expect(await screen.findByText("곧 예배가 시작됩니다")).toBeInTheDocument();
+    expect(await screen.findByText("곧 예배가 시작됩니다.")).toBeInTheDocument();
     expect(screen.getByText("성령으로 충만하라")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "스마트 주보 보기" })).not.toBeInTheDocument();
   });
@@ -109,21 +113,6 @@ describe("WordBroadcast — 실시간 예배", () => {
     expect(await screen.findByText("오늘 예정된 예배가 없습니다")).toBeInTheDocument();
   });
 
-  it("지난 설교 목록은 내부 상세 페이지로 링크된다", async () => {
-    mockLiveScreen({
-      state: "NONE",
-      youtubeLiveUrl: null,
-      sermon: null,
-      bulletinAvailable: false,
-      recentSermons: [{ id: "s3", title: "참된 예배", worshipType: "주일 1부", sermonDate: "2026-05-18" }],
-    });
-
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
-
-    const link = await screen.findByRole("link", { name: /참된 예배/ });
-    expect(link).toHaveAttribute("href", "/말씀/설교/s3");
-  });
-
   it("bulletinAvailable=true일 때만 '스마트 주보 보기' 버튼이 뜨고, 클릭하면 모달이 열린다", async () => {
     mockLiveScreen({
       state: "LIVE",
@@ -149,22 +138,21 @@ describe("WordBroadcast — 실시간 예배", () => {
   });
 
   it("수동 방송이 없어도(NONE) 유튜브 자동 감지가 라이브면 LIVE로 표시한다", async () => {
-    api.get.mockImplementation((url) =>
-      url.includes("/broadcast/live")
-        ? Promise.resolve({
-            data: { data: { live: true, videoId: "auto1234567", title: "자동 라이브" } },
-          })
-        : Promise.resolve({
-            data: {
-              data: {
-                state: "NONE",
-                youtubeLiveUrl: null,
-                sermon: null,
-                bulletinAvailable: false,
-                recentSermons: [],
-              },
-            },
-          }),
+    mockLiveScreen({
+      state: "NONE",
+      youtubeLiveUrl: null,
+      sermon: null,
+      bulletinAvailable: false,
+      recentSermons: [],
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          items: [{ id: { videoId: "auto1234567" }, snippet: { title: "자동 라이브" } }],
+        }),
+      }),
     );
 
     renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });

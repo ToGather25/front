@@ -9,8 +9,8 @@ describe("WordInfo — 예배 안내", () => {
     renderWithChurch(<WordInfo />, { initialEntries: ["/말씀/안내"] });
 
     expect(screen.getByRole("heading", { name: "예배·방송" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "예배 안내" })).toHaveClass("border-blue-8");
-    expect(screen.getByText("정기 예배")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "예배 안내" })).toBeInTheDocument();
+    expect(screen.getByText("주일 예배")).toBeInTheDocument();
     expect(screen.getByText(churchConfig.worshipSchedule.regular[0].name)).toBeInTheDocument();
   });
 });

@@ -20,10 +20,8 @@ describe("Cover — 표지", () => {
     renderWithChurch(<Cover />);
     expect(await screen.findByText("제10-7")).toBeInTheDocument();
     expect(screen.getByText("2026년 2월 15일")).toBeInTheDocument();
-    expect(
-      screen.getByText(churchConfig.vision.mainVerse.replace(/^"|"$/g, "")),
-    ).toBeInTheDocument();
-    expect(screen.getByText(churchConfig.vision.items[0].label)).toBeInTheDocument();
+    expect(screen.getByText(churchConfig.slogan.scripture)).toBeInTheDocument();
+    expect(screen.getByText(churchConfig.vision.items[0].title)).toBeInTheDocument();
   });
 
   it("표지 사진 3장을 실API(COVER 섹션)로 렌더한다", async () => {

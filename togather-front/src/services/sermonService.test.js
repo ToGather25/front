@@ -1,10 +1,9 @@
 vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
-  isDummy: vi.fn(() => false),
 }));
 
 import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
-import api, { isDummy } from "@/services/api";
+import api from "@/services/api";
 import {
   createSermon,
   updateSermon,
@@ -17,12 +16,9 @@ import {
   searchSermons,
   getSermonDetail,
 } from "./sermonService";
-import { DUMMY_LIVE_SCREEN, DUMMY_ADMIN_SERMONS } from "@/data/dummy/sermons";
-
 describe("sermonService — 관리자 CRUD + 방송 (실 API 경로)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    isDummy.mockReturnValue(false);
   });
 
   it("createSermon은 POST /church/admin/sermons를 정확한 payload로 호출한다", async () => {
@@ -121,14 +117,7 @@ describe("getLiveScreen", () => {
     vi.clearAllMocks();
   });
 
-  it("더미 모드면 DUMMY_LIVE_SCREEN을 반환한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await getLiveScreen("1");
-    expect(result).toEqual(DUMMY_LIVE_SCREEN);
-  });
-
-  it("실 API 모드면 GET /church/sermons/live를 호출한다", async () => {
-    isDummy.mockReturnValue(false);
+  it("GET /church/sermons/live를 호출한다", async () => {
     const responseData = {
       state: "LIVE",
       youtubeLiveUrl: "https://youtube.com/live/abc",
@@ -150,28 +139,7 @@ describe("searchSermons", () => {
     vi.clearAllMocks();
   });
 
-  it("더미 모드면 keyword로 제목을 필터링한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await searchSermons("1", { keyword: "부활" });
-    expect(result.sermons).toEqual(DUMMY_ADMIN_SERMONS.filter((s) => s.title.includes("부활")));
-  });
-
-  it("더미 모드면 worshipType으로 필터링한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await searchSermons("1", { worshipType: "수요 예배" });
-    expect(result.sermons.length).toBeGreaterThan(0);
-    expect(result.sermons.every((s) => s.worshipType === "수요 예배")).toBe(true);
-  });
-
-  it("더미 모드면 page/size로 페이지네이션한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await searchSermons("1", { page: 1, size: 2 });
-    expect(result.sermons).toHaveLength(2);
-    expect(result.pageInfo.totalPages).toBe(Math.ceil(DUMMY_ADMIN_SERMONS.length / 2));
-  });
-
-  it("실 API 모드면 GET /church/sermons를 1-based→0-based 변환된 page로 호출한다", async () => {
-    isDummy.mockReturnValue(false);
+  it("GET /church/sermons를 1-based→0-based 변환된 page로 호출한다", async () => {
     api.get.mockResolvedValue({
       data: { data: { content: [], pageInfo: { page: 1, size: 12, totalElements: 0, totalPages: 0 } } },
     });
@@ -189,20 +157,7 @@ describe("getSermonDetail", () => {
     vi.clearAllMocks();
   });
 
-  it("더미 모드면 id로 찾아 반환한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await getSermonDetail("1", "s1");
-    expect(result).toEqual(DUMMY_ADMIN_SERMONS.find((s) => s.id === "s1"));
-  });
-
-  it("더미 모드에서 없는 id면 null을 반환한다", async () => {
-    isDummy.mockReturnValue(true);
-    const result = await getSermonDetail("1", "존재하지-않는-id");
-    expect(result).toBeNull();
-  });
-
-  it("실 API 모드면 GET /church/sermons/{publicId}를 호출한다", async () => {
-    isDummy.mockReturnValue(false);
+  it("GET /church/sermons/{publicId}를 호출한다", async () => {
     const sermon = { id: "s1", title: "부활의 능력" };
     api.get.mockResolvedValue({ data: { data: sermon } });
 

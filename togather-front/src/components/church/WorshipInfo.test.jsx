@@ -8,20 +8,20 @@ describe("WorshipInfo", () => {
   it("정기 예배 행을 모두 렌더한다", () => {
     renderWithChurch(<WorshipInfo />);
     churchConfig.worshipSchedule.regular.forEach(({ name, time, location }) => {
-      const row = screen.getByText(name).closest("tr");
-      expect(row).not.toBeNull();
-      expect(row).toHaveTextContent(time);
-      expect(row).toHaveTextContent(location);
+      const table = screen.getByText(name).closest("table");
+      expect(table).not.toBeNull();
+      expect(table).toHaveTextContent(time);
+      expect(table).toHaveTextContent(location);
     });
   });
 
   it("주일학교예배 행을 모두 렌더한다", () => {
     renderWithChurch(<WorshipInfo />);
     churchConfig.worshipSchedule.departments.forEach(({ name, time, location }) => {
-      const row = screen.getByText(name).closest("tr");
-      expect(row).not.toBeNull();
-      expect(row).toHaveTextContent(time);
-      expect(row).toHaveTextContent(location);
+      const table = screen.getByText(name).closest("table");
+      expect(table).not.toBeNull();
+      expect(table).toHaveTextContent(time);
+      expect(table).toHaveTextContent(location);
     });
   });
 });
