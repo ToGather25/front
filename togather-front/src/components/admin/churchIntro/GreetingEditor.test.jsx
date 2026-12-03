@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import GreetingEditor from "./GreetingEditor";
@@ -22,13 +22,17 @@ const CHURCH = {
 describe("GreetingEditor", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("기존 인사말 값을 입력창과 미리보기에 채운다", () => {
+  it("기존 인사말 값을 입력창과 미리보기에 채운다", async () => {
+    const user = userEvent.setup();
     renderWithChurch(<GreetingEditor />, { church: CHURCH });
 
     expect(screen.getByDisplayValue("할렐루야!")).toBeInTheDocument();
     expect(screen.getByDisplayValue("임재호")).toBeInTheDocument();
-    // 미리보기(실제 Greeting 컴포넌트)에도 같은 제목이 렌더링된다
-    expect(screen.getByText("할렐루야!")).toBeInTheDocument();
+    // 미리보기(실제 Greeting 컴포넌트)는 "미리보기" 버튼을 눌러야 뜨는 모달 안에 있고,
+    // DevicePreviewFrame이 매체쿼리 격리를 위해 별도 document의 iframe으로 렌더한다.
+    await user.click(screen.getByRole("button", { name: "미리보기" }));
+    const [previewFrame] = screen.getAllByTitle("미리보기");
+    expect(within(previewFrame.contentDocument.body).getByText("할렐루야!")).toBeInTheDocument();
   });
 
   it("저장하면 문단을 빈 줄 기준으로 나눠 PUT /church/admin/intro/GREETING을 호출한다", async () => {
