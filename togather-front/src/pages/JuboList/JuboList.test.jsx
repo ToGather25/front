@@ -40,22 +40,22 @@ describe("JuboList — 주보 발행 목록", () => {
   it("발행 목록을 표로 렌더한다", async () => {
     renderWithChurch(<JuboList />, { withRouter: true });
     expect(
-      await screen.findByText("이러한 율법을 행하는 이방인이 정죄하리라"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /이러한 율법을 행하는 이방인이 정죄하리라/ }),
-    ).toHaveAttribute("href", "/주보?issue=10");
+      (await screen.findAllByText("이러한 율법을 행하는 이방인이 정죄하리라")).length,
+    ).toBeGreaterThan(0);
+    screen
+      .getAllByRole("link", { name: /이러한 율법을 행하는 이방인이 정죄하리라/ })
+      .forEach((link) => expect(link).toHaveAttribute("href", "/주보?issue=10"));
   });
 
   it("검색어로 카드 목록을 좁힌다", async () => {
     renderWithChurch(<JuboList />, { withRouter: true });
-    await screen.findByText("믿음으로 사는 의인");
+    await screen.findAllByText("믿음으로 사는 의인");
 
     fireEvent.change(screen.getByPlaceholderText("설교 제목, 말씀 검색"), {
       target: { value: "믿음으로 사는 의인" },
     });
 
-    expect(screen.getByText("믿음으로 사는 의인")).toBeInTheDocument();
+    expect(screen.getAllByText("믿음으로 사는 의인").length).toBeGreaterThan(0);
     expect(
       screen.queryByText("이러한 율법을 행하는 이방인이 정죄하리라"),
     ).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ describe("JuboList — 주보 발행 목록", () => {
 
     it("버튼을 누르면 오늘이 속한 달의 캘린더가 뜬다", async () => {
       renderWithChurch(<JuboList />, { withRouter: true });
-      await screen.findByText("믿음으로 사는 의인");
+      await screen.findAllByText("믿음으로 사는 의인");
 
       fireEvent.click(screen.getByRole("button", { name: "날짜로 보기" }));
       expect(screen.getByText("2026년 8월")).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("JuboList — 주보 발행 목록", () => {
 
     it("발행된 주의 날짜를 클릭하면 그 주보로 이동하고 캘린더가 닫힌다", async () => {
       renderWithChurch(<JuboList />, { withRouter: true });
-      await screen.findByText("믿음으로 사는 의인");
+      await screen.findAllByText("믿음으로 사는 의인");
 
       fireEvent.click(screen.getByRole("button", { name: "날짜로 보기" }));
       fireEvent.click(screen.getByRole("button", { name: "9" })); // 2026-08-09(일) — 발행됨
@@ -92,7 +92,7 @@ describe("JuboList — 주보 발행 목록", () => {
 
     it("발행되지 않은 주를 클릭하면 안내 문구를 보여주고 캘린더는 유지된다", async () => {
       renderWithChurch(<JuboList />, { withRouter: true });
-      await screen.findByText("믿음으로 사는 의인");
+      await screen.findAllByText("믿음으로 사는 의인");
 
       fireEvent.click(screen.getByRole("button", { name: "날짜로 보기" }));
       fireEvent.click(screen.getByRole("button", { name: "20" })); // 발행 없는 주(8/16주)
