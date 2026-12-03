@@ -132,7 +132,7 @@ describe("Register", () => {
     expect(screen.queryByText("신청을 확인해 주세요")).not.toBeInTheDocument();
   });
 
-  it("중복 신청 모달에서 연락처를 클릭하면 클립보드에 복사되고 문구가 바뀐다", async () => {
+  it("중복 신청 모달에서 연락처를 클릭하면 클립보드에 복사되고 토스트가 뜬다", async () => {
     api.post.mockRejectedValue({ response: { status: 409, data: { code: "SU001" } } });
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -155,6 +155,7 @@ describe("Register", () => {
     await user.click(contactButton);
 
     expect(writeText).toHaveBeenCalledWith(defaultConfig.tel);
-    expect(await desktopModal(container).findByText("복사되었습니다")).toBeInTheDocument();
+    // 복사 피드백은 모달 안 텍스트 교체가 아니라 전역 토스트로 뜬다.
+    expect(await screen.findByText("연락처가 복사되었습니다")).toBeInTheDocument();
   });
 });
