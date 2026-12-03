@@ -19,6 +19,7 @@ describe("WordBroadcast — 실시간 예배", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("LIVE 상태면 실시간 배지와 영상, 설교 정보를 보여준다", async () => {
@@ -138,6 +139,11 @@ describe("WordBroadcast — 실시간 예배", () => {
   });
 
   it("수동 방송이 없어도(NONE) 유튜브 자동 감지가 라이브면 LIVE로 표시한다", async () => {
+    // VITE_YOUTUBE_API_KEY는 .env(git에 커밋되지 않음)에만 있어 CI에는 없다 — 키가
+    // 없으면 getLiveScreen이 자동 감지 fetch를 시도하기 전에 원본 screen을 그대로
+    // 반환해버려서 아래 fetch 모킹이 전혀 쓰이지 않는다. 이 테스트에서만 키를 넣는다
+    // (다른 테스트까지 키를 주면 실제 네트워크로 나가버린다).
+    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
     mockLiveScreen({
       state: "NONE",
       youtubeLiveUrl: null,

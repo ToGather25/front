@@ -28,10 +28,15 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.get.mockResolvedValue({ data: { data: { content: [], pageInfo: { totalPages: 0 } } } });
+    // VITE_YOUTUBE_API_KEY는 .env(git에 커밋되지 않음)에만 있어 CI에는 없다 — 키가
+    // 없으면 getRecentSermons가 fetch를 호출하기 전에 빈 배열을 바로 반환해버려서
+    // 아래 fetch 모킹이 전혀 쓰이지 않는다. 테스트용 키를 명시적으로 넣어준다.
+    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("조회된 설교 목록이 카드로 렌더된다", async () => {

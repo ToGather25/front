@@ -31,10 +31,15 @@ function renderDetail(id) {
 describe("WordSermonDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // VITE_YOUTUBE_API_KEY는 .env(git에 커밋되지 않음)에만 있어 CI에는 없다 — 키가
+    // 없으면 getRecentSermons가 fetch를 호출하기 전에 빈 배열을 바로 반환해버려서
+    // 아래 fetch 모킹이 전혀 쓰이지 않는다. 테스트용 키를 명시적으로 넣어준다.
+    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("videoId에 해당하는 설교의 제목/날짜를 보여준다", async () => {
