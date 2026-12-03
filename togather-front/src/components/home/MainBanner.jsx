@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useSearch } from "@/contexts/SearchContext";
 import defaultBanner from "@/assets/default_banner.png";
 import IcoSearch from "@/assets/web-icon/search-white.svg";
 
@@ -12,13 +12,11 @@ const TITLE_FONTS = {
 };
 
 export default function MainBanner() {
-  const navigate = useNavigate();
+  const { setOpen } = useSearch();
   const { church } = useChurch();
   const { title, subtitle, titleFont } = church.mainBanner;
   const titleFontStyle = TITLE_FONTS[titleFont] ?? TITLE_FONTS["nanum-myeongjo"];
   const bgImage = church.profile?.representativeImageUrl || defaultBanner;
-  const [value, setValue] = useState("");
-  const [focused, setFocused] = useState(false);
   const [honorBreaks, setHonorBreaks] = useState(true);
 
   // 제목에 들어간 줄바꿈(\n)은 한 줄로 이어붙였을 때 화면 절반을 넘게
@@ -36,12 +34,6 @@ export default function MainBanner() {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [title, titleFontStyle]);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const trimmed = value.trim();
-    if (trimmed) void navigate(`/검색?q=${encodeURIComponent(trimmed)}`);
-  };
 
   return (
     <section
@@ -115,29 +107,15 @@ export default function MainBanner() {
         </div>
 
         {/* Search bar */}
-        <form
-          onSubmit={handleSearch}
-          className={`flex items-center gap-3 px-6 rounded-full transition-all duration-200 mt-15 w-full max-w-[460px]`}
-          style={{
-            height: "56px",
-            background: focused ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
-          }}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 mt-15 w-full max-w-[460px] text-left hover:bg-white/20"
+          style={{ height: "56px", background: "rgba(255,255,255,0.3)" }}
         >
-          <input
-            type="text"
-            placeholder="원하는 기능을 검색해보세요"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            className={`flex-1 bg-transparent border-0 outline-none text-body-1 ${
-              focused ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
-            }`}
-          />
-          <button type="submit" aria-label="검색">
-            <img src={IcoSearch} className={`w-[22px] h-[22px] shrink-0 transition-opacity ${focused ? "opacity-100" : "opacity-70"}`} alt="" />
-          </button>
-        </form>
+          <span className="flex-1 text-body-1 text-white/70">원하는 기능을 검색해보세요</span>
+          <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
+        </button>
       </div>
     </section>
   );

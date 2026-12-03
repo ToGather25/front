@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useSearch } from "@/contexts/SearchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import { searchSermons, getLiveScreen } from "@/services/sermonService";
@@ -16,30 +16,19 @@ import IcoMenu04 from "@/assets/mob-icon/icon-main-menu-04.svg";
 import IcoPin from "@/assets/mob-icon/pin-02.svg";
 
 function MobileSearchBar() {
-  const navigate = useNavigate();
-  const [value, setValue] = useState("");
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const trimmed = value.trim();
-    if (trimmed) void navigate(`/검색?q=${encodeURIComponent(trimmed)}`);
-  };
+  const { setOpen } = useSearch();
 
   return (
-    <form onSubmit={handleSearch} className="px-4 pt-5 py-3">
-      <div className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-bluegrey-2">
-        <button type="submit" aria-label="검색" className="shrink-0">
-          <img src={IcoSearch} className="w-4 h-4" alt="" />
-        </button>
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="검색어를 입력하세요."
-          className="flex-1 min-w-0 bg-transparent border-0 outline-none text-body-4 text-grey-10 placeholder:text-grey-5"
-        />
-      </div>
-    </form>
+    <div className="px-4 pt-5 py-3">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-bluegrey-2 text-left"
+      >
+        <img src={IcoSearch} className="w-4 h-4 shrink-0" alt="" />
+        <span className="flex-1 min-w-0 text-body-4 text-grey-5">검색어를 입력하세요.</span>
+      </button>
+    </div>
   );
 }
 
