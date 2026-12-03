@@ -425,6 +425,18 @@ export default function MainManage() {
                 placeholder="https://www.instagram.com/..."
               />
             </div>
+            <div>
+              <label className={labelCls} htmlFor="banner-website">
+                웹사이트 URL
+              </label>
+              <input
+                id="banner-website"
+                className={inputCls}
+                value={banner.websiteUrl}
+                onChange={(e) => setBanner((p) => ({ ...p, websiteUrl: e.target.value }))}
+                placeholder="https://..."
+              />
+            </div>
           </div>
         </Card>
 
