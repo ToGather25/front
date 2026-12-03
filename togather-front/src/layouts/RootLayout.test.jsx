@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vite-plus/test";
-import { render, fireEvent, within } from "@testing-library/react";
+import { render, fireEvent, within, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { routes } from "@/routes";
 import { ChurchProvider } from "@/contexts/ChurchContext";
@@ -72,7 +72,7 @@ describe("RootLayout — DesktopHeader 메가메뉴", () => {
   // 탭 바에 동일한 라벨들을 계속 표시하고 있어 "패널이 안 닫혀도 텍스트가 남아있는"
   // 오탐이 날 수 있다. lastTab(교회소식)의 하위 항목은 firstTab의 목적지 페이지와
   // 무관하므로, 사라졌다면 그건 확실히 드롭다운이 닫혔기 때문이다.
-  it("하위 항목 링크를 클릭하면 패널이 닫힌다", () => {
+  it("하위 항목 링크를 클릭하면 패널이 닫힌다", async () => {
     const { header } = renderRootLayout();
     const firstTab = NAV_WITH_CHILDREN[0];
     const lastTab = NAV_WITH_CHILDREN[NAV_WITH_CHILDREN.length - 1];
@@ -81,10 +81,14 @@ describe("RootLayout — DesktopHeader 메가메뉴", () => {
 
     fireEvent.click(within(header).getByText(firstTab.children[0].label));
 
-    expect(within(header).queryByText(uniqueChild(lastTab).label)).not.toBeInTheDocument();
+    // 닫힘 애니메이션(450ms) 동안 displayMenu가 유지되므로 사라질 때까지 기다린다.
+    await waitFor(
+      () => expect(within(header).queryByText(uniqueChild(lastTab).label)).not.toBeInTheDocument(),
+      { timeout: 1000 },
+    );
   });
 
-  it("헤더 밖으로 마우스가 나가면 패널이 닫힌다", () => {
+  it("헤더 밖으로 마우스가 나가면 패널이 닫힌다", async () => {
     const { header } = renderRootLayout();
     const firstTab = NAV_WITH_CHILDREN[0];
     fireEvent.mouseEnter(within(header).getByRole("button", { name: firstTab.label }));
@@ -92,7 +96,11 @@ describe("RootLayout — DesktopHeader 메가메뉴", () => {
 
     fireEvent.mouseLeave(header);
 
-    expect(within(header).queryByText(firstTab.children[0].label)).not.toBeInTheDocument();
+    // 닫힘 애니메이션(450ms) 동안 displayMenu가 유지되므로 사라질 때까지 기다린다.
+    await waitFor(
+      () => expect(within(header).queryByText(firstTab.children[0].label)).not.toBeInTheDocument(),
+      { timeout: 1000 },
+    );
   });
 
   it("church.config.js의 실제 nav 데이터 개수만큼 컬럼이 렌더된다", () => {
