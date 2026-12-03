@@ -56,9 +56,11 @@ describe("MyPage — 로그인 가드 + 탭 전환", () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     renderWithChurch(<MyPage />, { withAuth: true });
 
-    fireEvent.click(screen.getByRole("button", { name: "일정" }));
+    // 데스크톱 사이드바 탭과 모바일 하단 탭이 같은 라벨로 동시에 렌더된다(둘 다 같은
+    // activeTab state를 공유하므로 아무거나 눌러도 된다).
+    fireEvent.click(screen.getAllByRole("button", { name: "일정" })[0]);
 
-    expect(screen.getByRole("button", { name: "+ 일정 추가" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "일정 추가" }).length).toBeGreaterThan(0);
     expect(screen.queryByText("내 프로필")).not.toBeInTheDocument();
   });
 
@@ -69,27 +71,25 @@ describe("MyPage — 로그인 가드 + 탭 전환", () => {
     });
     renderWithChurch(<MyPage />, { withAuth: true });
 
-    fireEvent.click(screen.getByRole("button", { name: "일정" }));
-    const before = screen.getByText(/^내 일정 \(\d+\)$/).textContent;
+    fireEvent.click(screen.getAllByRole("button", { name: "일정" })[0]);
+    expect(screen.queryByText("지속성 테스트 일정")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "+ 일정 추가" }));
-    fireEvent.change(screen.getByPlaceholderText("03.15"), {
-      target: { value: "2026-03-15" },
-    });
+    fireEvent.click(screen.getAllByRole("button", { name: "일정 추가" })[0]);
     fireEvent.change(screen.getByPlaceholderText("예) 새가족 모임"), {
       target: { value: "지속성 테스트 일정" },
     });
+    // 날짜 · 시간은 커스텀 달력 팝오버로 입력한다 — 날짜만 고르면 충분하다.
+    fireEvent.click(screen.getByRole("button", { name: "연.월.일" }));
+    fireEvent.click(screen.getByRole("button", { name: "15" }));
     fireEvent.click(screen.getByRole("button", { name: "추가" }));
 
     await waitFor(() => {
-      expect(screen.getByText(/^내 일정 \(\d+\)$/).textContent).not.toBe(before);
+      expect(screen.getAllByText("지속성 테스트 일정").length).toBeGreaterThan(0);
     });
-    const afterAdd = screen.getByText(/^내 일정 \(\d+\)$/).textContent;
 
-    fireEvent.click(screen.getByRole("button", { name: "문의하기" }));
-    fireEvent.click(screen.getByRole("button", { name: "일정" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "문의하기" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "일정" })[0]);
 
-    const afterReturn = screen.getByText(/^내 일정 \(\d+\)$/).textContent;
-    expect(afterReturn).toBe(afterAdd);
+    expect(screen.getAllByText("지속성 테스트 일정").length).toBeGreaterThan(0);
   });
 });
