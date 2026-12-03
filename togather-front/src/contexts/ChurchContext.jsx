@@ -55,7 +55,7 @@ function valueOf(settled, label) {
  * 여전히 church.greeting / church.worshipSchedule / church.social.instagram 만 읽으면 된다.
  *
  * 어느 단계가 실패해도 에러 화면을 띄우지 않고 defaultConfig를 유지한 채 "ready"로 전환한다 —
- * 이 저장소는 배포 시 그 자체로 defaultConfig(옥길교회)의 프론트 역할을 하므로, API가 없다는
+ * 이 저장소는 배포 시 그 자체로 defaultConfig의 프론트 역할을 하므로, API가 없다는
  * 이유로 화면이 안 보이면 안 된다. 개발자 확인용으로 console.warn만 남긴다.
  * nav(사이트 메뉴 구조)는 서버의 공개 메뉴 API를 우선 쓰고, 조회 실패나 빈 배열(초기 메뉴를
  * 아직 등록하지 않은 교회)이면 defaultConfig.nav로 폴백한다 — 메뉴 데이터 때문에 사이트
