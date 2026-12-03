@@ -1,6 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import churchSermonBg from "@/assets/church_sermon.png";
-import logo from "@/assets/icons/옥길교회_logo_가로.png";
+import logo from "@/assets/icons/샘플교회_logo_가로.png";
 import locationIcon from "@/assets/web-icon/footer-location.svg";
 import phoneIcon from "@/assets/web-icon/footer-phone.svg";
 import mailIcon from "@/assets/web-icon/footer-email.svg";
@@ -89,7 +89,7 @@ export default function JuboV2Page1({ data }) {
 
           {/* 로고 - 크기 증대 */}
           <div className="flex justify-center pb-4">
-            <img src={church.logoUrl || logo} alt={church.name} className="h-9 mx-auto" />
+            <img src={church.logos?.horizontal || logo} alt={church.name} className="h-9 mx-auto" />
           </div>
         </div>
       </div>

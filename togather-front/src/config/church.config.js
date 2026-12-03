@@ -14,7 +14,8 @@ import floor2 from "@/assets/floors/2.png";
 import floor3 from "@/assets/floors/3.png";
 import floor4 from "@/assets/floors/4.png";
 import floorB1 from "@/assets/floors/B1.png";
-import okcLogo from "@/assets/icons/옥길교회_logo_가로.png";
+import okcLogoHorizontal from "@/assets/icons/샘플교회_logo_가로.png";
+import okcLogoVertical from "@/assets/icons/샘플교회_logo_세로.png";
 
 const churchConfig = {
   // ── 식별자 ────────────────────────────────────────────
@@ -37,8 +38,11 @@ const churchConfig = {
     level: 3, // 확대 수준 (낮을수록 확대)
   },
 
-  // ── 브랜드 ────────────────────────────────────────────
-  logoUrl: okcLogo,
+  // ── 브랜드 (버전별 로고 — 필요해지면 mark, dark 등 계속 추가 가능) ──
+  logos: {
+    horizontal: okcLogoHorizontal,
+    vertical: okcLogoVertical,
+  },
 
   // ── SNS ───────────────────────────────────────────────
   social: {

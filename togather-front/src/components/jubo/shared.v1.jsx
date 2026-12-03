@@ -1,4 +1,4 @@
-import logoFallback from "@/assets/icons/옥길교회_logo_가로.png";
+import logoFallback from "@/assets/icons/샘플교회_logo_가로.png";
 
 // version1(4페이지) 템플릿 전용 공통 조각 — Figma "주보 4개 ver." 기준.
 // v2(shared.jsx)와는 시각 언어가 달라(섹션 바가 전체 폭을 채우는 진한 블루 바 등) 분리했다.
@@ -18,7 +18,7 @@ export function JuboV1RunningHeader({ church, dateLabel }) {
   return (
     <div className="flex items-center justify-between border-b border-blue-2 px-2 py-3 shrink-0">
       <div className="flex items-center gap-2">
-        <img src={church.logoUrl || logoFallback} alt={church.name} className="h-6" />
+        <img src={church.logos?.horizontal || logoFallback} alt={church.name} className="h-6" />
       </div>
       <span className="text-xs text-grey-7">{dateLabel || ""}</span>
     </div>
@@ -29,7 +29,7 @@ export function JuboV1RunningHeader({ church, dateLabel }) {
 export function JuboV1Footer({ church }) {
   return (
     <div className="flex items-center justify-between gap-4 bg-blue-1 px-5 py-3.5 shrink-0">
-      <img src={church.logoUrl || logoFallback} alt={church.name} className="h-7" />
+      <img src={church.logos?.horizontal || logoFallback} alt={church.name} className="h-7" />
       <div className="text-right text-[11px] leading-snug text-grey-9">
         <p className="font-bold text-xs">담임목사 {church.pastor}</p>
         <p>{church.address}</p>

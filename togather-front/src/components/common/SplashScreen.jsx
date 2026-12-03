@@ -1,5 +1,5 @@
-import churchLogo from "@/assets/icons/옥길교회_logo_세로.png";
 import togatherLogo from "@/assets/icons/ToGather_logo.png";
+import ChurchLogo from "./ChurchLogo";
 
 export default function SplashScreen({ show }) {
   return (
@@ -10,7 +10,7 @@ export default function SplashScreen({ show }) {
       aria-hidden={!show}
     >
       <div className="flex-[1.2]" />
-      <img src={churchLogo} alt="옥길교회" className="w-28" />
+      <ChurchLogo variant="vertical" className="w-28" />
       <p className="mt-5 text-center text-body-4 text-grey-6 leading-relaxed">
         같이, 가치있는
         <br />

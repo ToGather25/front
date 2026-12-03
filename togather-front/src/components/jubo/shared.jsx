@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import logoFallback from "@/assets/icons/옥길교회_logo_가로.png";
+import logoFallback from "@/assets/icons/샘플교회_logo_가로.png";
 import { BOOK_ABBREV } from "@/config/bible.config";
 import { JuboPrintModeContext } from "./juboPrintMode";
 
@@ -26,7 +26,7 @@ export function JuboBookHeader({ title, dateLabel }) {
 export function JuboBookFooter({ church }) {
   return (
     <div className="shrink-0 flex justify-center pb-4 pt-2">
-      <img src={church.logoUrl || logoFallback} alt={church.name} className="h-6" />
+      <img src={church.logos?.horizontal || logoFallback} alt={church.name} className="h-6" />
     </div>
   );
 }
