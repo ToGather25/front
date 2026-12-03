@@ -14,6 +14,8 @@ describe("InfoTab — 회원탈퇴", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.setItem("user", JSON.stringify({ email: "hong@example.com" }));
+    // 탈퇴 확정 후 logout()이 내부적으로 /auth/logout을 best-effort로 호출한다.
+    api.post.mockResolvedValue({ data: null });
   });
 
   it("탈퇴를 확정하면 withdrawAccount를 호출하고 로그아웃한다", async () => {
@@ -24,7 +26,7 @@ describe("InfoTab — 회원탈퇴", () => {
       { withAuth: true },
     );
 
-    await user.click(screen.getByRole("button", { name: "회원 탈퇴" }));
+    await user.click(screen.getAllByRole("button", { name: "회원 탈퇴" })[0]);
     await user.click(screen.getByRole("button", { name: "탈퇴 신청" }));
 
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/my/account"));
@@ -41,7 +43,7 @@ describe("InfoTab — 회원탈퇴", () => {
       { withAuth: true },
     );
 
-    await user.click(screen.getByRole("button", { name: "회원 탈퇴" }));
+    await user.click(screen.getAllByRole("button", { name: "회원 탈퇴" })[0]);
     await user.click(screen.getByRole("button", { name: "탈퇴 신청" }));
 
     expect(

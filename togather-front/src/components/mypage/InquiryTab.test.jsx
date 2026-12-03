@@ -48,10 +48,11 @@ describe("InquiryTab", () => {
     const user = userEvent.setup();
     renderWithChurch(<InquiryTab inquiries={INQUIRIES} setInquiries={setInquiries} />);
 
-    await user.click(screen.getByRole("button", { name: "문의하기" }));
+    // 모바일 FAB과 데스크톱 버튼은 서로 다른 모달(별도 state)을 연다 — 첫 번째(모바일) 기준으로 검증한다.
+    await user.click(screen.getAllByRole("button", { name: "문의하기" })[0]);
     await user.type(screen.getByPlaceholderText("문의 제목을 입력해 주세요."), "새 문의");
-    await user.type(screen.getByPlaceholderText("자세히 내용을 작성하여 주시면 더 도움이 됩니다."), "내용입니다");
-    await user.click(screen.getByRole("button", { name: "접수" }));
+    await user.type(screen.getByPlaceholderText("내용을 입력하세요"), "내용입니다");
+    await user.click(screen.getByRole("button", { name: "확인" }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/my/inquiries", { title: "새 문의", content: "내용입니다" }),

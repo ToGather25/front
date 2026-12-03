@@ -14,10 +14,10 @@ const PRAYERS = [
   {
     id: 1,
     type: "기도",
-    title: "옛 제목",
+    title: "건강을 위한 기도",
     content: "건강을 위해 기도합니다",
     status: "답변 완료",
-    reply: "옛 답변입니다",
+    reply: { author: "임재호 목사", text: "함께 기도하겠습니다" },
     createdAt: "2026-02-10T09:00:00",
   },
 ];
@@ -27,12 +27,11 @@ describe("PrayerTab", () => {
     vi.clearAllMocks();
   });
 
-  it("제목과 답변 텍스트를 표시하지 않는다", () => {
+  it("제목이 있으면 제목을 헤딩으로, 내용과 답변을 함께 보여준다", () => {
     renderWithChurch(<PrayerTab prayers={PRAYERS} setPrayers={() => {}} />);
-    expect(screen.getByText("건강을 위해 기도합니다")).toBeInTheDocument();
-    // title/reply는 옛 필드로, 현재 컴포넌트가 렌더하지 않아야 한다.
-    expect(screen.queryByText("옛 제목")).not.toBeInTheDocument();
-    expect(screen.queryByText("옛 답변입니다")).not.toBeInTheDocument();
+    expect(screen.getAllByText("건강을 위한 기도").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("건강을 위해 기도합니다").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/함께 기도하겠습니다/).length).toBeGreaterThan(0);
   });
 
   it("신청 시 유형을 선택할 수 있고 addMyPrayer를 호출한다", async () => {
@@ -48,7 +47,7 @@ describe("PrayerTab", () => {
     // 모달은 JSX 트리 마지막에 조건부 렌더되므로 DOM 순서상 두 번째("상담" 필터 다음)가 모달 것이다.
     const typeButtons = screen.getAllByRole("button", { name: "상담" });
     await user.click(typeButtons[typeButtons.length - 1]);
-    await user.type(screen.getByPlaceholderText("기도 제목을 간략히 작성해 주세요."), "고민이 있습니다");
+    await user.type(screen.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
     await user.click(screen.getByRole("button", { name: "신청" }));
 
     await waitFor(() =>
