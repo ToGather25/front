@@ -2,7 +2,6 @@ import { Outlet, Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AuthProvider, useAuth } from "@/contexts/auth";
 import { ChurchProvider, useChurch } from "@/contexts/ChurchContext";
-import SearchOverlay from "@/components/common/SearchOverlay";
 import ChurchLogo from "@/components/common/ChurchLogo";
 import Footer from "@/components/common/Footer";
 import SplashScreen from "@/components/common/SplashScreen";
@@ -865,9 +864,6 @@ function Layout() {
 
       {/* 모바일 바텀 네비 — 헤더와 같은 스크롤 방향 신호를 공유해 함께 숨겨지고 나타난다 */}
       <BottomNav visible={headerVisible} />
-
-      {/* 검색 오버레이 */}
-      <SearchOverlay />
 
       {/* 모바일 스플래시 — 교회 데이터 로딩 동안 노출 */}
       <SplashScreen show={showSplash} />

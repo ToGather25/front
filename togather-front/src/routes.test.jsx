@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { routes } from "./routes";
 import { ChurchProvider } from "@/contexts/ChurchContext";
-import { SearchProvider } from "@/contexts/SearchContext";
 
 // MyPage가 마운트되면 /my/schedules, /my/prayers, /my/inquiries를 실제로 호출한다.
 // 이 파일의 라우팅 스모크 테스트들은 응답 내용에 관심이 없으므로 빈 목록으로 막아
@@ -59,21 +58,18 @@ describe("routes — 말씀 읽기/필사 라우트의 AuthProvider 존재 확�
 
 /**
  * 아래 두 테스트는 "/" 하위 RootLayout 라우트(즉 말씀/안내, 말씀/설교)를 거치므로
- * DesktopHeader/DesktopFooter/MobileFooter/SearchOverlay가 함께 렌더된다.
- * 이 컴포넌트들은 useChurch()/useSearch()를 쓰는데, 실제 앱에서는 main.jsx가
- * ChurchProvider·SearchProvider로 RouterProvider 바깥을 감싸주지만 여기서는
- * routes 배열만 createMemoryRouter에 직접 꽂으므로 그 provider들이 없다.
+ * DesktopHeader/DesktopFooter/MobileFooter가 함께 렌더된다. 이 컴포넌트들은 useChurch()를
+ * 쓰는데, 실제 앱에서는 main.jsx가 ChurchProvider로 RouterProvider 바깥을 감싸주지만
+ * 여기서는 routes 배열만 createMemoryRouter에 직접 꽂으므로 그 provider가 없다.
  * (위쪽 "말씀/읽기·필사" 테스트들은 AuthOnlyLayout만 거쳐 RootLayout을 타지 않으므로
- * 이 문제가 드러나지 않았다.) 그래서 여기서만 두 provider로 감싸 렌더한다.
+ * 이 문제가 드러나지 않았다.) 그래서 여기서만 provider로 감싸 렌더한다.
  */
 describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
   it("/말씀 진입 시 /말씀/설교(예배 목록 기본 탭)으로 리다이렉트된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getAllByRole("heading", { name: "예배·방송" }).length).toBeGreaterThan(0);
@@ -89,9 +85,7 @@ describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀/안내"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getAllByText("주일 예배").length).toBeGreaterThan(0);
@@ -107,9 +101,7 @@ describe("routes — /교적부 인증 가드", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/교적부"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
@@ -120,9 +112,7 @@ describe("routes — /교적부 인증 가드", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/교적부"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(await screen.findByPlaceholderText("이름, 구역, 부서, 소그룹으로 검색")).toBeInTheDocument();
@@ -138,9 +128,7 @@ describe("routes — /mypage 인증 가드", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/mypage"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
@@ -151,9 +139,7 @@ describe("routes — /mypage 인증 가드", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/mypage"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(await screen.findByText("내 프로필")).toBeInTheDocument();
@@ -172,9 +158,7 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
     const router = createMemoryRouter(routes, { initialEntries: ["/register"] });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getByRole("heading", { name: "회원가입" })).toBeInTheDocument();
@@ -186,9 +170,7 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
     });
     render(
       <ChurchProvider>
-        <SearchProvider>
-          <RouterProvider router={router} />
-        </SearchProvider>
+        <RouterProvider router={router} />
       </ChurchProvider>,
     );
     expect(screen.getByRole("heading", { name: "계정 만들기" })).toBeInTheDocument();

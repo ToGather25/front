@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
-import { useSearch } from "@/contexts/SearchContext";
+import SearchSuggestionsPanel from "@/components/common/SearchSuggestionsPanel";
 import defaultBanner from "@/assets/default_banner.png";
 import IcoSearch from "@/assets/web-icon/search-white.svg";
 
@@ -12,12 +13,14 @@ const TITLE_FONTS = {
 };
 
 export default function MainBanner() {
-  const { setOpen } = useSearch();
+  const navigate = useNavigate();
   const { church } = useChurch();
   const { title, subtitle, titleFont } = church.mainBanner;
   const titleFontStyle = TITLE_FONTS[titleFont] ?? TITLE_FONTS["nanum-myeongjo"];
   const bgImage = church.profile?.representativeImageUrl || defaultBanner;
   const [honorBreaks, setHonorBreaks] = useState(true);
+  const [searchActive, setSearchActive] = useState(false);
+  const [query, setQuery] = useState("");
 
   // 제목에 들어간 줄바꿈(\n)은 한 줄로 이어붙였을 때 화면 절반을 넘게
   // 채우는 경우에만 실제로 반영한다 — 짧은 제목이 의도치 않게 둘로
@@ -83,39 +86,89 @@ export default function MainBanner() {
       />
 
       {/* Content */}
-      <div className="relative h-full max-w-[1400px] mx-auto px-10 pt-[240px] flex flex-col justify-center">
-        {/* Verse */}
-        <p
-          className="m-0 text-white leading-[1.12] tracking-[-2px]"
-          style={{
-            fontFamily: titleFontStyle.family,
-            fontWeight: titleFontStyle.weight,
-            fontSize: "72px",
-            whiteSpace: honorBreaks ? "pre-line" : "normal",
-            textShadow: "0 4px 30px rgba(0,0,0,.35)",
-          }}
-        >
-          {honorBreaks ? title : title.replace(/\n/g, " ")}
-        </p>
-
-        {/* Citation */}
+      <div
+        className={`relative h-full max-w-[1400px] mx-auto px-10 flex flex-col justify-center transition-[padding-top] duration-500 ease-out ${
+          searchActive ? "pt-0" : "pt-[240px]"
+        }`}
+      >
+        {/* 검색 활성화 시 타이틀/인용구는 접혀 사라지고(높이 0), flex-col justify-center가
+            남은 검색창을 섹션 높이 중간으로 자연스럽게 당겨 올린다 — 위치를 직접 계산하지 않는다. */}
         <div
-          className="mt-5 ml-2 text-sub-tit-5 leading-[1.7]"
-          style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "720px" }}
+          className={`overflow-hidden transition-all duration-500 ease-out ${
+            searchActive ? "max-h-0 opacity-0" : "max-h-[420px] opacity-100"
+          }`}
         >
-          {subtitle}
+          {/* Verse */}
+          <p
+            className="m-0 text-white leading-[1.12] tracking-[-2px]"
+            style={{
+              fontFamily: titleFontStyle.family,
+              fontWeight: titleFontStyle.weight,
+              fontSize: "72px",
+              whiteSpace: honorBreaks ? "pre-line" : "normal",
+              textShadow: "0 4px 30px rgba(0,0,0,.35)",
+            }}
+          >
+            {honorBreaks ? title : title.replace(/\n/g, " ")}
+          </p>
+
+          {/* Citation */}
+          <div
+            className="mt-5 ml-2 text-sub-tit-5 leading-[1.7]"
+            style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "720px" }}
+          >
+            {subtitle}
+          </div>
         </div>
 
         {/* Search bar */}
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 mt-15 w-full max-w-[460px] text-left hover:bg-white/20"
-          style={{ height: "56px", background: "rgba(255,255,255,0.3)" }}
-        >
-          <span className="flex-1 text-body-1 text-white/70">원하는 기능을 검색해보세요</span>
-          <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
-        </button>
+        <div className="relative mt-15 w-full max-w-[460px]">
+          <div
+            className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full"
+            style={{
+              height: "56px",
+              background: searchActive ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
+            }}
+          >
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setSearchActive(true)}
+              onBlur={() => setSearchActive(false)}
+              onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
+              placeholder="원하는 기능을 검색해보세요"
+              className={`flex-1 bg-transparent border-0 outline-none text-body-1 ${
+                searchActive ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
+              }`}
+            />
+            {searchActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setSearchActive(false);
+                }}
+                className="text-body-4 font-medium text-white/80 hover:text-white transition-colors shrink-0"
+              >
+                취소
+              </button>
+            )}
+            <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
+          </div>
+
+          {searchActive && (
+            <SearchSuggestionsPanel
+              query={query}
+              onNavigate={(to) => {
+                setSearchActive(false);
+                setQuery("");
+                void navigate(to);
+              }}
+              className="absolute left-0 right-0 top-full mt-2 z-30"
+            />
+          )}
+        </div>
       </div>
     </section>
   );

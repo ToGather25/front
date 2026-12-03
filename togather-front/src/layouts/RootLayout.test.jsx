@@ -3,7 +3,6 @@ import { render, fireEvent, within, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { routes } from "@/routes";
 import { ChurchProvider } from "@/contexts/ChurchContext";
-import { SearchProvider } from "@/contexts/SearchContext";
 import churchConfig from "@/config/church.config";
 
 // 홈 라우트("/")는 MainBanner를 렌더하는데, MainBanner는 제목 줄바꿈 여부를 재려고
@@ -28,9 +27,7 @@ function renderRootLayout(initialEntries = ["/"]) {
   const router = createMemoryRouter(routes, { initialEntries });
   const utils = render(
     <ChurchProvider>
-      <SearchProvider>
-        <RouterProvider router={router} />
-      </SearchProvider>
+      <RouterProvider router={router} />
     </ChurchProvider>,
   );
   const header = utils.container.querySelector("header");
