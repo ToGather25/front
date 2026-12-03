@@ -9,67 +9,69 @@ vi.mock("@/services/api", () => ({
 
 import api from "@/services/api";
 
-const TABS = [
-  "표지",
-  "예배",
-  "소식",
-  "봉사",
-  "예물",
-  "후원",
-  "구역",
-  "섬기는 분들",
-  "오시는 길",
-  "말씀",
-  "헌금",
-  "기도제목",
-];
+// 모바일(MobileJubo)은 5개 요약 탭만 갖고, 데스크톱(JuboPageSystem)은 더 이상 이름 붙은
+// 탭이 아니라 책처럼 페이지를 넘기는 썸네일 뷰어다(접근성 role/name 없음, 숫자 라벨만).
+// 두 구조가 서로 다른 UI이므로 각자 실제 구조에 맞춰 따로 검증한다.
+const MOBILE_TABS = ["예배", "소식", "봉사", "예물", "후원"];
 
-describe("Jubo — 탭 전환", () => {
+describe("Jubo — 모바일 탭 전환", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // 이 테스트는 탭 전환 UI만 검증하고, 각 탭이 부르는 실API 응답 내용까지는
-    // 신경 쓰지 않는다 — 어떤 URL이 오든 빈 객체를 돌려줘 optional chaining으로
-    // 안전하게 처리되는 로딩/빈 상태로 정착하게 한다. "헌금" 탭만 실제 값이
-    // 필요해 별도로 오버라이드한다.
+    api.get.mockImplementation((url) => {
+      if (url.endsWith("/jubo")) return Promise.resolve({ data: { data: [{ id: 1 }] } });
+      if (url.endsWith("/jubo/1")) {
+        return Promise.resolve({
+          data: { data: { id: 1, issueNo: "제1호", juboDate: "2026-01-04", sections: {} } },
+        });
+      }
+      return Promise.resolve({ data: { data: {} } });
+    });
+  });
+
+  it("5개 탭 버튼을 전부 렌더하고 기본 탭(예배)이 활성화된다", async () => {
+    renderWithChurch(<Jubo />, { withRouter: true });
+    const mobile = document.querySelector(".md\\:hidden");
+    await within(mobile).findByRole("button", { name: "예배" });
+    MOBILE_TABS.forEach((tab) => {
+      expect(within(mobile).getByRole("button", { name: tab })).toBeInTheDocument();
+    });
+    expect(within(mobile).getByRole("button", { name: "예배" })).toHaveClass("bg-primary");
+  });
+
+  it("'봉사' 탭을 클릭하면 활성 탭이 전환된다", async () => {
+    renderWithChurch(<Jubo />, { withRouter: true });
+    const mobile = document.querySelector(".md\\:hidden");
+    await within(mobile).findByRole("button", { name: "봉사" });
+
+    fireEvent.click(within(mobile).getByRole("button", { name: "봉사" }));
+
+    expect(within(mobile).getByRole("button", { name: "봉사" })).toHaveClass("bg-primary");
+    expect(within(mobile).getByRole("button", { name: "예배" })).not.toHaveClass("bg-primary");
+  });
+});
+
+describe("Jubo — 데스크톱 페이지 뷰어(JuboPageSystem)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
     api.get.mockResolvedValue({ data: { data: {} } });
   });
 
-  it("12개 탭 버튼을 전부 렌더하고 기본 탭(표지)이 활성화된다", () => {
+  it("기본(v1) 템플릿 4페이지의 썸네일을 렌더하고 1페이지가 활성 상태다", () => {
     renderWithChurch(<Jubo />, { withRouter: true });
-    TABS.forEach((tab) => {
-      expect(screen.getByRole("button", { name: tab })).toBeInTheDocument();
-    });
-    expect(screen.getByRole("button", { name: "표지" })).toHaveClass("bg-primary");
+    const desktop = document.querySelector(".hidden.md\\:block");
+    const thumbLabels = within(desktop)
+      .getAllByText(/^[1-4]$/)
+      .map((el) => el.textContent);
+    expect(thumbLabels).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("'말씀' 탭을 클릭하면 Sermon 콘텐츠로 전환된다", () => {
+  it("썸네일을 클릭하면 해당 페이지로 전환된다", () => {
     renderWithChurch(<Jubo />, { withRouter: true });
-    fireEvent.click(screen.getByRole("button", { name: "말씀" }));
-    expect(screen.getByRole("button", { name: "말씀" })).toHaveClass("bg-primary");
-    expect(screen.getByRole("button", { name: "좋아요" })).toBeInTheDocument();
-  });
+    const desktop = document.querySelector(".hidden.md\\:block");
+    const secondThumb = within(desktop).getByText("2").closest(".shrink-0").querySelector(".cursor-pointer");
 
-  it("'헌금' 탭을 클릭하면 Giving 콘텐츠로 전환된다", async () => {
-    api.get.mockResolvedValue({
-      data: {
-        data: {
-          offeringBankName: "국민은행",
-          offeringAccountNumber: "123456-78-901234",
-          offeringAccountHolder: "옥길교회",
-        },
-      },
-    });
-    renderWithChurch(<Jubo />, { withRouter: true });
-    fireEvent.click(screen.getByRole("button", { name: "헌금" }));
-    // 인쇄용 전체 렌더(.jubo-print-all)는 실제 인쇄 중(isPrinting)에만 마운트되므로
-    // 테스트 환경에서는 렌더되지 않지만, 단일 탭 영역으로 범위를 좁혀 조회하는 습관을 유지한다.
-    const singleTab = document.querySelector(".jubo-single-tab");
-    expect(await within(singleTab).findByText(/연말정산/)).toBeInTheDocument();
-  });
+    fireEvent.click(secondThumb);
 
-  it("'기도제목' 탭을 클릭하면 PrayerTopics 콘텐츠로 전환된다", () => {
-    renderWithChurch(<Jubo />, { withRouter: true });
-    fireEvent.click(screen.getByRole("button", { name: "기도제목" }));
-    expect(screen.getByRole("heading", { name: "기도제목" })).toBeInTheDocument();
+    expect(secondThumb).toHaveClass("shadow-2xl");
   });
 });
