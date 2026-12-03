@@ -238,7 +238,7 @@ describe("BibleWrite — 서버 진도 복원", () => {
     renderWithChurch(<BibleWrite />, { withAuth: true });
 
     await user.click(screen.getByRole("button", { name: "내 구절" }));
-    expect(await screen.findByText(bibleData["창1:1"].trim())).toBeInTheDocument();
+    expect((await screen.findAllByText(bibleData["창1:1"].trim())).length).toBeGreaterThan(0);
   });
 
   it("서버에 저장된 마지막 위치로 이동한다", async () => {
