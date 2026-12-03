@@ -43,8 +43,8 @@ describe("Notice — 공개 목록", () => {
     });
   });
 
-  it("정확히 limit만큼 받으면 다음 버튼이 활성화된다", async () => {
-    api.get.mockResolvedValue({ data: { data: makeNotices(10) } });
+  it("서버가 준 total이 limit보다 크면 다음 버튼이 활성화된다", async () => {
+    api.get.mockResolvedValue({ data: { data: makeNotices(10), total: 25 } });
     renderWithChurch(<Notice />, { withRouter: true });
 
     await screen.findByText("공지 1");
@@ -65,7 +65,7 @@ describe("Notice — 공개 목록", () => {
     renderWithChurch(<Notice />, { withRouter: true });
     await screen.findByText("공지 1");
 
-    await user.click(screen.getByRole("button", { name: "행사" }));
+    await user.click(screen.getAllByRole("button", { name: "행사" })[0]);
 
     await waitFor(() =>
       expect(api.get).toHaveBeenLastCalledWith(expect.stringContaining("/notices"), {
@@ -100,7 +100,7 @@ describe("Notice — 공개 목록", () => {
     await user.click(screen.getByText("공지 1"));
     expect(screen.getByText("내용")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "행사" }));
+    await user.click(screen.getAllByRole("button", { name: "행사" })[0]);
 
     await waitFor(() => expect(screen.queryByText("목록으로")).not.toBeInTheDocument());
   });
