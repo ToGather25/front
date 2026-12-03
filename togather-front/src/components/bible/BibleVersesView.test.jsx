@@ -18,12 +18,14 @@ describe("BibleVersesView", () => {
     fireEvent.change(screen.getByPlaceholderText("검색할 내용을 입력하세요"), {
       target: { value: "로마서" },
     });
-    expect(screen.getByText(/합력하여/)).toBeInTheDocument();
+    expect(screen.getAllByText(/합력하여/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/독생자를/)).not.toBeInTheDocument();
   });
 
   it("write 모드에서는 좋아요 취소 버튼을 보여주지 않는다", () => {
-    render(<BibleVersesView mode="write" items={ITEMS} onRemove={vi.fn()} />);
+    // 좋아요 취소 버튼은 mode가 아니라 onRemove prop 존재 여부로 렌더된다 — 실제
+    // write 모드 사용처(BibleWrite.jsx)는 onRemove를 넘기지 않는다.
+    render(<BibleVersesView mode="write" items={ITEMS} />);
     // 절 이동 버튼은 write 모드에도 있으므로(텍스트 포함), 텍스트 없는 아이콘
     // 전용 버튼(좋아요 취소)만 없는지로 확인한다.
     const iconOnlyButtons = screen

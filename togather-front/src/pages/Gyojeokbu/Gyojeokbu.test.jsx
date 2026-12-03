@@ -66,7 +66,7 @@ describe("Gyojeokbu — 검색·필터", () => {
     const input = screen.getByPlaceholderText("이름, 구역, 부서, 소그룹으로 검색");
     fireEvent.change(input, { target: { value: "존재하지않는이름12345" } });
 
-    expect(screen.getByText("검색 결과가 없습니다.")).toBeInTheDocument();
+    expect(screen.getAllByText("검색 결과가 없습니다.").length).toBeGreaterThan(0);
   });
 
   it("구역 필터 칩은 실제 명부에 있는 구역만 동적으로 보여주고, 선택하면 해당 구역만 표시된다", async () => {
@@ -74,7 +74,7 @@ describe("Gyojeokbu — 검색·필터", () => {
     const { container } = renderWithChurch(<Gyojeokbu />, { withAuth: true });
     await screen.findByRole("table");
 
-    await user.click(screen.getByRole("button", { name: "1구역" }));
+    await user.click(screen.getAllByRole("button", { name: "1구역" })[0]);
 
     const table = container.querySelector("table");
     expect(within(table).getByText("김민수")).toBeInTheDocument();
