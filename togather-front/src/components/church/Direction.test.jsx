@@ -43,9 +43,12 @@ describe("Direction", () => {
     expect(screen.queryByText("무료")).not.toBeInTheDocument();
   });
 
-  it("교회 주소 텍스트를 지도 아래에 렌더한다", () => {
+  it("지도 영역에 KakaoMap을 렌더한다(주소는 SDK의 인포윈도우로만 표시되어 jsdom에서는 보이지 않는다)", () => {
     renderWithChurch(<Direction />);
-    expect(screen.getByText(churchConfig.address)).toBeInTheDocument();
+    // window.kakao SDK가 없는 테스트 환경에서는 KakaoMap이 에러 폴백을 보여준다 —
+    // 주소 텍스트 자체는 React가 아니라 카카오맵 SDK가 인포윈도우 DOM에 직접 주입하므로
+    // jsdom에서는 검증할 수 없다.
+    expect(screen.getByText("카카오맵 SDK를 불러올 수 없습니다.")).toBeInTheDocument();
   });
 
   it("대중교통 경로를 모두 렌더한다", () => {

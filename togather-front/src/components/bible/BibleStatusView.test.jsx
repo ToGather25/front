@@ -40,7 +40,7 @@ describe("BibleStatusView", () => {
 
   it("목표 미설정 시 명세서 문구를 보여준다(신규)", () => {
     renderStatus();
-    expect(screen.getByText("목표는 단기 목표부터!")).toBeInTheDocument();
+    expect(screen.getByText("단기 목표부터 세워보세요!")).toBeInTheDocument();
   });
 
   it("스트릭 캘린더에 오늘까지 끊기지 않은 연속 읽기 일수를 계산해 표시한다", () => {

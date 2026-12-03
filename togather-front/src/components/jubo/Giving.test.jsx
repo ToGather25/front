@@ -42,13 +42,13 @@ describe("Giving — 헌금", () => {
     expect(screen.getByText(/연말정산/)).toBeInTheDocument();
   });
 
-  it("계좌 카드를 클릭하면 계좌번호가 클립보드에 복사되고 '복사되었습니다'가 표시된다", async () => {
+  it("계좌 카드를 클릭하면 계좌번호가 클립보드에 복사되고 토스트가 표시된다", async () => {
     api.get.mockResolvedValue({ data: { data: PROFILE } });
     renderWithChurch(<Giving />);
 
     fireEvent.click(await screen.findByText(PROFILE.offeringAccountNumber));
 
-    expect(await screen.findByText("복사되었습니다")).toBeInTheDocument();
+    expect(await screen.findByText("계좌번호가 복사되었습니다")).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(PROFILE.offeringAccountNumber);
   });
 
