@@ -7,9 +7,9 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const rowInputCls =
-  "border border-grey-3 rounded-xl px-4 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary";
+  "border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 function Card({ title, children, description }) {
@@ -289,7 +289,7 @@ function ScheduleRows({ rows, onChange, addLabel }) {
       ))}
       <button
         onClick={() => onChange([...rows, { _id: crypto.randomUUID(), name: "", time: "", location: "" }])}
-        className="mt-1 flex items-center gap-2 text-body-4 text-primary font-medium hover:underline w-fit"
+        className="mt-1 flex items-center gap-2 text-body-5 md:text-body-4 text-primary font-medium hover:underline w-fit"
       >
         <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <line x1="12" y1="5" x2="12" y2="19" />
@@ -389,13 +389,13 @@ export default function MainManage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">메인 페이지 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메인 페이지 관리</h1>
         <div className="flex items-center gap-3">
           {saveError && <span className="text-body-5 text-red-500">{saveError}</span>}
           <button
             onClick={handleSave}
             disabled={saving || scheduleLoading}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
           >
             {saving ? "저장 중..." : saved ? "저장 완료 ✓" : "변경사항 저장"}
           </button>
@@ -441,7 +441,7 @@ export default function MainManage() {
         </Card>
 
         <Card title="헌금 안내" description="주보의 헌금 안내 영역에 표시됩니다. 비워두면 해당 영역이 숨겨집니다.">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className={labelCls} htmlFor="offering-bank">
                 은행명
@@ -504,7 +504,7 @@ export default function MainManage() {
         </div>
           ) : scheduleError ? (
             <div className="flex items-center gap-2">
-              <p className="text-body-4 text-grey-5">예배 시간표를 불러오지 못했습니다.</p>
+              <p className="text-body-5 md:text-body-4 text-grey-5">예배 시간표를 불러오지 못했습니다.</p>
               <button onClick={refetchSchedule} className="text-body-5 text-primary underline">
                 다시 시도
               </button>
@@ -512,11 +512,11 @@ export default function MainManage() {
           ) : (
             <div className="flex flex-col gap-7">
               <div>
-                <h3 className="text-body-4 font-semibold text-grey-9 mb-3">정기 예배</h3>
+                <h3 className="text-body-5 md:text-body-4 font-semibold text-grey-9 mb-3">정기 예배</h3>
                 <ScheduleRows rows={regular} onChange={setRegular} addLabel="정기 예배" />
               </div>
               <div>
-                <h3 className="text-body-4 font-semibold text-grey-9 mb-3">부서별 예배</h3>
+                <h3 className="text-body-5 md:text-body-4 font-semibold text-grey-9 mb-3">부서별 예배</h3>
                 <ScheduleRows rows={departments} onChange={setDepartments} addLabel="부서별 예배" />
               </div>
             </div>
@@ -524,7 +524,7 @@ export default function MainManage() {
         </Card>
 
         <Card title="유튜브 채널" description="교회 기본 설정 값입니다(변경은 ToGather 운영팀에 요청).">
-          <p className="text-body-3 text-grey-10">{church.social?.youtube || "-"}</p>
+          <p className="text-body-5 md:text-body-3 text-grey-10">{church.social?.youtube || "-"}</p>
         </Card>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { AuthProvider, useAuth } from "@/contexts/auth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import IcoChart from "@/assets/web-icon/admin-chart-white.svg";
 import IcoMonitor from "@/assets/web-icon/admin-monitor-white.svg";
 import IcoChurchIntro from "@/assets/web-icon/admin-settings-white.svg";
@@ -41,87 +41,119 @@ function AdminGuard({ children }) {
   return children;
 }
 
+function AdminSidebarContent({ onNavigate }) {
+  return (
+    <>
+      {/* Logo / title */}
+      <div className="px-6 py-6 border-b" style={{ borderColor: "rgba(255,255,255,.08)" }}>
+        <div className="flex items-center gap-2.5">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center"
+            style={{ background: "rgba(255,255,255,.12)" }}
+          >
+            <svg width="16" height="16" fill="none" stroke="white" strokeWidth="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-white/50 leading-none mb-1.5">ToGather</p>
+            <p className="text-[13px] font-bold text-white leading-none">관리자 모드</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 py-4 px-3 flex flex-col gap-0.5 overflow-y-auto">
+        {MENU.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+                isActive ? "bg-white/10 text-white" : "text-white/55 hover:text-white hover:bg-white/8"
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <img
+                  src={item.icon}
+                  className={`w-[18px] h-[18px] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
+                  alt=""
+                />
+                {item.label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+    </>
+  );
+}
+
 function AdminLayoutInner() {
   const { currentUser, logout } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (drawerOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
 
   return (
     <AdminGuard>
       <div className="min-h-screen flex" style={{ background: "#f4f6fb" }}>
-        {/* Sidebar */}
+        {/* Sidebar — 데스크톱은 항상 보이고, 모바일은 햄버거로 여닫는 드로어 */}
         <aside
-          className="w-[220px] shrink-0 flex flex-col min-h-screen"
+          className="hidden md:flex w-[220px] shrink-0 flex-col min-h-screen"
           style={{ background: "#1a2540" }}
         >
-          {/* Logo / title */}
-          <div className="px-6 py-6 border-b" style={{ borderColor: "rgba(255,255,255,.08)" }}>
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center"
-                style={{ background: "rgba(255,255,255,.12)" }}
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold text-white/50 leading-none mb-1.5">
-                  ToGather
-                </p>
-                <p className="text-[13px] font-bold text-white leading-none">관리자 모드</p>
-              </div>
-            </div>
-          </div>
+          <AdminSidebarContent />
+        </aside>
 
-          {/* Nav */}
-          <nav className="flex-1 py-4 px-3 flex flex-col gap-0.5">
-            {MENU.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
-                    isActive
-                      ? "bg-white/10 text-white"
-                      : "text-white/55 hover:text-white hover:bg-white/8"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <img
-                      src={item.icon}
-                      className={`w-[18px] h-[18px] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
-                      alt=""
-                    />
-                    {item.label}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+        <div
+          className={`fixed inset-0 z-[60] bg-black/40 md:hidden transition-opacity duration-300 ${
+            drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <aside
+          className={`fixed top-0 left-0 bottom-0 z-[70] w-[260px] flex flex-col shadow-2xl transition-transform duration-300 md:hidden ${
+            drawerOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+          style={{ background: "#1a2540" }}
+        >
+          <AdminSidebarContent onNavigate={() => setDrawerOpen(false)} />
         </aside>
 
         {/* Main */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top bar */}
-          <header className="h-20 bg-white border-b border-grey-3 flex items-center justify-between px-8 shrink-0">
-            <span />
-            <div className="flex items-center gap-3">
-              <span className="text-body-4 text-grey-8">
+          <header className="h-16 md:h-20 bg-white border-b border-grey-3 flex items-center justify-between px-4 md:px-8 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="관리자 메뉴 열기"
+              className="md:hidden p-2 -ml-2 text-grey-8"
+            >
+              <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <span className="hidden md:block" />
+            <div className="flex items-center gap-2 md:gap-3">
+              <span className="hidden sm:inline text-body-4 text-grey-8">
                 <strong className="text-grey-11">{currentUser?.name}</strong> 님
               </span>
               <button
                 onClick={logout}
-                className="px-4 py-1.5 rounded-full border border-grey-3 text-body-5 font-medium text-grey-7 hover:border-grey-5 hover:text-grey-9 transition-colors"
+                className="px-3 md:px-4 py-1.5 rounded-full border border-grey-3 text-body-5 font-medium text-grey-7 hover:border-grey-5 hover:text-grey-9 transition-colors"
               >
                 로그아웃
               </button>
@@ -129,7 +161,7 @@ function AdminLayoutInner() {
           </header>
 
           {/* Content */}
-          <main className="flex-1 p-8">
+          <main className="flex-1 p-4 md:p-8 min-w-0 overflow-x-hidden">
             <Outlet />
           </main>
         </div>

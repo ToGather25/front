@@ -45,7 +45,7 @@ function NoticeModal({ notice, onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[560px] shadow-2xl">
-        <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "공지 수정" : "공지 등록"}
         </h3>
         <div className="flex flex-col gap-4">
@@ -53,12 +53,12 @@ function NoticeModal({ notice, onClose, onSave }) {
             <div>
               <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">카테고리</label>
               {isEdit ? (
-                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-4 text-grey-6">
+                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-6">
                   {form.type}
                 </p>
               ) : (
                 <select
-                  className="w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-4 focus:outline-none focus:border-primary bg-white"
+                  className="w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary bg-white"
                   value={form.type}
                   onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
                 >
@@ -71,12 +71,12 @@ function NoticeModal({ notice, onClose, onSave }) {
             <div>
               <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">작성자</label>
               {isEdit ? (
-                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-4 text-grey-6">
+                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-6">
                   {form.author}
                 </p>
               ) : (
                 <input
-                  className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-4 focus:outline-none focus:border-primary"
+                  className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary"
                   value={form.author}
                   onChange={(e) => setForm((p) => ({ ...p, author: e.target.value }))}
                   placeholder="작성자"
@@ -87,7 +87,7 @@ function NoticeModal({ notice, onClose, onSave }) {
           <div>
             <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">제목</label>
             <input
-              className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-4 focus:outline-none focus:border-primary"
+              className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary"
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
               placeholder="공지 제목"
@@ -97,7 +97,7 @@ function NoticeModal({ notice, onClose, onSave }) {
             <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">내용</label>
             <textarea
               rows={5}
-              className="w-full border border-grey-3 rounded-xl px-4 py-3 text-body-4 focus:outline-none focus:border-primary resize-none"
+              className="w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-4 focus:outline-none focus:border-primary resize-none"
               value={form.body}
               onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))}
               placeholder="공지 내용을 입력하세요"
@@ -115,7 +115,7 @@ function NoticeModal({ notice, onClose, onSave }) {
                 onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
                 className="w-4 h-4 accent-primary"
               />
-              <span className="text-body-4 text-grey-8">상단 고정</span>
+              <span className="text-body-5 md:text-body-4 text-grey-8">상단 고정</span>
             </label>
           )}
           {error && <p className="text-body-5 text-red-500">{error}</p>}
@@ -124,14 +124,14 @@ function NoticeModal({ notice, onClose, onSave }) {
           <button
             onClick={onClose}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
           >
             취소
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
           >
             {saving ? "저장 중..." : isEdit ? "저장" : "등록"}
           </button>
@@ -217,10 +217,10 @@ export default function NoticesManage() {
       )}
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">공지사항 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">공지사항 관리</h1>
         <button
           onClick={() => setModal("new")}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
+          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
           <svg
             width="16"
@@ -237,24 +237,24 @@ export default function NoticesManage() {
         </button>
       </div>
 
-      {actionError && <p className="text-body-4 text-red-500 mb-4">{actionError}</p>}
+      {actionError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{actionError}</p>}
 
       {/* Filter row */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+        <div className="flex gap-2 overflow-x-auto">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => handleTabChange(t)}
-              className={`px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${t === tab ? "bg-primary text-white" : "bg-white border border-grey-3 text-grey-7 hover:border-primary hover:text-primary"}`}
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${t === tab ? "bg-primary text-white" : "bg-white border border-grey-3 text-grey-7 hover:border-primary hover:text-primary"}`}
             >
               {t}
             </button>
           ))}
         </div>
-        <div className="ml-auto relative">
+        <div className="sm:ml-auto relative">
           <input
-            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-4 text-grey-9 focus:outline-none focus:border-primary w-64"
+            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full sm:w-64"
             placeholder="제목 검색"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -267,15 +267,15 @@ export default function NoticesManage() {
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
-          className="grid text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
-          style={{ gridTemplateColumns: "48px 80px 1fr 80px 100px 80px 120px" }}
+          className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
+          style={{ "--cols-mobile": "20px 38px 1fr 36px 52px 32px 52px", "--cols-desktop": "48px 80px 1fr 80px 100px 80px 120px" }}
         >
           <span className="text-center">No</span>
           <span className="text-center">구분</span>
-          <span className="pl-2">제목</span>
+          <span className="pl-1 md:pl-2">제목</span>
           <span className="text-center">작성자</span>
           <span className="text-center">작성일</span>
           <span className="text-center">고정</span>
@@ -283,33 +283,33 @@ export default function NoticesManage() {
         </div>
         {loading && paged.length === 0 ? (
           <div className="flex justify-center py-16">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : paged.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-3">공지사항이 없습니다.</div>
+          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">공지사항이 없습니다.</div>
         ) : (
           paged.map((n, i) => (
             <div
               key={n.id}
-              className={`grid items-center px-6 py-3.5 hover:bg-grey-1 transition-colors ${i < paged.length - 1 ? "border-b border-grey-2" : ""}`}
-              style={{ gridTemplateColumns: "48px 80px 1fr 80px 100px 80px 120px" }}
+              className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < paged.length - 1 ? "border-b border-grey-2" : ""}`}
+              style={{ "--cols-mobile": "20px 38px 1fr 36px 52px 32px 52px", "--cols-desktop": "48px 80px 1fr 80px 100px 80px 120px" }}
             >
-              <span className="text-body-5 text-grey-5 text-center">
+              <span className="text-body-6 md:text-body-5 text-grey-5 text-center">
                 {(displayPage - 1) * PAGE_SIZE + i + 1}
               </span>
-              <span className="flex justify-center">
+              <span className="min-w-0 flex justify-center">
                 <span
-                  className="text-body-5 font-bold px-2 py-0.5 rounded"
+                  className="truncate max-w-full text-body-6 md:text-body-5 font-bold px-1 md:px-2 py-0.5 rounded"
                   style={TAG_STYLES[n.type] ?? TAG_STYLES["공지"]}
                 >
                   {n.type}
                 </span>
               </span>
-              <span className="pl-2 text-body-4 text-grey-9 truncate flex items-center gap-1.5 pr-4">
+              <span className="min-w-0 pl-1 md:pl-2 text-body-6 md:text-body-4 text-grey-9 truncate flex items-center gap-1 md:gap-1.5 pr-1 md:pr-4">
                 {n.featured && (
                   <svg
-                    width="12"
-                    height="12"
+                    width="10"
+                    height="10"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -323,29 +323,41 @@ export default function NoticesManage() {
                 )}
                 {n.title}
               </span>
-              <span className="text-body-5 text-grey-6 text-center">{n.author}</span>
-              <span className="text-body-5 text-grey-6 text-center">
+              <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 text-center truncate">
+                {n.author}
+              </span>
+              <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 text-center truncate">
                 {n.date?.replace(/-/g, ".")}
               </span>
               <span className="text-center">
                 {n.featured ? (
-                  <span className="text-body-5 font-semibold text-primary">고정</span>
+                  <span className="text-body-6 md:text-body-5 font-semibold text-primary">고정</span>
                 ) : (
-                  <span className="text-body-5 text-grey-4">-</span>
+                  <span className="text-body-6 md:text-body-5 text-grey-4">-</span>
                 )}
               </span>
-              <div className="flex gap-1.5 justify-center">
+              <div className="flex gap-0.5 md:gap-1.5 justify-center">
                 <button
                   onClick={() => setModal(n)}
-                  className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                  aria-label="수정"
+                  className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                 >
-                  수정
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                  <span className="hidden md:inline text-body-5">수정</span>
                 </button>
                 <button
                   onClick={() => handleDelete(n.id)}
-                  className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                  aria-label="삭제"
+                  className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                 >
-                  삭제
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
+                  </svg>
+                  <span className="hidden md:inline text-body-5">삭제</span>
                 </button>
               </div>
             </div>

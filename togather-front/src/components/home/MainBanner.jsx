@@ -86,16 +86,17 @@ export default function MainBanner() {
       />
 
       {/* Content */}
+      {/* 열릴 때(검색 활성화)는 빠르게, 닫힐 때(배너 복귀)는 천천히 — 각 상태 쪽 class에
+          duration을 따로 둬서 전환 방향마다 다른 속도를 쓴다(전환은 "도착할" 상태의
+          duration을 따른다). */}
       <div
-        className={`relative h-full max-w-[1400px] mx-auto px-10 flex flex-col justify-center transition-[padding-top] duration-500 ease-out ${
-          searchActive ? "pt-0" : "pt-[240px]"
+        className={`relative h-full max-w-[1400px] mx-auto px-10 flex flex-col justify-center transition-[padding-top] ease-out ${
+          searchActive ? "pt-0 duration-500" : "pt-[240px] duration-[1000ms]"
         }`}
       >
-        {/* 검색 활성화 시 타이틀/인용구는 접혀 사라지고(높이 0), flex-col justify-center가
-            남은 검색창을 섹션 높이 중간으로 자연스럽게 당겨 올린다 — 위치를 직접 계산하지 않는다. */}
         <div
-          className={`overflow-hidden transition-all duration-500 ease-out ${
-            searchActive ? "max-h-0 opacity-0" : "max-h-[420px] opacity-100"
+          className={`overflow-hidden transition-all ease-out ${
+            searchActive ? "max-h-0 opacity-0 duration-500" : "max-h-[420px] opacity-100 duration-[3000ms]"
           }`}
         >
           {/* Verse */}

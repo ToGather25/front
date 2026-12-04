@@ -177,7 +177,7 @@ export default function ImageUploadField({
             onClick={() => onChange("")}
             className="text-body-5 text-grey-5 underline"
           >
-            제거
+            이미지 삭제
           </button>
         )}
         {error ? (

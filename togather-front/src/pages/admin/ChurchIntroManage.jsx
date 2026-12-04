@@ -56,7 +56,7 @@ export default function ChurchIntroManage() {
           <button
             key={tab}
             onClick={() => setSearchParams({ tab })}
-            className={`px-4 py-3 text-body-4 whitespace-nowrap border-b-2 transition-colors font-medium ${
+            className={`px-4 py-3 text-body-5 md:text-body-4 whitespace-nowrap border-b-2 transition-colors font-medium ${
               activeTab === tab
                 ? "border-primary text-primary font-semibold"
                 : "border-transparent text-grey-6 hover:text-grey-9"

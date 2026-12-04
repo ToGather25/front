@@ -4,9 +4,9 @@ const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 function ReadOnlyField({ label, value }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className={labelCls}>{label}</dt>
-      <dd className="text-body-3 text-grey-10">{value || "-"}</dd>
+      <dd className="text-body-5 md:text-body-3 text-grey-10 break-words">{value || "-"}</dd>
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function Settings() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">사이트 기본 설정</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">사이트 기본 설정</h1>
       </div>
 
       <div className="flex flex-col gap-5">

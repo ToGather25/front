@@ -7,7 +7,13 @@ import { getNotices } from "@/services/noticeService";
 import { getEvents } from "@/services/eventsService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
-const iconCls = { width: 35, height: 35, fill: "none", stroke: "currentColor", strokeWidth: 1.8, viewBox: "0 0 24 24" };
+const iconCls = {
+  className: "w-5 h-5 md:w-[35px] md:h-[35px]",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  viewBox: "0 0 24 24",
+};
 
 const ICONS = {
   members: (
@@ -53,19 +59,19 @@ const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 function StatCard({ label, value, sub, color, icon, loading }) {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-grey-2 flex items-start gap-5">
+    <div className="bg-white rounded-2xl p-3 md:p-6 border border-grey-2 flex items-start gap-3 md:gap-5">
       <div
-        className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0"
+        className="w-10 h-10 md:w-16 md:h-16 rounded-xl flex items-center justify-center shrink-0"
         style={{ background: color + "18", color }}
       >
         {icon}
       </div>
-      <div>
-        <p className="text-body-5 text-grey-6 mb-0.5">{label}</p>
-        <p className="text-sub-tit-2 font-bold text-grey-11 leading-none mb-1">
+      <div className="min-w-0">
+        <p className="text-body-6 md:text-body-5 text-grey-6 mb-0.5 truncate">{label}</p>
+        <p className="text-sub-tit-5 md:text-sub-tit-2 font-bold text-grey-11 leading-none mb-1 truncate">
           {loading ? "—" : value}
         </p>
-        <p className="text-body-5 text-grey-5">{sub}</p>
+        <p className="text-body-6 md:text-body-5 text-grey-5 truncate">{sub}</p>
       </div>
     </div>
   );
@@ -116,10 +122,10 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-headline-5 font-bold text-grey-11 mb-6">대시보드</h1>
+      <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11 mb-6">대시보드</h1>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-5 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mb-8">
         <StatCard
           label="전체 교인 수"
           value={`${memberPage?.pageInfo?.totalElements ?? 0}명`}
@@ -154,7 +160,7 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-5" style={{ gridTemplateColumns: "1fr 340px" }}>
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_340px] gap-5">
         <Panel
           title="최근 공지"
           action={
@@ -168,7 +174,7 @@ export default function Dashboard() {
           <BubbleLoader size="sm" />
         </div>
           ) : notices.length === 0 ? (
-            <p className="py-8 text-center text-body-4 text-grey-5">등록된 공지가 없습니다.</p>
+            <p className="py-8 text-center text-body-5 md:text-body-4 text-grey-5">등록된 공지가 없습니다.</p>
           ) : (
             <div className="divide-y divide-grey-2">
               {notices.map((n) => (
@@ -176,7 +182,7 @@ export default function Dashboard() {
                   <span className="text-body-5 font-bold px-2 py-0.5 rounded text-primary bg-blue-1 shrink-0">
                     {n.type}
                   </span>
-                  <span className="flex-1 text-body-4 text-grey-9 truncate">{n.title}</span>
+                  <span className="flex-1 text-body-5 md:text-body-4 text-grey-9 truncate">{n.title}</span>
                   <span className="text-body-5 text-grey-5 shrink-0">{n.date}</span>
                 </div>
               ))}
@@ -197,7 +203,7 @@ export default function Dashboard() {
           <BubbleLoader size="sm" />
         </div>
           ) : upcoming.length === 0 ? (
-            <p className="py-8 text-center text-body-4 text-grey-5">예정된 일정이 없습니다.</p>
+            <p className="py-8 text-center text-body-5 md:text-body-4 text-grey-5">예정된 일정이 없습니다.</p>
           ) : (
             <ul className="flex flex-col gap-2.5">
               {upcoming.map((e) => (
@@ -212,7 +218,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-body-4 font-semibold text-grey-10 leading-snug truncate">
+                    <p className="text-body-5 md:text-body-4 font-semibold text-grey-10 leading-snug truncate">
                       {e.title}
                     </p>
                     <p className="text-body-5 text-grey-5 mt-0.5">

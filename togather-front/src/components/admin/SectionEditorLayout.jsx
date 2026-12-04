@@ -9,24 +9,24 @@ export default function SectionEditorLayout({ title, description, actions, overr
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-headline-5 font-bold text-grey-11">{title}</h1>
-          {description && <p className="text-body-4 text-grey-5 mt-1">{description}</p>}
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setPreviewOpen(true)}
-            className="px-4 py-2.5 rounded-xl border border-grey-3 text-body-4 font-semibold text-grey-7 hover:border-primary hover:text-primary transition-colors"
-          >
-            미리보기
-          </button>
-          {actions}
-        </div>
+    <div className="pb-20">
+      <div className="mb-6">
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">{title}</h1>
+        {description && <p className="text-body-6 md:text-body-4 text-grey-5 mt-1">{description}</p>}
       </div>
 
       <div className="flex flex-col gap-5">{children}</div>
+
+      {/* 액션 바 — 콘텐츠에 섞이지 않도록 화면 하단에 폭 전체를 차지하는 띠로 고정 */}
+      <div className="fixed bottom-0 left-0 md:left-[220px] right-0 z-40 bg-white border-t border-grey-2 shadow-[0_-2px_12px_rgba(0,0,0,0.06)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
+        <button
+          onClick={() => setPreviewOpen(true)}
+          className="shrink-0 whitespace-nowrap px-3 md:px-4 py-2 md:py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 font-semibold text-grey-7 hover:border-primary hover:text-primary transition-colors"
+        >
+          미리보기
+        </button>
+        {actions}
+      </div>
 
       {previewOpen && (
         <PreviewModal overrides={overrides} preview={preview} onClose={() => setPreviewOpen(false)} />

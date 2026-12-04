@@ -18,7 +18,7 @@ export default function CharCountTextarea({ id, label, value, onChange, min, max
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full border rounded-xl px-4 py-3 text-body-3 text-grey-10 focus:outline-none transition-colors ${
+        className={`w-full border rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none transition-colors ${
           invalid ? "border-red-400" : "border-grey-3 focus:border-primary"
         }`}
       />

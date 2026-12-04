@@ -187,14 +187,14 @@ export default function MenusManage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">메뉴 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메뉴 관리</h1>
         <div className="flex items-center gap-3">
           {saveError && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
           {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving || loading}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
           >
             {saving ? "저장 중..." : "변경사항 저장"}
           </button>
@@ -212,7 +212,7 @@ export default function MenusManage() {
           </div>
         ) : error ? (
           <div className="flex items-center gap-2">
-            <p className="text-body-4 text-grey-5">메뉴를 불러오지 못했습니다.</p>
+            <p className="text-body-5 md:text-body-4 text-grey-5">메뉴를 불러오지 못했습니다.</p>
             <button onClick={refetch} className="text-body-5 text-primary underline">
               다시 시도
             </button>
@@ -236,7 +236,7 @@ export default function MenusManage() {
             )}
             <button
               onClick={addTopLevel}
-              className="mt-1 flex items-center gap-2 text-body-4 text-primary font-medium hover:underline w-fit"
+              className="mt-1 flex items-center gap-2 text-body-5 md:text-body-4 text-primary font-medium hover:underline w-fit"
             >
               + 메뉴 추가
             </button>

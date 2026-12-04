@@ -1314,7 +1314,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["icons/apple-touch-icon.png"],
       workbox: {
         // bible.json 포함으로 번들이 커짐 — 8MB로 제한 상향
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
@@ -1323,7 +1323,11 @@ export default defineConfig({
         name: "ToGather",
         short_name: "ToGather",
         description: "함께 모여 하나님 아버지께로, ToGather",
-        theme_color: "#ffffff",
+        lang: "ko",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#3B5280",
         icons: [
           {
             src: "icons/192x192.png",

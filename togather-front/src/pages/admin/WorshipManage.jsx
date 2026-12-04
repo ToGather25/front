@@ -19,7 +19,7 @@ const ADMIN_LIST_SIZE = 200;
 const BROADCAST_LABEL = { BEFORE: "예약됨", LIVE: "방송 중", ENDED: "종료됨" };
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-4 focus:outline-none focus:border-primary";
+  "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 function emptyForm(defaultWorshipType) {
@@ -55,7 +55,7 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[520px] shadow-2xl">
-        <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "설교 수정" : "설교 등록"}
         </h3>
         <div className="flex flex-col gap-4">
@@ -125,14 +125,14 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes }) {
           <button
             onClick={onClose}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
           >
             취소
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
           >
             {saving ? (isEdit ? "수정 중..." : "등록 중...") : isEdit ? "수정" : "등록"}
           </button>
@@ -156,7 +156,7 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
         className="bg-white rounded-2xl p-8 w-[420px] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">방송 관리</h3>
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">방송 관리</h3>
         {!broadcast ? (
           <div className="flex flex-col gap-4">
             <div>
@@ -183,21 +183,21 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
             <button
               onClick={() => onSchedule({ youtubeLiveUrl: url, scheduledStartAt: scheduledAt })}
               disabled={!url || !scheduledAt || scheduling}
-              className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+              className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
             >
               {scheduling ? "예약 중..." : "예약"}
             </button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-4 font-semibold bg-blue-1 text-primary">
+            <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-5 md:text-body-4 font-semibold bg-blue-1 text-primary">
               {BROADCAST_LABEL[broadcast.status]}
             </span>
             {broadcast.status === "BEFORE" && (
               <button
                 onClick={onStart}
                 disabled={scheduling}
-                className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
               >
                 {scheduling ? "시작 중..." : "방송 시작"}
               </button>
@@ -206,7 +206,7 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
               <button
                 onClick={onEnd}
                 disabled={scheduling}
-                className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-5 md:text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
               >
                 {scheduling ? "종료 중..." : "방송 종료"}
               </button>
@@ -220,7 +220,7 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
         )}
         <button
           onClick={onClose}
-          className="mt-6 w-full py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+          className="mt-6 w-full py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
         >
           닫기
         </button>
@@ -374,13 +374,13 @@ export default function WorshipManage() {
       )}
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">예배 및 설교 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">예배 및 설교 관리</h1>
         <button
           onClick={() => {
             setEditingSermon(null);
             setShowModal(true);
           }}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
+          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
           <svg
             width="16"
@@ -397,79 +397,96 @@ export default function WorshipManage() {
         </button>
       </div>
 
-      {actionError && <p className="text-body-4 text-red-500 mb-4">{actionError}</p>}
+      {actionError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{actionError}</p>}
 
       {/* Filter */}
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-4 overflow-x-auto">
         {filterTypes.map((t) => (
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${t === filter ? "bg-primary text-white" : "bg-white border border-grey-3 text-grey-7 hover:border-primary hover:text-primary"}`}
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${t === filter ? "bg-primary text-white" : "bg-white border border-grey-3 text-grey-7 hover:border-primary hover:text-primary"}`}
           >
             {t}
           </button>
         ))}
       </div>
 
-      {/* Table */}
+      {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
-          className="grid text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
-          style={{ gridTemplateColumns: "110px 110px 1fr 140px 100px 220px" }}
+          className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
+          style={{ "--cols-mobile": "48px 46px 1fr 40px 48px 72px", "--cols-desktop": "110px 110px 1fr 140px 100px 220px" }}
         >
           <span>날짜</span>
-          <span>예배 구분</span>
+          <span>구분</span>
           <span>설교 제목</span>
           <span>설교자</span>
-          <span>본문 말씀</span>
+          <span>본문</span>
           <span className="text-center">관리</span>
         </div>
         {loading ? (
           <div className="flex justify-center py-16">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : loadError ? (
-          <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-3">
+          <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
             <p>설교 목록을 불러오지 못했습니다.</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-3">등록된 설교가 없습니다.</div>
+          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">등록된 설교가 없습니다.</div>
         ) : (
           filtered.map((s, i) => (
             <div
               key={s.id}
-              className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
-              style={{ gridTemplateColumns: "110px 110px 1fr 140px 100px 220px" }}
+              className={`grid items-center px-2 md:px-6 py-2.5 md:py-4 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
+              style={{ "--cols-mobile": "48px 46px 1fr 40px 48px 72px", "--cols-desktop": "110px 110px 1fr 140px 100px 220px" }}
             >
-              <span className="text-body-5 text-grey-6">{s.sermonDate}</span>
-              <span className="text-body-5 font-medium text-primary bg-blue-1 px-2 py-0.5 rounded w-fit">
+              <span className="text-body-6 md:text-body-5 text-grey-6 truncate">{s.sermonDate}</span>
+              <span className="min-w-0 w-fit max-w-full truncate text-body-6 md:text-body-5 font-medium text-primary bg-blue-1 px-1 md:px-2 py-0.5 rounded">
                 {s.worshipType}
               </span>
-              <span className="text-body-4 font-medium text-grey-10 truncate pr-4">{s.title}</span>
-              <span className="text-body-5 text-grey-7">{s.preacher}</span>
-              <span className="text-body-5 text-grey-6">{s.scripture}</span>
-              <div className="flex gap-1.5 justify-center">
+              <span className="min-w-0 text-body-6 md:text-body-4 font-medium text-grey-10 truncate pr-1 md:pr-4">
+                {s.title}
+              </span>
+              <span className="min-w-0 text-body-6 md:text-body-5 text-grey-7 truncate">{s.preacher}</span>
+              <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 truncate">{s.scripture}</span>
+              <div className="flex gap-0.5 md:gap-1.5 justify-center">
                 <button
                   onClick={() => {
                     setEditingSermon(s);
                     setShowModal(true);
                   }}
-                  className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                  aria-label="수정"
+                  className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                 >
-                  수정
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                  <span className="hidden md:inline text-body-5">수정</span>
                 </button>
                 <button
                   onClick={() => handleDelete(s.id)}
-                  className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                  aria-label="삭제"
+                  className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                 >
-                  삭제
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
+                  </svg>
+                  <span className="hidden md:inline text-body-5">삭제</span>
                 </button>
                 <button
                   onClick={() => setBroadcastSermonId(s.id)}
-                  className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                  aria-label="방송"
+                  className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                 >
-                  방송
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <path d="M12 18.5a2 2 0 100-4 2 2 0 000 4Z" />
+                    <path d="M8.5 13a5 5 0 017 0M5.5 10a9 9 0 0113 0" />
+                  </svg>
+                  <span className="hidden md:inline text-body-5">방송</span>
                 </button>
               </div>
             </div>

@@ -2,15 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { findLoginId } from "@/services/accountRecoveryService";
-
-function maskId(id) {
-  if (id.length <= 4) return `${id[0]}${"*".repeat(Math.max(id.length - 1, 3))}`;
-  return `${id.slice(0, 4)}${"*".repeat(id.length - 4)}`;
-}
+import { maskLoginId } from "@/utils/accountRecovery";
+import RecoveryTabs from "@/components/accountRecovery/RecoveryTabs";
+import PhoneVerifyField from "@/components/accountRecovery/PhoneVerifyField";
+import MobileFindId from "./MobileFindId";
 
 export default function FindId() {
   const { church } = useChurch();
   const [form, setForm] = useState({ name: "", phone: "" });
+  const [verified, setVerified] = useState(false);
   const [status, setStatus] = useState("idle"); // idle | submitting | found
   const [found, setFound] = useState(null); // { loginId, email }
   const [error, setError] = useState(null);
@@ -42,7 +42,11 @@ export default function FindId() {
     "w-full px-4 py-3 border border-bluegrey-3 rounded-xl text-body-3 text-grey-10 placeholder:text-grey-5 focus:border-blue-7 outline-none transition-all";
 
   return (
-    <div className="min-h-[calc(100vh-72px)] flex">
+    <>
+      <div className="md:hidden">
+        <MobileFindId />
+      </div>
+      <div className="hidden md:flex min-h-[calc(100vh-72px)]">
       {/* 왼쪽 브랜드 패널 */}
       <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
@@ -83,7 +87,7 @@ export default function FindId() {
                 입력하신 정보와 일치하는 아이디입니다.
               </p>
               <p className="text-sub-tit-3 font-bold text-blue-7 bg-blue-1 rounded-xl py-4 mb-8">
-                {maskId(found?.loginId ?? "")}
+                {maskLoginId(found?.loginId ?? "")}
               </p>
               <div className="flex flex-col gap-3">
                 <Link
@@ -102,7 +106,8 @@ export default function FindId() {
             </div>
           ) : (
             <>
-              <div className="mb-10">
+              <RecoveryTabs active="id" />
+              <div className="mt-8 mb-10">
                 <h2 className="text-headline-5 font-bold text-grey-11 mb-2">아이디 찾기</h2>
                 <p className="text-body-3 text-grey-6">
                   가입 시 등록한 이름과 휴대폰 번호를 입력해 주세요.
@@ -123,20 +128,12 @@ export default function FindId() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                    휴대폰 번호
-                  </label>
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={handleChange}
-                    placeholder="010-0000-0000"
-                    className={inputCls}
-                  />
-                </div>
+                <PhoneVerifyField
+                  phone={form.phone}
+                  onPhoneChange={(phone) => setForm((f) => ({ ...f, phone }))}
+                  verified={verified}
+                  onVerifiedChange={setVerified}
+                />
 
                 {error && (
                   <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-body-4 text-red-700">
@@ -146,7 +143,7 @@ export default function FindId() {
 
                 <button
                   type="submit"
-                  disabled={status === "submitting"}
+                  disabled={!verified || status === "submitting"}
                   className="w-full py-3.5 mt-1 bg-blue-7 text-white rounded-xl text-btn-normal font-bold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
                 >
                   {status === "submitting" ? "확인 중..." : "아이디 찾기"}
@@ -162,6 +159,7 @@ export default function FindId() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

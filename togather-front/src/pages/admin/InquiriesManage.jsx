@@ -84,7 +84,7 @@ function PrayerList() {
   if (error) {
     return (
       <div className="flex items-center gap-2">
-        <p className="text-body-4 text-grey-5">기도/상담 목록을 불러오지 못했습니다.</p>
+        <p className="text-body-5 md:text-body-4 text-grey-5">기도/상담 목록을 불러오지 못했습니다.</p>
         <button onClick={refetch} className="text-body-5 text-primary underline">
           다시 시도
         </button>
@@ -105,7 +105,7 @@ function PrayerList() {
             </span>
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
-          <p className="text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
+          <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
           {item.title && <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>}
           <AnswerForm
             id={item.id}
@@ -140,7 +140,7 @@ function MemberInquiryList() {
   if (error) {
     return (
       <div className="flex items-center gap-2">
-        <p className="text-body-4 text-grey-5">교인 문의 목록을 불러오지 못했습니다.</p>
+        <p className="text-body-5 md:text-body-4 text-grey-5">교인 문의 목록을 불러오지 못했습니다.</p>
         <button onClick={refetch} className="text-body-5 text-primary underline">
           다시 시도
         </button>
@@ -156,7 +156,7 @@ function MemberInquiryList() {
       {inquiries.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
           <div className="flex items-center justify-between">
-            <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
+            <p className="text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
           <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
@@ -181,15 +181,15 @@ export default function InquiriesManage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">문의 / 기도 답변 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">문의 / 기도 답변 관리</h1>
       </div>
 
-      <div className="flex gap-2 mb-5">
+      <div className="flex gap-2 mb-5 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
               tab === t.key ? "bg-primary text-white" : "border border-grey-3 text-grey-7 bg-white"
             }`}
           >

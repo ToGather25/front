@@ -3,18 +3,18 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Staff from "@/components/church/Staff";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
-import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import ImageFormRows from "@/components/admin/ImageFormRows";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 function Card({ title, children, description }) {
   return (
     <div className="bg-white rounded-2xl border border-grey-2 p-6">
-      <h2 className="text-sub-tit-5 font-bold text-grey-10 mb-1">{title}</h2>
+      <h2 className="text-body-3 font-bold text-grey-10 mb-1">{title}</h2>
       {description && <p className="text-body-5 text-grey-5 mb-4">{description}</p>}
       <div className={description ? "" : "mt-5"}>{children}</div>
     </div>
@@ -130,7 +130,7 @@ export default function StaffEditor() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+            className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
           >
             {saving ? "저장 중..." : "저장"}
           </button>
@@ -207,7 +207,7 @@ export default function StaffEditor() {
 
       {GROUPS.map(({ key, label }) => (
         <Card key={key} title={label}>
-          <RepeatableFieldRows
+          <ImageFormRows
             rows={groups[key]}
             onChange={(rows) => setGroups((g) => ({ ...g, [key]: rows }))}
             fields={STAFF_FIELDS}
@@ -218,7 +218,7 @@ export default function StaffEditor() {
       ))}
 
       <Card title="파송 선교사">
-        <RepeatableFieldRows
+        <ImageFormRows
           rows={missionaries}
           onChange={setMissionaries}
           fields={MISSIONARY_FIELDS}

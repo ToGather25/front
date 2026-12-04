@@ -2,11 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { verifyPasswordReset, resetPassword } from "@/services/accountRecoveryService";
+import RecoveryTabs from "@/components/accountRecovery/RecoveryTabs";
+import PhoneVerifyField from "@/components/accountRecovery/PhoneVerifyField";
+import MobileFindPassword from "./MobileFindPassword";
 
 export default function FindPassword() {
   const { church } = useChurch();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", phone: "" });
+  const [verified, setVerified] = useState(false);
   // 메일/SMS 발송 인프라가 아직 없어 링크 대신 재설정 토큰을 바로 받아
   // 같은 화면에서 새 비밀번호를 입력받는다(백엔드 api-spec §10.10).
   const [status, setStatus] = useState("idle"); // idle | submitting | verified | resetting | done
@@ -65,7 +69,11 @@ export default function FindPassword() {
     "w-full px-4 py-3 border border-bluegrey-3 rounded-xl text-body-3 text-grey-10 placeholder:text-grey-5 focus:border-blue-7 outline-none transition-all";
 
   return (
-    <div className="min-h-[calc(100vh-72px)] flex">
+    <>
+      <div className="md:hidden">
+        <MobileFindPassword />
+      </div>
+      <div className="hidden md:flex min-h-[calc(100vh-72px)]">
       {/* 왼쪽 브랜드 패널 */}
       <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
@@ -156,7 +164,8 @@ export default function FindPassword() {
             </>
           ) : (
             <>
-              <div className="mb-10">
+              <RecoveryTabs active="password" />
+              <div className="mt-8 mb-10">
                 <h2 className="text-headline-5 font-bold text-grey-11 mb-2">비밀번호 찾기</h2>
                 <p className="text-body-3 text-grey-6">
                   가입 시 등록한 이메일과 휴대폰 번호를 입력해 주세요.
@@ -179,20 +188,12 @@ export default function FindPassword() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                    휴대폰 번호
-                  </label>
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={handleChange}
-                    placeholder="010-0000-0000"
-                    className={inputCls}
-                  />
-                </div>
+                <PhoneVerifyField
+                  phone={form.phone}
+                  onPhoneChange={(phone) => setForm((f) => ({ ...f, phone }))}
+                  verified={verified}
+                  onVerifiedChange={setVerified}
+                />
 
                 {error && (
                   <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-body-4 text-red-700">
@@ -202,7 +203,7 @@ export default function FindPassword() {
 
                 <button
                   type="submit"
-                  disabled={status === "submitting"}
+                  disabled={!verified || status === "submitting"}
                   className="w-full py-3.5 mt-1 bg-blue-7 text-white rounded-xl text-btn-normal font-bold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
                 >
                   {status === "submitting" ? "확인 중..." : "재설정 링크 받기"}
@@ -218,6 +219,7 @@ export default function FindPassword() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -29,7 +29,7 @@ const AUTO_SAVE_INTERVAL_SEC = 5 * 60;
 function SectionCard({ title, children }) {
   return (
     <div className="bg-white rounded-2xl border border-grey-2 p-6">
-      <h2 className="text-sub-tit-3 font-bold text-grey-10 mb-5">{title}</h2>
+      <h2 className="text-sub-tit-5 md:text-sub-tit-3 font-bold text-grey-10 mb-5">{title}</h2>
       {children}
     </div>
   );
@@ -191,17 +191,17 @@ export default function JuboManage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">스마트 주보 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">스마트 주보 관리</h1>
       </div>
 
       <div className="bg-white rounded-2xl border border-grey-2 p-5 mb-5">
-        <span className="text-body-4 font-semibold text-grey-8">현재 발행된 주보</span>
+        <span className="text-body-5 md:text-body-4 font-semibold text-grey-8">현재 발행된 주보</span>
         {infoLoading ? (
           <div className="mt-2">
             <BubbleLoader size="sm" />
           </div>
         ) : (
-          <p className="mt-1 text-body-4 text-grey-9">
+          <p className="mt-1 text-body-5 md:text-body-4 text-grey-9">
             {currentInfo ? `${currentInfo.issueNo} · ${currentInfo.date}` : "발행된 주보가 없습니다."}
           </p>
         )}
@@ -221,7 +221,7 @@ export default function JuboManage() {
               </label>
               <input
                 id="jubo-issue-no"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-4"
+                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 placeholder="예: 제10-8"
                 value={issueNo}
                 onChange={(e) => setIssueNo(e.target.value)}
@@ -234,7 +234,7 @@ export default function JuboManage() {
               <input
                 id="jubo-date"
                 type="date"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-4"
+                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 value={juboDate}
                 onChange={(e) => setJuboDate(e.target.value)}
               />
@@ -245,7 +245,7 @@ export default function JuboManage() {
               </label>
               <select
                 id="jubo-version"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-4"
+                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
               >
@@ -256,7 +256,7 @@ export default function JuboManage() {
             <button
               type="submit"
               disabled={creating}
-              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
             >
               {creating ? "생성 중..." : "작성 시작"}
             </button>
@@ -371,7 +371,7 @@ export default function JuboManage() {
               )}
               <button
                 onClick={handleCancelDraft}
-                className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-4 font-semibold hover:border-grey-5 transition-colors"
+                className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
                 type="button"
               >
                 취소
@@ -381,17 +381,17 @@ export default function JuboManage() {
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={draftSaving}
-                  className="text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
+                  className="text-body-5 md:text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
                 >
                   {draftSaving ? "저장 중..." : "임시저장"}
                 </button>
                 <span className="text-grey-3">|</span>
-                <span className="text-body-4 text-grey-5 tabular-nums">{autoSaveLabel}</span>
+                <span className="text-body-5 md:text-body-4 text-grey-5 tabular-nums">{autoSaveLabel}</span>
               </div>
               <button
                 onClick={handlePublish}
                 disabled={publishing || published}
-                className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-4 font-bold disabled:opacity-50 transition-colors"
+                className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
               >
                 {published ? "완료됨" : publishing ? "처리 중..." : "완료"}
               </button>

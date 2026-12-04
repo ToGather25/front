@@ -11,7 +11,7 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-4 focus:outline-none focus:border-primary";
+  "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const PHOTO_FETCH_LIMIT = 200;
 
@@ -40,7 +40,7 @@ function CommunityModal({ onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[480px] shadow-2xl">
-        <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>공동체 이름</label>
@@ -65,14 +65,14 @@ function CommunityModal({ onClose, onSave }) {
         <div className="flex gap-3 justify-end mt-7">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
           >
             {submitting ? "등록 중..." : "등록"}
           </button>
@@ -107,7 +107,7 @@ function PhotoModal({ onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[480px] shadow-2xl">
-        <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">사진 등록</h3>
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">사진 등록</h3>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>제목</label>
@@ -148,14 +148,14 @@ function PhotoModal({ onClose, onSave }) {
         <div className="flex gap-3 justify-end mt-7">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
           >
             {submitting ? "등록 중..." : "등록"}
           </button>
@@ -270,18 +270,18 @@ export default function GalleryManage() {
 
       {/* 공동체 관리 */}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-headline-5 font-bold text-grey-11">갤러리 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">갤러리 관리</h1>
         <button
           onClick={() => setShowCommunityModal(true)}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
         >
           공동체 등록
         </button>
       </div>
 
       {communityError ? (
-        <div className="flex flex-col items-center justify-center gap-4 py-16 text-center bg-white rounded-2xl border border-grey-2">
-          <p className="text-body-4 text-grey-7">공동체를 불러오지 못했습니다.</p>
+        <div className="flex flex-col items-center justify-center gap-4 py-16 text-center bg-white rounded-2xl border border-grey-2 mb-4">
+          <p className="text-body-5 md:text-body-4 text-grey-7">공동체를 불러오지 못했습니다.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -293,7 +293,7 @@ export default function GalleryManage() {
                 selectedId === c.id ? "border-primary" : "border-grey-2 hover:border-blue-4"
               }`}
             >
-              <p className="text-body-3 font-semibold text-grey-11 truncate">{c.name}</p>
+              <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 truncate">{c.name}</p>
               {c.desc && <p className="text-body-5 text-grey-6 mt-1 truncate">{c.desc}</p>}
             </button>
           ))}
@@ -303,18 +303,18 @@ export default function GalleryManage() {
       {/* 사진 관리 */}
       <div className="bg-white rounded-2xl border border-grey-2 p-6">
         {!selectedId ? (
-          <p className="text-body-4 text-grey-6 text-center py-10">
+          <p className="text-body-5 md:text-body-4 text-grey-6 text-center py-10">
             공동체를 먼저 선택해 주세요.
           </p>
         ) : (
           <>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-sub-tit-4 font-bold text-grey-10">
+              <h2 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-10">
                 {selectedCommunity?.name} 사진
               </h2>
               <button
                 onClick={() => setShowPhotoModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
               >
                 사진 등록
               </button>
@@ -328,10 +328,10 @@ export default function GalleryManage() {
         </div>
             ) : photoError ? (
               <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-                <p className="text-body-4 text-grey-7">사진을 불러오지 못했습니다.</p>
+                <p className="text-body-5 md:text-body-4 text-grey-7">사진을 불러오지 못했습니다.</p>
               </div>
             ) : photos.length === 0 ? (
-              <p className="text-body-4 text-grey-6 text-center py-10">등록된 사진이 없습니다.</p>
+              <p className="text-body-5 md:text-body-4 text-grey-6 text-center py-10">등록된 사진이 없습니다.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {photos.map((p) => (

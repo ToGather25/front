@@ -3,7 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import FloorGuide from "@/components/church/FloorGuide";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
-import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
+import ImageFormRows from "@/components/admin/ImageFormRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 
 const FLOOR_FIELDS = [
@@ -53,7 +53,7 @@ export default function FloorGuideEditor() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+            className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
           >
             {saving ? "저장 중..." : "저장"}
           </button>
@@ -61,7 +61,7 @@ export default function FloorGuideEditor() {
       }
     >
       <div className="bg-white rounded-2xl border border-grey-2 p-6">
-        <RepeatableFieldRows
+        <ImageFormRows
           rows={rows}
           onChange={setRows}
           fields={FLOOR_FIELDS}

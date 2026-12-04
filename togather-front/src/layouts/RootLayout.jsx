@@ -530,7 +530,7 @@ function MobileDrawer({ isOpen, onClose }) {
 
         {/* 로그아웃 / 로그인·회원가입 */}
         <div
-          className="px-5 py-5 border-t border-bluegrey-3 shrink-0"
+          className="px-5 py-6 border-t border-bluegrey-3 shrink-0"
           style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
         >
           {currentUser ? (
@@ -663,8 +663,8 @@ function IconMyPage({ active }) {
 // ─────────────────────────────────────────────────────
 // Bottom Navigation Bar (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/갤러리"];
-const HIDE_FOOTER_ON_MOBILE = ["/login", "/register"];
+const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/갤러리", "/find-id", "/find-password"];
+const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
 
 function BottomNav({ visible }) {
   // useLocation().pathname은 한글 경로에서 percent-encoding된 채로 오므로, 아래

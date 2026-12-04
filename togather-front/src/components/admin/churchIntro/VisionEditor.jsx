@@ -8,7 +8,7 @@ import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const DETAIL_FIELDS = [
   { key: "title", placeholder: "세부 항목 제목" },
@@ -19,7 +19,7 @@ function Card({ title, children, right }) {
   return (
     <div className="bg-white rounded-2xl border border-grey-2 p-6">
       <div className="flex items-center justify-between mb-5">
-        <h2 className="text-sub-tit-5 font-bold text-grey-10">{title}</h2>
+        <h2 className="text-body-3 font-bold text-grey-10">{title}</h2>
         {right}
       </div>
       {children}
@@ -89,7 +89,7 @@ export default function VisionEditor() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+            className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
           >
             {saving ? "저장 중..." : "저장"}
           </button>
