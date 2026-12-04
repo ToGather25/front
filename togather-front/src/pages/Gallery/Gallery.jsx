@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { useFetch } from "@/hooks/useFetch";
-import { getCommunities, getPhotos } from "@/services/galleryService";
+import { getCommunities, getPhotos, groupIntoPosts } from "@/services/galleryService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import MobileGallery from "./MobileGallery";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
@@ -85,19 +85,25 @@ function CommunityAvatar({ community }) {
   );
 }
 
-function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, onNext }) {
-  const hasPrev = currentIndex > 0;
-  const hasNext = currentIndex < photos.length - 1;
+/** 게시물(post) 하나의 캐러셀 — 다른 게시물로는 넘어가지 않고, 이 게시물에 묶인 사진
+ * 여러 장만 좌우로 넘겨본다(모바일 상세 화면과 같은 범위). 캡션(제목/날짜/설명)은 게시물
+ * 전체에 하나뿐이라 사진을 넘겨도 바뀌지 않는다. */
+function PhotoModal({ post, community, onClose }) {
+  const [idx, setIdx] = useState(0);
+  const photos = post.photos;
+  const photo = photos[idx];
+  const hasPrev = idx > 0;
+  const hasNext = idx < photos.length - 1;
 
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && hasPrev) onPrev();
-      if (e.key === "ArrowRight" && hasNext) onNext();
+      if (e.key === "ArrowLeft" && hasPrev) setIdx((i) => i - 1);
+      if (e.key === "ArrowRight" && hasNext) setIdx((i) => i + 1);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, onPrev, onNext, hasPrev, hasNext]);
+  }, [onClose, hasPrev, hasNext]);
 
   return (
     <div
@@ -118,7 +124,7 @@ function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, o
 
         <div className="group relative w-full aspect-square md:aspect-auto md:flex-1 md:h-[88vh] bg-grey-11 flex items-center justify-center shrink-0">
           {photo.imageUrl ? (
-            <img src={photo.imageUrl} alt={photo.title} className="w-full h-full object-contain" />
+            <img src={photo.imageUrl} alt={post.title} className="w-full h-full object-contain" />
           ) : (
             <CameraIcon className="w-10 h-10 text-grey-7" />
           )}
@@ -127,7 +133,7 @@ function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, o
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onPrev();
+                setIdx((i) => i - 1);
               }}
               aria-label="이전 사진"
               className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center hover:bg-white opacity-0 group-hover:opacity-100 transition-opacity"
@@ -139,7 +145,7 @@ function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, o
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onNext();
+                setIdx((i) => i + 1);
               }}
               aria-label="다음 사진"
               className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center hover:bg-white opacity-0 group-hover:opacity-100 transition-opacity"
@@ -149,16 +155,21 @@ function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, o
           )}
 
           {photos.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-              {photos.map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                    i === currentIndex ? "bg-white" : "bg-white/40"
-                  }`}
-                />
-              ))}
-            </div>
+            <>
+              <span className="absolute top-3 left-3 px-2 py-1 rounded-full bg-black/40 text-white text-body-5">
+                {idx + 1}/{photos.length}
+              </span>
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 px-2.5 py-1.5 rounded-full bg-black/30">
+                {photos.map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === idx ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
 
@@ -167,13 +178,13 @@ function PhotoModal({ photo, community, photos, currentIndex, onClose, onPrev, o
             <CommunityAvatar community={community} />
             <div className="min-w-0">
               <p className="text-body-3 font-semibold text-grey-11 truncate">{community.name}</p>
-              <p className="text-body-5 text-grey-6">{photo.date}</p>
+              <p className="text-body-5 text-grey-6">{post.date}</p>
             </div>
           </div>
           <div className="overflow-y-auto px-5 py-4">
-            <p className="text-sub-tit-4 font-bold text-grey-11 mb-2">{photo.title}</p>
+            <p className="text-sub-tit-4 font-bold text-grey-11 mb-2">{post.title}</p>
             <p className="text-body-3 text-grey-8 whitespace-pre-line leading-relaxed">
-              {photo.desc}
+              {post.desc}
             </p>
           </div>
         </div>
@@ -188,7 +199,8 @@ function PhotoGrid({ church, community, onBack }) {
     [church.id, community.id],
     [],
   );
-  const [modalIdx, setModalIdx] = useState(null);
+  const posts = useMemo(() => groupIntoPosts(photos), [photos]);
+  const [selectedPost, setSelectedPost] = useState(null);
 
   return (
     <div>
@@ -205,20 +217,20 @@ function PhotoGrid({ church, community, onBack }) {
         <div className="flex justify-center py-20">
           <BubbleLoader size="sm" />
         </div>
-      ) : photos.length === 0 ? (
+      ) : posts.length === 0 ? (
         <EmptyState message="사진이 없습니다." className="min-h-60" />
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1 md:gap-1.5 mt-1 md:mt-1.5">
-          {photos.map((photo, idx) => (
+          {posts.map((post) => (
             <button
-              key={photo.id}
-              onClick={() => setModalIdx(idx)}
+              key={post.key}
+              onClick={() => setSelectedPost(post)}
               className="group relative aspect-square bg-grey-3 overflow-hidden"
             >
-              {photo.imageUrl ? (
+              {post.photos[0].imageUrl ? (
                 <img
-                  src={photo.imageUrl}
-                  alt={photo.title}
+                  src={post.photos[0].imageUrl}
+                  alt={post.title}
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
               ) : (
@@ -226,21 +238,18 @@ function PhotoGrid({ church, community, onBack }) {
                   <CameraIcon className="w-6 h-6" />
                 </div>
               )}
+              {post.photos.length > 1 && (
+                <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/40 text-white text-caption">
+                  {post.photos.length}
+                </span>
+              )}
             </button>
           ))}
         </div>
       )}
 
-      {modalIdx !== null && (
-        <PhotoModal
-          photo={photos[modalIdx]}
-          community={community}
-          photos={photos}
-          currentIndex={modalIdx}
-          onClose={() => setModalIdx(null)}
-          onPrev={() => setModalIdx((i) => Math.max(0, i - 1))}
-          onNext={() => setModalIdx((i) => Math.min(photos.length - 1, i + 1))}
-        />
+      {selectedPost && (
+        <PhotoModal post={selectedPost} community={community} onClose={() => setSelectedPost(null)} />
       )}
     </div>
   );
@@ -301,39 +310,39 @@ export default function Gallery() {
 
   return (
     <div>
-      <MobilePageHeader
-        title={selected ? selected.name : "갤러리"}
-        onBack={selected ? () => setSelected(null) : undefined}
-        className="md:hidden"
-      />
-      <div className="hidden md:flex relative h-[200px] bg-blue-9 items-end overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
-          <h1 className="text-headline-4 font-bold text-white">{selected ? selected.name : "갤러리"}</h1>
-          <p className="text-body-3 text-white/80 mt-2">
-            {selected ? selected.desc : "공동체를 선택해 사진을 둘러보세요"}
-          </p>
-        </div>
+      <div className="md:hidden">
+        <MobileGallery />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25">
-        {showLoginRequired && (
-          <LoginRequiredModal
-            message="갤러리를 이용하려면 로그인해 주세요."
-            onCancel={() => setShowLoginRequired(false)}
-          />
-        )}
-
-        {!selected ? (
-          /* Community List */
-          loading ? (
-            <div className="flex justify-center py-20">
-          <BubbleLoader size="sm" />
+      <div className="hidden md:block">
+        <div className="flex relative h-[200px] bg-blue-9 items-end overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
+          <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+            <h1 className="text-headline-4 font-bold text-white">{selected ? selected.name : "갤러리"}</h1>
+            <p className="text-body-3 text-white/80 mt-2">
+              {selected ? selected.desc : "공동체를 선택해 사진을 둘러보세요"}
+            </p>
+          </div>
         </div>
-          ) : communities.length === 0 ? (
-            <EmptyState message="생성된 공동체가 없습니다." className="min-h-80 border-none" />
-          ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-3 gap-y-6 gap-x-4 md:gap-y-12 md:gap-x-8 justify-items-center">
+
+        <div className="max-w-[1400px] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25">
+          {showLoginRequired && (
+            <LoginRequiredModal
+              message="갤러리를 이용하려면 로그인해 주세요."
+              onCancel={() => setShowLoginRequired(false)}
+            />
+          )}
+
+          {!selected ? (
+            /* Community List */
+            loading ? (
+              <div className="flex justify-center py-20">
+                <BubbleLoader size="sm" />
+              </div>
+            ) : communities.length === 0 ? (
+              <EmptyState message="생성된 공동체가 없습니다." className="min-h-80 border-none" />
+            ) : (
+              <div className="grid grid-cols-3 sm:grid-cols-3 gap-y-6 gap-x-4 md:gap-y-12 md:gap-x-8 justify-items-center">
                 {communities.map((community) => (
                   <CommunityStoryCard
                     key={community.id}
@@ -342,11 +351,12 @@ export default function Gallery() {
                     disabled={!currentUser}
                   />
                 ))}
-            </div>
-          )
-        ) : (
-          <PhotoGrid church={church} community={selected} onBack={() => setSelected(null)} />
-        )}
+              </div>
+            )
+          ) : (
+            <PhotoGrid church={church} community={selected} onBack={() => setSelected(null)} />
+          )}
+        </div>
       </div>
     </div>
   );

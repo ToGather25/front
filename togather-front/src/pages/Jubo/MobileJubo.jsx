@@ -6,7 +6,7 @@ import ToastStack from "@/components/common/ToastStack";
 import { useFetch } from "@/hooks/useFetch";
 import { useToasts } from "@/hooks/useToasts";
 import { getJuboIssues } from "@/services/juboService";
-import { lookupVerseText } from "@/utils/bibleVerse";
+import { lookupVerseText, parseScriptureRef } from "@/utils/bibleVerse";
 
 const TABS = ["예배", "소식", "봉사", "예물", "후원"];
 
@@ -108,8 +108,8 @@ function TabBar({ active, onChange }) {
           key={t}
           type="button"
           onClick={() => onChange(t)}
-          className={`shrink-0 h-9 px-4.5 rounded-full border text-body-5 ${
-            t === active ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-6"
+          className={`shrink-0 h-8 px-4 rounded-full border text-body-5 ${
+            t === active ? "bg-primary text-white font-bold" : "border-bluegrey-3 text-grey-6"
           }`}
         >
           {t}
@@ -121,7 +121,7 @@ function TabBar({ active, onChange }) {
 
 function Box({ title, note, children }) {
   return (
-    <section className="border border-bluegrey-2 rounded-xl bg-white overflow-hidden">
+    <section className="rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)] overflow-hidden">
       {title && (
         <div className="px-4.5 pt-4.5 pb-1">
           <h3 className="text-sub-tit-5 font-bold text-grey-11">{title}</h3>
@@ -133,132 +133,163 @@ function Box({ title, note, children }) {
   );
 }
 
-function LdRow({ label, time, sub }) {
+/** 예배 순서 role/name 행 목록 */
+function OrderRows({ order, sermon, onOpenVerse }) {
+  if (order.length === 0) {
+    return <p className="px-4.5 py-3.5 text-body-5 text-grey-6">등록된 예배 순서가 없습니다.</p>;
+  }
   return (
-    <div className="flex items-baseline gap-2.5 py-2.5">
-      <b className="text-body-4 font-semibold text-grey-11 shrink-0">{label}</b>
-      <i className="flex-1 border-b border-dotted border-bluegrey-4 -translate-y-1" />
-      <span className="text-body-5 text-grey-8 text-right">
-        {time}
-        {sub && <em className="block not-italic text-caption text-grey-5 mt-0.5">{sub}</em>}
-      </span>
-    </div>
+    <dl className="mx-4.5 mb-2.5">
+      {order.map((r, i) => {
+        const isScripture = cleanRole(r.role).includes("봉독");
+        const isSermon = cleanRole(r.role) === "설교" || cleanRole(r.role) === "말씀";
+        return (
+          <div key={i} className="grid grid-cols-[84px_1fr] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
+            <dt className="font-semibold text-grey-11">{r.role}</dt>
+            <dd className="text-grey-8">
+              {isScripture ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenVerse({ scripture: sermon.scripture || r.name, title: sermon.title })}
+                  className="inline-flex items-center gap-1 text-primary font-semibold underline"
+                >
+                  {sermon.scripture || r.name}
+                  <Icon d="M9 6l6 6-6 6" size={16} strokeWidth={2} />
+                </button>
+              ) : isSermon ? (
+                sermon.title || r.name
+              ) : (
+                r.name
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
-/** ────────── 예배 탭 ────────── */
-function WorshipPane({ church, issue, onOpenVerse }) {
+/** 수요예배/금요기도회/새벽기도회처럼 요일이 박힌 이름은 "주일예배" 묶음에서 뺀다 —
+ * 이런 건 평일 예배라 1부/2부/오후예배와 같은 select에 묶이면 안 된다. */
+const WEEKDAY_SERVICE_KEYWORDS = ["수요", "금요", "토요", "새벽"];
+function isWeekdayService(label) {
+  return WEEKDAY_SERVICE_KEYWORDS.some((kw) => (label ?? "").includes(kw));
+}
+
+/** 평일 예배 등 — 기본은 접힌 상태, 누르면 해당 예배 순서를 보여준다. */
+function OtherServiceCard({ service, order, sermon, onOpenVerse, open, onToggle }) {
+  const leader = findRoleName(order, "사회") ?? "-";
+  const preacher = findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-";
+
+  return (
+    <section className="rounded-2xl overflow-hidden bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className={`w-full flex items-center justify-between gap-2 px-4.5 py-3.5 text-left ${open ? "border-b border-bluegrey-2" : ""}`}
+      >
+        <span>
+          <span className="block text-body-4 font-bold text-grey-11">{service.label}</span>
+          <span className="text-caption text-grey-6">
+            사회 {leader} · 설교 {preacher}
+          </span>
+        </span>
+        <Icon d="M6 9l6 6 6-6" size={20} strokeWidth={2} className={open ? "" : "-rotate-90"} />
+      </button>
+      {open && <OrderRows order={order} sermon={sermon} onOpenVerse={onOpenVerse} />}
+    </section>
+  );
+}
+
+/** ────────── 예배 탭 ────────── 주일예배(1부/2부/오후예배 등)는 select로 묶어 위에 크게,
+ * 그 외 평일 예배(수요/금요/새벽 등)는 접이식 카드로 아래에 따로 보여준다. */
+function WorshipPane({ issue, onOpenVerse }) {
   const services = issue.sections.worshipServices;
-  const [selected, setSelected] = useState(services[0]?.label ?? "");
+  const mainServices = services.filter((s) => !isWeekdayService(s.label));
+  const weekdayServices = services.filter((s) => isWeekdayService(s.label));
+
+  const [selected, setSelected] = useState(mainServices[0]?.label ?? "");
   const order = issue.sections.worshipOrder[selected] ?? [];
   const sermon = issue.sections.sermonNote?.title
     ? issue.sections.sermonNote
     : { title: issue.sermonTitle, scripture: issue.verse };
 
-  const { regular = [], departments = [] } = church.worshipSchedule ?? {};
-  const sundayWorship = regular.slice(0, 3);
-  const weekdayWorship = regular.slice(3);
+  const [openOther, setOpenOther] = useState(null);
+
+  if (services.length === 0) {
+    return (
+      <div className="px-5 py-3.5">
+        <EmptyState message="등록된 예배 순서가 없습니다." />
+      </div>
+    );
+  }
+
+  const fullDateLabel = (issue.date ?? "").replaceAll("-", "/");
+  const mainTimesLabel = mainServices.map((s) => s.time).filter(Boolean).join(" / ");
+  const highlightRoles = [
+    ["사회", findRoleName(order, "사회") ?? "-"],
+    ["대표기도", findRoleName(order, "대표기도") ?? "-"],
+    ["설교", findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-"],
+  ];
 
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
-      {services.length > 0 && (
-        <div className="grid gap-1 bg-bluegrey-1 rounded-lg p-1" style={{ gridTemplateColumns: `repeat(${services.length}, 1fr)` }}>
-          {services.map((s) => (
-            <button
-              key={s.label}
-              type="button"
-              onClick={() => setSelected(s.label)}
-              className={`h-8.5 rounded-md text-body-5 ${
-                s.label === selected ? "bg-white text-primary font-bold shadow-sm" : "text-grey-6"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+      {mainServices.length > 0 && (
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sub-tit-5 font-bold text-grey-11">주일 예배</h3>
+              <p className="text-caption text-grey-6 mt-0.5">
+                {fullDateLabel}
+                {mainTimesLabel ? ` · ${mainTimesLabel}` : ""}
+              </p>
+            </div>
+            {mainServices.length > 1 && (
+              <select
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+                className="h-9 px-3 rounded-lg border border-bluegrey-3 text-body-5 font-bold text-primary bg-white shrink-0"
+              >
+                {mainServices.map((s) => (
+                  <option key={s.label} value={s.label}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div
+            className="grid gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden"
+            style={{ gridTemplateColumns: `repeat(${highlightRoles.length}, 1fr)` }}
+          >
+            {highlightRoles.map(([role, name]) => (
+              <div key={role} className="px-2 py-3 text-center bg-bluegrey-1">
+                <span className="block text-caption text-grey-6">{role}</span>
+                <span className="block text-body-4 font-bold text-grey-11 mt-0.5">{name}</span>
+              </div>
+            ))}
+          </div>
+
+          <OrderRows order={order} sermon={sermon} onOpenVerse={onOpenVerse} />
         </div>
       )}
 
-      <Box title="예배 순서" note={services.map((s) => `${s.label} ${s.time}`.trim()).join(" · ") || undefined}>
-        {services.length > 0 && (
-          <div className="grid gap-px mx-4.5 mb-2 border border-bluegrey-2 rounded-lg overflow-hidden" style={{ gridTemplateColumns: `repeat(${services.length}, 1fr)` }}>
-            {services.map((s) => {
-              const o = issue.sections.worshipOrder[s.label] ?? [];
-              const leader = findRoleName(o, "사회") ?? "-";
-              const preacher = findRoleName(o, "설교") ?? findRoleName(o, "말씀") ?? "-";
-              return (
-                <div
-                  key={s.label}
-                  className={`px-2 py-3 text-center text-body-6 text-grey-7 leading-relaxed ${s.label !== selected ? "opacity-35" : ""}`}
-                >
-                  <b className="block font-bold text-grey-11">{s.label}</b>
-                  사회: {leader}
-                  <br />
-                  설교: {preacher}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {order.length === 0 && (
-          <p className="mx-4.5 mb-3.5 text-body-5 text-grey-6">등록된 예배 순서가 없습니다.</p>
-        )}
-        <dl className="mx-4.5 mb-2.5">
-          {order.map((r, i) => {
-            const isScripture = cleanRole(r.role).includes("봉독");
-            const isSermon = cleanRole(r.role) === "설교" || cleanRole(r.role) === "말씀";
-            return (
-              <div key={i} className="grid grid-cols-[84px_1fr] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
-                <dt className="font-semibold text-grey-11">{r.role}</dt>
-                <dd className="text-grey-8">
-                  {isScripture ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenVerse({ scripture: sermon.scripture || r.name, title: sermon.title })}
-                      className="inline-flex items-center gap-1 text-primary font-semibold underline"
-                    >
-                      {sermon.scripture || r.name}
-                      <Icon d="M9 6l6 6-6 6" size={16} strokeWidth={2} />
-                    </button>
-                  ) : isSermon ? (
-                    sermon.title || r.name
-                  ) : (
-                    r.name
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </Box>
-
-      <Box title="예배 및 모임 안내">
-        <div className="px-4.5 pb-3.5">
-          {sundayWorship.length > 0 && (
-            <>
-              <h4 className="mt-2.5 mb-0.5 text-caption font-semibold text-primary">주일 예배</h4>
-              {sundayWorship.map((w) => (
-                <LdRow key={w.name} label={w.name} time={w.time} />
-              ))}
-            </>
-          )}
-          {weekdayWorship.length > 0 && (
-            <>
-              <h4 className="mt-2.5 mb-0.5 text-caption font-semibold text-primary">평일 예배 및 기도회</h4>
-              {weekdayWorship.map((w) => (
-                <LdRow key={w.name} label={w.name} time={w.time} />
-              ))}
-            </>
-          )}
-          {departments.length > 0 && (
-            <>
-              <h4 className="mt-2.5 mb-0.5 text-caption font-semibold text-primary">부서 예배</h4>
-              {departments.map((w) => (
-                <LdRow key={w.name} label={w.name} time={w.time} sub={w.location} />
-              ))}
-            </>
-          )}
-        </div>
-      </Box>
+      {weekdayServices.map((s) => {
+        const o = issue.sections.worshipOrder[s.label] ?? [];
+        return (
+          <OtherServiceCard
+            key={s.label}
+            service={s}
+            order={o}
+            sermon={sermon}
+            onOpenVerse={onOpenVerse}
+            open={openOther === s.label}
+            onToggle={() => setOpenOther((v) => (v === s.label ? null : s.label))}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -280,12 +311,15 @@ function NewsPane({ news }) {
       {news.map((group, i) => {
         const open = i === openIndex;
         return (
-          <section key={group.title} className="border border-bluegrey-2 rounded-xl overflow-hidden bg-white">
+          <section
+            key={group.title}
+            className="rounded-2xl overflow-hidden bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]"
+          >
             <button
               type="button"
               onClick={() => setOpenIndex(open ? -1 : i)}
               aria-expanded={open}
-              className="w-full flex items-center justify-between gap-2 px-4 py-3.5 bg-bluegrey-1"
+              className="w-full flex items-center justify-between gap-2 px-4 py-3.5"
             >
               <span className="text-body-4 font-bold text-grey-11">
                 {group.title}
@@ -323,24 +357,26 @@ function ServePane({ issue }) {
     <div className="px-5 py-3.5 flex flex-col gap-3">
       <p className="text-caption text-grey-6">{shortDateLabel(issue.dateLabel)} 주일 봉사 안내입니다.</p>
       <Box>
-        <table className="w-full text-body-5">
-          <thead>
-            <tr className="bg-bluegrey-1">
-              <th className="text-left pl-4 py-2.5 text-caption font-semibold text-grey-7">역할</th>
-              <th className="py-2.5 text-caption font-semibold text-grey-7">1부</th>
-              <th className="py-2.5 text-caption font-semibold text-grey-7">2부</th>
-            </tr>
-          </thead>
-          <tbody>
-            {volunteer.map((r) => (
-              <tr key={r.role} className="border-t border-bluegrey-1">
-                <td className="pl-4 py-3 font-semibold text-grey-11 whitespace-nowrap">{r.role}</td>
-                <td className="text-center py-3 text-grey-8">{r.part1}</td>
-                <td className="text-center py-3 text-grey-8">{r.part2}</td>
+        <div className="m-4.5 rounded-lg border border-bluegrey-2 overflow-hidden">
+          <table className="w-full text-body-5">
+            <thead>
+              <tr className="bg-bluegrey-1">
+                <th className="text-left pl-3 py-2.5 text-caption font-semibold text-grey-7">역할</th>
+                <th className="py-2.5 text-caption font-semibold text-grey-7">1부</th>
+                <th className="py-2.5 text-caption font-semibold text-grey-7">2부</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {volunteer.map((r) => (
+                <tr key={r.role} className="border-t border-bluegrey-1">
+                  <td className="pl-3 py-3 font-semibold text-grey-11 whitespace-nowrap">{r.role}</td>
+                  <td className="text-center py-3 text-grey-8">{r.part1}</td>
+                  <td className="text-center py-3 text-grey-8">{r.part2}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Box>
       <p className="text-caption text-grey-6 leading-relaxed">일정이 어려우시면 봉사부에 미리 알려 주세요. 서로 바꿔 섬길 수 있어요.</p>
     </div>
@@ -415,24 +451,26 @@ function SupportPane({ support }) {
         {support.length === 0 ? (
           <p className="mx-4.5 mb-3.5 text-body-5 text-grey-6">등록된 후원 기관이 없습니다.</p>
         ) : (
-          <table className="w-full text-body-5 mt-1">
-            <thead>
-              <tr className="bg-bluegrey-1">
-                <th className="text-left pl-4.5 py-2.5 text-caption font-semibold text-grey-7">기관</th>
-                <th className="text-left py-2.5 text-caption font-semibold text-grey-7">대상</th>
-                <th className="text-left pr-4.5 py-2.5 text-caption font-semibold text-grey-7">후원구역</th>
-              </tr>
-            </thead>
-            <tbody>
-              {support.map((row, i) => (
-                <tr key={i} className="border-t border-bluegrey-1">
-                  <td className="pl-4.5 py-3 font-semibold text-grey-11">{row.organization}</td>
-                  <td className="py-3 text-grey-8">{row.target}</td>
-                  <td className="pr-4.5 py-3 text-grey-8">{row.region}</td>
+          <div className="mx-4.5 mb-3.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
+            <table className="w-full text-body-5">
+              <thead>
+                <tr className="bg-bluegrey-1">
+                  <th className="text-left pl-3 py-2.5 font-semibold text-grey-7">기관</th>
+                  <th className="text-left py-2.5 font-semibold text-grey-7">대상</th>
+                  <th className="text-left pr-3 py-2.5 font-semibold text-grey-7">후원구역</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {support.map((row, i) => (
+                  <tr key={i} className="border-t border-bluegrey-1">
+                    <td className="pl-3 py-3 font-semibold text-grey-11">{row.organization}</td>
+                    <td className="py-3 text-grey-8">{row.target}</td>
+                    <td className="pr-3 py-3 text-grey-8">{row.region}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Box>
     </div>
@@ -465,7 +503,7 @@ function VerseScreen({ issue, override, onBack }) {
           <span className="self-start px-2.5 py-1 rounded-md bg-bluegrey-1 text-primary text-caption font-semibold">
             이번 주 설교 본문
           </span>
-          <h1 className="text-sub-tit-2 font-bold text-grey-11">{scripture}</h1>
+          <h1 className="text-sub-tit-3 font-bold text-grey-11">{scripture}</h1>
           <p className="text-body-5 text-grey-6">{title}</p>
         </div>
         <div className="flex gap-2 px-5 py-3">
@@ -488,10 +526,10 @@ function VerseScreen({ issue, override, onBack }) {
         <div className="px-5 pt-5">
           <button
             type="button"
-            onClick={() => navigate("/말씀/읽기")}
+            onClick={() => navigate("/말씀/읽기", { state: { ...parseScriptureRef(scripture), skipChoose: true } })}
             className="w-full h-12 rounded-full bg-primary text-white text-body-4 font-bold"
           >
-            성경에서 이어 읽기
+            성경 읽기로 이동
           </button>
         </div>
       </div>
@@ -585,7 +623,6 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
 
       {tab === "예배" && (
         <WorshipPane
-          church={church}
           issue={issue}
           onOpenVerse={(v) => {
             setVerseOverride(v);

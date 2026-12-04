@@ -173,12 +173,13 @@ function TimePopover({ value, onSelect }) {
 export function InputField({ label, value, onChange, placeholder, type = "text", note }) {
   const isDateTime = type === "datetime-local";
   const isDate = type === "date" || isDateTime;
+  const isTimeOnly = type === "time";
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   const wrapRef = useRef(null);
 
   useEffect(() => {
-    if (!isDate || (!calendarOpen && !timeOpen)) return;
+    if (!(isDate || isTimeOnly) || (!calendarOpen && !timeOpen)) return;
     function onDocClick(e) {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) {
         setCalendarOpen(false);
@@ -187,7 +188,27 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
     }
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
-  }, [isDate, calendarOpen, timeOpen]);
+  }, [isDate, isTimeOnly, calendarOpen, timeOpen]);
+
+  // 날짜 없이 시간만 받는 필드(일정 시작/종료 시간) — 기존 datetime-local의 시간 버튼·
+  // TimePopover를 그대로 재사용한다(날짜 버튼/캘린더는 뺌).
+  if (isTimeOnly) {
+    return (
+      <div ref={wrapRef} className="relative">
+        <label className="block text-body-5 text-grey-7 mb-1">{label}</label>
+        <button
+          type="button"
+          onClick={() => setTimeOpen((v) => !v)}
+          className="w-full flex items-center justify-between border border-grey-4 rounded-lg px-3 py-3 text-body-4 bg-white outline-none focus:border-primary transition-colors"
+        >
+          <span className={value ? "text-grey-10" : "text-grey-5"}>{value || placeholder || "--:--"}</span>
+          <ClockIcon className="w-4 h-4 text-grey-5" />
+        </button>
+        {timeOpen && <TimePopover value={value} onSelect={(time) => onChange({ target: { value: time } })} />}
+        {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}
+      </div>
+    );
+  }
 
   if (isDate) {
     const [datePart, timePart] = (value || "").split("T");
@@ -256,6 +277,28 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
         className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors"
       />
       {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}
+    </div>
+  );
+}
+
+/** 모바일 "+" 추가 플로우 전용 — 화면 중앙 팝업 대신 하단에서 올라오는 시트.
+ * 데스크톱은 그대로 ModalOverlay(중앙 팝업)를 쓴다. z-[60]은 하단 탭바(z-50)보다 위에
+ * 있어야 하는 다른 전체화면 시트들(WeeksSheet, MonthPicker 등)과 맞춘 값 — z-50을 쓰면
+ * DOM 순서상 탭바가 시트 위에 그려져 버튼을 가린다. */
+export function MobileBottomSheet({ title, onClose, children }) {
+  return (
+    <div className="fixed inset-0 z-[60]">
+      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
+      <div className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 pb-6 flex flex-col">
+        <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5 shrink-0" />
+        <div className="flex items-center justify-between px-5 mb-5 shrink-0">
+          <h3 className="text-sub-tit-4 font-bold text-grey-11">{title}</h3>
+          <button type="button" onClick={onClose} aria-label="닫기" className="text-black hover:text-grey-7 transition-colors">
+            <IconClose />
+          </button>
+        </div>
+        <div className="px-5">{children}</div>
+      </div>
     </div>
   );
 }

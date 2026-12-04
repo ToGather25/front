@@ -126,24 +126,24 @@ export default function Mission() {
               {EVANGELISM_INFO.description}
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 max-w-2xl">
-              <div className="border border-bluegrey-3 rounded-2xl p-5 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+            <div className="grid grid-cols-2 gap-3 mb-8 md:gap-4 md:mb-10 max-w-2xl">
+              <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
+                <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                  <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
                   </svg>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-body-5 text-grey-5 mb-0.5">회장</p>
-                  <p className="text-body-4 font-semibold text-grey-11">
+                  <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
                     {EVANGELISM_INFO.leader.name}
                   </p>
                   <p className="text-body-5 text-grey-6">{EVANGELISM_INFO.leader.tel}</p>
                 </div>
               </div>
-              <div className="border border-bluegrey-3 rounded-2xl p-5 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+              <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
+                <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                  <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fillRule="evenodd"
                       d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
@@ -151,21 +151,21 @@ export default function Mission() {
                     />
                   </svg>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-body-5 text-grey-5 mb-0.5">정기 일정</p>
-                  <p className="text-body-4 font-semibold text-grey-11">
+                  <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
                     {EVANGELISM_INFO.schedule}
                   </p>
                 </div>
               </div>
             </div>
 
-            <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4">주요 사역</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">주요 사역</h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
               {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
                 <div
                   key={name}
-                  className="border border-bluegrey-3 rounded-2xl p-6 flex items-start gap-6"
+                  className="border border-bluegrey-3 rounded-2xl p-4 flex flex-col items-center text-center gap-2 md:p-6 md:flex-row md:items-start md:text-left md:gap-6"
                 >
                   <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
                     <svg
@@ -182,8 +182,8 @@ export default function Mission() {
                       />
                     </svg>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-body-3 font-semibold text-grey-11 mb-1">{name}</p>
+                  <div className="w-full min-w-0 md:flex-1">
+                    <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
                     <p className="text-body-5 text-grey-6">{schedule}</p>
                     <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
                   </div>
@@ -274,16 +274,16 @@ export default function Mission() {
               현지에서 전해오는 생생한 선교 소식을 전합니다.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
               {MISSION_NEWS.map((news) => (
                 <div
                   key={news.id}
                   onClick={() => setSelectedNews(news)}
                   className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                 >
-                  <div className="h-56 bg-bluegrey-1 flex items-center justify-center">
+                  <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
                     <svg
-                      className="w-14 h-14 text-bluegrey-4"
+                      className="w-8 h-8 md:w-14 md:h-14 text-bluegrey-4"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -296,8 +296,8 @@ export default function Mission() {
                       />
                     </svg>
                   </div>
-                  <div className="p-5">
-                    <p className="text-body-3 font-semibold text-grey-11 line-clamp-2">
+                  <div className="p-3 md:p-5">
+                    <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
                       {news.title}
                     </p>
                     <div className="flex items-center justify-between gap-2 mt-2">

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import PrayerTab from "./PrayerTab";
@@ -43,12 +43,12 @@ describe("PrayerTab", () => {
     renderWithChurch(<PrayerTab prayers={PRAYERS} setPrayers={setPrayers} />);
 
     await user.click(screen.getByRole("button", { name: "신청하기" }));
-    // "상담" 버튼이 목록 위 필터 칩(전체/기도/상담)과 모달 안 유형 선택 버튼 두 곳에 렌더된다.
-    // 모달은 JSX 트리 마지막에 조건부 렌더되므로 DOM 순서상 두 번째("상담" 필터 다음)가 모달 것이다.
-    const typeButtons = screen.getAllByRole("button", { name: "상담" });
-    await user.click(typeButtons[typeButtons.length - 1]);
-    await user.type(screen.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
-    await user.click(screen.getByRole("button", { name: "신청" }));
+    // 추가 폼은 모바일 시트(md:hidden)와 데스크톱 팝업(hidden md:block)이 동시에 렌더되므로
+    // (실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 팝업 쪽으로 좁혀서 검증한다.
+    const desktopModal = within(document.querySelector(".hidden.md\\:block"));
+    await user.click(desktopModal.getByRole("button", { name: "상담" }));
+    await user.type(desktopModal.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
+    await user.click(desktopModal.getByRole("button", { name: "신청" }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/my/prayers", { type: "상담", content: "고민이 있습니다" }),

@@ -60,8 +60,11 @@ describe("GalleryManage", () => {
   });
 
   it("사진을 등록하면 createPhoto를 호출하고 그리드에 추가된다", async () => {
-    api.post.mockResolvedValue({
-      data: { data: { id: 11, communityId: 1, title: "가을 야유회" } },
+    api.post.mockImplementation((url) => {
+      if (url === "/church/admin/uploads") {
+        return Promise.resolve({ data: { data: { url: "https://cdn.test/photo.jpg" } } });
+      }
+      return Promise.resolve({ data: { data: { id: 11, communityId: 1, title: "가을 야유회" } } });
     });
     const user = userEvent.setup();
     renderWithChurch(<GalleryManage />);
@@ -71,13 +74,50 @@ describe("GalleryManage", () => {
 
     await user.click(screen.getByRole("button", { name: "사진 등록" }));
     await user.type(screen.getByPlaceholderText("예) 여름 수련회"), "가을 야유회");
-    await user.click(screen.getByRole("button", { name: "등록" }));
+    const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+    await user.upload(screen.getByLabelText("이미지 선택"), file);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^등록/ })).not.toBeDisabled());
+    await user.click(screen.getByRole("button", { name: /^등록/ }));
 
     expect(await screen.findByText("가을 야유회")).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith(
       "/church/admin/gallery",
-      expect.objectContaining({ communityId: 1, title: "가을 야유회" }),
+      expect.objectContaining({ communityId: 1, title: "가을 야유회", imageUrl: "https://cdn.test/photo.jpg" }),
     );
+  });
+
+  it("사진을 여러 장 고르면 같은 제목/날짜로 장 수만큼 createPhoto를 호출한다", async () => {
+    let uploadCount = 0;
+    api.post.mockImplementation((url) => {
+      if (url === "/church/admin/uploads") {
+        uploadCount += 1;
+        return Promise.resolve({ data: { data: { url: `https://cdn.test/photo-${uploadCount}.jpg` } } });
+      }
+      return Promise.resolve({ data: { data: { id: 100 + uploadCount, communityId: 1, title: "가을 야유회" } } });
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<GalleryManage />);
+    await screen.findByText("청년부");
+    await user.click(screen.getByText("청년부"));
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "사진 등록" }));
+    await user.type(screen.getByPlaceholderText("예) 여름 수련회"), "가을 야유회");
+    const files = [
+      new File(["a"], "a.jpg", { type: "image/jpeg" }),
+      new File(["b"], "b.jpg", { type: "image/jpeg" }),
+    ];
+    await user.upload(screen.getByLabelText("이미지 선택"), files);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^등록 \(2장\)/ })).not.toBeDisabled());
+    await user.click(screen.getByRole("button", { name: /^등록 \(2장\)/ }));
+
+    await waitFor(() => {
+      const galleryCalls = api.post.mock.calls.filter(([url]) => url === "/church/admin/gallery");
+      expect(galleryCalls).toHaveLength(2);
+    });
+    const galleryCalls = api.post.mock.calls.filter(([url]) => url === "/church/admin/gallery");
+    expect(galleryCalls[0][1]).toMatchObject({ title: "가을 야유회", imageUrl: "https://cdn.test/photo-1.jpg" });
+    expect(galleryCalls[1][1]).toMatchObject({ title: "가을 야유회", imageUrl: "https://cdn.test/photo-2.jpg" });
   });
 
   it("사진을 삭제하면 deletePhoto를 호출하고 그리드에서 제거된다", async () => {
@@ -96,7 +136,12 @@ describe("GalleryManage", () => {
   });
 
   it("사진 등록이 실패하면 모달이 닫히지 않고 인라인 에러 메시지가 뜬다", async () => {
-    api.post.mockRejectedValue(new Error("network error"));
+    api.post.mockImplementation((url) => {
+      if (url === "/church/admin/uploads") {
+        return Promise.resolve({ data: { data: { url: "https://cdn.test/photo.jpg" } } });
+      }
+      return Promise.reject(new Error("network error"));
+    });
     const user = userEvent.setup();
     renderWithChurch(<GalleryManage />);
     await screen.findByText("청년부");
@@ -105,7 +150,10 @@ describe("GalleryManage", () => {
 
     await user.click(screen.getByRole("button", { name: "사진 등록" }));
     await user.type(screen.getByPlaceholderText("예) 여름 수련회"), "가을 야유회");
-    await user.click(screen.getByRole("button", { name: "등록" }));
+    const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+    await user.upload(screen.getByLabelText("이미지 선택"), file);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^등록/ })).not.toBeDisabled());
+    await user.click(screen.getByRole("button", { name: /^등록/ }));
 
     expect(
       await screen.findByText("사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요."),

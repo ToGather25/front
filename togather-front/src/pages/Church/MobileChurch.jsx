@@ -82,7 +82,7 @@ function VisionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      {/* 홈 "이번주 말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
+      {/* 홈 "이번 주말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
       <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-4">
         <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">{mainTitle}</h2>
         <p className="text-body-5 text-grey-7 whitespace-pre-line">{mainVerse}</p>

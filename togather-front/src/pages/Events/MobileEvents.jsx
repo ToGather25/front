@@ -8,6 +8,7 @@ import RegistrationButton from "@/components/events/RegistrationButton";
 import EventSearchBar from "@/components/events/EventSearchBar";
 import EmptyState from "@/components/common/EmptyState";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import ChurchNewsTabs from "@/components/common/ChurchNewsTabs";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -235,6 +236,7 @@ export default function MobileEvents({ church }) {
 
   return (
     <div className="w-full">
+      <ChurchNewsTabs active="교회행사" />
       <div className="flex items-center justify-between px-5 pt-4.5 pb-2">
         <button
           type="button"
@@ -264,7 +266,7 @@ export default function MobileEvents({ church }) {
         </div>
       </div>
 
-      <div className="px-5 pb-3">
+      <div className="px-5 pt-2 pb-5">
         <EventSearchBar />
       </div>
 

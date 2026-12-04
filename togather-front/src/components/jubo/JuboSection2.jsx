@@ -52,11 +52,11 @@ export default function JuboSection2() {
         )}
       </div>
 
-      {/* 이번주 소식 */}
+      {/* 이번 주소식 */}
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-5">
           <div className="w-2 h-7 bg-primary rounded" />
-          <h3 className="text-headline-5 font-bold text-grey-12">이번주 소식</h3>
+          <h3 className="text-headline-5 font-bold text-grey-12">이번 주소식</h3>
         </div>
 
         <div className="bg-bluegrey-1 rounded-5 px-12 py-10">

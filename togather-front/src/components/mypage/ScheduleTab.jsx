@@ -4,7 +4,7 @@ import { addMySchedule, updateMySchedule, deleteMySchedule } from "@/services/my
 import { formatMonthDay, getWeekdayLabel, parseLocalDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, InputField, ModalOverlay, StatusBadge, FabButton } from "./shared";
+import { Pagination, InputField, ModalOverlay, MobileBottomSheet, StatusBadge, FabButton } from "./shared";
 
 function ddayLabel(dateStr) {
   const target = parseLocalDate(dateStr);
@@ -27,38 +27,43 @@ function groupLabel(dateStr) {
 
 const PAGE_SIZE = 5;
 
+const EMPTY_SCHEDULE_FORM = { date: "", startTime: "", endTime: "", title: "", location: "", memo: "" };
+
+/** memo는 "장소 · 메모 · HH:mm[~HH:mm]" 관례로 저장된다(백엔드에 location/category/종료시간
+ * 전용 필드가 없어 memo 하나로 합침 — docs/backend-requests.md §10에 필드 추가 요청해둠) —
+ * 폼에서는 칸을 나눠 보여주되, 제출 시 다시 이 포맷으로 합쳐서 보낸다. */
+function splitMemo(memo) {
+  if (!memo) return { location: "", memo: "", startTime: "", endTime: "" };
+  const parts = memo.split(" · ");
+  const last = parts[parts.length - 1];
+  const rangeMatch = last?.match(/^(\d{2}:\d{2})(?:~(\d{2}:\d{2}))?$/);
+  let startTime = "";
+  let endTime = "";
+  if (rangeMatch) {
+    parts.pop();
+    [, startTime, endTime = ""] = rangeMatch;
+  }
+  const [location = "", ...rest] = parts;
+  return { location, memo: rest.join(" · "), startTime, endTime };
+}
+
 export default function ScheduleTab({ schedules, setSchedules, loading, loadError, onRetry }) {
   const { church } = useChurch();
-  const [scheduleForm, setScheduleForm] = useState({ datetime: "", title: "", location: "" });
+  const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
   const [schedulePage, setSchedulePage] = useState(1);
   const [modal, setModal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [addError, setAddError] = useState("");
 
   const [editingItem, setEditingItem] = useState(null);
-  const [editForm, setEditForm] = useState({
-    datetime: "",
-    title: "",
-    location: "",
-    status: "참석 예정",
-  });
+  const [editForm, setEditForm] = useState({ ...EMPTY_SCHEDULE_FORM, status: "참석 예정" });
   const [editError, setEditError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  // memo는 "장소 · HH:mm" 관례로 저장된다(백엔드에 location/time 전용 필드가 없어 memo 하나로 합침) —
-  // 폼에서는 두 칸으로 나눠 보여주되, 제출 시 다시 이 포맷으로 합쳐서 보낸다.
-  function splitMemo(memo) {
-    if (!memo) return { location: "", time: "" };
-    const idx = memo.lastIndexOf(" · ");
-    if (idx === -1) return { location: memo, time: "" };
-    const time = memo.slice(idx + 3);
-    return /^\d{2}:\d{2}$/.test(time) ? { location: memo.slice(0, idx), time } : { location: memo, time: "" };
-  }
-
   function toPayload(form) {
-    const [date, time] = form.datetime.split("T");
-    const memo = time ? (form.location ? `${form.location} · ${time}` : time) : form.location;
-    return { title: form.title, date, memo };
+    const timeRange = form.startTime ? (form.endTime ? `${form.startTime}~${form.endTime}` : form.startTime) : "";
+    const memo = [form.location, form.memo, timeRange].filter(Boolean).join(" · ");
+    return { title: form.title, date: form.date, memo };
   }
 
   async function handleAddSchedule() {
@@ -69,7 +74,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
     try {
       const created = await addMySchedule(church.id, payload);
       setSchedules((prev) => [...prev, created]);
-      setScheduleForm({ datetime: "", title: "", location: "" });
+      setScheduleForm(EMPTY_SCHEDULE_FORM);
       setSchedulePage(1);
       setModal(null);
     } catch {
@@ -81,11 +86,14 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   function openEdit(item) {
     setEditingItem(item);
-    const { location, time } = splitMemo(item.memo);
+    const { location, memo, startTime, endTime } = splitMemo(item.memo);
     setEditForm({
-      datetime: `${item.date}${time ? `T${time}` : ""}`,
+      date: item.date,
+      startTime,
+      endTime,
       title: item.title,
       location,
+      memo,
       status: item.status ?? "참석 예정",
     });
     setEditError("");
@@ -167,7 +175,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                   <p className="text-body-6 font-semibold text-grey-7 mb-2">{groupLabel(group.date)}</p>
                   <div className="space-y-2.5">
                     {group.items.map((item) => {
-                      const { location, time } = splitMemo(item.memo);
+                      const { location, startTime, endTime } = splitMemo(item.memo);
                       return (
                         <button
                           type="button"
@@ -175,8 +183,18 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                           onClick={() => openEdit(item)}
                           className="w-full flex items-center gap-3 bg-white rounded-xl p-3.5 shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left"
                         >
-                          <span className="shrink-0 text-body-5 font-medium text-grey-6 w-11">
-                            {time || "-"}
+                          <span className="shrink-0 text-body-5 font-medium text-grey-6 w-10 flex flex-col items-center leading-none">
+                            {startTime ? (
+                              <>
+                                <span>{startTime}</span>
+                                {endTime && (
+                                  <>
+                                    <span>~</span>
+                                    <span>{endTime}</span>
+                                  </>
+                                )}
+                              </>
+                            ) : "-"}
                           </span>
                           <div className="flex-1 min-w-0">
                             <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
@@ -243,7 +261,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                     type="button"
                     key={item.id}
                     onClick={() => openEdit(item)}
-                    className="w-full flex items-center gap-4 border border-bluegrey-3 hover:bg-grey-1 rounded-xl pl-3 pr-5 py-3 text-left transition-colors"
+                    className="w-full flex items-center gap-4 border border-bluegrey-3 hover:bg-grey-1 rounded-2xl pl-4 pr-5 py-3 text-left transition-colors"
                   >
                     <div className="shrink-0 w-[72px] rounded-xl border border-bluegrey-3 bg-white py-2.5 text-center">
                       <p className="text-body-4 font-bold text-primary">
@@ -273,68 +291,51 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       </div>
 
       {modal === "add-schedule" && (
-        <ModalOverlay onClose={() => setModal(null)}>
-          <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 추가</h3>
-          <div className="space-y-4">
-            <InputField
-              label="날짜 · 시간"
-              type="datetime-local"
-              value={scheduleForm.datetime}
-              onChange={(e) => setScheduleForm((f) => ({ ...f, datetime: e.target.value }))}
-              placeholder="연.월.일"
-            />
-            <InputField
-              label="제목"
-              value={scheduleForm.title}
-              onChange={(e) => setScheduleForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder="예) 새가족 모임"
-            />
-            <InputField
-              label="장소 · 메모 (선택)"
-              value={scheduleForm.location}
-              onChange={(e) => setScheduleForm((f) => ({ ...f, location: e.target.value }))}
-              placeholder="장소나 메모를 입력하세요"
-            />
+        <>
+          {/* 모바일: 하단 시트 */}
+          <div className="md:hidden">
+            <MobileBottomSheet title="일정 추가" onClose={() => setModal(null)}>
+              <ScheduleForm form={scheduleForm} setForm={setScheduleForm} />
+              {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
+              <button
+                onClick={handleAddSchedule}
+                disabled={submitting}
+                className="w-full bg-primary text-white rounded-xl py-3.5 text-body-4 font-bold mt-6 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submitting ? "추가 중..." : "추가하기"}
+              </button>
+            </MobileBottomSheet>
           </div>
-          {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
-          <div className="flex justify-end gap-3 mt-6">
-            <button
-              onClick={() => setModal(null)}
-              className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              onClick={handleAddSchedule}
-              disabled={submitting}
-              className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting ? "추가 중..." : "추가"}
-            </button>
+          {/* 데스크톱: 중앙 팝업 */}
+          <div className="hidden md:block">
+            <ModalOverlay onClose={() => setModal(null)}>
+              <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 추가</h3>
+              <ScheduleForm form={scheduleForm} setForm={setScheduleForm} />
+              {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => setModal(null)}
+                  className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
+                >
+                  취소
+                </button>
+                <button
+                  onClick={handleAddSchedule}
+                  disabled={submitting}
+                  className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? "추가 중..." : "추가"}
+                </button>
+              </div>
+            </ModalOverlay>
           </div>
-        </ModalOverlay>
+        </>
       )}
 
       {editingItem && (
         <ModalOverlay onClose={closeEdit}>
           <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 수정</h3>
-          <div className="space-y-4">
-            <InputField
-              label="날짜 · 시간"
-              type="datetime-local"
-              value={editForm.datetime}
-              onChange={(e) => setEditForm((f) => ({ ...f, datetime: e.target.value }))}
-            />
-            <InputField
-              label="제목"
-              value={editForm.title}
-              onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
-            />
-            <InputField
-              label="장소 · 메모 (선택)"
-              value={editForm.location}
-              onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
-            />
+          <ScheduleForm form={editForm} setForm={setEditForm}>
             <div className="flex items-center justify-between pt-2">
               <label className="text-body-5 text-grey-7">참석 여부</label>
               <input
@@ -349,7 +350,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                 className="w-4 h-4 rounded border-grey-4 text-primary focus:ring-primary"
               />
             </div>
-          </div>
+          </ScheduleForm>
           {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
           <div className="flex justify-center gap-3 mt-6">
             <button
@@ -370,5 +371,56 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
         </ModalOverlay>
       )}
     </>
+  );
+}
+
+/** 일정 입력 필드 묶음 — 추가(모바일 시트/데스크톱 팝업)·수정 모달이 전부 공유한다.
+ * 버튼 영역은 세 곳이 서로 달라(단일 CTA/취소+추가/저장+삭제) 호출하는 쪽에서 그린다.
+ * children은 수정 모달의 "참석 여부" 체크박스처럼 폼에만 있는 추가 필드용 슬롯이다.
+ * 장소/메모를 분리하고 시간을 시작~종료로 받을 수 있게 했지만, 분류(예배/모임/기도/상담/기타)·
+ * 하루 전 알림은 백엔드에 저장할 필드가 아직 없어 넣지 않았다 — docs/backend-requests.md §10 참고. */
+function ScheduleForm({ form, setForm, children }) {
+  return (
+    <div className="space-y-4">
+      <InputField
+        label="일정 이름"
+        value={form.title}
+        onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+        placeholder="예) 구역 모임"
+      />
+      <InputField
+        label="날짜"
+        type="date"
+        value={form.date}
+        onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <InputField
+          label="시작 시간"
+          type="time"
+          value={form.startTime}
+          onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
+        />
+        <InputField
+          label="종료 시간 (선택)"
+          type="time"
+          value={form.endTime}
+          onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
+        />
+      </div>
+      <InputField
+        label="장소 (선택)"
+        value={form.location}
+        onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+        placeholder="예) 2층 소그룹실"
+      />
+      <InputField
+        label="메모 (선택)"
+        value={form.memo}
+        onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))}
+        placeholder="메모를 입력하세요"
+      />
+      {children}
+    </div>
   );
 }

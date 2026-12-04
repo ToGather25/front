@@ -5,7 +5,7 @@ import { formatDotDate } from "@/utils/date";
 import MailIcon from "@/assets/web-icon/mypage-mail.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { StatusBadge, Pagination, InputField, ReadonlyField, ModalOverlay, IconBack, FabButton } from "./shared";
+import { StatusBadge, Pagination, InputField, ReadonlyField, MobileBottomSheet, IconBack, FabButton } from "./shared";
 
 const PAGE_SIZE = 5;
 
@@ -103,8 +103,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
         />
 
         {mobileModalOpen && (
-          <ModalOverlay onClose={() => setMobileModalOpen(false)}>
-            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">문의하기</h3>
+          <MobileBottomSheet title="문의하기" onClose={() => setMobileModalOpen(false)}>
             <div className="space-y-4">
               <InputField
                 label="제목"
@@ -124,22 +123,14 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
               </div>
             </div>
             {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                onClick={() => setMobileModalOpen(false)}
-                className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleAddInquiry}
-                disabled={submitting}
-                className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {submitting ? "접수 중..." : "확인"}
-              </button>
-            </div>
-          </ModalOverlay>
+            <button
+              onClick={handleAddInquiry}
+              disabled={submitting}
+              className="w-full bg-primary text-white rounded-xl py-3.5 text-body-4 font-bold mt-6 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {submitting ? "접수 중..." : "확인"}
+            </button>
+          </MobileBottomSheet>
         )}
       </div>
 

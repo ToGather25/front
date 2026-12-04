@@ -38,7 +38,7 @@ export default function EventSearchBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`flex items-center gap-2 h-11 px-4 rounded-full border transition-all ${
+      className={`flex items-center gap-2 h-11 px-4 rounded-lg border transition-all ${
         focused
           ? "bg-white border-blue-6"
           : "bg-bluegrey-1 border-transparent focus-within:border-blue-6 focus-within:bg-white"

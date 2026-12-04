@@ -1,8 +1,14 @@
+import { useContext } from "react";
+import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { JuboV1SectionBar, JuboV1RunningHeader } from "./shared.v1";
+import { parseScriptureRef } from "@/utils/bibleVerse";
+import { JuboPrintModeContext } from "./juboPrintMode";
 
-/** 예배안내 표 한 열 — 역할/값 줄바꿈 리스트. */
+/** 예배안내 표 한 열 — 역할/값 줄바꿈 리스트. "성경봉독" 행은 해당 구절로 바로 이동하는
+ * 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
 function ServiceColumn({ label, order }) {
+  const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex-1 min-h-0 flex flex-col border-r border-blue-3 last:border-r-0 min-w-0">
       <div className="shrink-0 bg-blue-3 text-white text-[10px] font-bold text-center py-2">{label}</div>
@@ -10,15 +16,25 @@ function ServiceColumn({ label, order }) {
         <p className="flex-1 flex items-center justify-center text-[10px] text-grey-6">정보 없음</p>
       ) : (
         <div className="flex-1 flex flex-col">
-          {order.map(({ role, name }, i) => (
-            <div
-              key={i}
-              className="flex-1 flex items-center gap-2 border-b border-blue-2 last:border-b-0 px-2.5 text-[10px]"
-            >
-              <span className="w-10 shrink-0 font-bold text-blue-3">{role}</span>
-              <span className="flex-1 whitespace-pre-line">{name}</span>
-            </div>
-          ))}
+          {order.map(({ role, name }, i) => {
+            const isScripture = role?.replace(/\s/g, "") === "성경봉독";
+            const scripture = isScripture ? parseScriptureRef(name) : null;
+            return (
+              <div
+                key={i}
+                className="flex-1 flex items-center gap-2 border-b border-blue-2 last:border-b-0 px-2.5 text-[10px]"
+              >
+                <span className="w-10 shrink-0 font-bold text-blue-3">{role}</span>
+                {scripture && !printMode ? (
+                  <Link to="/말씀/읽기" state={scripture} className="flex-1 whitespace-pre-line text-blue-6 underline">
+                    {name}
+                  </Link>
+                ) : (
+                  <span className="flex-1 whitespace-pre-line">{name}</span>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

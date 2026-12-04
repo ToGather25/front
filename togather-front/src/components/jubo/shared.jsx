@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { Link } from "react-router";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import logoFallback from "@/assets/icons/샘플교회_logo_가로.png";
-import { BOOK_ABBREV } from "@/config/bible.config";
+import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
 
 // JuboPageSystem(북뷰, JuboV2Page2~8)의 공통 조각 — 상단 타이틀바/날짜, 섹션 소제목,
@@ -98,14 +98,6 @@ export function JuboWhiteTable({ columns, rows, rowKey = "name", className = "" 
       </table>
     </div>
   );
-}
-
-/** "출애굽기 20장 7절" 같은 문구에서 성경 읽기 화면으로 이동할 book/chapter를 뽑아낸다 — 알려진
- * 책 이름이 아니면(오타, 책 이름 없음 등) null을 반환해 링크를 걸지 않는다. */
-function parseScriptureRef(text) {
-  const m = text?.match(/^(\S+)\s*(\d+)\s*장/);
-  if (!m || !BOOK_ABBREV[m[1]]) return null;
-  return { book: m[1], chapter: Number(m[2]) };
 }
 
 /** 역할/담당자 쌍 리스트(예배 순서, 새벽기도회 순서 등). "성경봉독" 행의 담당자 텍스트는

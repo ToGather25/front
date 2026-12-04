@@ -33,7 +33,7 @@ function DepartmentGrid({ title, items, onSelect }) {
             key={w.name}
             type="button"
             onClick={() => onSelect(w.name)}
-            className="flex flex-col items-start p-4 rounded-xl border border-bluegrey-2 text-left"
+            className="flex flex-col items-start p-4 rounded-xl bg-bluegrey-2 text-left"
           >
             <span className="text-body-4 font-bold text-grey-11">{w.name}</span>
             <span className="text-body-5 font-semibold text-primary mt-1">{w.time}</span>

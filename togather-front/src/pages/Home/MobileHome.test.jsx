@@ -47,7 +47,7 @@ describe("MobileHome — 모바일 홈", () => {
     });
   });
 
-  it("이번주 말씀 섹션에서 주일예배 설교를 조회해 성구를 보여준다", async () => {
+  it("이번 주말씀 섹션에서 주일예배 설교를 조회해 성구를 보여준다", async () => {
     api.get.mockImplementation((url) => {
       if (url.includes("/church/sermons")) {
         return Promise.resolve({
@@ -71,7 +71,7 @@ describe("MobileHome — 모바일 홈", () => {
       return Promise.resolve({ data: { data: [] } });
     });
     renderWithChurch(<MobileHome />, { withRouter: true });
-    expect(await screen.findByText("이번주 말씀")).toBeInTheDocument();
+    expect(await screen.findByText("이번 주말씀")).toBeInTheDocument();
     // 출처 라인(`{sermon.scripture}`)은 실제 설교 데이터가 sundaySermon으로
     // 걸러져 ThisWeekMessageSection까지 전달됐을 때만 렌더링된다 — 목업/빈 상태로
     // 폴백하면 "아직 준비된 말씀이 없습니다"만 보이고 이 텍스트는 나오지 않는다.

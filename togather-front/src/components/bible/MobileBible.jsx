@@ -848,8 +848,10 @@ export default function MobileBible({ mode }) {
   // FAB에서 모드를 전환하면 라우트가 바뀌어 이 컴포넌트가 새로 마운트된다 — 이미
   // 선택을 마친 상태이므로 초기 선택화면을 다시 보여주지 않고 바로 본문으로 간다.
   const [screen, setScreen] = useState(state?.skipChoose ? "main" : "choose");
-  const [book, setBook] = useState("창");
-  const [chapter, setChapter] = useState(1);
+  // 주보 "성경봉독" 링크처럼 특정 장으로 이동한 경우(state.book은 전체 이름) — 그 위치를
+  // 기본값으로 쓰고, 아래 진도 조회 effect가 서버의 마지막 위치로 덮어쓰지 않게 가드한다.
+  const [book, setBook] = useState(() => (state?.book && BOOK_ABBREV[state.book]) || "창");
+  const [chapter, setChapter] = useState(() => (state?.book ? (state.chapter ?? 1) : 1));
   const [verse, setVerse] = useState(1);
   const [fontSize, setFontSize] = useState("m");
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
@@ -869,7 +871,7 @@ export default function MobileBible({ mode }) {
     getBibleProgress("READ")
       .then(({ completed, lastPosition }) => {
         setCompletedChapters(new Set((completed ?? []).map((c) => `${c.book}-${c.chapter}`)));
-        if (lastPosition?.book) {
+        if (!state?.book && lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
         }
@@ -888,7 +890,7 @@ export default function MobileBible({ mode }) {
     loadedProgress.current = true;
     getBibleProgress("WRITE")
       .then(({ lastPosition }) => {
-        if (lastPosition?.book) {
+        if (!state?.book && lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
           setVerse(lastPosition.verse || 1);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import {
   getCommunities,
@@ -7,8 +7,8 @@ import {
   createPhoto,
   deletePhoto,
 } from "@/services/galleryService";
+import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -82,17 +82,58 @@ function CommunityModal({ onClose, onSave }) {
   );
 }
 
+/** 같은 제목+날짜로 등록된 사진 여러 장은 공개 화면(MobileGallery)에서 캐러셀 한
+ * 게시물로 자동으로 묶인다 — 그래서 이 폼은 한 번에 여러 장을 올려 제목/날짜/설명을
+ * 공유하는 레코드를 장 수만큼 만든다(백엔드 사진 1건 = 이미지 1장 구조는 그대로 둔 채). */
 function PhotoModal({ onClose, onSave }) {
-  const [form, setForm] = useState({ title: "", date: "", desc: "", imageUrl: "" });
+  const [form, setForm] = useState({ title: "", date: "", desc: "" });
+  const [images, setImages] = useState([]); // [{ id, url, uploading, error }]
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const fileInputRef = useRef(null);
+
+  function handleFilesSelected(e) {
+    const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"));
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const newImages = files.map((file) => ({
+      id: `${Date.now()}-${Math.random()}`,
+      file,
+      url: "",
+      uploading: true,
+      error: "",
+    }));
+    setImages((prev) => [...prev, ...newImages]);
+    newImages.forEach((img) => {
+      uploadImage(img.file)
+        .then((url) => {
+          setImages((prev) => prev.map((i) => (i.id === img.id ? { ...i, url, uploading: false } : i)));
+        })
+        .catch(() => {
+          setImages((prev) =>
+            prev.map((i) => (i.id === img.id ? { ...i, uploading: false, error: "업로드 실패" } : i)),
+          );
+        });
+    });
+  }
+
+  function removeImage(id) {
+    setImages((prev) => prev.filter((i) => i.id !== id));
+  }
+
+  const uploadedImages = images.filter((i) => i.url);
+  const isUploading = images.some((i) => i.uploading);
 
   async function handleSubmit() {
-    if (!form.title.trim()) return;
+    if (!form.title.trim() || uploadedImages.length === 0) return;
     setSubmitting(true);
     setError("");
     try {
-      await onSave(form);
+      for (const img of uploadedImages) {
+        // oxlint-disable-next-line no-await-in-loop -- 같은 제목/날짜로 묶일 레코드라 순서대로 생성한다.
+        await onSave({ ...form, imageUrl: img.url });
+      }
       onClose();
     } catch {
       setError("사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -107,7 +148,10 @@ function PhotoModal({ onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[480px] shadow-2xl">
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">사진 등록</h3>
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-1">사진 등록</h3>
+        <p className="text-body-5 text-grey-5 mb-5">
+          여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
+        </p>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>제목</label>
@@ -136,13 +180,53 @@ function PhotoModal({ onClose, onSave }) {
               onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
             />
           </div>
-          <ImageUploadField
-            id="gallery-photo-image"
-            label="이미지"
-            value={form.imageUrl}
-            onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
-            aspect={1}
-          />
+          <div>
+            <label className={labelCls}>이미지 (여러 장 선택 가능)</label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesSelected}
+              className="hidden"
+              aria-label="이미지 선택"
+            />
+            <div className="grid grid-cols-4 gap-2">
+              {images.map((img) => (
+                <div
+                  key={img.id}
+                  className="relative aspect-square rounded-lg border border-grey-3 bg-grey-1 overflow-hidden"
+                >
+                  {img.url ? (
+                    <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  ) : img.uploading ? (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <BubbleLoader size="sm" />
+                    </div>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-caption text-red-500 text-center px-1">
+                      {img.error || "실패"}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(img.id)}
+                    aria-label="이미지 삭제"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-caption leading-none flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="aspect-square rounded-lg border-2 border-dashed border-grey-3 hover:border-primary flex items-center justify-center text-grey-5 hover:text-primary text-sub-tit-4 transition-colors"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </div>
         {error && <p className="text-body-5 text-red-500 mt-3">{error}</p>}
         <div className="flex gap-3 justify-end mt-7">
@@ -154,10 +238,14 @@ function PhotoModal({ onClose, onSave }) {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={submitting}
+            disabled={submitting || isUploading || uploadedImages.length === 0 || !form.title.trim()}
             className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
           >
-            {submitting ? "등록 중..." : "등록"}
+            {submitting
+              ? "등록 중..."
+              : isUploading
+                ? "업로드 중..."
+                : `등록${uploadedImages.length > 1 ? ` (${uploadedImages.length}장)` : ""}`}
           </button>
         </div>
       </div>

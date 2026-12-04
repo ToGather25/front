@@ -1,23 +1,43 @@
+import { useContext } from "react";
+import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { JuboV1SectionBar, JuboV1Footer } from "./shared.v1";
+import { parseScriptureRef } from "@/utils/bibleVerse";
+import { JuboPrintModeContext } from "./juboPrintMode";
 import churchSermonBg from "@/assets/church_sermon.png";
 
-/** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. */
+/** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "성경봉독" 행은 해당
+ * 구절로 바로 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
 function OrderColumn({ label, order }) {
+  const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex-1 min-h-0 flex flex-col border border-blue-3 min-w-0">
       <div className="shrink-0 bg-blue-3 text-white text-[10px] font-bold text-center py-1.5">{label}</div>
       <div className="flex-1 flex flex-col">
-        {(order ?? []).map(({ role, name }, i) => (
-          <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[10px]">
-            <div className="w-16 h-full shrink-0 bg-blue-1 text-grey-8 font-bold flex items-center justify-center text-center">
-              {role}
+        {(order ?? []).map(({ role, name }, i) => {
+          const isScripture = role?.replace(/\s/g, "") === "성경봉독";
+          const scripture = isScripture ? parseScriptureRef(name) : null;
+          return (
+            <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[10px]">
+              <div className="w-16 h-full shrink-0 bg-blue-1 text-grey-8 font-bold flex items-center justify-center text-center">
+                {role}
+              </div>
+              {scripture && !printMode ? (
+                <Link
+                  to="/말씀/읽기"
+                  state={scripture}
+                  className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1 text-blue-6 underline"
+                >
+                  {name}
+                </Link>
+              ) : (
+                <div className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1">
+                  {name}
+                </div>
+              )}
             </div>
-            <div className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1">
-              {name}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

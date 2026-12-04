@@ -30,10 +30,10 @@ describe("ScheduleTab", () => {
     const user = userEvent.setup();
     renderWithChurch(<ScheduleTab schedules={SCHEDULES} setSchedules={() => {}} />);
 
-    // "요일"/상태 배지는 원래 일정 추가 모달 안에 있던 필드였다 — 데스크톱 목록에는
-    // 별도로 StatusBadge가 쓰이므로(의도된 디자인) 모달 범위로 좁혀서 검증한다.
+    // 추가 폼은 모바일 시트(md:hidden)와 데스크톱 팝업(hidden md:block)이 동시에 렌더되므로
+    // (실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 팝업 쪽으로 좁혀서 검증한다.
     await user.click(screen.getAllByRole("button", { name: "일정 추가" })[0]);
-    const modal = within(screen.getByRole("heading", { name: "일정 추가" }).closest(".relative"));
+    const modal = within(document.querySelector(".hidden.md\\:block"));
     expect(modal.queryByText("요일")).not.toBeInTheDocument();
     expect(modal.queryByText("참석 예정")).not.toBeInTheDocument();
   });
@@ -47,16 +47,18 @@ describe("ScheduleTab", () => {
     renderWithChurch(<ScheduleTab schedules={SCHEDULES} setSchedules={setSchedules} />);
 
     await user.click(screen.getAllByRole("button", { name: "일정 추가" })[0]);
-    await user.type(screen.getByPlaceholderText("예) 새가족 모임"), "새 일정");
+    const modal = within(document.querySelector(".hidden.md\\:block"));
+    await user.type(modal.getByPlaceholderText("예) 구역 모임"), "새 일정");
 
-    // 날짜 · 시간은 커스텀 달력/시간 팝오버로 입력한다.
-    await user.click(screen.getByRole("button", { name: "연.월.일" }));
-    await user.click(screen.getByRole("button", { name: "15" }));
-    await user.click(screen.getByRole("button", { name: "--:--" }));
-    await user.click(screen.getByRole("button", { name: "14" }));
-    await user.click(screen.getByRole("button", { name: "30" }));
+    // 날짜 · 시간은 커스텀 달력/시간 팝오버로 입력한다. 시간은 시작/종료 두 칸이라
+    // "--:--" 버튼이 두 개 뜨므로 첫 번째(시작 시간)를 쓴다.
+    await user.click(modal.getByRole("button", { name: "연도. 월. 일." }));
+    await user.click(modal.getByRole("button", { name: "15" }));
+    await user.click(modal.getAllByRole("button", { name: "--:--" })[0]);
+    await user.click(modal.getByRole("button", { name: "14" }));
+    await user.click(modal.getByRole("button", { name: "30" }));
 
-    await user.click(screen.getByRole("button", { name: "추가" }));
+    await user.click(modal.getByRole("button", { name: "추가" }));
 
     const today = new Date();
     const expectedDate = toDateKey(today.getFullYear(), today.getMonth(), 15);

@@ -5,7 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import ChurchNewsTabs from "@/components/common/ChurchNewsTabs";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = ["전체", "공지", "행사", "소식"];
@@ -96,8 +96,8 @@ export default function Notice() {
 
   return (
     <>
-      {/* 헤더 — 모바일은 흰 배경 + 제목만 */}
-      <MobilePageHeader title="공지사항" className="md:hidden" />
+      {/* 헤더 — 모바일은 교회소식 타이틀 + 형제 탭(공지사항/교회행사/갤러리) */}
+      <ChurchNewsTabs active="공지사항" />
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden mb-8">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
@@ -105,7 +105,7 @@ export default function Notice() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pb-8 md:px-6 md:pb-12">
+      <div className="max-w-6xl mx-auto px-4 pt-6 pb-8 md:px-6 md:pb-12">
         {/* 메인 레이아웃 - (검색+필터) 왼쪽 | 콘텐츠 오른쪽 */}
         <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
           {/* 왼쪽: 검색 + 필터 */}

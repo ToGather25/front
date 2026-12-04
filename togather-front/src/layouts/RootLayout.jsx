@@ -663,7 +663,7 @@ function IconMyPage({ active }) {
 // ─────────────────────────────────────────────────────
 // Bottom Navigation Bar (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/갤러리", "/find-id", "/find-password"];
+const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/find-id", "/find-password"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
 
 function BottomNav({ visible }) {
@@ -693,7 +693,7 @@ function BottomNav({ visible }) {
       icon: (a) => <IconBible active={a} />,
       match: (p) => p.startsWith("/말씀/읽기") || p.startsWith("/말씀/필사"),
     },
-    { label: "캘린더", to: "/교회행사", icon: (a) => <IconCalendar active={a} />, match: (p) => p.startsWith("/교회행사") },
+    { label: "행사", to: "/교회행사", icon: (a) => <IconCalendar active={a} />, match: (p) => p.startsWith("/교회행사") },
     { label: "마이페이지", to: "/mypage", icon: (a) => <IconMyPage active={a} />, match: (p) => p.startsWith("/mypage") },
   ];
 

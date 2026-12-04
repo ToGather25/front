@@ -3,7 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { addMyPrayer } from "@/services/myPageService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, ModalOverlay, FabButton } from "./shared";
+import { Pagination, ModalOverlay, MobileBottomSheet, FabButton } from "./shared";
 
 const PRAYER_PAGE_SIZE = 4;
 const PRAYER_TYPES = ["기도", "상담"];
@@ -223,60 +223,98 @@ export default function PrayerTab({ prayers, setPrayers, loading, loadError, onR
       </div>
 
       {modal === "add-prayer" && (
-        <ModalOverlay onClose={() => setModal(null)}>
-          <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">기도 / 상담 신청하기</h3>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-body-5 text-grey-7 mb-1">유형</label>
-              <div className="flex gap-2">
-                {PRAYER_TYPES.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setPrayerForm((f) => ({ ...f, type: t }))}
-                    className={`text-body-4 rounded-full px-5 py-2 transition-colors ${
-                      prayerForm.type === t
-                        ? "bg-primary text-white"
-                        : "bg-bluegrey-2 text-bluegrey-7 hover:bg-bluegrey-3"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className="block text-body-5 text-grey-7 mb-1">내용</label>
-              <textarea
-                value={prayerForm.content}
-                onChange={(e) => setPrayerForm((f) => ({ ...f, content: e.target.value }))}
-                placeholder={
-                  prayerForm.type === "기도"
-                    ? "기도 제목을 작성해주세요."
-                    : "상담 내용을 작성해주세요."
-                }
-                rows={10}
-                className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
+        <>
+          {/* 모바일: 하단 시트 */}
+          <div className="md:hidden">
+            <MobileBottomSheet title="기도 / 상담 신청하기" onClose={() => setModal(null)}>
+              <PrayerForm
+                form={prayerForm}
+                setForm={setPrayerForm}
+                addError={addError}
+                submitting={submitting}
+                onSubmit={handleAddPrayer}
+                submitLabel="신청하기"
+                submitClassName="w-full bg-primary text-white rounded-xl py-3.5 text-body-4 font-bold mt-6 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               />
-            </div>
+            </MobileBottomSheet>
           </div>
-          {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
-          <div className="flex justify-end gap-3 mt-4">
-            <button
-              onClick={() => setModal(null)}
-              className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              onClick={handleAddPrayer}
-              disabled={submitting}
-              className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting ? "신청 중..." : "신청"}
-            </button>
+          {/* 데스크톱: 중앙 팝업 */}
+          <div className="hidden md:block">
+            <ModalOverlay onClose={() => setModal(null)}>
+              <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">기도 / 상담 신청하기</h3>
+              <PrayerForm
+                form={prayerForm}
+                setForm={setPrayerForm}
+                addError={addError}
+                submitting={submitting}
+                onSubmit={handleAddPrayer}
+                onCancel={() => setModal(null)}
+              />
+            </ModalOverlay>
           </div>
-        </ModalOverlay>
+        </>
+      )}
+    </>
+  );
+}
+
+/** 기도/상담 신청 폼 — 모바일 시트/데스크톱 팝업이 함께 쓴다. submitLabel/submitClassName을
+ * 주면 전체 폭 단일 버튼(모바일), 아니면 취소+신청 버튼 쌍(데스크톱)을 보여준다. */
+function PrayerForm({ form, setForm, addError, submitting, onSubmit, onCancel, submitLabel, submitClassName }) {
+  return (
+    <>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-body-5 text-grey-7 mb-1">유형</label>
+          <div className="flex gap-2">
+            {PRAYER_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, type: t }))}
+                className={`text-body-4 rounded-full px-5 py-2 transition-colors ${
+                  form.type === t
+                    ? "bg-primary text-white"
+                    : "bg-bluegrey-2 text-bluegrey-7 hover:bg-bluegrey-3"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="block text-body-5 text-grey-7 mb-1">내용</label>
+          <textarea
+            value={form.content}
+            onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
+            placeholder={form.type === "기도" ? "기도 제목을 작성해주세요." : "상담 내용을 작성해주세요."}
+            rows={10}
+            className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
+          />
+        </div>
+      </div>
+      {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
+      {submitLabel ? (
+        <button onClick={onSubmit} disabled={submitting} className={submitClassName}>
+          {submitting ? "신청 중..." : submitLabel}
+        </button>
+      ) : (
+        <div className="flex justify-end gap-3 mt-4">
+          <button
+            onClick={onCancel}
+            className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
+          >
+            취소
+          </button>
+          <button
+            onClick={onSubmit}
+            disabled={submitting}
+            className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {submitting ? "신청 중..." : "신청"}
+          </button>
+        </div>
       )}
     </>
   );
