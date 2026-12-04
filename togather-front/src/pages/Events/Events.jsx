@@ -8,6 +8,7 @@ import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import EventSearchBar from "@/components/events/EventSearchBar";
 import RegistrationButton from "@/components/events/RegistrationButton";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { ClockIcon, LocationIcon } from "@/components/common/icons";
 import MobileEvents from "./MobileEvents";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
@@ -247,9 +248,19 @@ export default function Events() {
                         </span>
                       </div>
                       <p className="text-body-2 font-semibold text-bluegrey-10">{evt.title}</p>
-                      <p className="text-body-5 text-bluegrey-5">
-                        {formatTimeRange(evt.startTime, evt.endTime)}
-                        {evt.location ? ` · ${evt.location}` : ""}
+                      <p className="flex flex-wrap items-center gap-3 text-body-5 text-bluegrey-5">
+                        {evt.startTime && (
+                          <span className="inline-flex items-center gap-1">
+                            <ClockIcon size={14} />
+                            {formatTimeRange(evt.startTime, evt.endTime)}
+                          </span>
+                        )}
+                        {evt.location && (
+                          <span className="inline-flex items-center gap-1">
+                            <LocationIcon size={14} />
+                            {evt.location}
+                          </span>
+                        )}
                       </p>
                       {evt.canRegister && typeof evt.capacity === "number" && (
                         <p className="text-body-5 text-bluegrey-5">

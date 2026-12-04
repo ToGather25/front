@@ -9,21 +9,49 @@ function Card({ title, children }) {
   );
 }
 
-function InfoItem({ label, value }) {
+function InfoItem({ label, value, note, className = "" }) {
   return (
-    <div>
+    <div className={className}>
       <div className="text-caption text-grey-5 mb-1">{label}</div>
       <div className="text-body-3 text-grey-11">{value || "-"}</div>
+      {note && <div className="text-caption text-grey-4 mt-1">{note}</div>}
     </div>
   );
+}
+
+function PhoneLink({ phone }) {
+  if (!phone) return null;
+  return (
+    <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className="text-blue-7 hover:underline">
+      {phone}
+    </a>
+  );
+}
+
+/** 주소는 상세 주소 없이 동/읍/면 수준까지만 보여준다 — 백엔드가 이미 그렇게 잘라
+ * 보내는 `addressSummary`를 우선 쓰고, 혹시 `address`(상세 주소)만 내려오는 경우에
+ * 대비해 프론트에서 한 번 더 앞 3토큰만 방어적으로 자른다(docs/backend-requests.md
+ * §1-1 — 서버가 이미 잘라 보내는 게 원칙이고 이건 보조 수단일 뿐이다). */
+function truncateAddress(address, maxParts = 3) {
+  if (!address) return "";
+  return address.trim().split(/\s+/).slice(0, maxParts).join(" ");
+}
+
+function displayAddress(m) {
+  if (m.addressSummary) return m.addressSummary;
+  if (m.address) return truncateAddress(m.address);
+  return "";
 }
 
 /**
  * 교인 한 명의 상세 화면 — 라우트 페이지(GyojeokbuDetail)가 재사용한다.
  *
- * 교적부 명부 API(/church/members)는 개인정보 보호를 위해 이름/직분/구역/부서/소그룹만
- * 내려준다 — 연락처·주소·가족·심방 이력 등은 백엔드에 해당 데이터/엔드포인트가 아직 없어
- * 여기서 보여줄 수 없다(기획서 4-1 교인 프로필, 2-3 ERD 참고 — 확인 필요 항목).
+ * 교적부 명부 API(/church/members)는 이름/직분/구역/부서/소그룹만 내려준다. 전화번호·
+ * 이메일·요약 주소는 보여주기로 방향이 바뀌었지만(연락 용도) 아직 이 API에 해당 필드가
+ * 없어(docs/backend-requests.md §1-1, Q17) m.phone/email/addressSummary가 항상 비어
+ * 있다 — 필드가 추가되면 자동으로 채워진다. 가족은 관리자 API에도 아직 없는 필드다
+ * (§1 Q1). 데이터가 없어도 영역 자체는 미리 보여주고 InfoItem/빈 상태로 "-"·안내
+ * 문구를 채운다.
  */
 export default function GyojeokbuMemberDetail({ member: m, index, total, onBack, onPrev, onNext }) {
   return (
@@ -67,18 +95,6 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
         <span className="text-body-4 text-grey-5 font-mono mr-2">
           <b className="text-grey-10">{index + 1}</b> / {total}
         </span>
-
-        <button
-          onClick={() => window.print()}
-          aria-label="인쇄"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-bluegrey-3 text-body-4 font-semibold text-grey-8 hover:border-blue-5 hover:text-blue-8 transition-colors"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
-            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-            <rect x="6" y="14" width="12" height="8" />
-          </svg>
-          인쇄
-        </button>
       </div>
 
       <div className="grid md:grid-cols-[320px_1fr] gap-8">
@@ -100,6 +116,34 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
               <InfoItem label="부서" value={m.department} />
               <InfoItem label="소그룹" value={m.smallGroup} />
             </div>
+          </Card>
+
+          <Card title="연락처 정보">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+              <InfoItem label="전화번호" value={<PhoneLink phone={m.phone} />} />
+              <InfoItem label="이메일" value={m.email} />
+              <InfoItem
+                label="주소"
+                value={displayAddress(m)}
+                note={displayAddress(m) ? "개인정보 보호를 위해 동/읍/면까지만 표시됩니다." : undefined}
+                className="col-span-2"
+              />
+            </div>
+          </Card>
+
+          <Card title="가족 관계">
+            {m.family?.length > 0 ? (
+              <ul className="space-y-2">
+                {m.family.map((f, i) => (
+                  <li key={i} className="flex items-center gap-2 text-body-3 text-grey-11">
+                    <span className="text-grey-5">{f.relation}</span>
+                    <span>{f.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-body-4 text-grey-5">등록된 가족 정보가 없습니다.</p>
+            )}
           </Card>
         </div>
       </div>

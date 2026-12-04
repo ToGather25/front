@@ -11,11 +11,14 @@ vi.mock("@/services/api", () => ({
 
 import api from "@/services/api";
 
+const today = new Date();
+const SCHEDULE_DATE = toDateKey(today.getFullYear(), today.getMonth(), 18);
+
 const SCHEDULES = [
   {
     id: 1,
     title: "1구역 모임",
-    date: "2026-02-18",
+    date: SCHEDULE_DATE,
     memo: "옥길동 · 19:30",
     status: "참석 예정",
   },
@@ -78,8 +81,18 @@ describe("ScheduleTab", () => {
     const user = userEvent.setup();
     renderWithChurch(<ScheduleTab schedules={SCHEDULES} setSchedules={setSchedules} />);
 
-    await user.click(screen.getAllByText("1구역 모임")[0]);
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    // 캘린더로 바뀌어서 날짜 칸의 일정 칩을 눌러야 오른쪽 사이드바가 열리고,
+    // 거기서 다시 일정을 눌러야 수정 모달(삭제 버튼 포함)이 열린다.
+    const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    await user.click(desktop.getByText("1구역 모임"));
+    const sidebar = within(document.querySelector(".animate-slideInRight"));
+    await user.click(sidebar.getByText("1구역 모임"));
+    // 수정 모달도 모바일 시트/데스크톱 팝업이 동시에 렌더되므로 데스크톱 쪽으로 좁힌다.
+    // ".hidden.md:block"은 날짜 사이드바에도 쓰여서, 뒤에 렌더되는(= DOM 순서상 마지막)
+    // 수정 모달 쪽을 집어야 한다.
+    const hiddenMdBlocks = document.querySelectorAll(".hidden.md\\:block");
+    const editModal = within(hiddenMdBlocks[hiddenMdBlocks.length - 1]);
+    await user.click(editModal.getByRole("button", { name: "삭제" }));
 
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/my/schedules/1"));
   });

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithChurch } from "@/test/renderWithChurch";
+import { toDateKey } from "@/utils/date";
 import MyPage from "./MyPage";
 
 vi.mock("@/services/api", () => ({
@@ -66,8 +67,12 @@ describe("MyPage — 로그인 가드 + 탭 전환", () => {
 
   it("일정 탭에서 일정을 추가하고 다른 탭으로 이동했다가 돌아오면 추가한 일정이 유지된다", async () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    // 캘린더 UI는 현재 보고 있는 달(이번 달) 셀에 있는 일정만 보여주므로,
+    // 응답 날짜도 실제로 고르는 "이번 달 15일"과 맞춰야 한다.
+    const today = new Date();
+    const addedDate = toDateKey(today.getFullYear(), today.getMonth(), 15);
     api.post.mockResolvedValue({
-      data: { data: { id: 999, title: "지속성 테스트 일정", date: "2026-03-15", memo: "" } },
+      data: { data: { id: 999, title: "지속성 테스트 일정", date: addedDate, memo: "" } },
     });
     renderWithChurch(<MyPage />, { withAuth: true });
 
@@ -75,13 +80,13 @@ describe("MyPage — 로그인 가드 + 탭 전환", () => {
     expect(screen.queryByText("지속성 테스트 일정")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "일정 추가" })[0]);
-    fireEvent.change(screen.getByPlaceholderText("예) 새가족 모임"), {
+    fireEvent.change(screen.getAllByPlaceholderText("예) 구역 모임")[0], {
       target: { value: "지속성 테스트 일정" },
     });
     // 날짜 · 시간은 커스텀 달력 팝오버로 입력한다 — 날짜만 고르면 충분하다.
-    fireEvent.click(screen.getByRole("button", { name: "연.월.일" }));
-    fireEvent.click(screen.getByRole("button", { name: "15" }));
-    fireEvent.click(screen.getByRole("button", { name: "추가" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "연도. 월. 일." })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "15" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "추가" })[0]);
 
     await waitFor(() => {
       expect(screen.getAllByText("지속성 테스트 일정").length).toBeGreaterThan(0);

@@ -69,6 +69,19 @@ describe("Gyojeokbu — 검색·필터", () => {
     expect(screen.getAllByText("검색 결과가 없습니다.").length).toBeGreaterThan(0);
   });
 
+  it("검색 없이 분류 칩만 눌렀는데 해당 교인이 없으면, 검색 문구가 아니라 분류 전용 문구가 뜬다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<Gyojeokbu />, { withAuth: true });
+    await screen.findByRole("table");
+
+    // DIRECTORY에는 "안수집사"가 없다.
+    await user.click(screen.getAllByRole("button", { name: "안수집사" })[0]);
+
+    expect(screen.getAllByText("등록된 안수집사 교인이 없습니다.").length).toBeGreaterThan(0);
+    expect(screen.queryByText("검색 결과가 없습니다.")).not.toBeInTheDocument();
+    expect(screen.queryByText("이름, 구역, 부서, 소그룹명을 다시 확인해 주세요.")).not.toBeInTheDocument();
+  });
+
   it("구역 필터 칩은 실제 명부에 있는 구역만 동적으로 보여주고, 선택하면 해당 구역만 표시된다", async () => {
     const user = userEvent.setup();
     const { container } = renderWithChurch(<Gyojeokbu />, { withAuth: true });

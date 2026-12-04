@@ -1,10 +1,24 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMySchedule, updateMySchedule, deleteMySchedule } from "@/services/myPageService";
-import { formatMonthDay, getWeekdayLabel, parseLocalDate } from "@/utils/date";
+import { parseLocalDate, formatKoreanDate, formatTimeRange } from "@/utils/date";
+import { buildCalendarCells } from "@/pages/Events/eventCalendarUtils";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, InputField, ModalOverlay, MobileBottomSheet, StatusBadge, FabButton } from "./shared";
+import { MonthPicker } from "@/components/common/MonthPicker";
+import { InputField, ModalOverlay, MobileBottomSheet, FabButton } from "./shared";
+import { ClockIcon, LocationIcon } from "@/components/common/icons";
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+const SCHEDULE_CATEGORIES = ["예배", "모임", "기도", "상담", "기타"];
+const CATEGORY_CHIP_STYLE = {
+  예배: "bg-blue-1 text-blue-8",
+  모임: "bg-point-1 text-point-8",
+  기도: "bg-[#e0f5eb] text-[#00713c]",
+  상담: "bg-[#e3f2fd] text-[#1a7bc0]",
+  기타: "bg-bluegrey-1 text-bluegrey-7",
+};
 
 function ddayLabel(dateStr) {
   const target = parseLocalDate(dateStr);
@@ -16,24 +30,23 @@ function ddayLabel(dateStr) {
   return diff > 0 ? `D-${diff}` : `D+${-diff}`;
 }
 
-function groupLabel(dateStr) {
-  const d = parseLocalDate(dateStr);
-  if (!d) return "";
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const isToday = d.getTime() === today.getTime();
-  return `${isToday ? "오늘 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일(${getWeekdayLabel(d.getDay())})`;
-}
+const EMPTY_SCHEDULE_FORM = {
+  date: "",
+  startTime: "",
+  endTime: "",
+  title: "",
+  category: "",
+  location: "",
+  memo: "",
+};
 
-const PAGE_SIZE = 5;
-
-const EMPTY_SCHEDULE_FORM = { date: "", startTime: "", endTime: "", title: "", location: "", memo: "" };
-
-/** memo는 "장소 · 메모 · HH:mm[~HH:mm]" 관례로 저장된다(백엔드에 location/category/종료시간
- * 전용 필드가 없어 memo 하나로 합침 — docs/backend-requests.md §10에 필드 추가 요청해둠) —
- * 폼에서는 칸을 나눠 보여주되, 제출 시 다시 이 포맷으로 합쳐서 보낸다. */
+/** memo는 "분류 · 장소 · 메모 · HH:mm[~HH:mm]" 관례로 저장된다(백엔드에 category/location/
+ * 종료시간 전용 필드가 없어 memo 하나로 합침 — docs/backend-requests.md §7에 필드 추가
+ * 요청해둠) — 폼에서는 칸을 나눠 보여주되, 제출 시 다시 이 포맷으로 합쳐서 보낸다.
+ * 분류는 고정된 값(SCHEDULE_CATEGORIES) 중 하나일 때만 맨 앞 조각에서 인식한다 — 분류
+ * 필드가 추가되기 전에 저장된 기존 일정(장소로 시작)을 분류로 잘못 읽지 않기 위해서다. */
 function splitMemo(memo) {
-  if (!memo) return { location: "", memo: "", startTime: "", endTime: "" };
+  if (!memo) return { category: "", location: "", memo: "", startTime: "", endTime: "" };
   const parts = memo.split(" · ");
   const last = parts[parts.length - 1];
   const rangeMatch = last?.match(/^(\d{2}:\d{2})(?:~(\d{2}:\d{2}))?$/);
@@ -43,27 +56,113 @@ function splitMemo(memo) {
     parts.pop();
     [, startTime, endTime = ""] = rangeMatch;
   }
+  const category = SCHEDULE_CATEGORIES.includes(parts[0]) ? parts.shift() : "";
   const [location = "", ...rest] = parts;
-  return { location, memo: rest.join(" · "), startTime, endTime };
+  return { category, location, memo: rest.join(" · "), startTime, endTime };
+}
+
+/** 캘린더 셀 안에 들어가는 일정 칩 — 행사 캘린더의 부서 칩과 같은 자리지만, 내 일정은
+ * 분류가 없어 고정된 한 가지 색만 쓴다. onClick이 없으면(모바일 — 셀 전체가 이미 button이라
+ * button을 또 넣을 수 없음) 비상호작용 span으로 렌더링한다. */
+function ScheduleChip({ item, onClick, className = "" }) {
+  const sharedClassName = `block w-full text-left truncate rounded bg-blue-1 text-primary ${className}`;
+  if (!onClick) return <span className={sharedClassName}>{item.title}</span>;
+  return (
+    <button type="button" onClick={onClick} className={sharedClassName}>
+      {item.title}
+    </button>
+  );
+}
+
+/** 선택한 날짜의 일정 한 건을 보여주는 행 — 데스크톱 사이드바와 모바일 날짜 상세
+ * 화면이 공유한다. 교회행사 카드와 같은 배치(분류 칩 → 타이틀 → 시간·장소 한 줄)를 쓴다. */
+function ScheduleRow({ item, onClick }) {
+  const { category, location, startTime, endTime } = splitMemo(item.memo);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex flex-col gap-1.5 bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left"
+    >
+      <div className="flex items-center justify-between">
+        {category ? (
+          <span
+            className={`text-body-6 font-semibold px-2 py-0.5 rounded-full ${CATEGORY_CHIP_STYLE[category]}`}
+          >
+            {category}
+          </span>
+        ) : (
+          <span />
+        )}
+        <span className="text-body-6 font-bold text-primary">{ddayLabel(item.date)}</span>
+      </div>
+      <p className="text-body-3 font-bold text-grey-11">{item.title}</p>
+      <p className="flex flex-wrap items-center gap-3 text-caption text-grey-7">
+        {startTime && (
+          <span className="inline-flex items-center gap-1">
+            <ClockIcon size={14} />
+            {formatTimeRange(startTime, endTime)}
+          </span>
+        )}
+        {location && (
+          <span className="inline-flex items-center gap-1">
+            <LocationIcon size={14} />
+            {location}
+          </span>
+        )}
+      </p>
+    </button>
+  );
+}
+
+function ChevronIcon({ dir }) {
+  const d = dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6";
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
 }
 
 export default function ScheduleTab({ schedules, setSchedules, loading, loadError, onRetry }) {
   const { church } = useChurch();
   const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
-  const [schedulePage, setSchedulePage] = useState(1);
   const [modal, setModal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [addError, setAddError] = useState("");
 
   const [editingItem, setEditingItem] = useState(null);
-  const [editForm, setEditForm] = useState({ ...EMPTY_SCHEDULE_FORM, status: "참석 예정" });
+  const [editForm, setEditForm] = useState(EMPTY_SCHEDULE_FORM);
   const [editError, setEditError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
+  const today = new Date();
+  const [currentDate, setCurrentDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [dayDetailDate, setDayDetailDate] = useState(null);
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const cells = buildCalendarCells(year, month);
+
+  const schedulesForDate = (dateStr) => schedules.filter((s) => s.date === dateStr);
+
+  function changeMonth(delta) {
+    setCurrentDate(new Date(year, month + delta, 1));
+    setSelectedDate(null);
+  }
+
   function toPayload(form) {
     const timeRange = form.startTime ? (form.endTime ? `${form.startTime}~${form.endTime}` : form.startTime) : "";
-    const memo = [form.location, form.memo, timeRange].filter(Boolean).join(" · ");
+    const memo = [form.category, form.location, form.memo, timeRange].filter(Boolean).join(" · ");
     return { title: form.title, date: form.date, memo };
+  }
+
+  function openAdd(prefillDate) {
+    setScheduleForm({ ...EMPTY_SCHEDULE_FORM, date: prefillDate || "" });
+    setAddError("");
+    setModal("add-schedule");
   }
 
   async function handleAddSchedule() {
@@ -74,8 +173,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
     try {
       const created = await addMySchedule(church.id, payload);
       setSchedules((prev) => [...prev, created]);
-      setScheduleForm(EMPTY_SCHEDULE_FORM);
-      setSchedulePage(1);
       setModal(null);
     } catch {
       setAddError("일정 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -86,15 +183,15 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   function openEdit(item) {
     setEditingItem(item);
-    const { location, memo, startTime, endTime } = splitMemo(item.memo);
+    const { category, location, memo, startTime, endTime } = splitMemo(item.memo);
     setEditForm({
       date: item.date,
       startTime,
       endTime,
       title: item.title,
+      category,
       location,
       memo,
-      status: item.status ?? "참석 예정",
     });
     setEditError("");
   }
@@ -105,7 +202,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
   }
 
   async function handleUpdateSchedule() {
-    const payload = { ...toPayload(editForm), status: editForm.status };
+    const payload = toPayload(editForm);
     if (!payload.title || !payload.date) return;
     setSubmitting(true);
     setEditError("");
@@ -137,158 +234,300 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
     }
   }
 
-  const pagedSchedules = schedules.slice((schedulePage - 1) * PAGE_SIZE, schedulePage * PAGE_SIZE);
+  const selectedEvents = selectedDate ? schedulesForDate(selectedDate) : [];
+  const dayDetailEvents = dayDetailDate ? schedulesForDate(dayDetailDate) : [];
 
-  const groupedSchedules = [];
-  for (const item of pagedSchedules) {
-    const last = groupedSchedules[groupedSchedules.length - 1];
-    if (last && last.date === item.date) last.items.push(item);
-    else groupedSchedules.push({ date: item.date, items: [item] });
-  }
+  const body = loading ? (
+    <div className="flex-1 flex items-center justify-center py-12">
+      <BubbleLoader size="sm" />
+    </div>
+  ) : loadError ? (
+    <div className="flex-1 flex flex-col items-center justify-center gap-3 py-12">
+      <p className="text-body-5 text-grey-7">일정을 불러오지 못했습니다.</p>
+      <button onClick={onRetry} className="text-body-5 text-primary underline">
+        다시 시도
+      </button>
+    </div>
+  ) : null;
 
   return (
     <>
       {/* ── Mobile ── */}
       <div className="md:hidden">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-body-3 font-bold text-grey-11">내 일정</h2>
-        </div>
 
-        {loading ? (
-          <div className="flex justify-center py-12">
-            <BubbleLoader size="sm" />
-          </div>
-        ) : loadError ? (
-          <div className="flex flex-col items-center gap-2 py-12">
-            <p className="text-body-5 text-grey-7">일정을 불러오지 못했습니다.</p>
-            <button onClick={onRetry} className="text-body-5 text-primary underline">
-              다시 시도
+        <div className="flex items-center justify-between mb-3">
+          <button
+            type="button"
+            onClick={() => setShowMonthPicker(true)}
+            className="flex items-center gap-1.5 text-body-4 font-bold text-grey-11"
+          >
+            {year}년 {month + 1}월
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => changeMonth(-1)}
+              aria-label="이전 달"
+              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
+            >
+              <ChevronIcon dir="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => changeMonth(1)}
+              aria-label="다음 달"
+              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
+            >
+              <ChevronIcon dir="right" />
             </button>
           </div>
-        ) : schedules.length === 0 ? (
-          <EmptyState message="등록된 일정이 없습니다." className="min-h-40" />
-        ) : (
-          <>
-            <div className="space-y-5">
-              {groupedSchedules.map((group) => (
-                <div key={group.date}>
-                  <p className="text-body-6 font-semibold text-grey-7 mb-2">{groupLabel(group.date)}</p>
-                  <div className="space-y-2.5">
-                    {group.items.map((item) => {
-                      const { location, startTime, endTime } = splitMemo(item.memo);
-                      return (
-                        <button
-                          type="button"
-                          key={item.id}
-                          onClick={() => openEdit(item)}
-                          className="w-full flex items-center gap-3 bg-white rounded-xl p-3.5 shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left"
-                        >
-                          <span className="shrink-0 text-body-5 font-medium text-grey-6 w-10 flex flex-col items-center leading-none">
-                            {startTime ? (
-                              <>
-                                <span>{startTime}</span>
-                                {endTime && (
-                                  <>
-                                    <span>~</span>
-                                    <span>{endTime}</span>
-                                  </>
-                                )}
-                              </>
-                            ) : "-"}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
-                            {location && (
-                              <p className="text-body-6 text-grey-5 truncate mt-0.5">{location}</p>
-                            )}
-                          </div>
-                          <span className="shrink-0 text-body-6 font-bold text-primary">
-                            {ddayLabel(item.date)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+        </div>
+
+        {body ?? (
+          <div className="border border-bluegrey-2 rounded-xl overflow-hidden">
+            <div className="grid grid-cols-7 bg-bluegrey-1">
+              {WEEKDAYS.map((w, i) => (
+                <div key={w} className={`py-2 text-center text-caption font-medium ${i === 0 ? "text-red-400" : "text-grey-7"}`}>
+                  {w}
                 </div>
               ))}
             </div>
-            <Pagination
-              total={schedules.length}
-              perPage={PAGE_SIZE}
-              current={schedulePage}
-              onChange={setSchedulePage}
-            />
-          </>
+            <div className="grid grid-cols-7">
+              {cells.map((cell) => {
+                if (!cell.inMonth) {
+                  return <div key={cell.key} className="min-h-17 border-t border-r border-bluegrey-1 p-1" />;
+                }
+                const dayItems = schedulesForDate(cell.dateStr);
+                const isSelected = selectedDate === cell.dateStr;
+                const isToday =
+                  today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
+                return (
+                  <button
+                    key={cell.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(cell.dateStr);
+                      setDayDetailDate(cell.dateStr);
+                    }}
+                    className={`min-h-17 border-t border-r border-bluegrey-1 p-1 flex flex-col items-start gap-0.5 text-left ${
+                      isSelected ? "bg-bluegrey-1" : ""
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 flex items-center justify-center rounded-full text-caption shrink-0 ${
+                        isToday ? "bg-primary text-white font-bold" : "text-grey-10"
+                      }`}
+                    >
+                      {cell.day}
+                    </span>
+                    <div className="flex flex-col gap-0.5 w-full">
+                      {dayItems.slice(0, 2).map((item) => (
+                        <ScheduleChip key={item.id} item={item} className="px-1 text-[8px] leading-[13px]" />
+                      ))}
+                      {dayItems.length > 2 && (
+                        <span className="text-[8px] leading-[13px] text-grey-5 px-1">+{dayItems.length - 2}</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
 
-        <FabButton ariaLabel="일정 추가" onClick={() => setModal("add-schedule")} />
+        <FabButton ariaLabel="일정 추가" onClick={() => openAdd()} />
       </div>
 
       {/* ── Desktop ── */}
       <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[750px]">
         <div className="flex items-center justify-between mb-6 shrink-0">
-          <h2 className="text-sub-tit-4 font-bold text-grey-11">내 일정</h2>
+          <div className="flex items-center gap-3">
+            <span className="text-body-3 font-bold text-grey-9">
+              {year}년 {month + 1}월
+            </span>
+            <button
+              onClick={() => changeMonth(-1)}
+              aria-label="이전 달"
+              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center hover:bg-bluegrey-1 transition-colors"
+            >
+              <ChevronIcon dir="left" />
+            </button>
+            <button
+              onClick={() => changeMonth(1)}
+              aria-label="다음 달"
+              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center hover:bg-bluegrey-1 transition-colors"
+            >
+              <ChevronIcon dir="right" />
+            </button>
+          </div>
           <button
-            onClick={() => setModal("add-schedule")}
+            onClick={() => openAdd()}
             className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
           >
             일정 추가
           </button>
         </div>
 
-        {loading ? (
-          <div className="flex-1 flex items-center justify-center">
-            <BubbleLoader size="sm" />
-          </div>
-        ) : loadError ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            <p className="text-body-4 text-grey-7">일정을 불러오지 못했습니다.</p>
-            <button onClick={onRetry} className="text-body-4 text-primary underline">
-              다시 시도
-            </button>
-          </div>
-        ) : schedules.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center">
-            <p className="text-body-4 text-grey-5">등록된 일정이 없습니다.</p>
-          </div>
-        ) : (
-          <>
-            <div className="flex-1 space-y-3">
-              {pagedSchedules.map((item) => {
-                const d = parseLocalDate(item.date);
+        {body ?? (
+          <div className="flex-1 border border-bluegrey-3 rounded-xl overflow-hidden">
+            <div className="grid grid-cols-7 border-b border-bluegrey-3 bg-bluegrey-1">
+              {WEEKDAYS.map((w, i) => (
+                <div
+                  key={w}
+                  className={`py-3 text-center text-body-5 font-semibold ${
+                    i === 0 ? "text-red-400" : i === 6 ? "text-blue-6" : "text-bluegrey-7"
+                  }`}
+                >
+                  {w}
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {cells.map((cell) => {
+                if (!cell.inMonth) {
+                  return (
+                    <div key={cell.key} className="border-b border-r border-bluegrey-3 min-h-24 p-2">
+                      <span className="text-body-4 text-grey-4">{cell.day}</span>
+                    </div>
+                  );
+                }
+                const dayItems = schedulesForDate(cell.dateStr);
+                const isSelected = selectedDate === cell.dateStr;
+                const isToday =
+                  today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
                 return (
-                  <button
-                    type="button"
-                    key={item.id}
-                    onClick={() => openEdit(item)}
-                    className="w-full flex items-center gap-4 border border-bluegrey-3 hover:bg-grey-1 rounded-2xl pl-4 pr-5 py-3 text-left transition-colors"
+                  <div
+                    key={cell.key}
+                    onClick={() => setSelectedDate(cell.dateStr)}
+                    className={`relative border-b border-r border-bluegrey-3 min-h-24 p-2 cursor-pointer transition-colors ${
+                      isSelected
+                        ? "bg-blue-1/60 outline outline-2 outline-dashed outline-blue-6 -outline-offset-2 z-10"
+                        : "hover:bg-bluegrey-1"
+                    }`}
                   >
-                    <div className="shrink-0 w-[72px] rounded-xl border border-bluegrey-3 bg-white py-2.5 text-center">
-                      <p className="text-body-4 font-bold text-primary">
-                        {formatMonthDay(item.date).replace("/", ".")}
-                      </p>
-                      <p className="text-body-5 text-primary">{d ? getWeekdayLabel(d.getDay()) : ""}</p>
+                    <span
+                      className={`inline-flex w-6 h-6 items-center justify-center text-body-4 rounded-full ${
+                        isToday ? "bg-blue-8 text-white font-bold" : "text-grey-10"
+                      }`}
+                    >
+                      {cell.day}
+                    </span>
+                    <div className="mt-1 flex flex-col gap-0.5">
+                      {dayItems.slice(0, 2).map((item) => (
+                        <ScheduleChip
+                          key={item.id}
+                          item={item}
+                          className="text-body-5 px-1.5 py-0.5"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedDate(cell.dateStr);
+                          }}
+                        />
+                      ))}
+                      {dayItems.length > 2 && (
+                        <span className="text-body-5 text-grey-6 px-1">+{dayItems.length - 2}</span>
+                      )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
-                      {item.memo && <p className="text-body-5 text-grey-6 mt-0.5">{item.memo}</p>}
-                    </div>
-                    <StatusBadge status={item.status ?? "참석 예정"} />
-                  </button>
+                  </div>
                 );
               })}
             </div>
-            <div className="shrink-0">
-              <Pagination
-                total={schedules.length}
-                perPage={PAGE_SIZE}
-                current={schedulePage}
-                onChange={setSchedulePage}
-              />
-            </div>
-          </>
+          </div>
         )}
       </div>
+
+      {/* 데스크톱 — 날짜 선택 시 오른쪽에서 슬라이드되는 사이드바(교회행사 캘린더와 동일한 패턴) */}
+      {selectedDate && (
+        <div className="hidden md:block">
+          <div
+            className="fixed inset-0 bg-black/20 z-[60] animate-fadeIn"
+            onClick={() => setSelectedDate(null)}
+          />
+          <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[400px] bg-white border-l border-bluegrey-3 overflow-hidden flex flex-col z-[70] animate-slideInRight">
+            <div className="flex items-center justify-between border-b border-bluegrey-3 bg-bluegrey-1 sticky top-0 z-10 h-18 px-4 md:px-6 shadow-sm">
+              <span className="text-body-4 font-semibold text-bluegrey-10">
+                {formatKoreanDate(selectedDate)} 일정
+              </span>
+              <button
+                onClick={() => setSelectedDate(null)}
+                className="flex items-center justify-center w-6 h-6 text-grey-6 hover:text-grey-8 transition-colors"
+                aria-label="닫기"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto flex flex-col gap-2.5 p-4 md:p-6">
+              {selectedEvents.length === 0 ? (
+                <p className="text-body-4 text-bluegrey-5 text-center py-10">일정이 없습니다.</p>
+              ) : (
+                selectedEvents.map((item) => (
+                  <ScheduleRow key={item.id} item={item} onClick={() => openEdit(item)} />
+                ))
+              )}
+            </div>
+            <div className="p-4 md:p-6 border-t border-bluegrey-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => openAdd(selectedDate)}
+                className="w-full bg-primary text-white rounded-xl py-3 text-body-4 font-bold hover:bg-blue-8 transition-colors"
+              >
+                이 날짜에 일정 추가
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 모바일 날짜 상세 전체화면 */}
+      {dayDetailDate && (
+        <div className="md:hidden fixed inset-0 z-[55] bg-white flex flex-col">
+          <div className="flex items-center justify-between border-b border-bluegrey-2 px-5 h-14 shrink-0">
+            <button type="button" onClick={() => setDayDetailDate(null)} aria-label="닫기" className="text-grey-8">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h3 className="text-body-3 font-bold text-grey-11">{formatKoreanDate(dayDetailDate)}</h3>
+            <span className="w-[22px]" />
+          </div>
+          <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
+            {dayDetailEvents.length > 0 ? (
+              dayDetailEvents.map((item) => (
+                <ScheduleRow key={item.id} item={item} onClick={() => openEdit(item)} />
+              ))
+            ) : (
+              <EmptyState message="이 날은 등록된 일정이 없어요." />
+            )}
+          </div>
+          <div className="p-5 shrink-0">
+            <button
+              type="button"
+              onClick={() => openAdd(dayDetailDate)}
+              className="w-full bg-primary text-white rounded-xl py-3.5 text-body-4 font-bold"
+            >
+              이 날짜에 일정 추가
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showMonthPicker && (
+        <MonthPicker
+          year={year}
+          month={month}
+          onApply={(y, m) => {
+            setCurrentDate(new Date(y, m, 1));
+            setSelectedDate(null);
+            setShowMonthPicker(false);
+          }}
+          onClose={() => setShowMonthPicker(false)}
+        />
+      )}
 
       {modal === "add-schedule" && (
         <>
@@ -333,42 +572,55 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       )}
 
       {editingItem && (
-        <ModalOverlay onClose={closeEdit}>
-          <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 수정</h3>
-          <ScheduleForm form={editForm} setForm={setEditForm}>
-            <div className="flex items-center justify-between pt-2">
-              <label className="text-body-5 text-grey-7">참석 여부</label>
-              <input
-                type="checkbox"
-                checked={editForm.status === "참석 예정"}
-                onChange={(e) =>
-                  setEditForm((f) => ({
-                    ...f,
-                    status: e.target.checked ? "참석 예정" : "미정",
-                  }))
-                }
-                className="w-4 h-4 rounded border-grey-4 text-primary focus:ring-primary"
-              />
-            </div>
-          </ScheduleForm>
-          {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
-          <div className="flex justify-center gap-3 mt-6">
-            <button
-              onClick={handleUpdateSchedule}
-              disabled={submitting}
-              className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting ? "저장 중..." : "저장"}
-            </button>
-            <button
-              onClick={handleDeleteSchedule}
-              disabled={deletingId === editingItem.id}
-              className="border border-red-300 text-red-500 rounded-full px-6 py-2.5 text-body-4 hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {deletingId === editingItem.id ? "삭제 중..." : "삭제"}
-            </button>
+        <>
+          {/* 모바일: 하단 시트 */}
+          <div className="md:hidden">
+            <MobileBottomSheet title="일정 수정" onClose={closeEdit}>
+              <ScheduleForm form={editForm} setForm={setEditForm} />
+              {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
+              <div className="flex gap-2.5 mt-6">
+                <button
+                  onClick={handleDeleteSchedule}
+                  disabled={deletingId === editingItem.id}
+                  className="flex-1 border border-red-300 text-red-500 rounded-xl py-3.5 text-body-4 font-bold hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {deletingId === editingItem.id ? "삭제 중..." : "삭제"}
+                </button>
+                <button
+                  onClick={handleUpdateSchedule}
+                  disabled={submitting}
+                  className="flex-1 bg-primary text-white rounded-xl py-3.5 text-body-4 font-bold hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? "저장 중..." : "저장"}
+                </button>
+              </div>
+            </MobileBottomSheet>
           </div>
-        </ModalOverlay>
+          {/* 데스크톱: 중앙 팝업 */}
+          <div className="hidden md:block">
+            <ModalOverlay onClose={closeEdit}>
+              <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 수정</h3>
+              <ScheduleForm form={editForm} setForm={setEditForm} />
+              {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
+              <div className="flex justify-center gap-3 mt-6">
+                <button
+                  onClick={handleUpdateSchedule}
+                  disabled={submitting}
+                  className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? "저장 중..." : "저장"}
+                </button>
+                <button
+                  onClick={handleDeleteSchedule}
+                  disabled={deletingId === editingItem.id}
+                  className="border border-red-300 text-red-500 rounded-full px-6 py-2.5 text-body-4 hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {deletingId === editingItem.id ? "삭제 중..." : "삭제"}
+                </button>
+              </div>
+            </ModalOverlay>
+          </div>
+        </>
       )}
     </>
   );
@@ -376,10 +628,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
 /** 일정 입력 필드 묶음 — 추가(모바일 시트/데스크톱 팝업)·수정 모달이 전부 공유한다.
  * 버튼 영역은 세 곳이 서로 달라(단일 CTA/취소+추가/저장+삭제) 호출하는 쪽에서 그린다.
- * children은 수정 모달의 "참석 여부" 체크박스처럼 폼에만 있는 추가 필드용 슬롯이다.
- * 장소/메모를 분리하고 시간을 시작~종료로 받을 수 있게 했지만, 분류(예배/모임/기도/상담/기타)·
- * 하루 전 알림은 백엔드에 저장할 필드가 아직 없어 넣지 않았다 — docs/backend-requests.md §10 참고. */
-function ScheduleForm({ form, setForm, children }) {
+ * 분류/장소/메모를 분리하고 시간을 시작~종료로 받을 수 있게 했지만, 하루 전 알림은 알림
+ * 발송 자체가 별도 배치/푸시 인프라가 필요해 넣지 않았다 — docs/backend-requests.md §7 참고. */
+function ScheduleForm({ form, setForm }) {
   return (
     <div className="space-y-4">
       <InputField
@@ -388,6 +639,21 @@ function ScheduleForm({ form, setForm, children }) {
         onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
         placeholder="예) 구역 모임"
       />
+      <div>
+        <label className="block text-body-5 text-grey-7 mb-1">분류</label>
+        <select
+          value={form.category}
+          onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+          className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors"
+        >
+          <option value="">선택 안 함</option>
+          {SCHEDULE_CATEGORIES.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+      </div>
       <InputField
         label="날짜"
         type="date"
@@ -409,7 +675,7 @@ function ScheduleForm({ form, setForm, children }) {
         />
       </div>
       <InputField
-        label="장소 (선택)"
+        label="장소"
         value={form.location}
         onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
         placeholder="예) 2층 소그룹실"
@@ -420,7 +686,6 @@ function ScheduleForm({ form, setForm, children }) {
         onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))}
         placeholder="메모를 입력하세요"
       />
-      {children}
     </div>
   );
 }

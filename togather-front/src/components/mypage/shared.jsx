@@ -284,28 +284,69 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
 /** 모바일 "+" 추가 플로우 전용 — 화면 중앙 팝업 대신 하단에서 올라오는 시트.
  * 데스크톱은 그대로 ModalOverlay(중앙 팝업)를 쓴다. z-[60]은 하단 탭바(z-50)보다 위에
  * 있어야 하는 다른 전체화면 시트들(WeeksSheet, MonthPicker 등)과 맞춘 값 — z-50을 쓰면
- * DOM 순서상 탭바가 시트 위에 그려져 버튼을 가린다. */
+ * DOM 순서상 탭바가 시트 위에 그려져 버튼을 가린다.
+ * 상단 손잡이 바는 탭하면 바로 닫히고, 아래로 끌면 그만큼 따라 내려오다가 일정 거리
+ * 이상 끌면 닫힌다(안드로이드/iOS 바텀시트 관례) — 손잡이만 터치 대상으로 둬서 폼
+ * 입력 중 실수로 닫히지 않게 한다. */
 export function MobileBottomSheet({ title, onClose, children }) {
+  const DISMISS_THRESHOLD = 80;
+  const [dragging, setDragging] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const startYRef = useRef(0);
+
+  function handleHandlePointerDown(e) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    startYRef.current = e.clientY;
+  }
+
+  function handleHandlePointerMove(e) {
+    if (!dragging) return;
+    setDragY(Math.max(0, e.clientY - startYRef.current));
+  }
+
+  function handleHandlePointerUp() {
+    if (!dragging) return;
+    setDragging(false);
+    if (dragY > DISMISS_THRESHOLD) onClose();
+    setDragY(0);
+  }
+
   return (
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 pb-6 flex flex-col">
-        <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5 shrink-0" />
-        <div className="flex items-center justify-between px-5 mb-5 shrink-0">
-          <h3 className="text-sub-tit-4 font-bold text-grey-11">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="닫기" className="text-black hover:text-grey-7 transition-colors">
-            <IconClose />
-          </button>
-        </div>
+      <div
+        className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[22px] pt-1 pb-6 flex flex-col"
+        style={{
+          transform: dragY ? `translateY(${dragY}px)` : undefined,
+          transition: dragging ? "none" : "transform 0.2s ease-out",
+        }}
+      >
+        <button
+          type="button"
+          aria-label="닫기"
+          onClick={onClose}
+          onPointerDown={handleHandlePointerDown}
+          onPointerMove={handleHandlePointerMove}
+          onPointerUp={handleHandlePointerUp}
+          onPointerCancel={handleHandlePointerUp}
+          className="w-full flex items-center justify-center py-3 shrink-0 touch-none"
+        >
+          <span className="w-10 h-1 rounded-full bg-bluegrey-3" />
+        </button>
+        <h3 className="text-sub-tit-4 font-bold text-grey-11 px-5 mb-5 shrink-0">{title}</h3>
         <div className="px-5">{children}</div>
       </div>
     </div>
   );
 }
 
+/** z-[80]은 마이페이지에서 모달 위에 뜰 수 있는 다른 전체화면 레이어들(교회행사 스타일
+ * 사이드바 drawer z-[70], MobileBottomSheet z-[60], 하단 탭바 z-50)보다 항상 위에 있어야
+ * 해서 그보다 큰 값으로 맞춘 것이다. */
 export function ModalOverlay({ children, onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-md p-8 max-w-md w-full mx-4 shadow-xl">
         <button

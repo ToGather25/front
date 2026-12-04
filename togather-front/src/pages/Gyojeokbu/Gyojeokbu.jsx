@@ -162,6 +162,16 @@ export default function Gyojeokbu({ onOpenMember }) {
 
   const pageItems = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // 검색어를 입력했다가 0건이 나온 것과, 그냥 분류/구역 칩만 눌렀는데 해당 교인이 아예
+  // 없는 것은 원인이 다르므로 문구를 구분한다 — 전자는 "검색 결과 없음"(오타·철자 확인
+  // 유도), 후자는 "해당 분류 교인 없음"(검색한 적이 없으니 검색 안내 문구가 나오면 안 됨).
+  const emptyTitle = q
+    ? "검색 결과가 없습니다."
+    : filter === "전체"
+      ? "등록된 교인이 없습니다."
+      : `등록된 ${filter} 교인이 없습니다.`;
+  const emptyDesc = q ? "이름, 구역, 부서, 소그룹명을 다시 확인해 주세요." : null;
+
   // 모바일: 페이지 분할 없이 전체 목록을 초성별로 묶어서 보여준다(이름 가나다순).
   const groupedByConsonant = useMemo(() => {
     const sorted = [...matches].sort((a, b) => a.name.localeCompare(b.name, "ko"));
@@ -311,15 +321,13 @@ export default function Gyojeokbu({ onOpenMember }) {
           ) : matches.length === 0 ? (
             <>
               <div className="md:hidden">
-                <EmptyState message="검색 결과가 없습니다." className="min-h-60" />
+                <EmptyState message={emptyTitle} className="min-h-60" />
               </div>
               <div className="hidden md:block py-24 text-center border-y border-bluegrey-7">
                 <div className="text-sub-tit-3 font-bold text-grey-12 tracking-[-0.5px] mb-2">
-                  검색 결과가 없습니다.
+                  {emptyTitle}
                 </div>
-                <div className="text-body-3 text-grey-5">
-                  이름, 구역, 부서, 소그룹명을 다시 확인해 주세요.
-                </div>
+                {emptyDesc && <div className="text-body-3 text-grey-5">{emptyDesc}</div>}
               </div>
             </>
           ) : (
