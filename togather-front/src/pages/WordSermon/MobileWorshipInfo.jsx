@@ -21,6 +21,30 @@ function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
   );
 }
 
+/** 주일학교는 부서가 여러 개라 세로 리스트보다 2열 카드가 한눈에 보기 좋다. */
+function DepartmentGrid({ title, items, onSelect }) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <h3 className="text-body-3 font-bold text-grey-11 mb-3">{title}</h3>
+      <div className="grid grid-cols-2 gap-3">
+        {items.map((w) => (
+          <button
+            key={w.name}
+            type="button"
+            onClick={() => onSelect(w.name)}
+            className="flex flex-col items-start p-4 rounded-xl border border-bluegrey-2 text-left"
+          >
+            <span className="text-body-4 font-bold text-grey-11">{w.name}</span>
+            <span className="text-body-5 font-semibold text-primary mt-1">{w.time}</span>
+            {w.location && <span className="text-caption text-grey-6 mt-0.5">{w.location}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ScheduleGroup({ title, items, onSelect }) {
   if (items.length === 0) return null;
   return (
@@ -78,7 +102,7 @@ export default function MobileWorshipInfo() {
     <div className="px-5 py-4 flex flex-col gap-6">
       <ScheduleGroup title="주일 예배" items={sundayWorship} onSelect={handleSelect} />
       <ScheduleGroup title="평일 예배 및 기도회" items={weekdayWorship} onSelect={handleSelect} />
-      <ScheduleGroup title="주일 학교" items={departments} onSelect={handleSelect} />
+      <DepartmentGrid title="주일 학교" items={departments} onSelect={handleSelect} />
     </div>
   );
 }

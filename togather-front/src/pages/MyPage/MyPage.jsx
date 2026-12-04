@@ -187,7 +187,7 @@ export default function MyPage() {
           유지되고 사라진다 — 콘텐츠와 같은 긴 부모(min-h-screen 루트) 아래 형제로 둬야
           스크롤 내내 고정된다. */}
       <div
-        className="md:hidden flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        className="md:hidden flex gap-5 px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
         {MOBILE_TABS.map((t) => (

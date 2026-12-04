@@ -21,6 +21,7 @@ export default function Mission() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "전도회 소개";
   const [selectedNews, setSelectedNews] = useState(null);
+  const [missionType, setMissionType] = useState("국내");
 
   return (
     <div>
@@ -120,8 +121,8 @@ export default function Mission() {
         {/* 전도회 소개 */}
         {activeTab === "전도회 소개" && (
           <div>
-            <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
-            <p className="text-body-3 text-grey-7 mb-8 whitespace-pre-line">
+            <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
+            <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
               {EVANGELISM_INFO.description}
             </p>
 
@@ -195,25 +196,40 @@ export default function Mission() {
         {/* 국내외 선교 */}
         {activeTab === "국내외 선교" && (
           <div>
+            <div className="md:hidden grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-6">
+              {["국내", "해외"].map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setMissionType(type)}
+                  className={`h-9 rounded-md text-body-5 ${
+                    type === missionType ? "bg-white text-primary font-bold shadow-sm" : "text-grey-6"
+                  }`}
+                >
+                  {type}선교
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               {["국내", "해외"].map((type) => (
-                <div key={type}>
-                  <div className="flex items-center gap-3 mb-6">
+                <div key={type} className={type === missionType ? "" : "hidden md:block"}>
+                  <div className="hidden md:flex items-center gap-3 mb-6">
                     <div className="w-1 h-6 bg-primary rounded-sm" />
                     <h2 className="text-sub-tit-3 font-bold text-grey-11">
                       {MISSION_CONTENT[type].title}
                     </h2>
                   </div>
 
-                  <p className="text-body-3 text-grey-7 mb-6">
+                  <p className="hidden md:block text-body-3 text-grey-7 mb-6">
                     {MISSION_CONTENT[type].description}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-3 md:grid-cols-2 gap-3 md:gap-4">
                     {MISSION_CONTENT[type].items.map(({ name, schedule, location }) => (
                       <div
                         key={name}
-                        className="border border-bluegrey-3 rounded-2xl p-6 flex items-start gap-6"
+                        className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 flex flex-col items-center text-center gap-3 md:flex-row md:items-start md:text-left md:gap-6"
                       >
                         <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
                           <svg
@@ -236,7 +252,7 @@ export default function Mission() {
                             />
                           </svg>
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="w-full min-w-0 md:flex-1">
                           <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
                           <p className="text-body-5 text-grey-6">{schedule}</p>
                           <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
@@ -253,8 +269,8 @@ export default function Mission() {
         {/* 선교지 소식 */}
         {activeTab === "선교지 소식" && (
           <div>
-            <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
-            <p className="text-body-3 text-grey-7 mb-8">
+            <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
+            <p className="hidden md:block text-body-3 text-grey-7 mb-8">
               현지에서 전해오는 생생한 선교 소식을 전합니다.
             </p>
 

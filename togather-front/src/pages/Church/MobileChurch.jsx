@@ -3,12 +3,14 @@ import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
-import KakaoMapRoute from "@/components/common/KakaoMapRoute";
 import ToastStack from "@/components/common/ToastStack";
 import { useToasts } from "@/hooks/useToasts";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import IcoLocation from "@/assets/web-icon/main-location.svg";
+import IcoPhone from "@/assets/web-icon/main-phone.svg";
+import defaultBanner from "@/assets/default_banner.png";
 import Vision1 from "@/assets/web-icon/vision-1.png";
 import Vision2 from "@/assets/web-icon/vision-2.png";
 import Vision3 from "@/assets/web-icon/vision-3.png";
@@ -17,18 +19,8 @@ import Vision4 from "@/assets/web-icon/vision-4.png";
 const VISION_ICONS = [Vision1, Vision2, Vision3, Vision4];
 
 const TABS = ["인사말", "교회 비전", "교회 연혁", "섬기는 사람들", "층별 안내", "오시는 길", "차량운행 안내"];
-
-/**
- * 점-선 타임라인 리스트의 연결선 색.
- * 첫/마지막 항목만 리스트 맨 위·아래 끝에서 옅게 사라지고, 그 사이는 끊김 없이 이어진다.
- */
-function timelineLineBackground(isFirst, isLast) {
-  const color = "var(--color-bluegrey-3)";
-  if (isFirst && isLast) return `linear-gradient(to bottom, transparent, ${color} 20%, ${color} 80%, transparent)`;
-  if (isFirst) return `linear-gradient(to bottom, transparent, ${color} 20%)`;
-  if (isLast) return `linear-gradient(to bottom, ${color}, ${color} 80%, transparent)`;
-  return color;
-}
+// 탭 식별자(라우팅 쿼리 값)는 기존대로 유지하고, 디자인에 맞춘 짧은 표시 라벨만 따로 둔다.
+const TAB_LABELS = { "차량운행 안내": "차량 운행" };
 
 function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
   return (
@@ -334,9 +326,26 @@ function StaffTab({ church }) {
   );
 }
 
+/** 층 표기를 "4층"→"4F", "B1층"→"B1" 같은 짧은 탭 라벨로 변환 */
+function floorButtonLabel(floor) {
+  return floor.startsWith("B") ? floor.replace("층", "") : floor.replace("층", "F");
+}
+
 /** ────────── 층별 안내 ────────── */
 function FloorTab({ church }) {
   const floorGuide = church.floorGuide ?? [];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [query, setQuery] = useState("");
+
+  const q = query.trim().toLowerCase();
+  const matches = (text) => !q || text.toLowerCase().includes(q);
+
+  let displayIdx = selectedIdx;
+  if (q) {
+    const matchedIdx = floorGuide.findIndex(({ floor, rooms }) => matches(floor) || matches(rooms));
+    displayIdx = matchedIdx !== -1 ? matchedIdx : selectedIdx;
+  }
+
   if (floorGuide.length === 0) {
     return (
       <div className="px-5 py-5">
@@ -344,27 +353,94 @@ function FloorTab({ church }) {
       </div>
     );
   }
+
+  const currentFloor = floorGuide[displayIdx];
+  const rooms = (currentFloor.rooms ?? "")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
+
   return (
-    <div className="px-5 py-5">
-      <ul className="flex flex-col">
-        {floorGuide.map(({ floor, rooms }, i) => (
-          <li key={floor} className="flex gap-3">
-            <div className="relative w-1.5 shrink-0">
-              <span
-                className="absolute inset-y-0 left-[3px] w-px"
-                style={{ background: timelineLineBackground(i === 0, i === floorGuide.length - 1) }}
-              />
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-grey-5" />
-            </div>
-            <p className="pb-4">
-              <span className="block text-body-4 font-bold text-grey-11">{floor}</span>
-              <span className="text-caption text-grey-6">{rooms}</span>
-            </p>
-          </li>
+    <div className="px-5 py-5 flex flex-col gap-5">
+      <div className="relative">
+        <img src={IcoSearch} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" alt="" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="시설명을 검색하세요."
+          className="w-full pl-10 pr-4 py-3 bg-bluegrey-1 rounded-lg text-body-4 text-grey-9 placeholder:text-grey-5 outline-none"
+        />
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto">
+        {floorGuide.map(({ floor }, idx) => (
+          <button
+            key={floor}
+            type="button"
+            onClick={() => setSelectedIdx(idx)}
+            className={`shrink-0 h-8 px-5 rounded-lg text-body-5 font-bold transition-colors ${
+              idx === displayIdx ? "bg-primary border-primary text-white" : "bg-bluegrey-1 text-grey-7"
+            }`}
+          >
+            {floorButtonLabel(floor)}
+          </button>
         ))}
-      </ul>
+      </div>
+
+      <div className="rounded-xl border border-bluegrey-3 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-body-4 font-bold text-grey-11">{currentFloor.floor} 안내도</h3>
+          {currentFloor.image && (
+            <button
+              type="button"
+              onClick={() => window.open(currentFloor.image, "_blank", "noopener,noreferrer")}
+              className="text-body-5 text-grey-5"
+            >
+              확대 +
+            </button>
+          )}
+        </div>
+        <img
+          src={currentFloor.image || defaultBanner}
+          alt={currentFloor.floor}
+          className="w-full h-auto object-cover rounded-lg"
+          style={{ aspectRatio: "4/3" }}
+        />
+      </div>
+
+      {rooms.length > 0 && (
+        <div>
+          <h3 className="text-body-4 font-bold text-grey-11 mb-2">{currentFloor.floor} 시설</h3>
+          <ul className="flex flex-col">
+            {rooms.map((room) => (
+              <li
+                key={room}
+                className="py-3 bg-bluegrey-1 rounded-lg px-4 mb-2 text-body-4 font-semibold text-grey-10"
+              >
+                {room}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
+}
+
+/** 주소 끝의 "(동)" 부분을 분리 — "...34 (옥길동)" → { main: "...34", paren: "(옥길동)" } */
+function splitAddress(address) {
+  const m = address?.match(/^(.*?)\s*(\([^)]+\))\s*$/);
+  return m ? { main: m[1], paren: m[2] } : { main: address, paren: null };
+}
+
+/** "1호선 역곡역 1번출구" → 배지 번호/색상과 역 이름을 분리. 실제 노선색(1호선 남색·7호선 녹색)에
+ * 맞춘 토큰만 매핑해두고, 그 외 번호는 회색 배지로 무난하게 표시한다. */
+const LINE_BADGE_COLOR = { 1: "bg-primary", 7: "bg-green" };
+function parseSubway(subway) {
+  const m = subway?.match(/^(\d+)호선\s*(.*)$/);
+  if (!m) return { number: null, label: subway, color: "bg-grey-6" };
+  return { number: m[1], label: m[2], color: LINE_BADGE_COLOR[m[1]] ?? "bg-grey-6" };
 }
 
 /** ────────── 오시는 길 ────────── */
@@ -372,6 +448,8 @@ function DirectionTab({ church }) {
   const lots = church.parking?.lots ?? [];
   const [selectedLot, setSelectedLot] = useState(0);
   const { toasts, pushToast } = useToasts();
+  const { main: mainAddress, paren: dong } = splitAddress(church.address);
+  const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(church.address)}`;
 
   async function handleCopyAddress() {
     try {
@@ -384,31 +462,78 @@ function DirectionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-6">
-      <div>
-        <h3 className="text-body-3 font-bold text-grey-11 mb-3">교회 위치</h3>
-        <KakaoMap level={church.location.level} address={church.address} className="w-full h-48 rounded-xl overflow-hidden" />
+      <KakaoMap level={church.location.level} address={church.address} className="w-full h-48 rounded-xl overflow-hidden" />
+
+      <div className="grid grid-cols-2 gap-3">
+        <a
+          href={kakaoMapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-1 text-body-4 font-bold text-grey-9"
+        >
+          카카오맵
+        </a>
+        <button
+          type="button"
+          onClick={handleCopyAddress}
+          className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-1 text-body-4 font-bold text-grey-9"
+        >
+          주소 복사
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={handleCopyAddress}
-        className="flex items-center justify-between p-3.5 rounded-xl border border-bluegrey-2 text-left"
-      >
-        <span className="text-body-5 text-grey-9">{church.address}</span>
-        <span className="text-caption text-primary font-semibold shrink-0 ml-2">복사</span>
-      </button>
       <ToastStack toasts={toasts} />
+
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-start gap-2">
+          <img src={IcoLocation} className="w-4 h-4 mt-0.5 shrink-0" alt="" />
+          <div>
+            <p className="text-body-4 font-bold text-grey-11">{mainAddress}</p>
+            {dong && (
+              <p className="text-caption text-grey-6 mt-0.5">
+                {dong} {church.name}
+              </p>
+            )}
+          </div>
+        </div>
+        {(church.tel || church.fax) && (
+          <div className="flex items-center gap-2">
+            <img src={IcoPhone} className="w-4 h-4 shrink-0" alt="" />
+            <p className="text-caption text-grey-7">
+              {church.tel}
+              {church.tel && church.fax && " · "}
+              {church.fax && `FAX ${church.fax}`}
+            </p>
+          </div>
+        )}
+      </div>
 
       <div>
         <h3 className="text-body-3 font-bold text-grey-11 mb-3">대중교통</h3>
         {church.publicTransit?.length > 0 ? (
           <div className="flex flex-col gap-2">
-            {church.publicTransit.map((route, i) => (
-              <p key={i} className="text-caption text-grey-8">
-                <span className="font-semibold text-blue-8">{route.subway}</span>
-                {route.bus && <> · {route.bus}</>}
-                {route.dropoff && <> · {route.dropoff}</>}
-              </p>
-            ))}
+            {church.publicTransit.map((route, i) => {
+              const { number, label, color } = parseSubway(route.subway);
+              return (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]"
+                >
+                  <span
+                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-body-5 font-bold text-white ${color}`}
+                  >
+                    {number ?? "·"}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-body-4 font-bold text-grey-11 truncate">{label}</p>
+                    <p className="text-caption text-grey-6">
+                      {route.bus}
+                      {route.bus && route.dropoff && " → "}
+                      {route.dropoff}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <p className="text-body-5 text-grey-5">정보가 없습니다.</p>
@@ -448,38 +573,89 @@ function DirectionTab({ church }) {
 }
 
 /** ────────── 차량운행 안내 ────────── */
-function RouteCard({ church, route, open, onToggle }) {
+function ClockIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 3" />
+    </svg>
+  );
+}
+
+function BusIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8.5 19V21.2M19 19V21.2M3 12H21M3 5.5H21M6.5 15.5H8M16 15.5H17.5M7.8 19H16.2C17.8802 19 18.7202 19 19.362 18.673C19.9265 18.3854 20.3854 17.9265 20.673 17.362C21 16.7202 21 15.8802 21 14.2V6.8C21 5.11984 21 4.27976 20.673 3.63803C20.3854 3.07354 19.9265 2.6146 19.362 2.32698C18.7202 2 17.8802 2 16.2 2H7.8C6.11984 2 5.27976 2 4.63803 2.32698C4.07354 2.6146 3.6146 3.07354 3.32698 3.63803C3 4.27976 3 5.11984 3 6.8V14.2C3 15.8802 3 16.7202 3.32698 17.362C3.6146 17.9265 4.07354 18.3854 4.63803 18.673C5.27976 19 6.11984 19 7.8 19Z" />
+    </svg>
+  );
+}
+
+function RouteCard({ route, index, open, onToggle }) {
   const waypoints = route.waypoints ?? [];
-  const summary = waypoints.length > 0 ? `${waypoints[0].label} ~ ${waypoints[waypoints.length - 1].label}` : "";
+  const destination = route.name.replace(/\s*라인\s*$/, "");
 
   return (
-    <div className={`p-4 rounded-xl border ${open ? "border-primary" : "border-bluegrey-2"}`}>
-      <button type="button" onClick={onToggle} className="w-full flex items-center justify-between text-left">
-        <p>
-          <span className="block text-body-4 font-bold text-grey-11">{route.name}</span>
-          <span className="text-caption text-grey-6">{summary}</span>
+    <div
+      className={`p-4 rounded-xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]`}
+    >
+      <button type="button" onClick={onToggle} className="w-full flex items-center gap-3 text-left">
+        <span className="shrink-0 w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
+          <BusIcon className="w-5 h-5" />
+        </span>
+        <p className="flex-1 min-w-0">
+          <span className="block text-body-4 font-bold text-grey-11">운행코스 {index + 1}</span>
+          <span className="text-caption text-grey-6">{destination} 방면</span>
         </p>
-        <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} className={`shrink-0 text-grey-5 transition-transform ${open ? "rotate-180" : ""}`} />
+        <Icon
+          d="M6 9l6 6 6-6"
+          size={18}
+          strokeWidth={2}
+          className={`shrink-0 text-grey-5 transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && waypoints.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-bluegrey-1 flex flex-col gap-3">
-          <p className="text-caption text-grey-7">{waypoints.map((wp) => wp.label).join(" → ")}</p>
-          <KakaoMapRoute
-            address={church.address}
-            level={church.location?.level}
-            routes={[route]}
-            className="w-full h-40 rounded-lg overflow-hidden bg-bluegrey-1"
-          />
-        </div>
+        <ul className="mt-3 pt-3 border-t border-bluegrey-3 flex flex-col gap-3">
+          {waypoints.map((wp, i) => {
+            const isEndpoint = i === 0 || i === waypoints.length - 1;
+            return (
+              <li key={i} className="flex items-center gap-2.5">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${isEndpoint ? "border-2 border-primary" : "border-2 border-grey-4 bg-white"}`}
+                />
+                <span className="flex-1 min-w-0 text-body-5 text-grey-9">{wp.label}</span>
+                <span className="text-body-5 font-semibold text-primary">{wp.time}</span>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );
 }
 
 function TransportTab({ church }) {
-  const { routes = [], notes = [] } = church.transportGuide ?? {};
+  const { routes = [], notes = [], contact } = church.transportGuide ?? {};
   const validRoutes = routes.filter((r) => r.waypoints?.length > 0);
-  const [openIdx, setOpenIdx] = useState(null);
+  const [openIdx, setOpenIdx] = useState(0);
+  const [banner, ...extraNotes] = notes;
 
   if (validRoutes.length === 0 && notes.length === 0) {
     return (
@@ -491,36 +667,53 @@ function TransportTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      <ul className="flex flex-col">
+      {banner && (
+        <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-bluegrey-1">
+          <ClockIcon className="w-4 h-4 mt-0.5 shrink-0 text-grey-6" />
+          <p className="text-caption text-grey-7">{banner}</p>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3">
         {validRoutes.map((route, idx) => (
-          <li key={route.name} className="flex gap-3">
-            <div className="relative w-1.5 shrink-0">
-              <span
-                className="absolute inset-y-0 left-[3px] w-px"
-                style={{ background: timelineLineBackground(idx === 0, idx === validRoutes.length - 1) }}
-              />
-              <span className="absolute top-[36px] left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-grey-5" />
-            </div>
-            <div className={`flex-1 min-w-0 ${idx < validRoutes.length - 1 ? "pb-3" : ""}`}>
-              <RouteCard
-                church={church}
-                route={route}
-                open={openIdx === idx}
-                onToggle={() => setOpenIdx((v) => (v === idx ? null : idx))}
-              />
-            </div>
-          </li>
+          <RouteCard
+            key={route.name}
+            route={route}
+            index={idx}
+            open={openIdx === idx}
+            onToggle={() => setOpenIdx((v) => (v === idx ? null : idx))}
+          />
         ))}
-      </ul>
-      {notes.length > 0 && (
+      </div>
+
+      {extraNotes.length > 0 && (
         <ul className="flex flex-col gap-2">
-          {notes.map((note, i) => (
+          {extraNotes.map((note, i) => (
             <li key={i} className="flex gap-2 text-caption text-grey-7">
               <span className="shrink-0">•</span>
               <span>{note}</span>
             </li>
           ))}
         </ul>
+      )}
+
+      {contact && (
+        <div>
+          <h3 className="text-body-3 font-bold text-grey-11 mb-3">문의</h3>
+          <div className="flex items-center justify-between p-4 rounded-xl border border-bluegrey-2">
+            <div>
+              <p className="text-body-4 font-bold text-grey-11">{contact.name}</p>
+              <p className="text-caption text-grey-6 mt-0.5">{contact.phone}</p>
+            </div>
+            <a
+              href={`tel:${contact.phone}`}
+              className="shrink-0 w-10 h-10 rounded-full bg-bluegrey-1 flex items-center justify-center"
+              aria-label={`${contact.name}에게 전화 걸기`}
+            >
+              <img src={IcoPhone} className="w-4 h-4" alt="" />
+            </a>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -552,7 +745,7 @@ export default function MobileChurch({ initialTab }) {
     <div className="w-full">
       <MobilePageHeader title="교회 소개" />
       <div
-        className="flex gap-5 px-5 overflow-x-auto border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        className="flex gap-5 px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
         {TABS.map((t) => (
@@ -564,7 +757,7 @@ export default function MobileChurch({ initialTab }) {
               t === tab ? "border-primary text-primary font-bold" : "border-transparent text-grey-6"
             }`}
           >
-            {t}
+            {TAB_LABELS[t] ?? t}
           </button>
         ))}
       </div>

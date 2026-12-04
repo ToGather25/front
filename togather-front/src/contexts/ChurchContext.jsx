@@ -76,6 +76,11 @@ export function ChurchProvider({ children, initialChurch }) {
     if (initialChurch) setState({ church: initialChurch, status: "ready" });
   }, [initialChurch]);
 
+  // 탭 제목도 교회별로 갈라치는 멀티테넌트 값이라 빌드타임 상수로 못 박을 수 없다 — church 로드 완료마다 갱신.
+  useEffect(() => {
+    if (state.church?.name) document.title = `${state.church.name} | ToGather`;
+  }, [state.church?.name]);
+
   useEffect(() => {
     if (initialChurch) return;
     let cancelled = false;
