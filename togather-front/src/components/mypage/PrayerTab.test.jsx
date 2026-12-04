@@ -34,6 +34,11 @@ describe("PrayerTab", () => {
     expect(screen.getAllByText(/함께 기도하겠습니다/).length).toBeGreaterThan(0);
   });
 
+  it("신청일(createdAt)을 날짜로 표시한다", () => {
+    renderWithChurch(<PrayerTab prayers={PRAYERS} setPrayers={() => {}} />);
+    expect(screen.getAllByText("2026.02.10").length).toBeGreaterThan(0);
+  });
+
   it("신청 시 유형을 선택할 수 있고 addMyPrayer를 호출한다", async () => {
     api.post.mockResolvedValue({
       data: { data: { id: 2, type: "상담", content: "고민이 있습니다", status: "답변 대기", createdAt: "2026-03-15T09:00:00" } },
@@ -43,15 +48,26 @@ describe("PrayerTab", () => {
     renderWithChurch(<PrayerTab prayers={PRAYERS} setPrayers={setPrayers} />);
 
     await user.click(screen.getByRole("button", { name: "신청하기" }));
-    // 추가 폼은 모바일 시트(md:hidden)와 데스크톱 팝업(hidden md:block)이 동시에 렌더되므로
-    // (실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 팝업 쪽으로 좁혀서 검증한다.
-    const desktopModal = within(document.querySelector(".hidden.md\\:block"));
-    await user.click(desktopModal.getByRole("button", { name: "상담" }));
-    await user.type(desktopModal.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
-    await user.click(desktopModal.getByRole("button", { name: "신청" }));
+    // 신청 폼은 모바일 시트(md:hidden)와 데스크톱 인라인 폼(hidden md:flex)이 동시에
+    // 렌더되므로(실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 쪽으로 좁혀서 검증한다.
+    const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    await user.click(desktop.getByRole("button", { name: "상담" }));
+    await user.type(desktop.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
+    await user.click(desktop.getByRole("button", { name: "신청" }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/my/prayers", { type: "상담", content: "고민이 있습니다" }),
     );
+  });
+
+  it("데스크톱 신청 폼에는 이름/연락처가 자동으로 채워진다(문의하기와 동일)", async () => {
+    const user = userEvent.setup();
+    const profile = { name: "박신실", phone: "010-1234-5678" };
+    renderWithChurch(<PrayerTab profile={profile} prayers={PRAYERS} setPrayers={() => {}} />);
+
+    await user.click(screen.getByRole("button", { name: "신청하기" }));
+    const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    expect(desktop.getByText("박신실")).toBeInTheDocument();
+    expect(desktop.getByText("010-1234-5678")).toBeInTheDocument();
   });
 });

@@ -13,6 +13,44 @@ function IconMail() {
   return <img src={MailIcon} className="w-[13px] h-[13px]" alt="" />;
 }
 
+// 2줄(대략 60자)을 넘어가는 문의 내용만 접어두고 펼침 화살표를 보여준다 — 실제 줄바꿈
+// 여부까지 재지 않는 대략치라, 짧은 글은 화살표 자체를 안 보여준다.
+const CONTENT_PREVIEW_THRESHOLD = 60;
+
+/** 문의 내용 — 한 번 쓰고 나면 다시 볼 방법이 없던 걸 제목 바로 아래에 보여주되, 길면
+ * 2줄로 접어두고 화살표를 눌러 펼친다("더보기" 텍스트 대신 아이콘 토글 — 눌러서 펼치면
+ * 화살표가 180도 돌아 "접기" 방향을 가리킨다). 화살표는 flex로 텍스트 옆에 늘어놓지
+ * 않고 내용 블록의 오른쪽 위 모서리에 고정한다 — 텍스트 쪽에 화살표 너비만큼 오른쪽
+ * 여백(pr-6)을 비워둬서 겹치지 않게 한다. */
+function InquiryContent({ content, className = "" }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!content) return null;
+  const isLong = content.length > CONTENT_PREVIEW_THRESHOLD;
+  return (
+    <div className={`relative ${className}`}>
+      <p className={`${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-2"}`}>{content}</p>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-label={expanded ? "접기" : "더보기"}
+          className="absolute top-0 right-0 text-grey-5 hover:text-primary transition-colors"
+        >
+          <svg
+            className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function InquiryTab({ profile, inquiries, setInquiries, loading, loadError, onRetry }) {
   const { church } = useChurch();
   const [inquiryForm, setInquiryForm] = useState({ title: "", content: "" });
@@ -68,11 +106,14 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
                 <div key={item.id} className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)]">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
-                    <StatusBadge status={item.status} />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-body-6 text-grey-6">
+                        {formatDotDate(item.createdAt?.slice(0, 10))}
+                      </span>
+                      <StatusBadge status={item.status} />
+                    </div>
                   </div>
-                  <p className="text-body-6 text-grey-6 mt-1">
-                    {formatDotDate(item.createdAt?.slice(0, 10))}
-                  </p>
+                  <InquiryContent content={item.content} className="text-body-6 text-grey-7 mt-2" />
                   {item.answer && (
                     <div className="mt-2.5 pl-3 border-l-2 border-grey-3 flex items-start gap-1.5">
                       <span className="mt-0.5 shrink-0">
@@ -181,6 +222,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
                         <StatusBadge status={item.status} />
                       </div>
                     </div>
+                    <InquiryContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
                     {item.answer && (
                       <div className="mt-3 pl-4 border-l-2 border-grey-3 flex items-start gap-1.5">
                         <span className="mt-0.5 shrink-0">

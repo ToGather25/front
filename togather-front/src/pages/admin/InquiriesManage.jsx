@@ -10,25 +10,27 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 
 const TABS = [
   { key: "prayer", label: "기도 / 상담 답변" },
-  { key: "inquiry", label: "교인 문의 답변" },
+  { key: "inquiry", label: "문의 답변" },
 ];
 
 function AnswerForm({ id, initialValue, placeholder, onSave }) {
   const [editing, setEditing] = useState(!initialValue);
   const [value, setValue] = useState(initialValue ?? "");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(null);
 
   async function handleSave() {
     if (!value.trim()) return;
     setSaving(true);
-    setError(false);
+    setError(null);
     try {
       await onSave(id, value.trim());
       setEditing(false);
     } catch (err) {
       console.error("[InquiriesManage] 답변 저장 실패:", err);
-      setError(true);
+      // 서버가 원인을 메시지로 내려주면(예: "교적부를 찾을 수 없습니다." — 관리자
+      // 계정이 교적부에 연동 안 된 경우) 그대로 보여준다. docs/backend-requests.md §10 참고.
+      setError(err.response?.data?.message || "저장 실패, 다시 시도해 주세요.");
     } finally {
       setSaving(false);
     }
@@ -57,7 +59,8 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
       />
-      <div className="flex items-center gap-3 mt-2">
+      <div className="flex items-center justify-end gap-3 mt-2">
+        {error && <span className="text-caption text-red-500">{error}</span>}
         <button
           onClick={handleSave}
           disabled={saving}
@@ -65,7 +68,6 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
         >
           {saving ? "저장 중..." : "답변 저장"}
         </button>
-        {error && <span className="text-caption text-red-500">저장 실패, 다시 시도해 주세요.</span>}
       </div>
     </div>
   );
@@ -103,6 +105,9 @@ function PrayerList() {
             <span className="text-caption font-bold text-primary bg-primary/10 rounded-lg px-2 py-0.5">
               {item.type}
             </span>
+            {item.memberName && (
+              <span className="text-caption font-semibold text-grey-8">{item.memberName}</span>
+            )}
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
           <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
@@ -159,6 +164,9 @@ function MemberInquiryList() {
             <p className="text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
+          {item.memberName && (
+            <p className="text-caption font-semibold text-grey-8 mt-0.5">{item.memberName}</p>
+          )}
           <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
           <AnswerForm
             id={item.id}
@@ -181,7 +189,7 @@ export default function InquiriesManage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">문의 / 기도 답변 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">기도 / 문의 답변 관리</h1>
       </div>
 
       <div className="flex gap-2 mb-5 overflow-x-auto">

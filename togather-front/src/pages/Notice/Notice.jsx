@@ -210,7 +210,7 @@ export default function Notice() {
                 /* 목록 */
                 <>
                   <div className="flex flex-col">
-                    <div className="border border-grey-3 rounded-2xl overflow-hidden flex flex-col">
+                    <div className="border border-grey-3 rounded-2xl overflow-hidden flex flex-col md:rounded-none md:border-x-0">
                       {/* 테이블 헤더 */}
                       <div className="grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">구분</span>

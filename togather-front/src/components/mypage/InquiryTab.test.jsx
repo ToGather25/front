@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import InquiryTab from "./InquiryTab";
@@ -29,6 +29,31 @@ describe("InquiryTab", () => {
   it("answer 필드를 답변으로 표시한다", () => {
     renderWithChurch(<InquiryTab inquiries={INQUIRIES} setInquiries={() => {}} />);
     expect(screen.getByText("사무실 — 반영 완료했습니다.")).toBeInTheDocument();
+  });
+
+  it("짧은 문의 내용은 그대로 보이고 '더보기' 버튼이 없다", () => {
+    renderWithChurch(<InquiryTab inquiries={INQUIRIES} setInquiries={() => {}} />);
+    expect(screen.getAllByText("이사했습니다").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "더보기" })).not.toBeInTheDocument();
+  });
+
+  it("긴 문의 내용은 접혀 있다가 '더보기'를 누르면 펼쳐진다", async () => {
+    const longContent = "주차 공간이 부족해서 건의드립니다.".repeat(5);
+    const user = userEvent.setup();
+    renderWithChurch(
+      <InquiryTab
+        inquiries={[{ ...INQUIRIES[0], content: longContent }]}
+        setInquiries={() => {}}
+      />,
+    );
+
+    const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    const moreButton = desktop.getByRole("button", { name: "더보기" });
+    expect(desktop.getByText(longContent)).toHaveClass("line-clamp-2");
+
+    await user.click(moreButton);
+    expect(desktop.getByRole("button", { name: "접기" })).toBeInTheDocument();
+    expect(desktop.getByText(longContent)).not.toHaveClass("line-clamp-2");
   });
 
   it("문의를 등록하면 addMyInquiry를 호출한다", async () => {

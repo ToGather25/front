@@ -391,7 +391,7 @@ export default function Nurture() {
                   />
                 ) : (
                   <>
-                    <div className="border border-grey-3 rounded-2xl overflow-hidden mb-5 md:mb-8">
+                    <div className="border border-grey-3 rounded-2xl overflow-hidden mb-5 md:mb-8 md:rounded-none md:border-x-0">
                       <div className="grid grid-cols-[56px_1fr_72px_64px] md:grid-cols-[100px_1fr_140px_120px] bg-grey-1 border-b border-grey-3 py-2.5 px-2 md:py-4 md:px-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">분류</span>
                         <span className="text-left px-2 md:px-3">제목</span>

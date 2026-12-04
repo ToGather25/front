@@ -23,7 +23,7 @@ const MENU = [
   { label: "스마트 주보 관리", to: "/admin/jubo", icon: IcoFile },
   { label: "갤러리 관리", to: "/admin/gallery", icon: IcoGallery },
   { label: "메뉴 관리", to: "/admin/menus", icon: IcoFile },
-  { label: "문의 / 기도 답변", to: "/admin/inquiries", icon: IcoAnnounce },
+  { label: "기도 / 문의 답변", to: "/admin/inquiries", icon: IcoAnnounce },
   { label: "사이트 기본 설정", to: "/admin/settings", icon: IcoSiteSettings },
 ];
 

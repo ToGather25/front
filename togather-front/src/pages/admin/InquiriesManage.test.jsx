@@ -65,7 +65,7 @@ describe("InquiriesManage", () => {
     const user = userEvent.setup();
     renderWithChurch(<InquiriesManage />);
 
-    await user.click(screen.getByRole("button", { name: "교인 문의 답변" }));
+    await user.click(screen.getByRole("button", { name: "문의 답변" }));
     expect(await screen.findByText("주차 문의")).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "본당 옆 주차장입니다");
@@ -76,6 +76,18 @@ describe("InquiriesManage", () => {
         answer: "본당 옆 주차장입니다",
       }),
     );
+  });
+
+  it("답변 저장이 실패하면 서버가 내려준 사유를 그대로 보여준다", async () => {
+    api.put.mockRejectedValue({ response: { data: { message: "교적부를 찾을 수 없습니다." } } });
+    const user = userEvent.setup();
+    renderWithChurch(<InquiriesManage />);
+
+    expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "함께 기도합니다");
+    await user.click(screen.getByRole("button", { name: "답변 저장" }));
+
+    expect(await screen.findByText("교적부를 찾을 수 없습니다.")).toBeInTheDocument();
   });
 
   it("이미 답변이 있으면 텍스트로 보여주고 '수정'을 눌러야 편집할 수 있다", async () => {

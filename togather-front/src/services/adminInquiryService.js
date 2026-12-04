@@ -1,7 +1,7 @@
 import api from "./api";
 
-/** @typedef {{id:number, type:string, title?:string, content:string, status:string, reply:{author:string,text:string}|null, createdAt:string}} AdminPrayer */
-/** @typedef {{id:number, title:string, content:string, status:string, answer:string|null, createdAt:string}} AdminMemberInquiry */
+/** @typedef {{id:number, type:string, title?:string, content:string, status:string, memberName?:string, reply:{author:string,text:string}|null, createdAt:string}} AdminPrayer */
+/** @typedef {{id:number, title:string, content:string, status:string, memberName?:string, answer:string|null, createdAt:string}} AdminMemberInquiry */
 
 /** 기도/상담 전체 목록 (관리자) @returns {Promise<AdminPrayer[]>} */
 export async function getAdminPrayers() {
@@ -15,7 +15,10 @@ export async function replyToPrayer(id, text) {
   return res.data.data;
 }
 
-/** 교인 문의 전체 목록 (관리자) — 작성자 이름/연락처는 포함하지 않는다. @returns {Promise<AdminMemberInquiry[]>} */
+/** 교인 문의 전체 목록 (관리자). 엔티티엔 account_id가 있어서 누가 썼는지 DB에는 있지만,
+ * 응답 DTO(MyPageUseCase.Inquiry/Prayer)가 account_id를 교적부 이름으로 조인해서 내려주지
+ * 않아 memberName은 항상 비어 있다 — 의도된 비공개가 아니라 누락이다(백엔드에 추가
+ * 요청해둠, docs/backend-requests.md 참고). @returns {Promise<AdminMemberInquiry[]>} */
 export async function getAdminMemberInquiries() {
   const res = await api.get(`/church/admin/member-inquiries`);
   return res.data.data;

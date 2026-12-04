@@ -298,6 +298,7 @@ export default function MyPage() {
             )}
             {activeTab === "prayer" && (
               <PrayerTab
+                profile={profile}
                 prayers={prayers}
                 setPrayers={setPrayers}
                 loading={prayerLoading}

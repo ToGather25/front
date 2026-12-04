@@ -123,7 +123,7 @@ function Box({ title, note, children }) {
   return (
     <section className="rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)] overflow-hidden">
       {title && (
-        <div className="px-4.5 pt-4.5 pb-1">
+        <div className="px-4.5 pt-4.5 pb-3">
           <h3 className="text-sub-tit-5 font-bold text-grey-11">{title}</h3>
           {note && <p className="text-caption text-grey-6 mt-0.5">{note}</p>}
         </div>
