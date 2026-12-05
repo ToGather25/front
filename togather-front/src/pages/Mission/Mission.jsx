@@ -1,10 +1,59 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
+import { formatKoreanDate } from "@/utils/date";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
+import NumberedPagination from "@/components/common/NumberedPagination";
 
 const TABS = ["전도회 소개", "국내외 선교", "선교지 소식"];
+const REPORT_PAGE_SIZE = 10;
+
+/** 보고 작성자(author) 이름으로 교회소개 "섬기는 사람들 > 파송 선교사" 목록에서 사역지를
+ * 찾는다. 사역지는 선교사 1명에 고정된 값인데 지금 공지(notice/MISSION_NEWS) 도메인에는
+ * 그 필드가 없어서, 이미 있는 STAFF 데이터와 이름으로 매칭하는 임시방편이다 — 이름이 완전히
+ * 일치하지 않으면 못 찾을 수 있다(docs/backend-requests.md에 전용 필드 추가 요청해둠). */
+function findMissionField(missionaries, authorName) {
+  if (!authorName) return null;
+  const match = missionaries.find(
+    (m) => m.name === authorName || m.name?.includes(authorName) || authorName.includes(m.name ?? "\0"),
+  );
+  return match?.location ?? null;
+}
+
+/** 선교사 상세(보고 목록) 화면의 이름 옆에 사역지를 괄호로 덧붙인다 — 목록 첫 화면은
+ * 이름만 보여주고(카드가 많아 정보가 과밀해지는 걸 피함), 선교사 하나를 골라 들어간
+ * 상세에서만 "이름(사역지)"로 보여준다. 못 찾으면 그냥 이름만 보여준다(자리표시자 없음). */
+function missionaryLabel(group) {
+  return group.missionField ? `${group.author}(${group.missionField})` : group.author;
+}
+
+/** 선교보고에 사진/영상이 있으면 보여준다 — 아직 notice/MISSION_NEWS 도메인에 전용
+ * 필드가 없어 백엔드 추가 전까지는 항상 비어 있지만(docs/backend-requests.md §8),
+ * 추가되는 즉시 프론트 수정 없이 바로 떠야 해서 미리 읽어둔다. */
+function ReportMedia({ news, className = "" }) {
+  if (news.imageUrl) {
+    return <img src={news.imageUrl} alt="" className={`w-full rounded-xl object-cover ${className}`} />;
+  }
+  if (news.videoUrl) {
+    return <video src={news.videoUrl} controls className={`w-full rounded-xl ${className}`} />;
+  }
+  return null;
+}
+
+function NewsThumbIcon({ className = "w-8 h-8 md:w-14 md:h-14 text-bluegrey-4" }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
+    </svg>
+  );
+}
 
 export default function Mission() {
   const { church } = useChurch();
@@ -17,74 +66,66 @@ export default function Mission() {
     [church.id],
     { data: [] },
   );
-  const MISSION_NEWS = missionNewsResponse.data ?? [];
+
+  const missionaries = useMemo(() => church.staff?.missionaries ?? [], [church.staff]);
+
+  // 선교사 한 명이 보통 1년에 한 번씩 여러 번 사역보고를 올리므로, author(선교사)별로
+  // 묶어서 보여준다 — 묶음(선교사) 목록 → 그 선교사의 보고 목록 → 보고 상세, 3단계.
+  const missionaryGroups = useMemo(() => {
+    const map = new Map();
+    for (const news of missionNewsResponse.data ?? []) {
+      const key = news.author || "선교사 미상";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(news);
+    }
+    return [...map.entries()]
+      .map(([author, reports]) => ({
+        author,
+        missionField: findMissionField(missionaries, author),
+        reports: [...reports].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
+      }))
+      .sort((a, b) => (b.reports[0]?.date ?? "").localeCompare(a.reports[0]?.date ?? ""));
+  }, [missionNewsResponse, missionaries]);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "전도회 소개";
+  const [selectedMissionary, setSelectedMissionary] = useState(null);
   const [selectedNews, setSelectedNews] = useState(null);
   const [missionType, setMissionType] = useState("국내");
+  const [reportPage, setReportPage] = useState(1);
+
+  function openMissionary(author) {
+    setSelectedMissionary(author);
+    setReportPage(1);
+  }
+
+  const activeMissionaryGroup = missionaryGroups.find((g) => g.author === selectedMissionary) ?? null;
+  const pagedReports = (activeMissionaryGroup?.reports ?? []).slice(
+    (reportPage - 1) * REPORT_PAGE_SIZE,
+    reportPage * REPORT_PAGE_SIZE,
+  );
 
   return (
     <div>
-      {/* News Modal Overlay */}
+      {/* 선교 보고 상세 — 모바일은 팝업이 아니라 전체화면 새 화면으로 띄운다 */}
       {selectedNews && (
-        <div
-          className="fixed inset-0 bg-black/40 z-[60] animate-fadeIn"
-          onClick={() => setSelectedNews(null)}
-        />
-      )}
-
-      {/* News Modal */}
-      {selectedNews && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
-            <div className="sticky top-0 z-10 bg-white border-b border-bluegrey-3 flex items-center justify-between p-6 rounded-t-2xl">
-              <h3 className="text-sub-tit-3 font-bold text-grey-11">{selectedNews.title}</h3>
-              <button
-                onClick={() => setSelectedNews(null)}
-                className="flex items-center justify-center w-8 h-8 text-grey-6 hover:text-grey-8 transition-colors"
-                aria-label="닫기"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+        <div className="md:hidden fixed inset-0 z-[70] bg-white flex flex-col">
+          <MobilePageHeader title={selectedNews.title} onBack={() => setSelectedNews(null)} />
+          <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-4">
+            <ReportMedia news={selectedNews} className="max-h-72 shrink-0" />
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-body-4 font-semibold text-grey-11">{selectedNews.author}</p>
+              <span className="text-body-5 text-grey-5">{selectedNews.date}</span>
             </div>
-            <div className="p-6 flex flex-col gap-4">
-              <div className="relative h-64 bg-bluegrey-1 rounded-xl flex items-center justify-center">
-                <svg
-                  className="w-16 h-16 text-bluegrey-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-body-3 font-semibold text-grey-11">{selectedNews.author}</p>
-                <span className="text-body-4 text-grey-5">{selectedNews.date}</span>
-              </div>
-              <p className="text-body-3 text-grey-7 leading-relaxed whitespace-pre-line">
-                {selectedNews.body}
-              </p>
-            </div>
+            <p className="text-body-4 text-grey-7 leading-relaxed whitespace-pre-line">
+              {selectedNews.body}
+            </p>
           </div>
         </div>
       )}
 
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
-      <h1 className="md:hidden px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">전도·선교</h1>
+      <MobilePageHeader title="전도·선교" className="md:hidden" />
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
@@ -266,48 +307,121 @@ export default function Mission() {
           </div>
         )}
 
-        {/* 선교지 소식 */}
+        {/* 선교지 소식 — 선교사 1명이 보통 1년에 한 번씩 여러 번 사역보고를 올리므로,
+            선교사별로 묶어서 보여준다(선교사 목록 → 그 선교사의 보고 목록 → 보고 상세). */}
         {activeTab === "선교지 소식" && (
           <div>
-            <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
-            <p className="hidden md:block text-body-3 text-grey-7 mb-8">
-              현지에서 전해오는 생생한 선교 소식을 전합니다.
-            </p>
+            {!selectedMissionary ? (
+              <>
+                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
+                <p className="hidden md:block text-body-3 text-grey-7 mb-8">
+                  현지에서 전해오는 생생한 선교 소식을 전합니다.
+                </p>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-              {MISSION_NEWS.map((news) => (
-                <div
-                  key={news.id}
-                  onClick={() => setSelectedNews(news)}
-                  className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-                >
-                  <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
-                    <svg
-                      className="w-8 h-8 md:w-14 md:h-14 text-bluegrey-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+                  {missionaryGroups.map((group) => (
+                    <div
+                      key={group.author}
+                      onClick={() => openMissionary(group.author)}
+                      className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="p-3 md:p-5">
-                    <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
-                      {news.title}
-                    </p>
-                    <div className="flex items-center justify-between gap-2 mt-2">
-                      <span className="text-body-5 text-grey-6">{news.author}</span>
-                      <span className="text-body-5 text-grey-5">{news.date}</span>
+                      <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
+                        <NewsThumbIcon />
+                      </div>
+                      <div className="p-3 md:p-5">
+                        <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
+                          {group.author}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 mt-2">
+                          <span className="text-body-5 text-grey-6 truncate">{group.reports[0]?.title}</span>
+                          <span className="shrink-0 text-body-5 text-grey-5">총 {group.reports.length}건</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : selectedNews ? (
+              /* 보고 상세 — 데스크톱은 팝업이 아니라 공지사항과 같은 인라인 화면으로 띄운다
+                 (모바일은 위쪽의 전체화면 오버레이가 담당하므로 여기선 데스크톱에만 보인다). */
+              <div className="hidden md:block">
+                <button
+                  onClick={() => setSelectedNews(null)}
+                  className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  목록으로
+                </button>
+
+                <div className="border border-grey-3 rounded-2xl overflow-hidden">
+                  <div className="border-b border-grey-3 px-8 py-6">
+                    <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">{selectedNews.title}</h2>
+                    <div className="flex items-center gap-1 text-body-5 text-grey-6">
+                      <span>{selectedNews.author}</span>
+                      <span>|</span>
+                      <span>{formatKoreanDate(selectedNews.date)}</span>
                     </div>
                   </div>
+                  <div className="px-8 py-8 min-h-[150px] flex flex-col gap-5">
+                    <ReportMedia news={selectedNews} className="max-h-96" />
+                    <p className="text-body-3 text-grey-9 leading-relaxed whitespace-pre-wrap">
+                      {selectedNews.body}
+                    </p>
+                  </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div>
+                <button
+                  onClick={() => setSelectedMissionary(null)}
+                  className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  목록으로
+                </button>
+                <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+                  {activeMissionaryGroup && missionaryLabel(activeMissionaryGroup)}
+                </h2>
+
+                {/* 공지사항/스마트주보 목록과 같은 "양옆 뚫린" 표 디자인 */}
+                <div className="border border-grey-3 rounded-2xl overflow-hidden mb-8 md:rounded-none md:border-x-0">
+                  <div className="grid grid-cols-[40px_1fr_96px] md:grid-cols-[72px_1fr_160px] bg-grey-1 border-b border-grey-3 py-2.5 md:py-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
+                    <span className="text-center">번호</span>
+                    <span className="text-center">제목</span>
+                    <span className="text-center">보고일</span>
+                  </div>
+                  {pagedReports.map((news, i) => (
+                    <button
+                      key={news.id}
+                      type="button"
+                      onClick={() => setSelectedNews(news)}
+                      className="w-full grid grid-cols-[40px_1fr_96px] md:grid-cols-[72px_1fr_160px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
+                    >
+                      <span className="text-center text-body-6 md:text-body-4 text-grey-6">
+                        {activeMissionaryGroup.reports.length - ((reportPage - 1) * REPORT_PAGE_SIZE + i)}
+                      </span>
+                      <span className="px-2 py-3 md:px-4 md:py-5 min-w-0 truncate text-center text-body-5 md:text-body-3 font-medium text-grey-10">
+                        {news.title}
+                      </span>
+                      <span className="text-center text-body-6 md:text-body-5 leading-tight text-grey-6">
+                        {formatKoreanDate(news.date)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <NumberedPagination
+                  total={activeMissionaryGroup?.reports.length ?? 0}
+                  perPage={REPORT_PAGE_SIZE}
+                  current={reportPage}
+                  onChange={setReportPage}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
