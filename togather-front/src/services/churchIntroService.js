@@ -2,7 +2,6 @@ import api from "./api";
 
 /**
  * 교회소개 콘텐츠(섹션별 JSONB passthrough) — 백엔드가 프론트 shape 그대로 저장/반환한다.
- * 즉 각 섹션의 값은 church.config.js의 동명 블록과 동일한 구조다.
  *
  * @typedef {"GREETING"|"VISION"|"HISTORY"|"STAFF"|"FLOOR_GUIDE"|"DIRECTIONS"|"SHUTTLE"|"PARKING"|
  *   "SUNDAY_SCHOOL"|"EVANGELISM"|"MISSIONS"|"DISTRICT_MEETINGS"|"DISCIPLE_TRAINING"|"NURTURE_PROGRAMS"} IntroSectionType
@@ -38,7 +37,7 @@ export async function getChurchIntro(churchId) {
 }
 
 /**
- * 교회소개 섹션 upsert (관리자) — content는 church.config의 해당 블록 shape 그대로.
+ * 교회소개 섹션 upsert (관리자).
  * @param {IntroSectionType} section
  * @param {unknown} content
  */

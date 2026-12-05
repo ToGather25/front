@@ -1,8 +1,6 @@
 import api from "./api";
 
 /**
- * 예배 시간표 — 백엔드가 church.config.worshipSchedule과 같은 shape으로 반환한다.
- *
  * @typedef {{ name: string, time: string, location: string }} WorshipScheduleEntry
  * @typedef {{ regular: WorshipScheduleEntry[], departments: WorshipScheduleEntry[] }} WorshipSchedule
  */

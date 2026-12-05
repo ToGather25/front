@@ -46,12 +46,10 @@ function displayAddress(m) {
 /**
  * 교인 한 명의 상세 화면 — 라우트 페이지(GyojeokbuDetail)가 재사용한다.
  *
- * 교적부 명부 API(/church/members)는 이름/직분/구역/부서/소그룹만 내려준다. 전화번호·
- * 이메일·요약 주소는 보여주기로 방향이 바뀌었지만(연락 용도) 아직 이 API에 해당 필드가
- * 없어(docs/backend-requests.md §1-1, Q17) m.phone/email/addressSummary가 항상 비어
- * 있다 — 필드가 추가되면 자동으로 채워진다. 가족은 관리자 API에도 아직 없는 필드다
- * (§1 Q1). 데이터가 없어도 영역 자체는 미리 보여주고 InfoItem/빈 상태로 "-"·안내
- * 문구를 채운다.
+ * 교적부 명부 API(/church/members)가 전화번호·연락용 이메일·요약 주소를 내려준다
+ * (백엔드 PR bfa8dd2, 2026-12-05). 가족은 관리자 API에도 아직 없는 필드라
+ * (docs/backend-requests.md §1 Q1) 데이터가 없어도 영역 자체는 미리 보여주고
+ * InfoItem/빈 상태로 "-"·안내 문구를 채운다.
  */
 export default function GyojeokbuMemberDetail({ member: m, index, total, onBack, onPrev, onNext }) {
   return (

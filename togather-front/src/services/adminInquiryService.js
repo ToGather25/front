@@ -15,10 +15,9 @@ export async function replyToPrayer(id, text) {
   return res.data.data;
 }
 
-/** 교인 문의 전체 목록 (관리자). 엔티티엔 account_id가 있어서 누가 썼는지 DB에는 있지만,
- * 응답 DTO(MyPageUseCase.Inquiry/Prayer)가 account_id를 교적부 이름으로 조인해서 내려주지
- * 않아 memberName은 항상 비어 있다 — 의도된 비공개가 아니라 누락이다(백엔드에 추가
- * 요청해둠, docs/backend-requests.md 참고). @returns {Promise<AdminMemberInquiry[]>} */
+/** 교인 문의 전체 목록 (관리자) — account_id를 교적부 이름으로 조인한 memberName을
+ * 응답에 포함한다(백엔드 PR bfa8dd2, 2026-12-05). 계정이 교적부에
+ * 연동되지 않았으면 "교적부 미연동"으로 내려온다. @returns {Promise<AdminMemberInquiry[]>} */
 export async function getAdminMemberInquiries() {
   const res = await api.get(`/church/admin/member-inquiries`);
   return res.data.data;

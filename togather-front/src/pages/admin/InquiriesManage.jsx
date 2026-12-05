@@ -28,8 +28,9 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
       setEditing(false);
     } catch (err) {
       console.error("[InquiriesManage] 답변 저장 실패:", err);
-      // 서버가 원인을 메시지로 내려주면(예: "교적부를 찾을 수 없습니다." — 관리자
-      // 계정이 교적부에 연동 안 된 경우) 그대로 보여준다. docs/backend-requests.md §10 참고.
+      // 서버가 원인을 메시지로 내려주면 그대로 보여준다(교적부 미연동 관리자 계정의
+      // 기도 답변 저장 실패는 백엔드 PR bfa8dd2로 고쳐졌지만, 다른 저장 실패 원인은
+      // 여전히 있을 수 있어 passthrough는 유지한다).
       setError(err.response?.data?.message || "저장 실패, 다시 시도해 주세요.");
     } finally {
       setSaving(false);

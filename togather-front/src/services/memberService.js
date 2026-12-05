@@ -8,6 +8,9 @@ import api from "./api";
  * @property {string} region      - 구역
  * @property {string} department  - 부서
  * @property {string} smallGroup  - 소그룹
+ * @property {string} [phone]        - 연락용 전화번호
+ * @property {string} [email]        - 연락용 이메일
+ * @property {string} [addressSummary] - 동/읍/면까지만 자른 요약 주소
  *
  * @typedef {Object} MemberSummary
  * @property {string} id            - UUID(더미는 "m1" 형태 문자열)
@@ -23,8 +26,9 @@ const DEFAULT_SIZE = 20;
 /**
  * 교적부 명부 조회 (로그인한 교인이면 접근 가능)
  *
- * 개인정보(휴대폰·생년월일·이메일·주소)는 응답에 포함되지 않는다 — 연락처가 필요한
- * 관리 업무는 CHURCH_ADMIN 전용 getMembers()를 쓴다.
+ * 전화번호·연락용 이메일·요약 주소(동/읍/면까지)는 교인 간 연락 용도로 포함되지만,
+ * 상세 주소·생년월일·메모 등 그 외 개인정보는 CHURCH_ADMIN으로 로그인했을 때만
+ * 서버가 채워 보낸다(백엔드 PR bfa8dd2, 2026-12-05).
  * @returns {Promise<DirectoryEntry[]>}
  */
 export async function getMemberDirectory() {
