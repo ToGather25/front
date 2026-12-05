@@ -51,6 +51,10 @@ function WheelColumn({ name, options, value, onSettle }) {
     el.scrollTop = idx * WHEEL_ITEM_HEIGHT;
     // 시트가 열릴 때(= 컴포넌트가 새로 마운트될 때) 현재 값으로 한 번만 스크롤한다 —
     // value가 바뀔 때마다 다시 실행하면 사용자가 스크롤하는 도중에도 되돌아간다.
+    // 처음 보이는 값도 바로 커밋해둔다 — 휠을 한 번도 안 굴리고(= onScroll이 한 번도
+    // 안 일어나 onSettle이 안 불려서) "확인"만 누르면 기본값이 저장 안 되던 버그라서다.
+    onSettle(options[idx]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleScroll(e) {
