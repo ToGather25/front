@@ -51,7 +51,7 @@ export const routes = [
     element: <AuthOnlyLayout />,
     children: [
       { path: "말씀/읽기", element: <BibleRead /> },
-      { path: "말씀/필사", element: <BibleWrite /> },
+      { path: "말씀/쓰기", element: <BibleWrite /> },
     ],
   },
   {

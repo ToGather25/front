@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 
 const SUGGESTIONS = [
-  { label: "성경 타자", to: "/말씀/필사" },
+  { label: "성경 타자", to: "/말씀/쓰기" },
   { label: "오시는 길", to: "/교회소개?tab=오시는 길" },
   { label: "구역모임", to: "/양육훈련/구역" },
   { label: "헌금 안내", to: "/주보?tab=예물" },
@@ -65,8 +65,8 @@ const MENU_ITEMS = [
   {
     id: "type",
     label: "성경 타자",
-    sub: "필사 · 통독 · 랭킹",
-    to: "/말씀/필사",
+    sub: "쓰기 · 통독 · 랭킹",
+    to: "/말씀/쓰기",
     icon: (
       <svg
         className="w-8 h-8"

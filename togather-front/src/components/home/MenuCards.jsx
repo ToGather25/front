@@ -40,7 +40,7 @@ export default function MenuCards() {
       title: "성경 타자",
       iconDefault: IcoBookDefault,
       iconHover: IcoBookHover,
-      href: "/말씀/필사",
+      href: "/말씀/쓰기",
     },
   ];
 

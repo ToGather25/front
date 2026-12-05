@@ -66,7 +66,7 @@ export default function BibleSidebar({
       </div>
 
       {/* 메뉴 */}
-      <nav className="flex flex-col py-2">
+      <nav className="flex flex-col">
         {menus.map((menu) => (
           <button
             key={menu}

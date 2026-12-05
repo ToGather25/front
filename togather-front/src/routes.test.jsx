@@ -16,7 +16,7 @@ vi.mock("@/services/api", async (importOriginal) => {
 });
 
 /**
- * 회귀 방지 테스트 (C-1): /말씀/읽기, /말씀/필사 라우트는 routes.jsx의 실제 라우트 트리에서
+ * 회귀 방지 테스트 (C-1): /말씀/읽기, /말씀/쓰기 라우트는 routes.jsx의 실제 라우트 트리에서
  * AuthProvider 하위에 있어야 한다. BibleRead/BibleWrite는 useAuth()로 currentUser를
  * 구조분해하는데, AuthProvider(즉 AuthContext.Provider)가 상위에 없으면 useAuth()가
  * 기본값 null을 반환해 구조분해 시점에 TypeError가 발생하며 화면이 크래시한다.
@@ -25,7 +25,7 @@ vi.mock("@/services/api", async (importOriginal) => {
  * createMemoryRouter에 꽂아 렌더링함으로써, 실제 라우터 구성에 AuthProvider가
  * 누락되면 여기서 크래시로 드러나게 한다.
  */
-describe("routes — 말씀 읽기/필사 라우트의 AuthProvider 존재 확인", () => {
+describe("routes — 말씀 읽기/쓰기 라우트의 AuthProvider 존재 확인", () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -36,8 +36,8 @@ describe("routes — 말씀 읽기/필사 라우트의 AuthProvider 존재 확�
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
 
-  it("/말씀/필사 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
-    const router = createMemoryRouter(routes, { initialEntries: ["/말씀/필사"] });
+  it("/말씀/쓰기 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
+    const router = createMemoryRouter(routes, { initialEntries: ["/말씀/쓰기"] });
     render(<RouterProvider router={router} />);
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe("routes — 말씀 읽기/필사 라우트의 AuthProvider 존재 확�
  * DesktopHeader/DesktopFooter/MobileFooter가 함께 렌더된다. 이 컴포넌트들은 useChurch()를
  * 쓰는데, 실제 앱에서는 main.jsx가 ChurchProvider로 RouterProvider 바깥을 감싸주지만
  * 여기서는 routes 배열만 createMemoryRouter에 직접 꽂으므로 그 provider가 없다.
- * (위쪽 "말씀/읽기·필사" 테스트들은 AuthOnlyLayout만 거쳐 RootLayout을 타지 않으므로
+ * (위쪽 "말씀/읽기·쓰기" 테스트들은 AuthOnlyLayout만 거쳐 RootLayout을 타지 않으므로
  * 이 문제가 드러나지 않았다.) 그래서 여기서만 provider로 감싸 렌더한다.
  */
 describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
@@ -115,7 +115,7 @@ describe("routes — /교적부 인증 가드", () => {
         <RouterProvider router={router} />
       </ChurchProvider>,
     );
-    expect(await screen.findByPlaceholderText("이름, 구역, 부서, 소그룹으로 검색")).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText("이름, 구역 등으로 검색")).toBeInTheDocument();
   });
 });
 

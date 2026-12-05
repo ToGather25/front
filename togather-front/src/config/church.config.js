@@ -127,7 +127,7 @@ const churchConfig = {
     jubo: true, // 스마트 주보
     events: true, // 교회행사 캘린더
     gallery: true, // 갤러리
-    bible: true, // 성경 읽기/필사
+    bible: true, // 성경 읽기/쓰기
     mypage: true, // 마이페이지
   },
 
@@ -184,7 +184,7 @@ const churchConfig = {
           { title: "예배 및 모임", text: "말씀의 은혜와 성령 충만함으로 가정·직장·사회를 변화시키는 일꾼 양성" },
           { title: "주일학교", text: "유치부, 초등부, 중고등부, 대학부, 청년부" },
           { title: "장년 교육", text: "성경공부(바이블 키), 제자훈련, 제직세미나, 새가족 및 학습/세례 교육" },
-          { title: "성경읽기", text: "전교인 300독 목표, 통독·타자·필사 대회 및 시상" },
+          { title: "성경읽기", text: "전교인 300독 목표, 통독·타자·쓰기 대회 및 시상" },
         ],
       },
       {

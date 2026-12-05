@@ -685,13 +685,13 @@ function BottomNav({ visible }) {
       label: "예배",
       to: "/말씀",
       icon: (a) => <IconWorship active={a} />,
-      match: (p) => p === "/말씀" || (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/필사")),
+      match: (p) => p === "/말씀" || (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/쓰기")),
     },
     {
       label: "성경",
       to: "/말씀/읽기",
       icon: (a) => <IconBible active={a} />,
-      match: (p) => p.startsWith("/말씀/읽기") || p.startsWith("/말씀/필사"),
+      match: (p) => p.startsWith("/말씀/읽기") || p.startsWith("/말씀/쓰기"),
     },
     { label: "행사", to: "/교회행사", icon: (a) => <IconCalendar active={a} />, match: (p) => p.startsWith("/교회행사") },
     { label: "마이페이지", to: "/mypage", icon: (a) => <IconMyPage active={a} />, match: (p) => p.startsWith("/mypage") },
@@ -776,7 +776,7 @@ function BottomNav({ visible }) {
 // ─────────────────────────────────────────────────────
 // Root Layout
 // ─────────────────────────────────────────────────────
-const BIBLE_PAGES = ["/말씀/읽기", "/말씀/필사"];
+const BIBLE_PAGES = ["/말씀/읽기", "/말씀/쓰기"];
 
 function Layout() {
   // 한글 경로의 percent-encoding을 풀어야 BIBLE_PAGES 등 리터럴 한글 문자열

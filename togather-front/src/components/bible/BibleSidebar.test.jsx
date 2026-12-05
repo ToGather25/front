@@ -14,7 +14,7 @@ function renderSidebar(props = {}) {
       menus={MENUS}
       activeMenu="성경읽기"
       onMenuChange={vi.fn()}
-      switchTo={{ to: "/말씀/필사", label: "쓰기로 전환" }}
+      switchTo={{ to: "/말씀/쓰기", label: "쓰기로 전환" }}
       {...props}
     />,
     { withRouter: true },
@@ -43,7 +43,7 @@ describe("BibleSidebar", () => {
 
   it("switchTo prop으로 전달한 전환 링크를 렌더한다", () => {
     renderSidebar();
-    expect(screen.getByRole("link", { name: "쓰기로 전환" })).toHaveAttribute("href", "/말씀/필사");
+    expect(screen.getByRole("link", { name: "쓰기로 전환" })).toHaveAttribute("href", "/말씀/쓰기");
   });
 
   it("switchTo가 없으면 전환 링크를 렌더하지 않는다", () => {

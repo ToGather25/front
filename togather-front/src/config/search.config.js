@@ -5,8 +5,8 @@ export const ALL_KEYWORDS = [
   { label: "새벽 예배", to: "/말씀/설교", category: "예배" },
   { label: "수요 예배", to: "/말씀/설교", category: "예배" },
   { label: "금요 예배", to: "/말씀/설교", category: "예배" },
-  { label: "성경 타자", to: "/말씀/필사", category: "말씀" },
-  { label: "성경 쓰기", to: "/말씀/필사", category: "말씀" },
+  { label: "성경 타자", to: "/말씀/쓰기", category: "말씀" },
+  { label: "성경 쓰기", to: "/말씀/쓰기", category: "말씀" },
   { label: "성경 읽기", to: "/말씀/읽기", category: "말씀" },
   { label: "스마트 주보", to: "/주보/목록", category: "주보" },
   { label: "헌금 안내", to: "/주보?tab=예물", category: "주보" },
@@ -28,7 +28,7 @@ export const ALL_KEYWORDS = [
 
 export const QUICK_SUGGESTIONS = [
   { label: "주일 예배", to: "/말씀/설교" },
-  { label: "성경 타자", to: "/말씀/필사" },
+  { label: "성경 타자", to: "/말씀/쓰기" },
   { label: "오시는 길", to: "/교회소개?tab=오시는 길" },
   { label: "구역모임", to: "/양육훈련/구역" },
   { label: "헌금 안내", to: "/주보?tab=예물" },

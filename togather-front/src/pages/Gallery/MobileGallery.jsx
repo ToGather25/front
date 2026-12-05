@@ -67,9 +67,9 @@ function CommunityListScreen({ church, communities, photos, loading, onSelectCom
             <button
               type="button"
               onClick={() => onSelectCommunity(mainCommunity)}
-              className="w-full text-left rounded-2xl bg-gradient-to-br from-blue-9 to-blue-7 p-5 text-white"
+              className="w-full text-left rounded-lg bg-primary p-5 text-white"
             >
-              <p className="text-body-4 font-bold">{mainCommunity.name} 전체 앨범</p>
+              <p className="text-body-4 font-bold mt-5">{mainCommunity.name} 전체 앨범</p>
               <p className="text-caption text-white/80 mt-1">
                 {mainCommunity.desc}
               </p>
