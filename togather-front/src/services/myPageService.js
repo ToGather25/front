@@ -1,8 +1,9 @@
 import api from "./api";
 
-/** @typedef {{id:number, title:string, date:string, memo:string, status?:string}} MySchedule */
-/** @typedef {{id:number, type:string, title?:string, content:string, status:string, reply?:{author:string, text:string}|null, createdAt:string}} MyPrayer */
-/** @typedef {{id:number, title:string, content:string, status:string, answer:string|null, createdAt:string}} MyInquiry */
+/** @typedef {{id:number, title:string, date:string, memo:string|null, location:string|null,
+ *   category:string|null, startTime:string|null, endTime:string|null}} MySchedule */
+/** @typedef {{id:number, type:string, title?:string, content:string, status:string, reply?:{author:string, text:string}|null, createdAt:string, memberName?:string}} MyPrayer */
+/** @typedef {{id:number, title:string, content:string, status:string, answer:string|null, createdAt:string, memberName?:string}} MyInquiry */
 /**
  * @typedef {Object} MyProfile
  * @property {string} name
@@ -61,7 +62,8 @@ export async function getMySchedules(churchId) {
 /**
  * 내 일정 추가
  * @param {string} churchId
- * @param {{ title:string, date:string, memo?:string }} payload
+ * @param {{ title:string, date:string, memo?:string|null, location?:string|null,
+ *   category?:string|null, startTime?:string|null, endTime?:string|null }} payload
  * @returns {Promise<MySchedule>}
  */
 export async function addMySchedule(churchId, payload) {
@@ -70,10 +72,12 @@ export async function addMySchedule(churchId, payload) {
 }
 
 /**
- * 내 일정 수정
+ * 내 일정 수정 — 부분 수정(PATCH). payload에 들어있는 키만 바뀌고(값이 null이면 그
+ * 필드를 지움), 넣지 않은 키는 그대로 보존된다.
  * @param {string} churchId
  * @param {number} id
- * @param {{ title?:string, date?:string, memo?:string }} payload
+ * @param {{ title?:string, date?:string, memo?:string|null, location?:string|null,
+ *   category?:string|null, startTime?:string|null, endTime?:string|null }} payload
  * @returns {Promise<MySchedule>}
  */
 export async function updateMySchedule(churchId, id, payload) {

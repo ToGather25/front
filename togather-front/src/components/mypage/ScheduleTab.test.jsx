@@ -19,8 +19,11 @@ const SCHEDULES = [
     id: 1,
     title: "1구역 모임",
     date: SCHEDULE_DATE,
-    memo: "옥길동 · 19:30",
-    status: "참석 예정",
+    location: "옥길동",
+    startTime: "19:30",
+    endTime: null,
+    category: null,
+    memo: null,
   },
 ];
 
@@ -69,7 +72,11 @@ describe("ScheduleTab", () => {
       expect(api.post).toHaveBeenCalledWith("/my/schedules", {
         title: "새 일정",
         date: expectedDate,
-        memo: "14:30",
+        category: null,
+        location: null,
+        memo: null,
+        startTime: "14:30",
+        endTime: null,
       }),
     );
   });

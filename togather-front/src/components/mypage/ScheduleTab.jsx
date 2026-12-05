@@ -7,7 +7,7 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
 import { MonthPicker } from "@/components/common/MonthPicker";
 import { InputField, ModalOverlay, MobileBottomSheet, FabButton } from "./shared";
-import { ClockIcon, LocationIcon } from "@/components/common/icons";
+import { ClockIcon, LocationIcon, MemoIcon } from "@/components/common/icons";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -40,27 +40,6 @@ const EMPTY_SCHEDULE_FORM = {
   memo: "",
 };
 
-/** memo는 "분류 · 장소 · 메모 · HH:mm[~HH:mm]" 관례로 저장된다(백엔드에 category/location/
- * 종료시간 전용 필드가 없어 memo 하나로 합침 — docs/backend-requests.md §7에 필드 추가
- * 요청해둠) — 폼에서는 칸을 나눠 보여주되, 제출 시 다시 이 포맷으로 합쳐서 보낸다.
- * 분류는 고정된 값(SCHEDULE_CATEGORIES) 중 하나일 때만 맨 앞 조각에서 인식한다 — 분류
- * 필드가 추가되기 전에 저장된 기존 일정(장소로 시작)을 분류로 잘못 읽지 않기 위해서다. */
-function splitMemo(memo) {
-  if (!memo) return { category: "", location: "", memo: "", startTime: "", endTime: "" };
-  const parts = memo.split(" · ");
-  const last = parts[parts.length - 1];
-  const rangeMatch = last?.match(/^(\d{2}:\d{2})(?:~(\d{2}:\d{2}))?$/);
-  let startTime = "";
-  let endTime = "";
-  if (rangeMatch) {
-    parts.pop();
-    [, startTime, endTime = ""] = rangeMatch;
-  }
-  const category = SCHEDULE_CATEGORIES.includes(parts[0]) ? parts.shift() : "";
-  const [location = "", ...rest] = parts;
-  return { category, location, memo: rest.join(" · "), startTime, endTime };
-}
-
 /** 캘린더 셀 안에 들어가는 일정 칩 — 행사 캘린더의 부서 칩과 같은 자리지만, 내 일정은
  * 분류가 없어 고정된 한 가지 색만 쓴다. onClick이 없으면(모바일 — 셀 전체가 이미 button이라
  * button을 또 넣을 수 없음) 비상호작용 span으로 렌더링한다. */
@@ -77,7 +56,7 @@ function ScheduleChip({ item, onClick, className = "" }) {
 /** 선택한 날짜의 일정 한 건을 보여주는 행 — 데스크톱 사이드바와 모바일 날짜 상세
  * 화면이 공유한다. 교회행사 카드와 같은 배치(분류 칩 → 타이틀 → 시간·장소 한 줄)를 쓴다. */
 function ScheduleRow({ item, onClick }) {
-  const { category, location, startTime, endTime } = splitMemo(item.memo);
+  const { category, location, startTime, endTime, memo } = item;
   return (
     <button
       type="button"
@@ -96,7 +75,7 @@ function ScheduleRow({ item, onClick }) {
         )}
         <span className="text-body-6 font-bold text-primary">{ddayLabel(item.date)}</span>
       </div>
-      <p className="text-body-3 font-bold text-grey-11">{item.title}</p>
+      <p className="text-body-3 font-bold text-grey-11 ml-1">{item.title}</p>
       <p className="flex flex-wrap items-center gap-3 text-caption text-grey-7">
         {startTime && (
           <span className="inline-flex items-center gap-1">
@@ -108,6 +87,12 @@ function ScheduleRow({ item, onClick }) {
           <span className="inline-flex items-center gap-1">
             <LocationIcon size={14} />
             {location}
+          </span>
+        )}
+        {memo && (
+          <span className="inline-flex items-center gap-1 min-w-0">
+            <MemoIcon size={14} className="shrink-0" />
+            <span className="break-words">{memo}</span>
           </span>
         )}
       </p>
@@ -154,9 +139,15 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
   }
 
   function toPayload(form) {
-    const timeRange = form.startTime ? (form.endTime ? `${form.startTime}~${form.endTime}` : form.startTime) : "";
-    const memo = [form.category, form.location, form.memo, timeRange].filter(Boolean).join(" · ");
-    return { title: form.title, date: form.date, memo };
+    return {
+      title: form.title,
+      date: form.date,
+      category: form.category || null,
+      location: form.location || null,
+      memo: form.memo || null,
+      startTime: form.startTime || null,
+      endTime: form.endTime || null,
+    };
   }
 
   function openAdd(prefillDate) {
@@ -183,15 +174,14 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   function openEdit(item) {
     setEditingItem(item);
-    const { category, location, memo, startTime, endTime } = splitMemo(item.memo);
     setEditForm({
       date: item.date,
-      startTime,
-      endTime,
+      startTime: item.startTime ?? "",
+      endTime: item.endTime ?? "",
       title: item.title,
-      category,
-      location,
-      memo,
+      category: item.category ?? "",
+      location: item.location ?? "",
+      memo: item.memo ?? "",
     });
     setEditError("");
   }
@@ -628,8 +618,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
 /** 일정 입력 필드 묶음 — 추가(모바일 시트/데스크톱 팝업)·수정 모달이 전부 공유한다.
  * 버튼 영역은 세 곳이 서로 달라(단일 CTA/취소+추가/저장+삭제) 호출하는 쪽에서 그린다.
- * 분류/장소/메모를 분리하고 시간을 시작~종료로 받을 수 있게 했지만, 하루 전 알림은 알림
- * 발송 자체가 별도 배치/푸시 인프라가 필요해 넣지 않았다 — docs/backend-requests.md §7 참고. */
+ * 분류/장소/메모/시작~종료 시간은 MySchedule 전용 필드로 받는다(백엔드 PR bfa8dd2,
+ * 2026-12-05 — docs/backend-requests.md에선 해결 완료로 항목 자체를 삭제함). 하루 전
+ * 알림은 알림 발송 자체가 별도 배치/푸시 인프라가 필요해 넣지 않았다. */
 function ScheduleForm({ form, setForm }) {
   return (
     <div className="space-y-4">

@@ -27,3 +27,13 @@ export function LocationIcon({ size = 14, className = "" }) {
     <Icon d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" size={size} className={className} />
   );
 }
+
+export function MemoIcon({ size = 14, className = "" }) {
+  return (
+    <Icon
+      d="M4.5 4.5h15a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z M8 9h8M8 13h5"
+      size={size}
+      className={className}
+    />
+  );
+}
