@@ -1,12 +1,33 @@
-import { useChurch } from "@/contexts/ChurchContext";
+import { useState, useEffect } from "react";
+import { getChurchAdminInfo, updateChurchAdminInfo } from "@/services/churchInfoService";
 
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
+const inputCls =
+  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 
-function ReadOnlyField({ label, value }) {
+const FIELDS = [
+  { key: "name", label: "교회명" },
+  { key: "shortName", label: "줄임말" },
+  { key: "denomination", label: "교단" },
+  { key: "pastor", label: "담임 목사" },
+  { key: "address", label: "주소" },
+  { key: "tel", label: "전화번호" },
+  { key: "fax", label: "팩스" },
+  { key: "email", label: "이메일" },
+  { key: "youtubeUrl", label: "유튜브 채널 URL" },
+  { key: "youtubeChannelId", label: "유튜브 채널 ID" },
+];
+
+function Field({ label, value, onChange }) {
   return (
     <div className="min-w-0">
-      <dt className={labelCls}>{label}</dt>
-      <dd className="text-body-5 md:text-body-3 text-grey-10 break-words">{value || "-"}</dd>
+      <label className={labelCls}>{label}</label>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+      />
     </div>
   );
 }
@@ -23,20 +44,38 @@ function Section({ title, children }) {
 }
 
 export default function Settings() {
-  const { church } = useChurch();
+  const [form, setForm] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState(false);
 
-  // 교회 기본 정보·연락처·테마는 아직 저장 API가 없다(플랫폼 관리자 전용
-  // PATCH /api/admin/churches/{id}/settings만 존재) — 현재 설정값을 읽기 전용으로 보여준다.
-  const info = {
-    name: church.name,
-    denomination: church.denomination,
-    pastor: church.pastor,
-    address: church.address,
-    tel: church.tel,
-    fax: church.fax,
-    email: church.email,
-    youtube: church.social?.youtube,
-  };
+  useEffect(() => {
+    getChurchAdminInfo()
+      .then(setForm)
+      .catch((err) => {
+        console.error("[Settings] 조회 실패:", err);
+        setError(true);
+      });
+  }, []);
+
+  function update(key, value) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    setError(false);
+    try {
+      setForm(await updateChurchAdminInfo(form));
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      console.error("[Settings] 저장 실패:", err);
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div>
@@ -57,22 +96,32 @@ export default function Settings() {
           에서 수정합니다.
         </p>
 
-        {/* 아래 항목은 조회 전용 — 저장 API(PATCH /api/admin/churches/{id}/settings)가
-            플랫폼 관리자(SUPER_ADMIN) 전용이라 교회 관리자는 수정할 수 없다. */}
-        <Section title="교회 기본 정보 (조회 전용)">
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
-            <ReadOnlyField label="교회명" value={info.name} />
-            <ReadOnlyField label="교단" value={info.denomination} />
-            <ReadOnlyField label="담임 목사" value={info.pastor} />
-            <ReadOnlyField label="주소" value={info.address} />
-            <ReadOnlyField label="전화번호" value={info.tel} />
-            <ReadOnlyField label="팩스" value={info.fax} />
-            <ReadOnlyField label="이메일" value={info.email} />
-            <ReadOnlyField label="유튜브 채널" value={info.youtube} />
-          </dl>
-          <p className="text-body-5 text-grey-5 mt-5">
-            이 정보의 수정이 필요하면 ToGather 운영팀에 요청해 주세요.
-          </p>
+        <Section title="교회 기본 정보">
+          {!form ? (
+            <p className="text-body-5 text-grey-5">
+              {error ? "정보를 불러오지 못했습니다." : "불러오는 중..."}
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+                {FIELDS.map(({ key, label }) => (
+                  <Field key={key} label={label} value={form[key] ?? ""} onChange={(v) => update(key, v)} />
+                ))}
+              </div>
+              <div className="flex items-center gap-3 mt-5">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+                >
+                  {saving ? "저장 중..." : "저장"}
+                </button>
+                {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
+                {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
+              </div>
+            </>
+          )}
         </Section>
       </div>
     </div>
