@@ -11,9 +11,27 @@ vi.mock("@/services/api", () => ({
 
 import api from "@/services/api";
 
+// api.get을 BibleWrite(+내부 MobileBible)가 부르는 엔드포인트별로 분기한다 — 단일
+// mockResolvedValue로는 저장구절/현황/랭킹 GET도 진도 응답 모양을 받아 배열 순회가 깨진다.
+function mockBibleGet(progress = { completed: [], lastPosition: null }) {
+  api.get.mockImplementation((url) => {
+    if (url.startsWith("/my/bible/")) return Promise.resolve({ data: { data: progress } });
+    if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: [] } });
+    if (url.endsWith("/status")) {
+      return Promise.resolve({
+        data: { data: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: [] } },
+      });
+    }
+    if (url.endsWith("/ranking")) {
+      return Promise.resolve({ data: { data: { neighbors: [], monthly: [], total: [] } } });
+    }
+    return Promise.resolve({ data: { data: null } });
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  api.get.mockResolvedValue({ data: { data: { completed: [], lastPosition: null } } });
+  mockBibleGet();
   api.put.mockResolvedValue({ data: null });
 });
 
@@ -43,7 +61,7 @@ describe("BibleWrite — state.book 변환", () => {
   it("BibleStatusView에서 넘어온 전체 이름(state.book)을 약어로 변환해 정상 표시한다", () => {
     renderWithChurch(<BibleWrite />, {
       withAuth: true,
-      initialEntries: [{ pathname: "/말씀/필사", state: { book: "창세기" } }],
+      initialEntries: [{ pathname: "/말씀/쓰기", state: { book: "창세기" } }],
     });
     expect(screen.getByRole("button", { name: "창세기" })).toBeInTheDocument();
   });
@@ -51,7 +69,7 @@ describe("BibleWrite — state.book 변환", () => {
   it("전체 이름이 약어로 변환된 뒤에는 해당 책의 장·절이 정상 조회된다", () => {
     const { container } = renderWithChurch(<BibleWrite />, {
       withAuth: true,
-      initialEntries: [{ pathname: "/말씀/필사", state: { book: "출애굽기" } }],
+      initialEntries: [{ pathname: "/말씀/쓰기", state: { book: "출애굽기" } }],
     });
     expect(screen.getByRole("button", { name: "출애굽기" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "1장" })).toBeInTheDocument();
@@ -59,7 +77,7 @@ describe("BibleWrite — state.book 변환", () => {
   });
 });
 
-describe("BibleWrite — 필사 로직", () => {
+describe("BibleWrite — 쓰기 로직", () => {
   function renderWrite() {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     return renderWithChurch(<BibleWrite />, { withAuth: true });
@@ -229,11 +247,7 @@ describe("BibleWrite — 서버 진도 복원", () => {
   });
 
   it("서버 완료 기록에 있는 절은 '내 구절'에 복원되어 보인다", async () => {
-    api.get.mockResolvedValue({
-      data: {
-        data: { completed: [{ book: "창", chapter: 1, verse: 1 }], lastPosition: null },
-      },
-    });
+    mockBibleGet({ completed: [{ book: "창", chapter: 1, verse: 1 }], lastPosition: null });
     const user = userEvent.setup();
     renderWithChurch(<BibleWrite />, { withAuth: true });
 
@@ -242,11 +256,7 @@ describe("BibleWrite — 서버 진도 복원", () => {
   });
 
   it("서버에 저장된 마지막 위치로 이동한다", async () => {
-    api.get.mockResolvedValue({
-      data: {
-        data: { completed: [], lastPosition: { book: "출", chapter: 3, verse: 5 } },
-      },
-    });
+    mockBibleGet({ completed: [], lastPosition: { book: "출", chapter: 3, verse: 5 } });
     renderWithChurch(<BibleWrite />, { withAuth: true });
 
     expect(await screen.findByRole("button", { name: "출애굽기" })).toBeInTheDocument();

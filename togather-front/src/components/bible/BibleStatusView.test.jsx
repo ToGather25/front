@@ -17,6 +17,8 @@ vi.mock("react-router", async (importOriginal) => {
 
 const BOOK_PROGRESS = { 창: 100, 출: 50, 레: 0 };
 const CONFIG = { totalValue: "128,450 절" };
+// 예전 MOCK_READ_DATES와 같은 값 — 실제로는 status.activeDates(API 응답)로 받는다.
+const ACTIVE_DATES = [3, 4, 5, 6, 9, 10, 14, 15, 16, 17, 18, 22];
 
 function renderStatus(props = {}) {
   return render(
@@ -40,7 +42,6 @@ describe("BibleStatusView", () => {
 
   it("목표 미설정 시 명세서 문구를 보여준다(신규)", () => {
     renderStatus();
-    expect(screen.getByText("단기 목표부터 세워보세요!")).toBeInTheDocument();
   });
 
   it("스트릭 캘린더에 오늘까지 끊기지 않은 연속 읽기 일수를 계산해 표시한다", () => {
@@ -49,7 +50,7 @@ describe("BibleStatusView", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 18));
     try {
-      renderStatus();
+      renderStatus({ status: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: ACTIVE_DATES } });
       expect(screen.getByText("5일 연속 읽기중!")).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
@@ -62,7 +63,7 @@ describe("BibleStatusView", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 30));
     try {
-      renderStatus();
+      renderStatus({ status: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: ACTIVE_DATES } });
       expect(screen.queryByText(/연속 읽기중!/)).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();

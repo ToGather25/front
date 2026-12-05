@@ -11,11 +11,29 @@ vi.mock("@/services/api", () => ({
 
 import api from "@/services/api";
 
+// api.get을 BibleRead가 부르는 여러 엔드포인트(진도/저장구절/현황/랭킹)별로 분기한다 —
+// 단일 mockResolvedValue로는 모든 GET이 같은 모양을 받아 savedVerses.find 같은 호출이 깨진다.
+function mockBibleGet(progress = { completed: [], lastPosition: null }) {
+  api.get.mockImplementation((url) => {
+    if (url.startsWith("/my/bible/")) return Promise.resolve({ data: { data: progress } });
+    if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: [] } });
+    if (url.endsWith("/status")) {
+      return Promise.resolve({
+        data: { data: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: [] } },
+      });
+    }
+    if (url.endsWith("/ranking")) {
+      return Promise.resolve({ data: { data: { neighbors: [], monthly: [], total: [] } } });
+    }
+    return Promise.resolve({ data: { data: null } });
+  });
+}
+
 describe("BibleRead", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
-    api.get.mockResolvedValue({ data: { data: { completed: [], lastPosition: null } } });
+    mockBibleGet();
     api.put.mockResolvedValue({ data: null });
   });
 
@@ -59,9 +77,7 @@ describe("BibleRead", () => {
   });
 
   it("서버에 저장된 마지막 위치가 있으면 그 장으로 이동한다", async () => {
-    api.get.mockResolvedValue({
-      data: { data: { completed: [], lastPosition: { book: "시", chapter: 23, verse: 0 } } },
-    });
+    mockBibleGet({ completed: [], lastPosition: { book: "시", chapter: 23, verse: 0 } });
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     localStorage.setItem("bible-tutorial-seen", "true");
     renderWithChurch(<BibleRead />, { withAuth: true });
@@ -90,9 +106,7 @@ describe("BibleRead", () => {
   });
 
   it("이미 완료된 장을 다시 열면 체크 상태가 복원된다", async () => {
-    api.get.mockResolvedValue({
-      data: { data: { completed: [{ book: "창", chapter: 1, verse: 0 }], lastPosition: null } },
-    });
+    mockBibleGet({ completed: [{ book: "창", chapter: 1, verse: 0 }], lastPosition: null });
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     localStorage.setItem("bible-tutorial-seen", "true");
     renderWithChurch(<BibleRead />, { withAuth: true });

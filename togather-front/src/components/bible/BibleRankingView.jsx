@@ -82,13 +82,9 @@ export default function BibleRankingView({ neighbors, monthly, total, unit = "�
       <div className="flex items-end justify-center gap-3 md:gap-8 mb-10">
         {isNewUser ? (
           <div className="flex flex-col items-center gap-3 py-8">
-            <div className="w-28 h-28 rounded-full bg-blue-1 border-2 border-blue-3 flex items-center justify-center text-4xl">
-              📖
-            </div>
             <p className="text-body-3 font-semibold text-grey-8">
               첫 구절을 읽고 랭킹에 진입해보세요!
             </p>
-            <p className="text-body-5 text-blue-5">0절</p>
           </div>
         ) : (
           neighbors.map((u, i) => {

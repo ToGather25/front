@@ -1,64 +1,18 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import ToastStack from "@/components/common/ToastStack";
+import { useToasts } from "@/hooks/useToasts";
 import BibleSourceNotice from "./BibleSourceNotice";
 import BibleRankingView from "./BibleRankingView";
 import BibleVersesView from "./BibleVersesView";
 import BibleStatusView from "./BibleStatusView";
 import { getBibleProgress, updateBibleProgress, updateBiblePosition } from "@/services/bibleService";
+import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import bibleData from "@/data/bible.json";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 
-/** 데스크톱(BibleRead.jsx/BibleWrite.jsx)과 동일한 목업 상수 — 백엔드에 랭킹/목표·스트릭
- * 데이터가 아직 없어 두 화면 모두 같은 자리표시 숫자를 쓴다. 실제 연동 전까지는
- * 모바일/데스크톱 표시가 어긋나지 않도록 값을 그대로 맞춘다. */
-const MY_RANK = { rank: 22, name: "나", count: 20511, trend: 0 };
-const READ_NEIGHBORS = [
-  { rank: MY_RANK.rank + 1, name: "임예원", count: 14408, trend: -1 },
-  MY_RANK,
-  { rank: MY_RANK.rank - 1, name: "임예빈", count: 21511, trend: 1 },
-];
-const READ_MONTHLY = [];
-const READ_TOTAL = [
-  { rank: 1, name: "요한", count: 12345566, trend: 0 },
-  { rank: 2, name: "베드로", count: 12344433, trend: 1 },
-  { rank: 3, name: "김미정", count: 3342343, trend: -1 },
-  { rank: 4, name: "김수빈", count: 5638383, trend: 2 },
-  { rank: 5, name: "이미자", count: 234324, trend: 0 },
-];
-const MY_WRITE_RANK = { rank: 6, name: "나", count: 93, trend: 0 };
-const WRITE_NEIGHBORS = [
-  { rank: 7, name: "강민서", count: 71, trend: -1 },
-  MY_WRITE_RANK,
-  { rank: 5, name: "최유진", count: 154, trend: 1 },
-];
-const WRITE_MONTHLY = [
-  { rank: 1, name: "박지호", count: 312 },
-  { rank: 2, name: "김민준", count: 278 },
-  { rank: 6, name: "나", count: 93 },
-];
-const WRITE_TOTAL = [
-  { rank: 1, name: "박지호", count: 2841 },
-  { rank: 2, name: "이서연", count: 2234 },
-  { rank: 6, name: "나", count: 934 },
-];
-const MOCK_SAVED_VERSES = [
-  {
-    key: "로마서-8-28",
-    book: "로마서",
-    chapter: 8,
-    num: 28,
-    text: "우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라",
-  },
-  {
-    key: "마가복음-12-29",
-    book: "마가복음",
-    chapter: 12,
-    num: "29~31",
-    text: "예수께서 대답하시되 첫째는 이것이니 이스라엘아 들으라 주 곧 우리 하나님은 유일한 주시라 네 마음을 다하고 목숨을 다하고 뜻을 다하고 힘을 다하여 주 너의 하나님을 사랑하라 하신 것이요 둘째는 이것이니 네 이웃을 네 몸과 같이 사랑하라 하신 것이라 이에서 더 큰 계명이 없느니라",
-  },
-];
 const BOOK_PROGRESS_READ = {
   창: 100, 출: 85, 레: 40, 민: 100, 신: 60, 수: 30, 삿: 0, 룻: 100, 삼상: 0, 삼하: 0,
   왕상: 0, 왕하: 0, 대상: 0, 대하: 0, 스: 0, 느: 0, 에: 0, 욥: 0, 시: 55, 잠: 20,
@@ -83,7 +37,7 @@ const READ_STATUS_CONFIG = {
 };
 const WRITE_STATUS_CONFIG = {
   totalLabel: "작성한 구절 수 총합", totalValue: "240,021절", visitCount: "320일",
-  completeCount: "1번", monthVerse: "360절", monthVerseLabel: "이번달 필사 구절수",
+  completeCount: "1번", monthVerse: "360절", monthVerseLabel: "이번달 쓰기 구절수",
 };
 
 const FONT_SIZE_CLASS = { s: "text-body-5", m: "text-body-3", l: "text-sub-tit-5" };
@@ -107,40 +61,14 @@ function getVerses(bookAbbr, chapter) {
   return arr.sort((a, b) => a.num - b.num);
 }
 
-/** 키보드가 뜬 만큼의 높이(px)를 반환한다 — iOS/Android 모두 visualViewport가
- * 키보드만큼 줄어드는 반면 window.innerHeight(레이아웃 뷰포트)는 그대로라,
- * 그 차이가 곧 키보드 높이다. 하단 바를 이 값만큼 띄우면 키보드에 가려지지 않는다. */
-function useKeyboardInset() {
-  const [inset, setInset] = useState(0);
-
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-
-    function update() {
-      setInset(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
-    }
-
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    return () => {
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-    };
-  }, []);
-
-  return inset;
-}
-
-function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
+function Icon({ d, size = 20, strokeWidth = 1.8, className = "", fill = "none" }) {
   return (
     <svg
       className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={fill}
       stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -149,6 +77,25 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
     >
       <path d={d} />
     </svg>
+  );
+}
+
+const HEART_D =
+  "M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z";
+
+/** 구절 저장(하트) 버튼 — 저장된 상태면 하트를 꽉 채워서 보여준다(데스크톱 BibleRead.jsx와
+ * 동일한 표시 규칙). ReadMain/WriteMain이 공유한다. */
+function SaveVerseButton({ saved, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="구절 저장"
+      aria-pressed={saved}
+      className={`mt-0.5 shrink-0 ${saved ? "text-red-400" : "text-grey-4"}`}
+    >
+      <Icon d={HEART_D} size={20} fill={saved ? "currentColor" : "none"} />
+    </button>
   );
 }
 
@@ -386,7 +333,7 @@ function NumberSheet({ title, count, current, onSelect, onClose, labelSuffix }) 
   );
 }
 
-/** 필사용 "장·절 선택" — 장을 먼저 고르면 그 장의 절 목록이 바로 아래에 나타난다. */
+/** 쓰기용 "장·절 선택" — 장을 먼저 고르면 그 장의 절 목록이 바로 아래에 나타난다. */
 function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }) {
   const [tab, setTab] = useState("chapter");
   const [localChapter, setLocalChapter] = useState(chapter);
@@ -558,6 +505,26 @@ function ReadMain({
   }, [allChecked]);
 
   const toggleVerse = useCallback((idx) => setCheckedVerses((prev) => ({ ...prev, [idx]: !prev[idx] })), []);
+
+  // 본문을 한 번 탭하면 읽음 표시, 빠르게 두 번 탭하면 좋아요(저장) — 데스크톱(BibleRead.jsx)과
+  // 같은 220ms 더블탭 판정. 체크박스·하트 버튼은 각자 바로 토글되고 이 타이머를 안 탄다.
+  const clickTimers = useRef({});
+  const handleVerseTextClick = useCallback(
+    (idx, v) => {
+      if (clickTimers.current[idx]) {
+        clearTimeout(clickTimers.current[idx]);
+        delete clickTimers.current[idx];
+        onToggleSave(v);
+      } else {
+        clickTimers.current[idx] = setTimeout(() => {
+          delete clickTimers.current[idx];
+          toggleVerse(idx);
+        }, 220);
+      }
+    },
+    [onToggleSave, toggleVerse],
+  );
+
   const toggleAll = () => {
     if (allChecked) setCheckedVerses({});
     else {
@@ -605,19 +572,14 @@ function ReadMain({
               >
                 <Icon d="M5 12.5l4.5 4.5L19 7" size={12} strokeWidth={3} />
               </button>
-              <p className={`flex-1 ${FONT_SIZE_CLASS[fontSize]} text-grey-10 leading-loose break-keep`}>
+              <p
+                onClick={() => handleVerseTextClick(idx, v)}
+                className={`flex-1 ${FONT_SIZE_CLASS[fontSize]} text-grey-10 leading-loose break-keep cursor-pointer select-none`}
+              >
                 <sup className="text-primary font-bold mr-1 text-[0.65em]">{v.num}</sup>
                 {v.text}
               </p>
-              <button
-                type="button"
-                onClick={() => onToggleSave(v)}
-                aria-label="구절 저장"
-                aria-pressed={!!savedVerses[saveKey]}
-                className={`mt-0.5 shrink-0 ${savedVerses[saveKey] ? "text-red-400" : "text-grey-4"}`}
-              >
-                <Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" size={20} />
-              </button>
+              <SaveVerseButton saved={!!savedVerses[saveKey]} onClick={() => onToggleSave(v)} />
             </div>
           );
         })}
@@ -629,7 +591,7 @@ function ReadMain({
   );
 }
 
-/** ────────── 필사 본문 ────────── */
+/** ────────── 쓰기 본문 ────────── */
 function WriteMain({
   book,
   chapter,
@@ -647,16 +609,6 @@ function WriteMain({
   const [isCorrect, setIsCorrect] = useState(null);
   const [todayCount, setTodayCount] = useState(0);
   const textareaRef = useRef(null);
-  const footerRef = useRef(null);
-  const [footerHeight, setFooterHeight] = useState(0);
-  const keyboardInset = useKeyboardInset();
-
-  // 하단 바 높이를 실제로 측정해서, 출처 문구가 그 위에 정확히 오도록(추측값
-  // 대신) 스크롤 영역 바닥 여백을 맞춘다 — 키보드가 떠서 바가 움직일 때는
-  // 신경쓰지 않는다(키보드 위에서는 가려져도 무방).
-  useLayoutEffect(() => {
-    if (footerRef.current) setFooterHeight(footerRef.current.offsetHeight);
-  }, []);
 
   useEffect(() => {
     setTyped("");
@@ -706,7 +658,6 @@ function WriteMain({
   }
 
   return (
-    <>
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
         <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
@@ -736,27 +687,36 @@ function WriteMain({
         </span>
       </div>
       <div className="flex-1 px-5 py-2 cursor-text" onClick={() => !isDone && textareaRef.current?.focus()}>
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-caption font-semibold text-primary">
-            {BOOK_MAP[book]} {chapter}장 {verse}절
-          </span>
-          {isDone && (
-            <>
-              <span className="w-1 h-1 rounded-full bg-grey-3" />
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setTyped("");
-                  setIsCorrect(null);
-                  textareaRef.current?.focus();
-                }}
-                className="text-caption text-grey-4"
-              >
-                다시 쓰기
-              </button>
-            </>
-          )}
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-caption font-semibold text-primary">
+              {BOOK_MAP[book]} {chapter}장 {verse}절
+            </span>
+            {isDone && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-grey-3" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTyped("");
+                    setIsCorrect(null);
+                    textareaRef.current?.focus();
+                  }}
+                  className="text-caption text-grey-4"
+                >
+                  다시 쓰기
+                </button>
+              </>
+            )}
+          </div>
+          <SaveVerseButton
+            saved={!!savedVerses[`${book}-${chapter}-${verse}`]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave({ num: verse, text: target });
+            }}
+          />
         </div>
         {target ? (
           <div className="relative">
@@ -809,35 +769,13 @@ function WriteMain({
           </p>
         )}
       </div>
-      <div className="px-5" style={{ paddingBottom: footerHeight || 64 }}>
+      {/* 고정 하단 바 대신 본문 흐름 안에 둔다 — FAB(+)에 가려지지 않고, 출처 문구가
+          항상 화면 맨 아래에 온다. */}
+      <div className="p-4 flex flex-col gap-3">
+        <p className="text-body-5 text-grey-7 font-medium pb-2 border-b border-bluegrey-2">오늘 쓴 절 수 : {todayCount}절</p>
         <BibleSourceNotice />
       </div>
     </div>
-    {/* 오늘 쓴 절 수 + 저장 — 이 페이지는 RootLayout 밖(AuthOnlyLayout)이라 전역
-        바텀 네비가 없다. 평소엔 화면 맨 아래 붙어 있다가, 키보드가 뜬 만큼만
-        visualViewport 기준으로 띄워서 키보드에 가려지지 않게 한다. 위 출처 문구의
-        여백은 이 바의 실제 높이를 측정해 정확히 맞춘다(키보드가 떠서 바가 움직일
-        때는 신경쓰지 않는다 — 그때는 가려져도 무방하다). */}
-    <div
-      ref={footerRef}
-      className="fixed left-0 right-0 z-30 bg-white border-t border-bluegrey-2 px-5 pt-3 flex items-center justify-between transition-[bottom] duration-150"
-      style={{
-        bottom: keyboardInset,
-        paddingBottom: keyboardInset > 0 ? "0.9rem" : "calc(0.9rem + env(safe-area-inset-bottom))",
-      }}
-    >
-      <p className="text-body-5 text-grey-7 font-medium">오늘 쓴 절 수 : {todayCount}절</p>
-      <button
-        type="button"
-        onClick={() => onToggleSave({ num: verse, text: target })}
-        aria-label="구절 저장"
-        aria-pressed={!!savedVerses[`${book}-${chapter}-${verse}`]}
-        className={`shrink-0 ${savedVerses[`${book}-${chapter}-${verse}`] ? "text-red-400" : "text-grey-4"}`}
-      >
-        <Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" size={20} />
-      </button>
-    </div>
-    </>
   );
 }
 
@@ -855,8 +793,9 @@ export default function MobileBible({ mode }) {
   const [verse, setVerse] = useState(1);
   const [fontSize, setFontSize] = useState("m");
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
-  const [savedVerses, setSavedVerses] = useState({});
-  const [writeSavedVerses, setWriteSavedVerses] = useState({});
+  const { savedVerses: savedVersesList, addSavedVerse, removeSavedVerse, status, ranking, saveGoal } =
+    useBibleLibrary(mode, !!currentUser);
+  const { toasts, pushToast } = useToasts();
   const [completedChapters, setCompletedChapters] = useState(null);
   // 마지막 위치 복원이 끝나기 전에 읽기/쓰기 화면이 먼저 열리면, 그 화면의 위치 저장
   // effect가 기본값(창 1장)으로 서버를 덮어써 버린다 — 복원이 끝날 때까지 화면 진입을
@@ -883,8 +822,8 @@ export default function MobileBible({ mode }) {
       .finally(() => setProgressLoaded(true));
   }, [mode, currentUser]);
 
-  // 필사 모드: 마지막 위치를 진입 시 한 번 받아온다. "내 구절"은 완료 기록이 아니라
-  // ♥로 저장한 구절이라 로컬 state(writeSavedVerses)만으로 관리한다(읽기와 동일).
+  // 쓰기 모드: 마지막 위치를 진입 시 한 번 받아온다. "내 구절"(♥로 저장한 구절)은
+  // 완료 기록과 별개로 useBibleLibrary가 /bible/saved-verses에서 받아온다.
   useEffect(() => {
     if (mode !== "WRITE" || !currentUser || loadedProgress.current) return;
     loadedProgress.current = true;
@@ -907,7 +846,7 @@ export default function MobileBible({ mode }) {
       setScreen("main");
       return;
     }
-    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/필사", { state: { skipChoose: true } });
+    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/쓰기", { state: { skipChoose: true } });
   }
 
   function selectBook(abbr) {
@@ -922,38 +861,49 @@ export default function MobileBible({ mode }) {
     setSheet(null);
   }
 
-  function toggleSaveVerse(v) {
-    const key = `${book}-${chapter}-${v.num}`;
-    setSavedVerses((prev) => {
-      if (prev[key]) {
-        const { [key]: _removed, ...rest } = prev;
-        return rest;
-      }
-      return { ...prev, [key]: { key, book: BOOK_MAP[book], chapter, num: v.num, text: v.text } };
-    });
+  // ReadMain/WriteMain은 "book abbr-chapter-verse" 키의 사전(dict)으로 저장 여부를
+  // 체크한다 — 실제 저장 목록(배열, 읽기/쓰기 공통)을 그 모양으로 바꿔서 그대로 넘긴다.
+  const savedVerseDict = useMemo(() => {
+    const dict = {};
+    for (const v of savedVersesList) {
+      const abbr = BOOK_ABBREV[v.book] ?? v.book;
+      dict[`${abbr}-${v.chapter}-${v.verseFrom}`] = v;
+    }
+    return dict;
+  }, [savedVersesList]);
+
+  function toggleSave(v) {
+    const existing = savedVerseDict[`${book}-${chapter}-${v.num}`];
+    if (existing) {
+      removeSavedVerse(existing.id).catch((err) => {
+        console.error("[MobileBible] 구절 저장 취소 실패:", err);
+        pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
+    } else {
+      addSavedVerse({ book: BOOK_MAP[book], chapter, verseFrom: v.num, text: v.text }).catch((err) => {
+        console.error("[MobileBible] 구절 저장 실패:", err);
+        pushToast("구절 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
+    }
   }
 
-  function toggleSaveWriteVerse(v) {
-    const key = `${book}-${chapter}-${v.num}`;
-    setWriteSavedVerses((prev) => {
-      if (prev[key]) {
-        const { [key]: _removed, ...rest } = prev;
-        return rest;
-      }
-      return { ...prev, [key]: { key, book: BOOK_MAP[book], chapter, num: v.num, text: v.text } };
+  function handleSaveGoal(books) {
+    return saveGoal(books).catch((err) => {
+      pushToast("목표 설정에 실패했습니다. 다시 시도해 주세요.", "error");
+      throw err;
     });
   }
 
   if (!currentUser) {
     return (
       <LoginRequiredModal
-        message={`성경 ${mode === "READ" ? "읽기" : "필사"}를 이용하려면 로그인해 주세요.`}
+        message={`성경 ${mode === "READ" ? "읽기" : "쓰기"}를 이용하려면 로그인해 주세요.`}
         onCancel={() => navigate("/")}
       />
     );
   }
 
-  const modeLabel = mode === "READ" ? "읽기" : "필사";
+  const modeLabel = mode === "READ" ? "읽기" : "쓰기";
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col z-10">
@@ -993,8 +943,8 @@ export default function MobileBible({ mode }) {
               onOpenBook={() => setSheet("book")}
               onOpenChapter={() => setSheet("chapter")}
               onFontSize={setFontSize}
-              savedVerses={savedVerses}
-              onToggleSave={toggleSaveVerse}
+              savedVerses={savedVerseDict}
+              onToggleSave={toggleSave}
               completedChapters={completedChapters}
               setCompletedChapters={setCompletedChapters}
             />
@@ -1008,8 +958,8 @@ export default function MobileBible({ mode }) {
               onOpenChapter={() => setSheet("chapterverse")}
               onOpenVerse={(n) => setVerse(n)}
               onFontSize={setFontSize}
-              savedVerses={writeSavedVerses}
-              onToggleSave={toggleSaveWriteVerse}
+              savedVerses={savedVerseDict}
+              onToggleSave={toggleSave}
             />
           )}
         </>
@@ -1019,9 +969,9 @@ export default function MobileBible({ mode }) {
         <>
           <TopBar title="랭킹" onBack={() => setScreen("main")} />
           <BibleRankingView
-            neighbors={mode === "READ" ? READ_NEIGHBORS : WRITE_NEIGHBORS}
-            monthly={mode === "READ" ? READ_MONTHLY : WRITE_MONTHLY}
-            total={mode === "READ" ? READ_TOTAL : WRITE_TOTAL}
+            neighbors={ranking?.neighbors ?? []}
+            monthly={ranking?.monthly ?? []}
+            total={ranking?.total ?? []}
           />
         </>
       )}
@@ -1031,20 +981,15 @@ export default function MobileBible({ mode }) {
           <TopBar title="내 구절" onBack={() => setScreen("main")} />
           <BibleVersesView
             mode={mode === "READ" ? "read" : "write"}
-            items={Object.values(mode === "READ" ? savedVerses : writeSavedVerses)}
-            mockItems={mode === "READ" ? MOCK_SAVED_VERSES : []}
-            onRemove={(key) => {
-              const setter = mode === "READ" ? setSavedVerses : setWriteSavedVerses;
-              setter((prev) => {
-                const { [key]: _removed, ...rest } = prev;
-                return rest;
-              });
-            }}
+            items={savedVersesList}
+            onRemove={(id) =>
+              removeSavedVerse(id).catch((err) => console.error("[MobileBible] 구절 저장 취소 실패:", err))
+            }
             onSelect={(v) => {
               const abbr = BOOK_ABBREV[v.book] ?? BOOK_ABBREV[v.bookName] ?? book;
               setBook(abbr);
               setChapter(v.chapter);
-              if (mode === "WRITE") setVerse(typeof v.num === "number" ? v.num : 1);
+              if (mode === "WRITE") setVerse(v.verseFrom ?? 1);
               setScreen("main");
             }}
           />
@@ -1058,6 +1003,8 @@ export default function MobileBible({ mode }) {
             mode={mode === "READ" ? "read" : "write"}
             bookProgress={mode === "READ" ? BOOK_PROGRESS_READ : BOOK_PROGRESS_WRITE}
             config={mode === "READ" ? READ_STATUS_CONFIG : WRITE_STATUS_CONFIG}
+            status={status}
+            onSaveGoal={handleSaveGoal}
           />
         </>
       )}
@@ -1098,6 +1045,7 @@ export default function MobileBible({ mode }) {
           onClose={() => setSheet(null)}
         />
       )}
+      <ToastStack toasts={toasts} />
     </div>
   );
 }

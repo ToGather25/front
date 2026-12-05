@@ -1,12 +1,16 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import ToastStack from "@/components/common/ToastStack";
+import { useToasts } from "@/hooks/useToasts";
 import bibleData from "@/data/bible.json";
 import BibleSidebar from "@/components/bible/BibleSidebar";
 import BibleSourceNotice from "@/components/bible/BibleSourceNotice";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT, BIBLE_WRITE_SIDEBAR_MENUS } from "@/config/bible.config";
 import { getBibleProgress, updateBibleProgress, updateBiblePosition } from "@/services/bibleService";
+import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import BibleRankingView from "@/components/bible/BibleRankingView";
 import BibleVersesView from "@/components/bible/BibleVersesView";
 import BibleStatusView from "@/components/bible/BibleStatusView";
@@ -86,32 +90,6 @@ function BookModal({ current, onSelect, onClose }) {
   );
 }
 
-// ── 랭킹 데이터 ─────────────────────────────────────────
-const MY_WRITE_RANK = { rank: 6, name: "나", count: 93, trend: 0 };
-const WRITE_NEIGHBORS = [
-  { rank: 7, name: "강민서", count: 71, trend: -1 },
-  MY_WRITE_RANK,
-  { rank: 5, name: "최유진", count: 154, trend: 1 },
-];
-const WRITE_MONTHLY = [
-  { rank: 1, name: "박지호", count: 312 },
-  { rank: 2, name: "김민준", count: 278 },
-  { rank: 3, name: "이서연", count: 241 },
-  { rank: 4, name: "정도현", count: 189 },
-  { rank: 5, name: "최유진", count: 154 },
-  { rank: 6, name: "나", count: 93 },
-  { rank: 7, name: "강민서", count: 71 },
-];
-const WRITE_TOTAL = [
-  { rank: 1, name: "박지호", count: 2841 },
-  { rank: 2, name: "이서연", count: 2234 },
-  { rank: 3, name: "김민준", count: 1987 },
-  { rank: 4, name: "정도현", count: 1542 },
-  { rank: 5, name: "최유진", count: 1103 },
-  { rank: 6, name: "나", count: 934 },
-  { rank: 7, name: "강민서", count: 712 },
-];
-
 // ── 내 현황 데이터 ───────────────────────────────────────
 const BOOK_PROGRESS_WRITE = {
   창: 100,
@@ -183,16 +161,16 @@ const BOOK_PROGRESS_WRITE = {
 };
 
 const WRITE_STATUS_CONFIG = {
-  sectionTitle: "필사 전체 현황",
+  sectionTitle: "쓰기 전체 현황",
   totalLabel: "작성한 구절 수 총합",
   totalValue: "240,021절",
   visitCount: "320일",
   completeCount: "1번",
   monthCount: "8일",
-  monthCountLabel: "이번달 필사 횟수",
+  monthCountLabel: "이번달 쓰기 횟수",
   monthVerse: "360절",
-  monthVerseLabel: "이번달 필사 구절수",
-  bookStatusTitle: "필사 현황",
+  monthVerseLabel: "이번달 쓰기 구절수",
+  bookStatusTitle: "쓰기 현황",
 };
 
 // ── 사이드바 메뉴 아이콘 ────────────────────────────────
@@ -256,6 +234,28 @@ export default function BibleWrite() {
   const [fontSizeOpen, setFontSizeOpen] = useState(false);
   const [chapterOpen, setChapterOpen] = useState(false);
   const [verseOpen, setVerseOpen] = useState(false);
+  const fontSizeBtnRef = useRef(null);
+  const chapterBtnRef = useRef(null);
+  const verseBtnRef = useRef(null);
+
+  // 드롭다운을 트리거 버튼의 relative 부모가 아니라 body에 포털로 띄운다 — 툴바가
+  // overflow-x-auto라 overflow-y도 auto로 묶여(overflow-x/y 불일치 시 둘 다 auto가
+  // 되는 스펙 규칙) top-full로 띄운 패널이 그 안에서 잘려 클릭해도 안 보였다
+  // (BibleRead.jsx와 동일한 문제/해결).
+  const dropdownPosition = (ref, align = "left") => {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return { position: "fixed", top: 0, left: 0 };
+    return {
+      position: "fixed",
+      top: r.bottom + 8,
+      ...(align === "left" ? { left: r.left } : { right: window.innerWidth - r.right }),
+    };
+  };
+  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal } = useBibleLibrary(
+    "WRITE",
+    !!currentUser,
+  );
+  const { toasts, pushToast } = useToasts();
 
   useEffect(() => {
     if (state?.book) {
@@ -424,6 +424,40 @@ export default function BibleWrite() {
 
   const isDone = isCorrect === true;
 
+  const savedCurrentVerse = savedVerses.find(
+    (v) =>
+      v.book === BOOK_MAP[selectedBook] &&
+      v.chapter === selectedChapter &&
+      v.verseFrom === selectedVerse &&
+      (v.verseTo == null || v.verseTo === selectedVerse),
+  );
+
+  function toggleSaveCurrentVerse() {
+    if (savedCurrentVerse) {
+      removeSavedVerse(savedCurrentVerse.id).catch((err) => {
+        console.error("[BibleWrite] 구절 저장 취소 실패:", err);
+        pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
+    } else {
+      addSavedVerse({
+        book: BOOK_MAP[selectedBook],
+        chapter: selectedChapter,
+        verseFrom: selectedVerse,
+        text: targetText,
+      }).catch((err) => {
+        console.error("[BibleWrite] 구절 저장 실패:", err);
+        pushToast("구절 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
+    }
+  }
+
+  function handleSaveGoal(books) {
+    return saveGoal(books).catch((err) => {
+      pushToast("목표 설정에 실패했습니다. 다시 시도해 주세요.", "error");
+      throw err;
+    });
+  }
+
   if (!currentUser) {
     return (
       <LoginRequiredModal
@@ -454,10 +488,11 @@ export default function BibleWrite() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar — 성경쓰기 메뉴에서만 표시 */}
         {activeMenu === "성경쓰기" && (
-          <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[70px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
+          <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
             {/* 글씨 크기 */}
             <div className="relative shrink-0">
               <button
+                ref={fontSizeBtnRef}
                 onClick={() => {
                   setFontSizeOpen((v) => !v);
                   setChapterOpen(false);
@@ -468,37 +503,42 @@ export default function BibleWrite() {
                 <span className="text-[15px] font-medium text-grey-8">가</span>
                 <span className="text-[11px] font-medium text-grey-8">가</span>
               </button>
-              {fontSizeOpen && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={() => setFontSizeOpen(false)} />
-                  <div className="absolute top-full left-0 mt-2 z-20 bg-grey-1 rounded-2xl p-5 shadow-lg w-72">
-                    <p className="text-body-3 font-semibold text-grey-10 mb-4">글씨 크기</p>
-                    <div className="flex gap-3">
-                      {[
-                        { key: "small", label: "작게", gaSize: "text-caption" },
-                        { key: "medium", label: "보통", gaSize: "text-body-1" },
-                        { key: "large", label: "크게", gaSize: "text-sub-tit-2" },
-                      ].map(({ key, label, gaSize }) => (
-                        <button
-                          key={key}
-                          onClick={() => {
-                            setFontSize(key);
-                            setFontSizeOpen(false);
-                          }}
-                          className={`flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-xl border-2 transition-colors ${
-                            fontSize === key
-                              ? "bg-primary border-primary text-white"
-                              : "bg-white border-bluegrey-3 text-grey-9 hover:border-blue-5"
-                          }`}
-                        >
-                          <span className={`${gaSize} font-medium leading-none`}>가</span>
-                          <span className="text-body-5">{label}</span>
-                        </button>
-                      ))}
+              {fontSizeOpen &&
+                createPortal(
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setFontSizeOpen(false)} />
+                    <div
+                      className="z-20 bg-grey-1 rounded-2xl p-5 shadow-lg w-72"
+                      style={dropdownPosition(fontSizeBtnRef, "left")}
+                    >
+                      <p className="text-body-3 font-semibold text-grey-10 mb-4">글씨 크기</p>
+                      <div className="flex gap-3">
+                        {[
+                          { key: "small", label: "작게", gaSize: "text-caption" },
+                          { key: "medium", label: "보통", gaSize: "text-body-1" },
+                          { key: "large", label: "크게", gaSize: "text-sub-tit-2" },
+                        ].map(({ key, label, gaSize }) => (
+                          <button
+                            key={key}
+                            onClick={() => {
+                              setFontSize(key);
+                              setFontSizeOpen(false);
+                            }}
+                            className={`flex-1 flex flex-col items-center justify-center gap-2 py-5 rounded-xl border-2 transition-colors ${
+                              fontSize === key
+                                ? "bg-primary border-primary text-white"
+                                : "bg-white border-bluegrey-3 text-grey-9 hover:border-blue-5"
+                            }`}
+                          >
+                            <span className={`${gaSize} font-medium leading-none`}>가</span>
+                            <span className="text-body-5">{label}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>,
+                  document.body,
+                )}
             </div>
 
             <div className="flex-1 min-w-4" />
@@ -519,6 +559,7 @@ export default function BibleWrite() {
             {/* 장 선택 */}
             <div className="relative shrink-0">
               <button
+                ref={chapterBtnRef}
                 onClick={() => {
                   setChapterOpen((v) => !v);
                   setVerseOpen(false);
@@ -529,32 +570,38 @@ export default function BibleWrite() {
                 {selectedChapter}
                 {BOOK_MAP[selectedBook] === "시편" ? "편" : "장"}
               </button>
-              {chapterOpen && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={() => setChapterOpen(false)} />
-                  <div className="absolute top-full right-0 mt-2 z-20 bg-white rounded-2xl shadow-xl p-4 w-48 max-h-64 overflow-y-auto">
-                    <div className="grid grid-cols-5 gap-1">
-                      {chapters.map((c) => (
-                        <button
-                          key={c}
-                          onClick={() => {
-                            setSelectedChapter(c);
-                            setChapterOpen(false);
-                          }}
-                          className={`py-2 rounded-lg text-body-4 transition-colors ${selectedChapter === c ? "bg-primary text-white font-semibold" : "hover:bg-grey-1 text-grey-8"}`}
-                        >
-                          {c}
-                        </button>
-                      ))}
+              {chapterOpen &&
+                createPortal(
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setChapterOpen(false)} />
+                    <div
+                      className="z-20 bg-white rounded-2xl shadow-xl p-4 w-48 max-h-64 overflow-y-auto"
+                      style={dropdownPosition(chapterBtnRef, "right")}
+                    >
+                      <div className="grid grid-cols-5 gap-1">
+                        {chapters.map((c) => (
+                          <button
+                            key={c}
+                            onClick={() => {
+                              setSelectedChapter(c);
+                              setChapterOpen(false);
+                            }}
+                            className={`py-2 rounded-lg text-body-4 transition-colors ${selectedChapter === c ? "bg-primary text-white font-semibold" : "hover:bg-grey-1 text-grey-8"}`}
+                          >
+                            {c}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>,
+                  document.body,
+                )}
             </div>
 
             {/* 절 선택 */}
             <div className="relative shrink-0">
               <button
+                ref={verseBtnRef}
                 onClick={() => {
                   setVerseOpen((v) => !v);
                   setChapterOpen(false);
@@ -564,27 +611,32 @@ export default function BibleWrite() {
               >
                 {selectedVerse}절
               </button>
-              {verseOpen && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={() => setVerseOpen(false)} />
-                  <div className="absolute top-full right-0 mt-2 z-20 bg-white rounded-2xl shadow-xl p-4 w-48 max-h-64 overflow-y-auto">
-                    <div className="grid grid-cols-5 gap-1">
-                      {verses.map(({ verse }) => (
-                        <button
-                          key={verse}
-                          onClick={() => {
-                            setSelectedVerse(verse);
-                            setVerseOpen(false);
-                          }}
-                          className={`py-2 rounded-lg text-body-4 transition-colors ${selectedVerse === verse ? "bg-primary text-white font-semibold" : "hover:bg-grey-1 text-grey-8"}`}
-                        >
-                          {verse}
-                        </button>
-                      ))}
+              {verseOpen &&
+                createPortal(
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setVerseOpen(false)} />
+                    <div
+                      className="z-20 bg-white rounded-2xl shadow-xl p-4 w-48 max-h-64 overflow-y-auto"
+                      style={dropdownPosition(verseBtnRef, "right")}
+                    >
+                      <div className="grid grid-cols-5 gap-1">
+                        {verses.map(({ verse }) => (
+                          <button
+                            key={verse}
+                            onClick={() => {
+                              setSelectedVerse(verse);
+                              setVerseOpen(false);
+                            }}
+                            className={`py-2 rounded-lg text-body-4 transition-colors ${selectedVerse === verse ? "bg-primary text-white font-semibold" : "hover:bg-grey-1 text-grey-8"}`}
+                          >
+                            {verse}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>,
+                  document.body,
+                )}
             </div>
 
             {/* 검색 */}
@@ -682,27 +734,53 @@ export default function BibleWrite() {
                   style={{ animation: "verseSlideUp 0.35s ease-out both" }}
                   onClick={() => !isDone && textareaRef.current?.focus()}
                 >
-                  <div className="flex items-center gap-2 mb-5">
-                    <span className="text-caption font-semibold text-primary tracking-wide">
-                      {BOOK_MAP[selectedBook]} {selectedChapter}
-                      {BOOK_MAP[selectedBook] === "시편" ? "편" : "장"} {selectedVerse}절
-                    </span>
-                    {isDone && (
-                      <>
-                        <span className="w-1 h-1 rounded-full bg-grey-3 inline-block" />
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTyped("");
-                            setIsCorrect(null);
-                            textareaRef.current?.focus();
-                          }}
-                          className="text-caption text-grey-4 hover:text-grey-7 transition-colors"
-                        >
-                          다시 쓰기
-                        </button>
-                      </>
-                    )}
+                  <div className="flex items-start justify-between gap-2 mb-5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-caption font-semibold text-primary tracking-wide">
+                        {BOOK_MAP[selectedBook]} {selectedChapter}
+                        {BOOK_MAP[selectedBook] === "시편" ? "편" : "장"} {selectedVerse}절
+                      </span>
+                      {isDone && (
+                        <>
+                          <span className="w-1 h-1 rounded-full bg-grey-3 inline-block" />
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTyped("");
+                              setIsCorrect(null);
+                              textareaRef.current?.focus();
+                            }}
+                            className="text-caption text-grey-4 hover:text-grey-7 transition-colors"
+                          >
+                            다시 쓰기
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSaveCurrentVerse();
+                      }}
+                      aria-label="구절 저장"
+                      aria-pressed={!!savedCurrentVerse}
+                      className="shrink-0 transition-colors"
+                    >
+                      <svg
+                        className={`w-5 h-5 transition-colors ${savedCurrentVerse ? "text-red-400" : "text-grey-5 hover:text-red-400"}`}
+                        fill={savedCurrentVerse ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+                        />
+                      </svg>
+                    </button>
                   </div>
 
                   <div className="relative">
@@ -775,7 +853,7 @@ export default function BibleWrite() {
                 </div>
 
                 {/* 하단 바 */}
-                <div className="shrink-0 border-t border-bluegrey-3 h-15 flex items-center justify-between px-4 md:px-10 bg-white">
+                <div className="shrink-0 border-t border-bluegrey-3 h-20 flex items-center justify-between px-4 md:px-10 bg-white">
                   <p className="text-body-4 text-grey-8 font-medium">
                     오늘 쓴 절 수 : {completedVerses.length}절
                   </p>
@@ -805,9 +883,9 @@ export default function BibleWrite() {
 
         {activeMenu === "랭킹" && (
           <BibleRankingView
-            neighbors={WRITE_NEIGHBORS}
-            monthly={WRITE_MONTHLY}
-            total={WRITE_TOTAL}
+            neighbors={ranking?.neighbors ?? []}
+            monthly={ranking?.monthly ?? []}
+            total={ranking?.total ?? []}
             unit="구절"
           />
         )}
@@ -828,6 +906,8 @@ export default function BibleWrite() {
             bookProgress={BOOK_PROGRESS_WRITE}
             config={WRITE_STATUS_CONFIG}
             mode="write"
+            status={status}
+            onSaveGoal={handleSaveGoal}
           />
         )}
       </div>
@@ -843,6 +923,7 @@ export default function BibleWrite() {
         />
       )}
       </div>
+      <ToastStack toasts={toasts} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { OT, NT, BOOK_MAP } from "@/config/bible.config";
 import { getLastPosition } from "@/utils/bibleReadingProgress";
+import IcoSettings from "@/assets/web-icon/admin-settings-white.svg";
 
 // 성경 권별 절 수 (개역개정 기준)
 const VERSE_COUNT = {
@@ -73,12 +74,9 @@ const VERSE_COUNT = {
   계: 404,
 };
 
-// 더미 스트릭 데이터 — 백엔드 연동 시 props로 받기
-const MOCK_READ_DATES = [3, 4, 5, 6, 9, 10, 14, 15, 16, 17, 18, 22];
-
-function GoalModal({ onClose, onSave }) {
+function GoalModal({ initialBooks = [], saving, onClose, onSave }) {
   const allBooks = [...OT, ...NT];
-  const [selected, setSelected] = useState(new Set());
+  const [selected, setSelected] = useState(new Set(initialBooks));
   const now = new Date();
   const label = `${now.getFullYear()}년 ${now.getMonth() + 1}월 목표 설정`;
 
@@ -217,14 +215,11 @@ function GoalModal({ onClose, onSave }) {
             취소
           </button>
           <button
-            onClick={() => {
-              onSave(totalVerses, selected.size);
-              onClose();
-            }}
-            disabled={selected.size === 0}
+            onClick={() => onSave([...selected])}
+            disabled={selected.size === 0 || saving}
             className="px-6 py-2.5 bg-primary text-white rounded-xl text-body-5 font-semibold hover:bg-blue-7 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            설정 완료
+            {saving ? "저장 중..." : "설정 완료"}
           </button>
         </div>
       </div>
@@ -232,19 +227,21 @@ function GoalModal({ onClose, onSave }) {
   );
 }
 
-function GoalBanner({ totalPct, monthGoalPct, hasGoal, onGoalSaved }) {
+function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [goalVerse, setGoalVerse] = useState(0);
-  const [goalSet, setGoalSet] = useState(hasGoal);
-  const [achievedVerse] = useState(300); // TODO: 백엔드 연동
-  const pct =
-    goalVerse > 0 ? Math.min(100, Math.round((achievedVerse / goalVerse) * 100)) : monthGoalPct;
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = (total) => {
-    setGoalVerse(total);
-    setGoalSet(true);
-    if (onGoalSaved) onGoalSaved(total);
-  };
+  async function handleSave(books) {
+    setSaving(true);
+    try {
+      await onSaveGoal(books);
+      setModalOpen(false);
+    } catch (err) {
+      console.error("[BibleStatusView] 목표 설정 실패:", err);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <>
@@ -267,37 +264,45 @@ function GoalBanner({ totalPct, monthGoalPct, hasGoal, onGoalSaved }) {
           <div className="flex items-center justify-between mb-2">
             <p className="text-body-5 text-grey-6">이번 달 목표</p>
             <button
+              type="button"
               onClick={() => setModalOpen(true)}
-              className="text-body-5 text-blue-6 hover:text-blue-8 transition-colors"
+              aria-label={goal ? "목표 수정" : "목표 설정"}
+              className="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 hover:bg-blue-8 transition-colors"
             >
-              {goalSet ? "수정" : "설정하기"}
+              <img src={IcoSettings} className="w-4 h-4" alt="" />
             </button>
           </div>
-          {goalSet ? (
+          <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+            {(goal?.totalVerses ?? 0).toLocaleString()}절
+          </p>
+          {goal ? (
             <>
-              <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">{pct}%</p>
               <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-blue-5 rounded-full transition-all duration-500"
-                  style={{ width: `${pct}%` }}
+                  style={{ width: `${monthGoalPct}%` }}
                 />
               </div>
               <p className="text-body-5 text-grey-5 mt-2">
-                {achievedVerse.toLocaleString()} / {goalVerse.toLocaleString()}절
+                {goal.achievedVerses.toLocaleString()} / {goal.totalVerses.toLocaleString()}절
               </p>
             </>
           ) : (
-            <div className="flex flex-col items-start gap-2 mt-1">
-              <p className="text-body-5 text-grey-5">단기 목표부터 세워보세요!</p>
-              <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden w-full">
-                <div className="h-full w-0" />
-              </div>
+            <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden w-full">
+              <div className="h-full w-0" />
             </div>
           )}
         </div>
       </div>
 
-      {modalOpen && <GoalModal onClose={() => setModalOpen(false)} onSave={handleSave} />}
+      {modalOpen && (
+        <GoalModal
+          initialBooks={goal?.books}
+          saving={saving}
+          onClose={() => setModalOpen(false)}
+          onSave={handleSave}
+        />
+      )}
     </>
   );
 }
@@ -322,7 +327,7 @@ function computeStreakDays(readDates, yr, mo) {
   return streak;
 }
 
-function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode }) {
+function StreakCalendar({ readDates = [], calDate, setCalDate, mode }) {
   const yr = calDate.getFullYear(),
     mo = calDate.getMonth();
   const streakDays = computeStreakDays(readDates, yr, mo);
@@ -348,7 +353,7 @@ function StreakCalendar({ readDates = MOCK_READ_DATES, calDate, setCalDate, mode
           <p className="text-body-4 font-bold text-grey-11">{yr}년 {mo + 1}월</p>
           {streakDays > 0 && (
             <p className="text-body-5 text-grey-5">
-              {streakDays}일 연속 {mode === "write" ? "필사중" : "읽기중"}!
+              {streakDays}일 연속 {mode === "write" ? "쓰기중" : "읽기중"}!
             </p>
           )}
         </div>
@@ -538,7 +543,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
                 onClick={() => {
                   const book = BOOK_MAP[abbr];
                   const lastChapter = mode === "read" ? getLastPosition(book) : null;
-                  navigate(mode === "write" ? "/말씀/필사" : "/말씀/읽기", {
+                  navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", {
                     state: lastChapter ? { book, chapter: lastChapter } : { book },
                   });
                 }}
@@ -586,7 +591,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
                 onClick={() => {
                   const book = BOOK_MAP[abbr];
                   const lastChapter = mode === "read" ? getLastPosition(book) : null;
-                  navigate(mode === "write" ? "/말씀/필사" : "/말씀/읽기", {
+                  navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", {
                     state: lastChapter ? { book, chapter: lastChapter } : { book },
                   });
                 }}
@@ -615,17 +620,19 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
   );
 }
 
-export default function BibleStatusView({ bookProgress = {}, config = {}, mode = "read" }) {
+export default function BibleStatusView({
+  bookProgress = {},
+  config = {},
+  mode = "read",
+  status,
+  onSaveGoal,
+}) {
   const navigate = useNavigate();
   const [bookTab, setBookTab] = useState("OT");
   const [calDate, setCalDate] = useState(new Date());
-  const [hasGoal] = useState(false);
 
-  const allBooks = [...OT, ...NT];
-  const totalPct = Math.round(
-    allBooks.reduce((s, a) => s + (bookProgress[a] ?? 0), 0) / allBooks.length,
-  );
-  const monthGoalPct = 48;
+  const totalPct = status?.totalPct ?? 0;
+  const monthGoalPct = status?.monthGoalPct ?? 0;
 
   const statCards = [
     { label: config.totalLabel ?? "읽은 구절 수 총합", value: config.totalValue ?? "-" },
@@ -639,8 +646,8 @@ export default function BibleStatusView({ bookProgress = {}, config = {}, mode =
       <GoalBanner
         totalPct={totalPct}
         monthGoalPct={monthGoalPct}
-        hasGoal={hasGoal}
-        onSetGoal={() => {}}
+        goal={status?.goal ?? null}
+        onSaveGoal={onSaveGoal}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -654,7 +661,12 @@ export default function BibleStatusView({ bookProgress = {}, config = {}, mode =
             ))}
           </div>
 
-          <StreakCalendar calDate={calDate} setCalDate={setCalDate} mode={mode} />
+          <StreakCalendar
+            readDates={status?.activeDates ?? []}
+            calDate={calDate}
+            setCalDate={setCalDate}
+            mode={mode}
+          />
         </div>
 
         <BibleProgress

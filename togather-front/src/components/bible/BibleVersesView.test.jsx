@@ -3,13 +3,13 @@ import { render, screen, within, fireEvent, waitFor } from "@testing-library/rea
 import BibleVersesView from "./BibleVersesView";
 
 const ITEMS = [
-  { key: "a", book: "로마서", chapter: 8, num: 28, text: "합력하여 선을 이루느니라" },
-  { key: "b", book: "요한복음", chapter: 3, num: 16, text: "독생자를 주셨으니" },
+  { id: "a", book: "로마서", chapter: 8, verseFrom: 28, verseTo: null, text: "합력하여 선을 이루느니라" },
+  { id: "b", book: "요한복음", chapter: 3, verseFrom: 16, verseTo: null, text: "독생자를 주셨으니" },
 ];
 
 describe("BibleVersesView", () => {
   it("저장된 구절이 없으면 read 모드 안내 문구를 보여준다", () => {
-    render(<BibleVersesView mode="read" items={[]} mockItems={[]} onRemove={vi.fn()} />);
+    render(<BibleVersesView mode="read" items={[]} onRemove={vi.fn()} />);
     expect(screen.getByText("저장된 구절이 없습니다.")).toBeInTheDocument();
   });
 

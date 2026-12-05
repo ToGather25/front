@@ -3,6 +3,13 @@ import api from "./api";
 /**
  * @typedef {{book:string, chapter:number, verse:number}} BiblePosition
  * @typedef {{completed:BiblePosition[], lastPosition:BiblePosition|null}} BibleProgress
+ * @typedef {{id:string, book:string, chapter:number, verseFrom:number, verseTo:number|null,
+ *   text:string}} SavedVerse
+ * @typedef {{books:string[], totalVerses:number, achievedVerses:number}} BibleGoal
+ * @typedef {{totalPct:number, monthGoalPct:number, goal:BibleGoal|null,
+ *   activeDates:number[]}} BibleStatus
+ * @typedef {{rank:number, name:string, count:number, trend:number}} BibleRank
+ * @typedef {{neighbors:BibleRank[], monthly:BibleRank[], total:BibleRank[]}} BibleRanking
  */
 
 /**
@@ -31,4 +38,62 @@ export async function updateBibleProgress(mode, { book, chapter, verse = 0, comp
  */
 export async function updateBiblePosition(mode, { book, chapter, verse = 0 }) {
   await api.put(`/my/bible/${mode}/position`, { book, chapter, verse });
+}
+
+/**
+ * 내 저장 구절 목록 — 읽기/쓰기 공통(모드 구분 없음).
+ * @returns {Promise<SavedVerse[]>}
+ */
+export async function getSavedVerses() {
+  const res = await api.get(`/bible/saved-verses`);
+  return res.data.data;
+}
+
+/**
+ * 구절 저장 — book은 전체 이름("로마서")·약어("롬") 둘 다 받는다.
+ * @param {{book:string, chapter:number, verseFrom:number, verseTo?:number|null, text:string}} payload
+ * @returns {Promise<SavedVerse>}
+ */
+export async function saveVerse(payload) {
+  const res = await api.post(`/bible/saved-verses`, payload);
+  return res.data.data;
+}
+
+/**
+ * 구절 저장 취소
+ * @param {string} id
+ */
+export async function deleteSavedVerse(id) {
+  await api.delete(`/bible/saved-verses/${id}`);
+}
+
+/**
+ * 읽기/쓰기 현황(전체 진행률·이번달 목표 진행률·활동일)
+ * @param {"READ"|"WRITE"} mode
+ * @returns {Promise<BibleStatus>}
+ */
+export async function getBibleStatus(mode) {
+  const res = await api.get(`/bible/${mode}/status`);
+  return res.data.data;
+}
+
+/**
+ * 이번 달 목표 설정(읽을/쓸 책 목록) — 응답은 설정 반영 후의 현황(BibleStatus).
+ * @param {"READ"|"WRITE"} mode
+ * @param {string[]} books
+ * @returns {Promise<BibleStatus>}
+ */
+export async function setBibleGoal(mode, books) {
+  const res = await api.post(`/bible/${mode}/goal`, { books });
+  return res.data.data;
+}
+
+/**
+ * 랭킹(내 주변/이번달/전체) 조회
+ * @param {"READ"|"WRITE"} mode
+ * @returns {Promise<BibleRanking>}
+ */
+export async function getBibleRanking(mode) {
+  const res = await api.get(`/bible/${mode}/ranking`);
+  return res.data.data;
 }

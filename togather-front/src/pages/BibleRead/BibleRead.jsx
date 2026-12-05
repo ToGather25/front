@@ -3,10 +3,13 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import ToastStack from "@/components/common/ToastStack";
+import { useToasts } from "@/hooks/useToasts";
 import BibleTutorial from "@/components/bible/BibleTutorial";
 import BibleSourceNotice from "@/components/bible/BibleSourceNotice";
 import { saveLastPosition } from "@/utils/bibleReadingProgress";
 import { getBibleProgress, updateBibleProgress, updateBiblePosition } from "@/services/bibleService";
+import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import bibleData from "@/data/bible.json";
 import BibleSidebar from "@/components/bible/BibleSidebar";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT, BIBLE_READ_SIDEBAR_MENUS } from "@/config/bible.config";
@@ -15,6 +18,7 @@ import BibleVersesView from "@/components/bible/BibleVersesView";
 import BibleStatusView from "@/components/bible/BibleStatusView";
 import MobileBible from "@/components/bible/MobileBible";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import IcoBellAlert from "@/assets/mob-icon/bell-alert.svg";
 
 // 성경 전체 검색 (키워드 → [{book, chapter, num, text}])
 function searchBible(query) {
@@ -72,83 +76,6 @@ function getChapters(bookFullName) {
   }
   return [...set].sort((a, b) => a - b);
 }
-
-// ── 랭킹 데이터 ─────────────────────────────────────────
-const MY_RANK = { rank: 22, name: "나", count: 20511, trend: 0 };
-const READ_NEIGHBORS = [
-  { rank: MY_RANK.rank + 1, name: "임예원", count: 14408, trend: -1 },
-  MY_RANK,
-  { rank: MY_RANK.rank - 1, name: "임예빈", count: 21511, trend: 1 },
-];
-const READ_MONTHLY = [];
-const READ_TOTAL = [
-  { rank: 1, name: "요한", count: 12345566, trend: 0 },
-  { rank: 2, name: "베드로", count: 12344433, trend: 1 },
-  { rank: 3, name: "김미정", count: 3342343, trend: -1 },
-  { rank: 4, name: "김수빈", count: 5638383, trend: 2 },
-  { rank: 5, name: "이미자", count: 234324, trend: 0 },
-  { rank: 6, name: "박은진", count: 123455, trend: -2 },
-  { rank: 7, name: "미수리", count: 122222, trend: 1 },
-  { rank: 8, name: "정다은", count: 98000, trend: 3 },
-  { rank: 9, name: "최성훈", count: 87650, trend: -1 },
-  { rank: 10, name: "윤지현", count: 76500, trend: 0 },
-  { rank: 11, name: "한승민", count: 65430, trend: 2 },
-  { rank: 12, name: "오수연", count: 54320, trend: -3 },
-  { rank: 13, name: "장민준", count: 43210, trend: 1 },
-  { rank: 14, name: "신예린", count: 32100, trend: 0 },
-  { rank: 15, name: "임태양", count: 21000, trend: -1 },
-  { rank: 16, name: "강지우", count: 18900, trend: 4 },
-  { rank: 17, name: "조현아", count: 15600, trend: -2 },
-  { rank: 18, name: "배준서", count: 12300, trend: 0 },
-  { rank: 19, name: "서은채", count: 9800, trend: 1 },
-  { rank: 20, name: "문도현", count: 7600, trend: -1 },
-];
-
-// ── 내 구절 목업 ─────────────────────────────────────────
-const MOCK_SAVED_VERSES = [
-  {
-    key: "로마서-8-28",
-    book: "로마서",
-    chapter: 8,
-    num: 28,
-    text: "우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라",
-  },
-  {
-    key: "마가복음-12-29",
-    book: "마가복음",
-    chapter: 12,
-    num: "29~31",
-    text: "예수께서 대답하시되 첫째는 이것이니 이스라엘아 들으라 주 곧 우리 하나님은 유일한 주시라 네 마음을 다하고 목숨을 다하고 뜻을 다하고 힘을 다하여 주 너의 하나님을 사랑하라 하신 것이요 둘째는 이것이니 네 이웃을 네 몸과 같이 사랑하라 하신 것이라 이에서 더 큰 계명이 없느니라",
-  },
-  {
-    key: "잠언-24-5a",
-    book: "잠언",
-    chapter: 24,
-    num: "5~6",
-    text: "지혜있는 자는 강하고 지식있는 자는 힘을 더 하나니 너는 모략으로 싸우라 승리는 모사가 많음에 있느니라",
-  },
-  {
-    key: "잠언-24-5b",
-    book: "잠언",
-    chapter: 24,
-    num: "5~6",
-    text: "지혜있는 자는 강하고 지식있는 자는 힘을 더하나니 너는 모략으로 싸우라 승리는 모사가 많음에 있느니라",
-  },
-  {
-    key: "잠언-24-5c",
-    book: "잠언",
-    chapter: 24,
-    num: "5~6",
-    text: "내 사랑하는 형제들아 들을지어다 하나님이 세상에서 가난한 자를 택하사 믿음에 부요하게 하시고 또 자기를 사랑하는 자들에게 약속하신 나라를 상속으로 받게 하지 아니하셨느냐",
-  },
-  {
-    key: "잠언-24-5d",
-    book: "잠언",
-    chapter: 24,
-    num: "5~6",
-    text: "내 사랑하는 형제들아 들을지어다 하나님이 세상에서 가난한 자를 택하사 믿음에 부요하게 하시고 또 자기를 사랑하는 자들에게 약속하신 나라를 상속으로 받게 하지 아니하셨느냐",
-  },
-];
 
 // ── 내 현황 데이터 ───────────────────────────────────────
 const BOOK_PROGRESS_READ = {
@@ -285,7 +212,9 @@ export default function BibleRead() {
   const [selectedBook, setSelectedBook] = useState(state?.book ?? "창세기");
   const [chapter, setChapter] = useState(state?.chapter ?? 1);
   const [checkedVerses, setCheckedVerses] = useState({});
-  const [savedVerses, setSavedVerses] = useState({});
+  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal } =
+    useBibleLibrary("READ", !!currentUser);
+  const { toasts, pushToast } = useToasts();
   const [bookOpen, setBookOpen] = useState(false);
   const [bookTab, setBookTab] = useState("OT");
   const [chapterOpen, setChapterOpen] = useState(false);
@@ -453,21 +382,45 @@ export default function BibleRead() {
 
   const searchResults = useMemo(() => searchBible(searchQuery), [searchQuery]);
 
+  const findSavedVerse = useCallback(
+    (num) =>
+      savedVerses.find(
+        (v) =>
+          v.book === selectedBook &&
+          v.chapter === chapter &&
+          v.verseFrom === num &&
+          (v.verseTo == null || v.verseTo === num),
+      ),
+    [savedVerses, selectedBook, chapter],
+  );
+
   const toggleSave = useCallback(
     (verse) => {
-      const key = `${selectedBook}-${chapter}-${verse.num}`;
-      setSavedVerses((prev) => {
-        if (prev[key]) {
-          const { [key]: _, ...rest } = prev;
-          return rest;
-        }
-        return {
-          ...prev,
-          [key]: { key, book: selectedBook, chapter, num: verse.num, text: verse.text },
-        };
-      });
+      const existing = findSavedVerse(verse.num);
+      if (existing) {
+        removeSavedVerse(existing.id).catch((err) => {
+          console.error("[BibleRead] 구절 저장 취소 실패:", err);
+          pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+        });
+      } else {
+        addSavedVerse({ book: selectedBook, chapter, verseFrom: verse.num, text: verse.text }).catch(
+          (err) => {
+            console.error("[BibleRead] 구절 저장 실패:", err);
+            pushToast("구절 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+          },
+        );
+      }
     },
-    [selectedBook, chapter],
+    [findSavedVerse, removeSavedVerse, addSavedVerse, selectedBook, chapter, pushToast],
+  );
+
+  const handleSaveGoal = useCallback(
+    (books) =>
+      saveGoal(books).catch((err) => {
+        pushToast("목표 설정에 실패했습니다. 다시 시도해 주세요.", "error");
+        throw err;
+      }),
+    [saveGoal, pushToast],
   );
 
   // 더블클릭 좋아요: 구절을 빠르게 두 번 누르면 하트 토글
@@ -513,14 +466,14 @@ export default function BibleRead() {
           menuIcons={MENU_ICON}
           activeMenu={activeMenu}
           onMenuChange={setActiveMenu}
-          switchTo={{ to: "/말씀/필사", label: "쓰기로 전환" }}
+          switchTo={{ to: "/말씀/쓰기", label: "쓰기로 전환" }}
         />
 
         {/* Main */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Top Bar — 성경읽기 메뉴에서만 표시 */}
           {activeMenu === "성경읽기" && (
-            <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[70px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
+            <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
               {/* 글씨 크기 */}
               <div className="relative shrink-0">
                 <button
@@ -802,8 +755,7 @@ export default function BibleRead() {
             <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col">
               <div className="flex-1 flex flex-col gap-1">
                 {verses.map(({ num, text }, idx) => {
-                  const saveKey = `${selectedBook}-${chapter}-${num}`;
-                  const isSaved = !!savedVerses[saveKey];
+                  const isSaved = !!findSavedVerse(num);
                   return (
                     <div
                       key={idx}
@@ -862,22 +814,18 @@ export default function BibleRead() {
 
           {activeMenu === "랭킹" && (
             <BibleRankingView
-              neighbors={READ_NEIGHBORS}
-              monthly={READ_MONTHLY}
-              total={READ_TOTAL}
+              neighbors={ranking?.neighbors ?? []}
+              monthly={ranking?.monthly ?? []}
+              total={ranking?.total ?? []}
               unit="절"
             />
           )}
           {activeMenu === "내 구절" && (
             <BibleVersesView
               mode="read"
-              items={Object.values(savedVerses)}
-              mockItems={MOCK_SAVED_VERSES}
-              onRemove={(key) =>
-                setSavedVerses((prev) => {
-                  const { [key]: _, ...rest } = prev;
-                  return rest;
-                })
+              items={savedVerses}
+              onRemove={(id) =>
+                removeSavedVerse(id).catch((err) => console.error("[BibleRead] 구절 저장 취소 실패:", err))
               }
               onSelect={(v) => {
                 setSelectedBook(v.book);
@@ -892,6 +840,8 @@ export default function BibleRead() {
               bookProgress={BOOK_PROGRESS_READ}
               config={READ_STATUS_CONFIG}
               mode="read"
+              status={status}
+              onSaveGoal={handleSaveGoal}
             />
           )}
         </div>
@@ -978,7 +928,7 @@ export default function BibleRead() {
       {lastChapterModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl shadow-xl px-8 py-8 text-center max-w-xs w-full mx-4">
-            <div className="text-4xl mb-4">🎉</div>
+            <img src={IcoBellAlert} className="w-12 h-12 mx-auto mb-4" alt="" />
             <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-2">마지막 장입니다!</h3>
             <p className="text-body-4 text-grey-6 mb-6">성경의 마지막에 도달했습니다.</p>
             <button
@@ -990,6 +940,7 @@ export default function BibleRead() {
           </div>
         </div>
       )}
+      <ToastStack toasts={toasts} />
     </>
   );
 }

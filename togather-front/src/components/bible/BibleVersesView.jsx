@@ -1,13 +1,8 @@
 import { useState } from "react";
+import SearchInput from "@/components/common/SearchInput";
 import IcoHeartRed from "@/assets/web-icon/heart-red.svg";
 
-export default function BibleVersesView({
-  mode = "read",
-  items = [],
-  mockItems = [],
-  onRemove,
-  onSelect,
-}) {
+export default function BibleVersesView({ mode = "read", items = [], onRemove, onSelect }) {
   const [search, setSearch] = useState("");
   const [removingKeys, setRemovingKeys] = useState(new Set());
 
@@ -23,8 +18,7 @@ export default function BibleVersesView({
     }, 200);
   }
 
-  const displayList = items.length > 0 ? items : mockItems;
-  const filtered = displayList.filter((v) => {
+  const filtered = items.filter((v) => {
     const book = v.book || v.bookName || "";
     if (search && !v.text.includes(search) && !book.includes(search)) return false;
     return true;
@@ -39,25 +33,13 @@ export default function BibleVersesView({
   return (
     <div className="flex-1 overflow-y-auto flex flex-col">
       {/* 상단 검색 바 */}
-      <div className="shrink-0 flex items-center gap-4 px-4 md:px-8 pt-3 md:pt-0 md:h-[70px] md:border-b md:border-bluegrey-3 bg-white">
-        <div className="flex items-center gap-2 px-4 py-2 border border-bluegrey-3 rounded-full flex-1 min-w-0 max-w-sm focus-within:border-primary transition-colors">
-          <svg
-            className="w-4 h-4 shrink-0 text-bluegrey-8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path strokeLinecap="round" d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            className="flex-1 outline-none text-body-4 text-grey-8 placeholder:text-grey-5 bg-transparent"
-            placeholder="검색할 내용을 입력하세요"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      <div className="shrink-0 flex items-center gap-4 px-4 md:px-8 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white">
+        <SearchInput
+          className="flex-1 min-w-0 max-w-sm"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="검색할 내용을 입력하세요"
+        />
       </div>
 
       {/* 카드 그리드 */}
@@ -73,11 +55,11 @@ export default function BibleVersesView({
             <div className="md:hidden flex flex-col gap-3">
               {filtered.map((v) => {
                 const displayBook = v.book || v.bookName || "";
-                const displayVerse = v.num ?? v.verse;
-                const isRemoving = removingKeys.has(v.key);
+                const displayVerse = v.num ?? v.verse ?? (v.verseTo && v.verseTo !== v.verseFrom ? `${v.verseFrom}~${v.verseTo}` : v.verseFrom);
+                const isRemoving = removingKeys.has(v.id);
                 return (
                   <div
-                    key={v.key}
+                    key={v.id}
                     className={`bg-bluegrey-1 rounded-2xl px-5 py-4 transition-all duration-200 ${
                       isRemoving ? "scale-0 opacity-0" : "scale-100 opacity-100"
                     }`}
@@ -92,7 +74,7 @@ export default function BibleVersesView({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleRemove(v.key);
+                          handleRemove(v.id);
                         }}
                         aria-label="저장 해제"
                         className="block ml-auto mt-2 p-1"
@@ -109,11 +91,11 @@ export default function BibleVersesView({
             <div className="hidden md:grid grid-cols-2 gap-x-6 gap-y-4">
               {filtered.map((v) => {
                 const displayBook = v.book || v.bookName || "";
-                const displayVerse = v.num ?? v.verse;
-                const isRemoving = removingKeys.has(v.key);
+                const displayVerse = v.num ?? v.verse ?? (v.verseTo && v.verseTo !== v.verseFrom ? `${v.verseFrom}~${v.verseTo}` : v.verseFrom);
+                const isRemoving = removingKeys.has(v.id);
                 return (
                   <div
-                    key={v.key}
+                    key={v.id}
                     className={`relative flex flex-col bg-white border border-bluegrey-3 rounded-2xl hover:border-blue-4 transition-all duration-200 ${
                       isRemoving ? "scale-0 opacity-0" : "scale-100 opacity-100"
                     }`}
@@ -131,7 +113,7 @@ export default function BibleVersesView({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleRemove(v.key);
+                          handleRemove(v.id);
                         }}
                         className="absolute top-3 right-3 p-1"
                       >
