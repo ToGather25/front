@@ -413,16 +413,9 @@ function FloorTab({ church }) {
       {rooms.length > 0 && (
         <div>
           <h3 className="text-body-4 font-bold text-grey-11 mb-2">{currentFloor.floor} 시설</h3>
-          <ul className="flex flex-col">
-            {rooms.map((room) => (
-              <li
-                key={room}
-                className="py-3 bg-bluegrey-1 rounded-lg px-4 mb-2 text-body-4 font-semibold text-grey-10"
-              >
-                {room}
-              </li>
-            ))}
-          </ul>
+          <p className="py-3 px-4 border border-bluegrey-2 rounded-lg text-body-5 text-grey-10">
+            {rooms.join(", ")}
+          </p>
         </div>
       )}
     </div>
