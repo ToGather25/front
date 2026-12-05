@@ -3,8 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
-import ToastStack from "@/components/common/ToastStack";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 import BibleTutorial from "@/components/bible/BibleTutorial";
 import BibleSourceNotice from "@/components/bible/BibleSourceNotice";
 import { saveLastPosition } from "@/utils/bibleReadingProgress";
@@ -214,7 +213,7 @@ export default function BibleRead() {
   const [checkedVerses, setCheckedVerses] = useState({});
   const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal } =
     useBibleLibrary("READ", !!currentUser);
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
   const [bookOpen, setBookOpen] = useState(false);
   const [bookTab, setBookTab] = useState("OT");
   const [chapterOpen, setChapterOpen] = useState(false);
@@ -825,7 +824,10 @@ export default function BibleRead() {
               mode="read"
               items={savedVerses}
               onRemove={(id) =>
-                removeSavedVerse(id).catch((err) => console.error("[BibleRead] 구절 저장 취소 실패:", err))
+                removeSavedVerse(id).catch((err) => {
+                  console.error("[BibleRead] 구절 저장 취소 실패:", err);
+                  pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+                })
               }
               onSelect={(v) => {
                 setSelectedBook(v.book);
@@ -940,7 +942,6 @@ export default function BibleRead() {
           </div>
         </div>
       )}
-      <ToastStack toasts={toasts} />
     </>
   );
 }

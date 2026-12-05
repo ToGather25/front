@@ -7,6 +7,7 @@ import {
   answerMemberInquiry,
 } from "@/services/adminInquiryService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useToast } from "@/contexts/ToastContext";
 
 const TABS = [
   { key: "prayer", label: "기도 / 상담 답변" },
@@ -18,9 +19,13 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
   const [value, setValue] = useState(initialValue ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const pushToast = useToast();
 
   async function handleSave() {
-    if (!value.trim()) return;
+    if (!value.trim()) {
+      pushToast("답변 내용을 입력해 주세요", "warning");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {

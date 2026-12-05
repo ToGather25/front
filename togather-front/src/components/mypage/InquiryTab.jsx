@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMyInquiry } from "@/services/myPageService";
+import { useToast } from "@/contexts/ToastContext";
 import { formatDotDate } from "@/utils/date";
 import MailIcon from "@/assets/web-icon/mypage-mail.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -53,6 +54,7 @@ function InquiryContent({ content, className = "" }) {
 
 export default function InquiryTab({ profile, inquiries, setInquiries, loading, loadError, onRetry }) {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [inquiryForm, setInquiryForm] = useState({ title: "", content: "" });
   const [inquiryPage, setInquiryPage] = useState(1);
   const [inquiryWriteMode, setInquiryWriteMode] = useState(false);
@@ -61,7 +63,10 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
   const [addError, setAddError] = useState("");
 
   async function handleAddInquiry() {
-    if (!inquiryForm.title) return;
+    if (!inquiryForm.title) {
+      pushToast("제목을 입력해 주세요", "warning");
+      return;
+    }
     setSubmitting(true);
     setAddError("");
     try {

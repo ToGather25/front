@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMySchedule, updateMySchedule, deleteMySchedule } from "@/services/myPageService";
+import { useToast } from "@/contexts/ToastContext";
 import { parseLocalDate, formatKoreanDate, formatTimeRange } from "@/utils/date";
 import { buildCalendarCells } from "@/pages/Events/eventCalendarUtils";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -111,6 +112,7 @@ function ChevronIcon({ dir }) {
 
 export default function ScheduleTab({ schedules, setSchedules, loading, loadError, onRetry }) {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
   const [modal, setModal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -158,7 +160,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   async function handleAddSchedule() {
     const payload = toPayload(scheduleForm);
-    if (!payload.title || !payload.date) return;
+    if (!payload.title || !payload.date) {
+      pushToast("제목과 날짜를 입력해 주세요", "warning");
+      return;
+    }
     setSubmitting(true);
     setAddError("");
     try {
@@ -193,7 +198,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   async function handleUpdateSchedule() {
     const payload = toPayload(editForm);
-    if (!payload.title || !payload.date) return;
+    if (!payload.title || !payload.date) {
+      pushToast("제목과 날짜를 입력해 주세요", "warning");
+      return;
+    }
     setSubmitting(true);
     setEditError("");
     try {

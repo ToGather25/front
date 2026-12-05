@@ -14,6 +14,7 @@ import { getRegistrationState } from "@/utils/eventStatus";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { useToast } from "@/contexts/ToastContext";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -303,6 +304,7 @@ export default function EventsManage() {
   const [saving, setSaving] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
   const [registrationsFor, setRegistrationsFor] = useState(null); // null | event
+  const pushToast = useToast();
 
   const filtered = events
     .filter((e) => tab === "전체" || e.department === tab)
@@ -317,7 +319,7 @@ export default function EventsManage() {
       await refetch();
       setModal(null);
     } catch {
-      alert("저장에 실패했습니다.");
+      pushToast("저장에 실패했습니다.", "error");
     } finally {
       setSaving(false);
     }

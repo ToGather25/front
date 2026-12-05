@@ -21,8 +21,7 @@ import NewsSectionEditor from "@/components/admin/jubo/NewsSectionEditor";
 import PrayerTopicsSectionEditor from "@/components/admin/jubo/PrayerTopicsSectionEditor";
 import SermonNoteSectionEditor from "@/components/admin/jubo/SermonNoteSectionEditor";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import ToastStack from "@/components/common/ToastStack";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 
 const AUTO_SAVE_INTERVAL_SEC = 5 * 60;
 
@@ -68,7 +67,7 @@ export default function JuboManage() {
   const [secondsUntilAutoSave, setSecondsUntilAutoSave] = useState(AUTO_SAVE_INTERVAL_SEC);
 
   const sectionRefs = useRef({});
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
 
   useEffect(() => {
     if (draft && juboId === null) {
@@ -400,7 +399,6 @@ export default function JuboManage() {
         </>
       )}
 
-      <ToastStack toasts={toasts} />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getChurchProfile } from "@/services/churchProfileService";
-import { useToasts } from "@/hooks/useToasts";
-import ToastStack from "@/components/common/ToastStack";
+import { useToast } from "@/contexts/ToastContext";
 import { SectionTitle } from "./shared";
 
 // 백엔드에 QR 코드 URL 필드가 아직 없다 — 계좌 정보가 채워지기 전까지 표시할 값이
@@ -16,7 +15,7 @@ export default function Giving() {
     [church.id],
     null,
   );
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
 
   async function handleCopyAccount() {
     try {
@@ -91,7 +90,6 @@ export default function Giving() {
       <p className="mt-6 text-caption text-grey-6">
         헌금 영수증은 연말정산 시 자동 반영되며, 별도 발급이 필요한 경우 사무실로 문의해 주세요.
       </p>
-      <ToastStack toasts={toasts} />
     </>
   );
 }

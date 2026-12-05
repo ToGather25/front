@@ -2,8 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
-import ToastStack from "@/components/common/ToastStack";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 import BibleSourceNotice from "./BibleSourceNotice";
 import BibleRankingView from "./BibleRankingView";
 import BibleVersesView from "./BibleVersesView";
@@ -461,6 +460,7 @@ function ReadMain({
   setCompletedChapters,
 }) {
   const { currentUser } = useAuth();
+  const pushToast = useToast();
   const [checkedVerses, setCheckedVerses] = useState({});
 
   useEffect(() => {
@@ -500,7 +500,10 @@ function ReadMain({
           return next;
         });
       })
-      .catch((err) => console.error("[MobileBible] 진도 저장 실패:", err));
+      .catch((err) => {
+        console.error("[MobileBible] 진도 저장 실패:", err);
+        pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allChecked]);
 
@@ -605,6 +608,7 @@ function WriteMain({
   onToggleSave,
 }) {
   const { currentUser } = useAuth();
+  const pushToast = useToast();
   const [typed, setTyped] = useState("");
   const [isCorrect, setIsCorrect] = useState(null);
   const [todayCount, setTodayCount] = useState(0);
@@ -649,9 +653,10 @@ function WriteMain({
     if (val === target) {
       setIsCorrect(true);
       setTodayCount((c) => c + 1);
-      updateBibleProgress("WRITE", { book, chapter, verse, completed: true }).catch((err) =>
-        console.error("[MobileBible] 진도 저장 실패:", err),
-      );
+      updateBibleProgress("WRITE", { book, chapter, verse, completed: true }).catch((err) => {
+        console.error("[MobileBible] 진도 저장 실패:", err);
+        pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+      });
     } else {
       setIsCorrect(null);
     }
@@ -795,7 +800,7 @@ export default function MobileBible({ mode }) {
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
   const { savedVerses: savedVersesList, addSavedVerse, removeSavedVerse, status, ranking, saveGoal } =
     useBibleLibrary(mode, !!currentUser);
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
   const [completedChapters, setCompletedChapters] = useState(null);
   // 마지막 위치 복원이 끝나기 전에 읽기/쓰기 화면이 먼저 열리면, 그 화면의 위치 저장
   // effect가 기본값(창 1장)으로 서버를 덮어써 버린다 — 복원이 끝날 때까지 화면 진입을
@@ -983,7 +988,10 @@ export default function MobileBible({ mode }) {
             mode={mode === "READ" ? "read" : "write"}
             items={savedVersesList}
             onRemove={(id) =>
-              removeSavedVerse(id).catch((err) => console.error("[MobileBible] 구절 저장 취소 실패:", err))
+              removeSavedVerse(id).catch((err) => {
+                console.error("[MobileBible] 구절 저장 취소 실패:", err);
+                pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+              })
             }
             onSelect={(v) => {
               const abbr = BOOK_ABBREV[v.book] ?? BOOK_ABBREV[v.bookName] ?? book;
@@ -1045,7 +1053,6 @@ export default function MobileBible({ mode }) {
           onClose={() => setSheet(null)}
         />
       )}
-      <ToastStack toasts={toasts} />
     </div>
   );
 }

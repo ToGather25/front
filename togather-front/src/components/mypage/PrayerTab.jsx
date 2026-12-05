@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMyPrayer } from "@/services/myPageService";
+import { useToast } from "@/contexts/ToastContext";
 import { formatDotDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
@@ -11,6 +12,7 @@ const PRAYER_TYPES = ["기도", "상담"];
 
 export default function PrayerTab({ profile, prayers, setPrayers, loading, loadError, onRetry }) {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [prayerForm, setPrayerForm] = useState({ type: "기도", content: "" });
   const [prayerFilter, setPrayerFilter] = useState("전체");
   const [prayerPage, setPrayerPage] = useState(1);
@@ -20,7 +22,10 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
   const [addError, setAddError] = useState("");
 
   async function handleAddPrayer() {
-    if (!prayerForm.content) return;
+    if (!prayerForm.content) {
+      pushToast("내용을 입력해 주세요", "warning");
+      return;
+    }
     setSubmitting(true);
     setAddError("");
     try {

@@ -3,8 +3,7 @@ import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { getErrorMessage } from "@/utils/apiErrors";
-import { useToasts } from "@/hooks/useToasts";
-import ToastStack from "@/components/common/ToastStack";
+import { useToast } from "@/contexts/ToastContext";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import MobileRegister from "@/pages/Register/MobileRegister";
 import { YEAR_OPTIONS, MONTH_OPTIONS, daysInMonth } from "@/pages/Register/registerFields";
@@ -26,7 +25,7 @@ export default function Register() {
   const [status, setStatus] = useState("idle");
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
 
   async function handleCopyContact() {
     try {
@@ -441,7 +440,6 @@ export default function Register() {
           </div>
         </div>
       )}
-      <ToastStack toasts={toasts} />
     </>
   );
 }

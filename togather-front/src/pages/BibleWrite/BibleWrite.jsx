@@ -3,8 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
-import ToastStack from "@/components/common/ToastStack";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 import bibleData from "@/data/bible.json";
 import BibleSidebar from "@/components/bible/BibleSidebar";
 import BibleSourceNotice from "@/components/bible/BibleSourceNotice";
@@ -255,7 +254,7 @@ export default function BibleWrite() {
     "WRITE",
     !!currentUser,
   );
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
 
   useEffect(() => {
     if (state?.book) {
@@ -923,7 +922,6 @@ export default function BibleWrite() {
         />
       )}
       </div>
-      <ToastStack toasts={toasts} />
     </>
   );
 }

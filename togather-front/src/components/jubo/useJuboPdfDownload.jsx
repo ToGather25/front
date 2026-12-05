@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas-pro";
 import jsPDF from "jspdf";
 import { JuboPrintModeContext } from "./juboPrintMode";
+import { useToast } from "@/contexts/ToastContext";
 
 // JuboPageSystem 뷰어가 각 페이지를 그리는 기준 스테이지 크기(630x892px, A4 비율) —
 // 내부 컴포넌트들이 고정 px 레이아웃을 쓰므로 인쇄용 숨김 영역도 같은 크기를 유지해야
@@ -31,6 +32,7 @@ export function useJuboPdfDownload(printRows) {
   const [renderIssue, setRenderIssue] = useState(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const wrapperRef = useRef(null);
+  const pushToast = useToast();
 
   const download = useCallback((issue) => {
     if (!issue) return;
@@ -72,6 +74,7 @@ export function useJuboPdfDownload(printRows) {
         pdf.save(`${issueNo}_${date}_주보.pdf`);
       } catch (error) {
         console.error("PDF 생성 실패:", error);
+        if (!cancelled) pushToast("PDF 생성에 실패했습니다. 다시 시도해 주세요.", "error");
       } finally {
         if (!cancelled) {
           setRenderIssue(null);
@@ -83,7 +86,7 @@ export function useJuboPdfDownload(printRows) {
     return () => {
       cancelled = true;
     };
-  }, [renderIssue]);
+  }, [renderIssue, pushToast]);
 
   const PrintArea = renderIssue ? (
     <div ref={wrapperRef} style={{ position: "absolute", left: "-9999px", top: 0 }}>

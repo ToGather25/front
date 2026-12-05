@@ -3,8 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
-import ToastStack from "@/components/common/ToastStack";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 import SearchInput from "@/components/common/SearchInput";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -441,7 +440,7 @@ function parseSubway(subway) {
 function DirectionTab({ church }) {
   const lots = church.parking?.lots ?? [];
   const [selectedLot, setSelectedLot] = useState(0);
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
   const { main: mainAddress, paren: dong } = splitAddress(church.address);
   const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(church.address)}`;
 
@@ -475,7 +474,6 @@ function DirectionTab({ church }) {
           주소 복사
         </button>
       </div>
-      <ToastStack toasts={toasts} />
 
       <div className="flex flex-col gap-2.5">
         <div className="flex items-start gap-2">

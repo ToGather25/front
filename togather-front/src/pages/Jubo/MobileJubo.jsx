@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
-import ToastStack from "@/components/common/ToastStack";
 import { useFetch } from "@/hooks/useFetch";
-import { useToasts } from "@/hooks/useToasts";
+import { useToast } from "@/contexts/ToastContext";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText, parseScriptureRef } from "@/utils/bibleVerse";
 
@@ -585,7 +584,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
   const [tab, setTab] = useState("예배");
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
-  const { toasts, pushToast } = useToasts();
+  const pushToast = useToast();
 
   const { data: issues = [] } = useFetch(() => getJuboIssues(church.id), [church.id], []);
 
@@ -651,7 +650,6 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
           onClose={() => setSubScreen(null)}
         />
       )}
-      <ToastStack toasts={toasts} />
     </div>
   );
 }
