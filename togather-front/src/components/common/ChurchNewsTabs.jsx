@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 // 공지사항/교회행사/갤러리는 교회소식 하위의 형제 메뉴라, 모바일에서는 서로 넘나드는
 // 탭을 상단에 둔다(church.config.js nav의 "교회소식" 그룹과 동일한 3개 경로).
@@ -11,7 +12,7 @@ const TABS = [
 export default function ChurchNewsTabs({ active }) {
   return (
     <div className="md:hidden">
-      <h1 className="px-5 pt-4.5 pb-2 text-sub-tit-3 font-bold text-grey-11">교회소식</h1>
+      <MobilePageHeader title="교회소식" />
       <div className="flex gap-5 px-5 border-b border-bluegrey-2">
         {TABS.map((t) => (
           <Link

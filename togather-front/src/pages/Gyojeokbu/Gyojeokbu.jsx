@@ -8,6 +8,7 @@ import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import SearchInput from "@/components/common/SearchInput";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import { Avatar, RoleChip } from "./shared";
@@ -91,20 +92,23 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
       onClick={onClick}
       className={`h-[87px] cursor-pointer border-b border-bluegrey-3 transition-colors [&>td]:align-middle ${rowBg} hover:bg-blue-1`}
     >
-      <td className="pl-10 pr-4 text-body-2 font-semibold whitespace-nowrap text-grey-12">
+      <td className="pl-10 pr-4 text-center text-body-2 font-semibold whitespace-nowrap text-grey-12">
         {highlight(m.name)}
       </td>
       <td className="px-4 whitespace-nowrap text-center">
         <RoleChip role={m.role} />
       </td>
-      <td className="px-4 whitespace-nowrap text-body-2 font-semibold text-grey-9">
+      <td className="px-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
         {highlight(m.region) || "-"}
       </td>
-      <td className="px-4 whitespace-nowrap text-body-2 font-semibold text-grey-9">
+      <td className="px-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
         {m.department || "-"}
       </td>
-      <td className="pl-4 pr-10 whitespace-nowrap text-body-2 font-semibold text-grey-9">
+      <td className="pl-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
         {highlight(m.smallGroup) || "-"}
+      </td>
+      <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
+        {highlight(m.phone) || "-"}
       </td>
     </tr>
   );
@@ -206,37 +210,18 @@ export default function Gyojeokbu({ onOpenMember }) {
         <div className="bg-bluegrey-2 md:bg-transparent -mx-4 md:mx-0 px-4 md:px-0 pb-10 md:pb-0">
         {/* Search + Filter — 모바일: 검색이 위, 필터가 아래로 쌓임 / 데스크톱: 필터+검색 한 줄 */}
         <div className="md:hidden flex flex-col gap-3 pt-5 pb-5">
-          <div
-            className={`flex items-center gap-2 px-4 h-10 rounded-xl bg-white border shadow-[0_0_8px_rgba(0,0,0,0.08)] w-full transition-colors ${
-              searchFocused ? "border-blue-6" : "border-transparent"
-            }`}
-          >
-            <img src={IcoSearch} className="w-3.5 h-3.5 shrink-0" alt="" />
-            <input
-              type="text"
-              placeholder="이름 또는 휴대폰 번호로 검색하세요."
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setPage(1);
-              }}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              className="flex-1 min-w-0 bg-transparent border-0 outline-none text-body-5 text-grey-11 placeholder:text-bluegrey-9"
-            />
-            {q && (
-              <button
-                onClick={() => {
-                  setQ("");
-                  setPage(1);
-                }}
-                aria-label="검색어 지우기"
-                className="w-4 h-4 rounded-full bg-bluegrey-7 text-white text-caption flex items-center justify-center shrink-0"
-              >
-                ×
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setQ("");
+              setPage(1);
+            }}
+            placeholder="이름 또는 휴대폰 번호로 검색하세요."
+          />
           <div className="flex gap-1.5 flex-wrap">
             {filterDefs.map((f) => (
               <button
@@ -285,7 +270,7 @@ export default function Gyojeokbu({ onOpenMember }) {
             <img src={IcoSearch} className="w-5 h-5 shrink-0" alt="" />
             <input
               type="text"
-              placeholder="이름, 구역, 부서, 소그룹으로 검색"
+              placeholder="이름, 구역 등으로 검색"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -324,7 +309,7 @@ export default function Gyojeokbu({ onOpenMember }) {
                 <EmptyState message={emptyTitle} className="min-h-60" />
               </div>
               <div className="hidden md:block py-24 text-center border-y border-bluegrey-7">
-                <div className="text-sub-tit-3 font-bold text-grey-12 tracking-[-0.5px] mb-2">
+                <div className="text-sub-tit-4 tracking-[-0.5px] mb-2">
                   {emptyTitle}
                 </div>
                 {emptyDesc && <div className="text-body-3 text-grey-5">{emptyDesc}</div>}
@@ -354,11 +339,11 @@ export default function Gyojeokbu({ onOpenMember }) {
                 <table className="w-full border-collapse">
                   <thead>
                     <tr className="bg-bluegrey-1">
-                      {["이름", "직분", "구역", "부서", "소그룹"].map((h, i) => (
+                      {["이름", "직분", "구역", "부서", "소그룹", "전화번호"].map((h, i, arr) => (
                         <th
                           key={h}
-                          className={`${i === 1 ? "text-center" : "text-left"} text-body-2 font-semibold text-bluegrey-8 tracking-[-1px] py-5 whitespace-nowrap ${
-                            i === 0 ? "pl-10 pr-4" : i === 4 ? "pl-4 pr-10" : "px-4"
+                          className={`text-center text-body-2 font-semibold text-bluegrey-8 tracking-[-1px] py-5 whitespace-nowrap ${
+                            i === 0 ? "pl-10 pr-4" : i === arr.length - 1 ? "pl-4 pr-10" : "px-4"
                           }`}
                         >
                           {h}

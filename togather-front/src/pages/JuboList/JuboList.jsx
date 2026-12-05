@@ -8,7 +8,7 @@ import WordTabBar from "@/components/word/WordTabBar";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import { useJuboPdfDownload } from "@/components/jubo/useJuboPdfDownload";
 import { resolveJuboVersion } from "@/components/jubo/juboVersions";
-import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import SearchInput from "@/components/common/SearchInput";
 import EmptyState from "@/components/common/EmptyState";
 
 const PAGE_SIZE = 8;
@@ -93,23 +93,15 @@ export default function JuboList({ hideHeader = false }) {
 
       <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-10 md:px-8 md:py-12">
         <div className="flex items-center gap-2 md:gap-3 mb-5 md:mb-10">
-          <div className="relative max-w-md flex-1">
-            <img
-              src={IcoSearch}
-              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4"
-              alt=""
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="설교 제목, 말씀 검색"
-              className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
-            />
-          </div>
+          <SearchInput
+            className="max-w-md flex-1"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="설교 제목, 말씀 검색"
+          />
           <div className="hidden md:block">
             <DateJumpPicker
               issues={issues ?? []}

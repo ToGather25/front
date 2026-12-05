@@ -6,14 +6,17 @@ import { getNotices } from "@/services/noticeService";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ChurchNewsTabs from "@/components/common/ChurchNewsTabs";
+import SearchInput from "@/components/common/SearchInput";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = ["전체", "공지", "행사", "소식"];
 
+// 양육·훈련 게시판(Nurture.jsx)의 CATEGORY_COLORS와 같은 방식 — 배경은 옅은 톤(1),
+// 글자는 진한 톤(7~8)인 배지.
 const TAG_STYLES = {
-  공지: { bg: "rgba(61,85,136,.12)", color: "#2b3c61" },
-  행사: { bg: "rgba(255,150,27,.14)", color: "#cc6600" },
-  소식: { bg: "rgba(32,152,243,.14)", color: "#1a7bc0" },
+  공지: "bg-blue-1 text-blue-8",
+  행사: "bg-point-1 text-point-8",
+  소식: "bg-[#e3f2fd] text-[#1a7bc0]",
 };
 
 const PAGE_SIZE = 10;
@@ -111,21 +114,14 @@ export default function Notice() {
           {/* 왼쪽: 검색 + 필터 */}
           <div className="w-full md:w-[300px] flex flex-col gap-6">
             {/* 검색 */}
-            <div className="relative">
-              <svg className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-grey-5 brightness-75 group-focus-within:brightness-50 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setClientPage(1);
-                }}
-                placeholder="제목 검색"
-                className="w-full h-10 md:h-auto pl-9 md:pl-10 pr-4 py-2.5 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-primary outline-none transition-all group"
-              />
-            </div>
+            <SearchInput
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setClientPage(1);
+              }}
+              placeholder="제목 검색"
+            />
 
             {/* 모바일 필터 */}
             <div className="flex flex-wrap gap-1.5 md:hidden">
@@ -185,8 +181,7 @@ export default function Notice() {
                       <div className="flex items-center gap-2 mb-3">
                         {selected.featured && <IconPin />}
                         <span
-                          className="text-body-6 md:text-body-5 font-bold px-1 py-1 rounded-md"
-                          style={TAG_STYLES[selected.type] ?? TAG_STYLES["공지"]}
+                          className={`text-body-6 md:text-body-5 font-semibold px-1.5 py-0.5 rounded-full ${TAG_STYLES[selected.type] ?? TAG_STYLES["공지"]}`}
                         >
                           {selected.type}
                         </span>
@@ -240,8 +235,7 @@ export default function Notice() {
                               >
                                 <span className="flex justify-center">
                                   <span
-                                    className="text-body-6 md:text-body-5 font-bold px-2 md:px-2.5 py-1 rounded-md text-center"
-                                    style={tagStyle}
+                                    className={`text-body-6 md:text-body-5 font-semibold px-1.5 md:px-2 py-0.5 rounded-full text-center ${tagStyle}`}
                                   >
                                     {n.type}
                                   </span>

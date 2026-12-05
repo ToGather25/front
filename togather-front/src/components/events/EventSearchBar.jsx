@@ -53,7 +53,7 @@ export default function EventSearchBar({
         onBlur={() => setFocused(false)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="flex-1 min-w-0 bg-transparent outline-none text-body-4 text-grey-10 placeholder:text-grey-5"
+        className="flex-1 min-w-0 bg-transparent outline-none text-body-6 md:text-body-4 text-grey-10 placeholder:text-grey-5"
       />
       {q && (
         <button

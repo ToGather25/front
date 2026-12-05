@@ -37,6 +37,21 @@ describe("Gyojeokbu — 로그인 가드", () => {
     expect(within(container.querySelector("table") ?? table).getByText(DIRECTORY[0].name)).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/church/members");
   });
+
+  it("데스크톱 표에 전화번호 컬럼이 있고, 값이 없으면 '-'로 표시된다", async () => {
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com", name: "홍길동" }));
+    api.get.mockResolvedValue({
+      data: { data: [{ ...DIRECTORY[0], phone: "010-1234-5678" }, DIRECTORY[1]] },
+    });
+    const { container } = renderWithChurch(<Gyojeokbu />, { withAuth: true });
+
+    const table = within((await screen.findByRole("table")) ?? container.querySelector("table"));
+    expect(table.getByText("전화번호")).toBeInTheDocument();
+    expect(table.getByText("010-1234-5678")).toBeInTheDocument();
+    // DIRECTORY[1](이수진)에는 phone이 없으므로 "-"로 표시된다.
+    const row = table.getByText("이수진").closest("tr");
+    expect(within(row).getByText("-")).toBeInTheDocument();
+  });
 });
 
 describe("Gyojeokbu — 검색·필터", () => {
@@ -51,7 +66,7 @@ describe("Gyojeokbu — 검색·필터", () => {
     const { container } = renderWithChurch(<Gyojeokbu />, { withAuth: true });
     await screen.findByRole("table");
 
-    const input = screen.getByPlaceholderText("이름, 구역, 부서, 소그룹으로 검색");
+    const input = screen.getByPlaceholderText("이름, 구역 등으로 검색");
     fireEvent.change(input, { target: { value: "김하은" } });
 
     const table = container.querySelector("table");
@@ -63,7 +78,7 @@ describe("Gyojeokbu — 검색·필터", () => {
     renderWithChurch(<Gyojeokbu />, { withAuth: true });
     await screen.findByRole("table");
 
-    const input = screen.getByPlaceholderText("이름, 구역, 부서, 소그룹으로 검색");
+    const input = screen.getByPlaceholderText("이름, 구역 등으로 검색");
     fireEvent.change(input, { target: { value: "존재하지않는이름12345" } });
 
     expect(screen.getAllByText("검색 결과가 없습니다.").length).toBeGreaterThan(0);

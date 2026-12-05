@@ -5,9 +5,9 @@ import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
 import ToastStack from "@/components/common/ToastStack";
 import { useToasts } from "@/hooks/useToasts";
+import SearchInput from "@/components/common/SearchInput";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
-import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import IcoLocation from "@/assets/web-icon/main-location.svg";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import defaultBanner from "@/assets/default_banner.png";
@@ -51,10 +51,10 @@ function GreetingTab({ church }) {
       <FallbackImage
         src={pastorImage}
         alt="담임목사 사진"
-        className="w-full h-56 rounded-xl object-cover"
+        className="w-full h-80 rounded-xl object-cover border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)]"
         fallback={
-          <div className="w-full h-56 bg-grey-3 rounded-xl flex items-center justify-center">
-            <img src={AvatarIcon} alt="" className="w-10 h-10 opacity-60" />
+          <div className="w-full h-80 bg-grey-3 rounded-xl flex items-center justify-center border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)]">
+            <img src={AvatarIcon} alt="" className="w-14 h-14 opacity-60" />
           </div>
         }
       />
@@ -92,7 +92,10 @@ function VisionTab({ church }) {
           const open = openIndex === i;
           const hasDetail = Array.isArray(item.detailedDescription) && item.detailedDescription.length > 0;
           return (
-            <div key={item.title} className="border border-bluegrey-2 rounded-xl p-4">
+            <div
+              key={item.title}
+              className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-xl p-4"
+            >
               <button
                 type="button"
                 onClick={() => hasDetail && setOpenIndex(open ? null : i)}
@@ -217,10 +220,18 @@ function HistoryTab({ church }) {
 }
 
 /** ────────── 섬기는 사람들 ────────── */
-function StaffCardMobile({ person }) {
+function StaffCardMobile({ person, highlight = false }) {
   return (
-    <div className="p-4 rounded-xl border border-bluegrey-2 flex gap-3.5">
-      <div className="w-16 h-20 rounded-lg bg-bluegrey-1 shrink-0 overflow-hidden">
+    <div
+      className={`p-4 rounded-xl flex gap-3.5 ${
+        highlight ? "shadow-[0_0_10px_rgba(0,0,0,0.08)]" : "border border-bluegrey-2"
+      }`}
+    >
+      <div
+        className={`rounded-lg bg-bluegrey-1 shrink-0 overflow-hidden ${
+          highlight ? "w-32 h-45" : "w-16 h-20"
+        }`}
+      >
         {person.image && <img src={person.image} alt="" className="w-full h-full object-cover" />}
       </div>
       <div className="min-w-0 flex-1">
@@ -281,16 +292,11 @@ function StaffTab({ church }) {
     <div className="px-5 py-4 flex flex-col gap-5">
       <div className="bg-bluegrey-2 -mx-5 -mt-4 px-5 py-4">
         <div className="pb-3">
-          <div className="flex items-center gap-2 px-4 h-11 rounded-full bg-white border border-bluegrey-3">
-            <img src={IcoSearch} className="w-4 h-4 shrink-0" alt="" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="이름으로 검색하세요."
-              className="flex-1 min-w-0 outline-none text-body-4 text-grey-9 placeholder:text-grey-5 bg-transparent"
-            />
-          </div>
+          <SearchInput
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="이름으로 검색하세요."
+          />
         </div>
         <div className="flex gap-2 overflow-x-auto">
           {GROUPS.map(([label]) => (
@@ -315,7 +321,7 @@ function StaffTab({ church }) {
                 <h3 className="text-body-3 font-bold text-grey-11 mb-3">{label}</h3>
                 <div className="flex flex-col gap-3">
                   {list.map((p) => (
-                    <StaffCardMobile key={p.name} person={p} />
+                    <StaffCardMobile key={p.name} person={p} highlight={label === "담임목사"} />
                   ))}
                 </div>
               </div>
@@ -362,16 +368,11 @@ function FloorTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      <div className="relative">
-        <img src={IcoSearch} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" alt="" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="시설명을 검색하세요."
-          className="w-full pl-10 pr-4 py-3 bg-bluegrey-1 rounded-lg text-body-4 text-grey-9 placeholder:text-grey-5 outline-none"
-        />
-      </div>
+      <SearchInput
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="시설명을 검색하세요."
+      />
 
       <div className="flex gap-2 overflow-x-auto">
         {floorGuide.map(({ floor }, idx) => (
@@ -469,14 +470,14 @@ function DirectionTab({ church }) {
           href={kakaoMapUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-1 text-body-4 font-bold text-grey-9"
+          className="flex items-center justify-center h-11 rounded-xl bg-primary text-body-4 font-bold text-white"
         >
           카카오맵
         </a>
         <button
           type="button"
           onClick={handleCopyAddress}
-          className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-1 text-body-4 font-bold text-grey-9"
+          className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-2 text-body-4 font-bold text-grey-9"
         >
           주소 복사
         </button>

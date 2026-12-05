@@ -7,6 +7,7 @@ import { getNotices } from "@/services/noticeService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import SearchInput from "@/components/common/SearchInput";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = [
@@ -141,7 +142,7 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {ZONES.map((zone) => (
-                <div key={zone.name} className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 bg-white">
+                <div key={zone.name} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
                   <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{zone.name}</h3>
                   <dl className="space-y-2 md:space-y-3 text-body-5 md:text-body-4">
                     <div className="flex gap-3">
@@ -236,7 +237,7 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
               {/* 안내 배너 */}
-              <div className="rounded-2xl border border-bluegrey-3 bg-white px-5 py-6 md:px-8 md:py-10 h-full flex flex-col gap-5 md:gap-8">
+              <div className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10 h-full flex flex-col gap-5 md:gap-8">
                 <div>
                   <h3 className="text-sub-tit-4 md:text-sub-tit-2 font-bold text-grey-11 mb-5 md:mb-10">
                     {church.name} 제자훈련학교
@@ -258,7 +259,7 @@ export default function Nurture() {
               </div>
 
               {/* 단계별 과정 — 타임라인 */}
-              <ol className="rounded-2xl border border-bluegrey-3 bg-white px-5 py-6 md:px-8 md:py-10">
+              <ol className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10">
                 {DISCIPLE_TRAINING.map(({ name, schedule, location, desc }, idx) => (
                   <li key={name} className="group relative flex gap-4">
                     {/* rail: 점 + 세로선 */}
@@ -299,7 +300,7 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {NURTURE_PROGRAMS.map((prog) => (
-                <div key={prog.title} className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 bg-white">
+                <div key={prog.title} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
                   <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
                   <dl className="space-y-2 text-body-5 md:text-body-4">
                     <div className="flex gap-3">
@@ -368,21 +369,15 @@ export default function Nurture() {
             ) : (
               /* 목록 보기 — 스마트 주보 목록 화면과 같은 느낌: 제목/필터 없이 검색 바로 아래 표 */
               <div>
-                <div className="relative max-w-md mb-5 md:mb-8">
-                  <svg className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-grey-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  <input
-                    type="text"
-                    value={boardQuery}
-                    onChange={(e) => {
-                      setBoardQuery(e.target.value);
-                      setBoardPage(1);
-                    }}
-                    placeholder="게시글 검색"
-                    className="w-full h-10 md:h-[46px] pl-9 md:pl-10 pr-4 border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all"
-                  />
-                </div>
+                <SearchInput
+                  className="max-w-md mb-5 md:mb-8"
+                  value={boardQuery}
+                  onChange={(e) => {
+                    setBoardQuery(e.target.value);
+                    setBoardPage(1);
+                  }}
+                  placeholder="게시글 검색"
+                />
 
                 {boardPosts.length === 0 ? (
                   <EmptyState
@@ -453,7 +448,7 @@ export default function Nurture() {
             </h2>
             <div className="flex flex-col md:flex-row gap-6 items-center justify-center">
               <Link
-                to="/말씀/필사"
+                to="/말씀/쓰기"
                 onClick={handleBibleCardClick}
                 className="w-72 max-w-[90vw] h-80 bg-blue-8 rounded-2xl flex flex-col items-center justify-center gap-6 text-white hover:bg-blue-9 transition-colors"
               >

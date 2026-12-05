@@ -33,7 +33,7 @@ function DepartmentGrid({ title, items, onSelect }) {
             key={w.name}
             type="button"
             onClick={() => onSelect(w.name)}
-            className="flex flex-col items-start p-4 rounded-xl bg-bluegrey-2 text-left"
+            className="flex flex-col items-start p-4 rounded-xl bg-bluegrey-1 text-left"
           >
             <span className="text-body-4 font-bold text-grey-11">{w.name}</span>
             <span className="text-body-5 font-semibold text-primary mt-1">{w.time}</span>
@@ -90,6 +90,15 @@ export default function MobileWorshipInfo() {
     void navigate("/말씀?tab=예배 목록", { state: { worshipType } });
   }
 
+  // worshipSchedule.departments와 sundaySchool은 부서명을 다르게 쓰는 경우가 있다
+  // (예: "중등부" vs "중·고등부") — SundaySchool.jsx의 GALLERY_COMMUNITY_MAP과 같은 자리.
+  const SUNDAY_SCHOOL_KEY_MAP = { 중등부: "중·고등부" };
+
+  // 주일학교 카드는 예배 목록이 아니라 각 부서 소개 페이지로 보낸다.
+  function handleSelectDepartment(name) {
+    void navigate(`/주일학교?tab=${encodeURIComponent(SUNDAY_SCHOOL_KEY_MAP[name] ?? name)}`);
+  }
+
   if (sundayWorship.length === 0 && weekdayWorship.length === 0 && departments.length === 0) {
     return (
       <div className="px-5 py-4">
@@ -102,7 +111,7 @@ export default function MobileWorshipInfo() {
     <div className="px-5 py-4 flex flex-col gap-6">
       <ScheduleGroup title="주일 예배" items={sundayWorship} onSelect={handleSelect} />
       <ScheduleGroup title="평일 예배 및 기도회" items={weekdayWorship} onSelect={handleSelect} />
-      <DepartmentGrid title="주일 학교" items={departments} onSelect={handleSelect} />
+      <DepartmentGrid title="주일 학교" items={departments} onSelect={handleSelectDepartment} />
     </div>
   );
 }
