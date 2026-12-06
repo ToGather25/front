@@ -47,6 +47,8 @@ jobs:
           platforms: linux/amd64
           push: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
           provenance: false
+          build-args: |
+            VITE_KAKAO_MAP_KEY=${{ secrets.KAKAO_MAP_JAVASCRIPT_KEY }}
           tags: ghcr.io/togather25/front:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/ToGather25/front
