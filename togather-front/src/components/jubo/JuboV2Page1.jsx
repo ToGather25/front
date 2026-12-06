@@ -1,6 +1,4 @@
 import { useChurch } from "@/contexts/ChurchContext";
-import churchSermonBg from "@/assets/church_sermon.png";
-import logo from "@/assets/icons/샘플교회_logo_가로.png";
 import locationIcon from "@/assets/web-icon/footer-location.svg";
 import phoneIcon from "@/assets/web-icon/footer-phone.svg";
 import mailIcon from "@/assets/web-icon/footer-email.svg";
@@ -9,13 +7,14 @@ import quoteRight from "@/assets/web-icon/quote-right.svg";
 
 export default function JuboV2Page1({ data }) {
   const { church } = useChurch();
+  const bgImage = church.profile?.representativeImageUrl;
 
   return (
     <div className="w-full h-full bg-white flex flex-col overflow-hidden">
-      {/* 상단: 이미지 (360px 고정, Figma 493/1372 비율) — 대비를 낮춘 흑백 예배 사진 */}
+      {/* 상단: 이미지 (360px 고정, Figma 493/1372 비율) — 대비를 낮춘 흑백 예배 사진, 없으면 배경색 */}
       <div
-        className="h-[360px] rounded-3 flex-shrink-0 bg-cover bg-center"
-        style={{ backgroundImage: `url('${churchSermonBg}')`, filter: "grayscale(100%) contrast(70%)" }}
+        className="h-[360px] rounded-3 flex-shrink-0 bg-cover bg-center bg-primary-darker"
+        style={bgImage ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" } : undefined}
       />
 
       {/* 하단: 콘텐츠 영역 (235px = 595 - 360) */}
@@ -89,7 +88,11 @@ export default function JuboV2Page1({ data }) {
 
           {/* 로고 - 크기 증대 */}
           <div className="flex justify-center pb-4">
-            <img src={church.logos?.horizontal || logo} alt={church.name} className="h-9 mx-auto" />
+            {church.logos?.horizontal ? (
+              <img src={church.logos.horizontal} alt={church.name} className="h-9 mx-auto" />
+            ) : (
+              <span className="text-sm font-bold text-grey-10">{church.name}</span>
+            )}
           </div>
         </div>
       </div>

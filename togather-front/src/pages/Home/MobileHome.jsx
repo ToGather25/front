@@ -8,7 +8,6 @@ import { searchSermons, getLiveScreen } from "@/services/sermonService";
 import { getPhotos } from "@/services/galleryService";
 import EmptyState from "@/components/common/EmptyState";
 import { lookupVerseText } from "@/utils/bibleVerse";
-import defaultBanner from "@/assets/default_banner.png";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import IcoMenu01 from "@/assets/mob-icon/icon-main-menu-01.svg";
 import IcoMenu02 from "@/assets/mob-icon/icon-main-menu-02.svg";
@@ -208,17 +207,19 @@ function NoticeAlertSection({ notices }) {
   );
 }
 
-function VideoSection({ youtubeUrl, title, subtitle, isLive }) {
+function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
   return (
     <section className="px-5 py-10 bg-bluegrey-2">
       <SectionHeader title="예배 영상" live={isLive} to="/말씀/설교" />
       <a href={youtubeUrl || "#"} target="_blank" rel="noopener noreferrer" className="block">
-        <div className="aspect-video rounded-xl overflow-hidden bg-grey-3 relative">
-          <img
-            src={defaultBanner}
-            alt="예배 영상 썸네일"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+        <div className="aspect-video rounded-xl overflow-hidden bg-primary-darker relative">
+          {thumbnail && (
+            <img
+              src={thumbnail}
+              alt="예배 영상 썸네일"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
             <p className="text-white text-[16px] font-bold leading-snug line-clamp-2">{title}</p>
@@ -246,13 +247,15 @@ function GallerySection({ photos }) {
           <Link
             key={p.id}
             to="/갤러리"
-            className="relative shrink-0 w-[298px] h-[186px] rounded-[10px] overflow-hidden"
+            className="relative shrink-0 w-[298px] h-[186px] rounded-[10px] overflow-hidden bg-grey-3"
           >
-            <img
-              src={p.imageUrl || defaultBanner}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-            />
+            {p.imageUrl && (
+              <img
+                src={p.imageUrl}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/40" />
             <div className="absolute bottom-4 left-4 right-4 text-white">
               <p className="text-body-4 font-semibold">{p.title}</p>
@@ -316,6 +319,7 @@ export default function MobileHome() {
         title={videoTitle}
         subtitle={videoSubtitle}
         isLive={isLive}
+        thumbnail={sundaySermon?.thumbnail}
       />
       <NoticeAlertSection notices={noticeResponse.data} />
       <GallerySection photos={photos} />

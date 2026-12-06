@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import SearchSuggestionsPanel from "@/components/common/SearchSuggestionsPanel";
-import defaultBanner from "@/assets/default_banner.png";
 import IcoSearch from "@/assets/web-icon/search-white.svg";
 
 // church.config.js의 mainBanner.titleFont 값 → 실제 CSS font-family/weight
@@ -17,7 +16,7 @@ export default function MainBanner() {
   const { church } = useChurch();
   const { title, subtitle, titleFont } = church.mainBanner;
   const titleFontStyle = TITLE_FONTS[titleFont] ?? TITLE_FONTS["nanum-myeongjo"];
-  const bgImage = church.profile?.representativeImageUrl || defaultBanner;
+  const bgImage = church.profile?.representativeImageUrl;
   const [honorBreaks, setHonorBreaks] = useState(true);
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState("");
@@ -53,15 +52,17 @@ export default function MainBanner() {
         }
       `}</style>
 
-      {/* Background image */}
-      <div className="absolute inset-0">
-        <img
-          src={bgImage}
-          alt=""
-          className="w-full h-full object-cover"
-          style={{ animation: "heroPan 18s ease-in-out infinite alternate" }}
-        />
-      </div>
+      {/* Background image — 없으면 section의 bg-black이 그대로 배경이 된다 */}
+      {bgImage && (
+        <div className="absolute inset-0">
+          <img
+            src={bgImage}
+            alt=""
+            className="w-full h-full object-cover"
+            style={{ animation: "heroPan 18s ease-in-out infinite alternate" }}
+          />
+        </div>
+      )}
 
       {/* Vignette overlay */}
       <div

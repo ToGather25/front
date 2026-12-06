@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useAuth } from "@/contexts/auth";
-import defaultBanner from "@/assets/church_img_1.jpeg";
+import { useChurch } from "@/contexts/ChurchContext";
 
 const STEPS = [
   { id: 1, label: "등록카드 작성" },
@@ -11,15 +11,17 @@ const STEPS = [
 
 export default function FirstVisitSection() {
   const { currentUser } = useAuth();
+  const { church } = useChurch();
+  const bgImage = church.profile?.representativeImageUrl;
 
   return (
     <div
-      className="relative mt-10 px-8 py-20"
-      style={{
-        backgroundImage: `url('${defaultBanner}')`,
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-      }}
+      className="relative mt-10 px-8 py-20 bg-primary-darker"
+      style={
+        bgImage
+          ? { backgroundImage: `url('${bgImage}')`, backgroundPosition: "center", backgroundSize: "cover" }
+          : undefined
+      }
     >
       {/* 어두운 오버레이 (#000000 투명도 80%) */}
       <div className="absolute inset-0" style={{ backgroundColor: "rgba(0, 0, 0, 0.6)" }} />

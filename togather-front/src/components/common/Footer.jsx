@@ -23,8 +23,8 @@ export default function Footer({ isHome = false }) {
           <div className="flex gap-16 items-start">
             <div className="flex items-center gap-2.5 h-[52px]">
               <ChurchLogo
-                className="h-30 w-30 object-contain transition-[filter] duration-300"
-                style={{ filter: isHome ? "brightness(0) invert(1)" : "none" }}
+                variant={isHome ? "horizontalDark" : "horizontal"}
+                className="h-30 w-30 object-contain"
                 alt={`${church.name} 로고`}
               />
             </div>
@@ -58,10 +58,12 @@ export default function Footer({ isHome = false }) {
                     )}
                   </div>
                 </div>
-                <div className={`flex items-center gap-2 text-body-3 ${bodyColorClass}`}>
-                  <img src={FooterEmail} className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`} alt="" />
-                  <span>{church.email}</span>
-                </div>
+                {church.email && (
+                  <div className={`flex items-center gap-2 text-body-3 ${bodyColorClass}`}>
+                    <img src={FooterEmail} className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`} alt="" />
+                    <span>{church.email}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

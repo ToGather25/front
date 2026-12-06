@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import Section from "@/components/common/Section";
-import defaultBanner from "@/assets/default_banner.png";
 import { getLiveScreen } from "@/services/sermonService";
 import ArrowExternal from "@/assets/web-icon/arrow-external.svg";
 
@@ -14,7 +13,6 @@ function VideoThumb({ isLive, onClick, sermon }) {
       role="button"
       tabIndex={0}
     >
-      <img src={defaultBanner} alt="" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors" />
 
       {/* Sermon info overlay */}

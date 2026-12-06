@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import defaultBanner from "@/assets/default_banner.png";
 
 export default function FloorGuide() {
   const { church } = useChurch();
@@ -70,13 +69,17 @@ export default function FloorGuide() {
         </div>
 
         {/* 사진 */}
-        <div className="w-full overflow-hidden rounded-2xl border border-bluegrey-3 bg-bluegrey-2 shrink-0">
-          <img
-            src={currentFloor?.image || defaultBanner}
-            alt={currentFloor?.floor}
-            className="w-full h-auto object-cover"
-            style={{ aspectRatio: "4/3" }}
-          />
+        <div
+          className="w-full overflow-hidden rounded-2xl border border-bluegrey-3 bg-bluegrey-2 shrink-0"
+          style={{ aspectRatio: "4/3" }}
+        >
+          {currentFloor?.image && (
+            <img
+              src={currentFloor.image}
+              alt={currentFloor.floor}
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
       </div>
     </div>

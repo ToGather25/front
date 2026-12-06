@@ -1,7 +1,6 @@
 import { useContext } from "react";
 import { Link } from "react-router";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import logoFallback from "@/assets/icons/샘플교회_logo_가로.png";
 import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
 
@@ -26,7 +25,11 @@ export function JuboBookHeader({ title, dateLabel }) {
 export function JuboBookFooter({ church }) {
   return (
     <div className="shrink-0 flex justify-center pb-4 pt-2">
-      <img src={church.logos?.horizontal || logoFallback} alt={church.name} className="h-6" />
+      {church.logos?.horizontal ? (
+        <img src={church.logos.horizontal} alt={church.name} className="h-6" />
+      ) : (
+        <span className="text-xs font-bold text-grey-7">{church.name}</span>
+      )}
     </div>
   );
 }

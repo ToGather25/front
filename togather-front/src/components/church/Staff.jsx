@@ -119,7 +119,7 @@ export default function Staff() {
         <div className="flex-1 w-full min-w-0">
           {isEmpty ? (
             <p className="text-center text-body-3 text-grey-5 py-16">
-              해당하는 교역자가 없습니다.
+              해당하는 {activeChip}가 없습니다.
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">

@@ -3,7 +3,6 @@ import { useFetch } from "@/hooks/useFetch";
 import { getLiveScreen, searchSermons } from "@/services/sermonService";
 import { lookupVerseText } from "@/utils/bibleVerse";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import defaultBanner from "@/assets/default_banner.png";
 import rightArrow from "@/assets/web-icon/right-arrow.svg";
 import quoteRight from "@/assets/web-icon/quote-right.svg";
 
@@ -30,7 +29,7 @@ export default function MessageSection() {
         preacher: "",
         scripture: liveScreen.sermon?.description?.split("\n")[0] ?? "",
         youtubeUrl: liveScreen.youtubeLiveUrl,
-        thumbnail: defaultBanner,
+        thumbnail: null,
         isLive: true,
       }
     : sundaySermon && {
@@ -42,7 +41,7 @@ export default function MessageSection() {
           sundaySermon.youtubeVideoId ?? sundaySermon.videoId
             ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
             : (church.social?.youtube ?? null),
-        thumbnail: sundaySermon.thumbnail || defaultBanner,
+        thumbnail: sundaySermon.thumbnail || null,
         isLive: false,
       };
   const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
@@ -72,12 +71,18 @@ export default function MessageSection() {
             ) : sermon ? (
               <div
                 onClick={() => sermon.youtubeUrl && window.open(sermon.youtubeUrl, "_blank")}
-                className="flex-[1.5] h-[450px] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group"
-                style={{
-                  backgroundImage: `url('${sermon.thumbnail}')`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
+                className={`flex-[1.5] h-[450px] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
+                  sermon.thumbnail ? "" : "bg-primary"
+                }`}
+                style={
+                  sermon.thumbnail
+                    ? {
+                        backgroundImage: `url('${sermon.thumbnail}')`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }
+                    : undefined
+                }
               >
                 {/* 오버레이 */}
                 <div className="absolute inset-0 bg-gradient-to-b from-grey-11/20 to-grey-11/80 group-hover:from-grey-11/30 group-hover:to-grey-11/85 transition-colors" />

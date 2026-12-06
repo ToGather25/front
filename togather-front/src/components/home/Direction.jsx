@@ -1,21 +1,25 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import KakaoMap from "@/components/common/KakaoMap";
-import churchSermonBg from "@/assets/church_sermon.png";
 
 export default function Direction() {
   const { church } = useChurch();
+  const bgImage = church.profile?.representativeImageUrl;
 
   return (
     <div
-      className="relative py-[150px]"
-      style={{
-        backgroundImage: `url('${churchSermonBg}')`,
-        backgroundAttachment: "fixed",
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-      }}
+      className="relative py-[150px] bg-primary-darker"
+      style={
+        bgImage
+          ? {
+              backgroundImage: `url('${bgImage}')`,
+              backgroundAttachment: "fixed",
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+            }
+          : undefined
+      }
     >
-      {/* 어두운 오버레이 (#1A2439 투명도 80%) */}
+      {/* 어두운 오버레이 (#1A2439 투명도 80%) — 사진이 없으면 bg-primary-darker 위에 그대로 깔려 같은 톤이 된다 */}
       <div className="absolute inset-0" style={{ backgroundColor: "rgba(26, 36, 57, 0.8)" }} />
 
       {/* 콘텐츠 */}

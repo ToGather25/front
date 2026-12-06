@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -5,7 +6,6 @@ import { getEventById } from "@/services/eventsService";
 import { getDepartmentStyle } from "@/config/events.config";
 import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import RegistrationButton from "@/components/events/RegistrationButton";
-import DefaultBanner from "@/assets/default_banner.png";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import MobileEventDetail from "./MobileEventDetail";
@@ -51,6 +51,8 @@ export default function EventDetail() {
 }
 
 function EventDetailDesktop({ event, ds, refetch }) {
+  const [imgError, setImgError] = useState(false);
+
   return (
     <div className="max-w-2xl mx-auto px-4 pt-6 pb-10 md:px-8 md:pt-10">
       <Link
@@ -83,15 +85,17 @@ function EventDetailDesktop({ event, ds, refetch }) {
       </div>
       <hr className="border-bluegrey-3 mt-6 mb-6" />
 
-      {/* Event Image */}
-      <img
-        src={event.imageUrl ?? DefaultBanner}
-        onError={(e) => {
-          e.currentTarget.src = DefaultBanner;
-        }}
-        alt={event.title}
-        className="w-full h-56 md:h-80 object-cover rounded-2xl bg-grey-3 mb-8"
-      />
+      {/* Event Image — 이미지가 없거나 로드에 실패하면 배경색만 보여준다 */}
+      {event.imageUrl && !imgError ? (
+        <img
+          src={event.imageUrl}
+          onError={() => setImgError(true)}
+          alt={event.title}
+          className="w-full h-56 md:h-80 object-cover rounded-2xl bg-grey-3 mb-8"
+        />
+      ) : (
+        <div className="w-full h-56 md:h-80 rounded-2xl bg-grey-3 mb-8" />
+      )}
 
       {/* Description */}
       <p className="text-body-2 text-grey-8 whitespace-pre-line mb-10">{event.description}</p>

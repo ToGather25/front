@@ -2,7 +2,6 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getJuboInfo, getCover } from "@/services/juboService";
 import ChurchLogo from "@/components/common/ChurchLogo";
-import DefaultBanner from "@/assets/default_banner.png";
 
 const EMPTY_COVER = { photos: {} };
 
@@ -22,7 +21,7 @@ export default function Cover({ issue }) {
   const { title: sloganTitle, scripture: sloganScripture, year: sloganYear } = church.slogan || {};
 
   const churchPhoto = cover.photos?.church;
-  const panoramaPhoto = cover.photos?.panorama ?? DefaultBanner;
+  const panoramaPhoto = cover.photos?.panorama;
   const groupPhoto = cover.photos?.group;
 
   return (
@@ -78,8 +77,14 @@ export default function Cover({ issue }) {
       )}
 
       {/* 파노라마 사진 */}
-      <div className="w-full rounded-xl overflow-hidden border border-bluegrey-3 h-[250px]">
-        <img src={panoramaPhoto} alt="예배 전경" className="w-full h-full object-cover" />
+      <div className="w-full rounded-xl overflow-hidden border border-bluegrey-3 h-[250px] bg-grey-3">
+        {panoramaPhoto ? (
+          <img src={panoramaPhoto} alt="예배 전경" className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-blue-2 to-blue-3 flex items-center justify-center text-grey-5 text-caption">
+            예배 전경 사진
+          </div>
+        )}
       </div>
 
       {/* 3대 실천사항 + 단체 사진 */}

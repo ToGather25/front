@@ -9,7 +9,6 @@ import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
 import IcoLocation from "@/assets/web-icon/main-location.svg";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
-import defaultBanner from "@/assets/default_banner.png";
 import Vision1 from "@/assets/web-icon/vision-1.png";
 import Vision2 from "@/assets/web-icon/vision-2.png";
 import Vision3 from "@/assets/web-icon/vision-3.png";
@@ -311,7 +310,7 @@ function StaffTab({ church }) {
         </div>
       </div>
       {isEmpty ? (
-        <EmptyState message="해당하는 교역자가 없습니다." />
+        <EmptyState message="해당하는 사람이 없습니다." />
       ) : (
         visibleGroups.map(
           ([label, list]) =>
@@ -401,12 +400,15 @@ function FloorTab({ church }) {
             </button>
           )}
         </div>
-        <img
-          src={currentFloor.image || defaultBanner}
-          alt={currentFloor.floor}
-          className="w-full h-auto object-cover rounded-lg"
-          style={{ aspectRatio: "4/3" }}
-        />
+        <div className="w-full rounded-lg bg-bluegrey-2" style={{ aspectRatio: "4/3" }}>
+          {currentFloor.image && (
+            <img
+              src={currentFloor.image}
+              alt={currentFloor.floor}
+              className="w-full h-full object-cover rounded-lg"
+            />
+          )}
+        </div>
       </div>
 
       {rooms.length > 0 && (

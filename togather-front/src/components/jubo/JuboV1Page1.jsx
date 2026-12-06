@@ -4,7 +4,6 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { JuboV1SectionBar, JuboV1Footer } from "./shared.v1";
 import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
-import churchSermonBg from "@/assets/church_sermon.png";
 
 /** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "성경봉독" 행은 해당
  * 구절로 바로 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
@@ -53,14 +52,15 @@ export default function JuboV1Page1({ data }) {
   const mainServices = services.slice(0, 2);
 
   const founded = church.history?.foundedDate || church.history?.foundedYear;
+  const bgImage = church.profile?.representativeImageUrl;
 
   return (
     <div className="w-full h-full bg-white flex flex-col overflow-hidden">
-      {/* 표지 배너 — 대비를 낮춘 흑백 예배 사진 위에 표어/말씀 */}
-      <div className="relative h-[190px] shrink-0 overflow-hidden flex flex-col items-center justify-center text-center text-white px-6 py-4 gap-1.5">
+      {/* 표지 배너 — 대비를 낮춘 흑백 예배 사진 위에 표어/말씀, 없으면 배경색 */}
+      <div className="relative h-[190px] shrink-0 overflow-hidden flex flex-col items-center justify-center text-center text-white px-6 py-4 gap-1.5 bg-primary-darker">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${churchSermonBg}')`, filter: "grayscale(100%) contrast(70%)" }}
+          style={bgImage ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" } : undefined}
         />
         <div className="absolute inset-0 bg-blue-10/50" />
         <div className="absolute top-0 inset-x-0 flex items-center justify-between px-4 py-2 text-[10px] opacity-90">
