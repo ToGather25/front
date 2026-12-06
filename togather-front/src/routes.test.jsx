@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { routes } from "./routes";
 import { ChurchProvider } from "@/contexts/ChurchContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 
 // MyPage가 마운트되면 /my/schedules, /my/prayers, /my/inquiries를 실제로 호출한다.
 // 이 파일의 라우팅 스모크 테스트들은 응답 내용에 관심이 없으므로 빈 목록으로 막아
@@ -32,13 +33,21 @@ describe("routes — 말씀 읽기/쓰기 라우트의 AuthProvider 존재 확�
 
   it("/말씀/읽기 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀/읽기"] });
-    render(<RouterProvider router={router} />);
+    render(
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>,
+    );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
 
   it("/말씀/쓰기 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀/쓰기"] });
-    render(<RouterProvider router={router} />);
+    render(
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>,
+    );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
 
@@ -48,9 +57,11 @@ describe("routes — 말씀 읽기/쓰기 라우트의 AuthProvider 존재 확�
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀/읽기"] });
     // 로그인 상태에서는 BibleSidebar(ChurchLogo 포함)까지 렌더되어 useChurch()가 필요하다.
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(await screen.findByText("창세기")).toBeInTheDocument();
   });
@@ -68,9 +79,11 @@ describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
   it("/말씀 진입 시 /말씀/설교(예배 목록 기본 탭)으로 리다이렉트된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getAllByRole("heading", { name: "예배·방송" }).length).toBeGreaterThan(0);
     // 헤더 드롭다운(예배·방송 메뉴)에도 동일 라벨의 링크가 있어 getByRole은 모호해진다.
@@ -84,9 +97,11 @@ describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
   it("/말씀/안내 진입 시 예배 안내 페이지가 렌더된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀/안내"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getAllByText("주일 예배").length).toBeGreaterThan(0);
   });
@@ -100,9 +115,11 @@ describe("routes — /교적부 인증 가드", () => {
   it("/교적부 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/교적부"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
@@ -111,9 +128,11 @@ describe("routes — /교적부 인증 가드", () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     const router = createMemoryRouter(routes, { initialEntries: ["/교적부"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(await screen.findByPlaceholderText("이름, 구역 등으로 검색")).toBeInTheDocument();
   });
@@ -127,9 +146,11 @@ describe("routes — /mypage 인증 가드", () => {
   it("/mypage 진입 시 크래시 없이 로그인 필요 모달을 보여준다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/mypage"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
   });
@@ -138,9 +159,11 @@ describe("routes — /mypage 인증 가드", () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     const router = createMemoryRouter(routes, { initialEntries: ["/mypage"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(await screen.findByText("내 프로필")).toBeInTheDocument();
   });
@@ -157,9 +180,11 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
   it("/register 진입 시 크래시 없이 회원가입 폼이 렌더된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/register"] });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getByRole("heading", { name: "회원가입" })).toBeInTheDocument();
   });
@@ -169,9 +194,11 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
       initialEntries: ["/register/next?token=test-token"],
     });
     render(
-      <ChurchProvider>
-        <RouterProvider router={router} />
-      </ChurchProvider>,
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
     );
     expect(screen.getByRole("heading", { name: "계정 만들기" })).toBeInTheDocument();
   });

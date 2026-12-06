@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { ChurchProvider } from "@/contexts/ChurchContext";
 import { AuthProvider } from "@/contexts/auth";
+import { ToastProvider } from "@/contexts/ToastContext";
 import defaultConfig from "@/config/church.config";
 
 /**
@@ -23,5 +24,9 @@ export function renderWithChurch(
   if (withRouter || initialEntries || withAuth) {
     wrapped = <MemoryRouter initialEntries={initialEntries}>{wrapped}</MemoryRouter>;
   }
-  return render(<ChurchProvider initialChurch={church}>{wrapped}</ChurchProvider>);
+  return render(
+    <ToastProvider>
+      <ChurchProvider initialChurch={church}>{wrapped}</ChurchProvider>
+    </ToastProvider>,
+  );
 }
