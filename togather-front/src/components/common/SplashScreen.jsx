@@ -1,4 +1,4 @@
-import togatherLogo from "@/assets/icons/ToGather_logo.png";
+import togatherLogo from "@/assets/logo/ToGather_logo.png";
 import ChurchLogo from "./ChurchLogo";
 
 export default function SplashScreen({ show }) {
