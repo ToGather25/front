@@ -315,6 +315,7 @@ export default function MainManage() {
   const [regular, setRegular] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [banner, setBanner] = useState({ representativeImageUrl: "", instagramUrl: "", websiteUrl: "" });
+  const [appIconUrl, setAppIconUrl] = useState("");
   const [offering, setOffering] = useState({
     bankName: "",
     accountNumber: "",
@@ -342,6 +343,7 @@ export default function MainManage() {
         instagramUrl: initialProfile.instagramUrl ?? "",
         websiteUrl: initialProfile.websiteUrl ?? "",
       });
+      setAppIconUrl(initialProfile.appIconUrl ?? "");
       setOffering({
         bankName: initialProfile.offeringBankName ?? "",
         accountNumber: initialProfile.offeringAccountNumber ?? "",
@@ -375,6 +377,7 @@ export default function MainManage() {
         offeringAccountNumber: offering.accountNumber || null,
         offeringAccountHolder: offering.accountHolder || null,
         offeringNote: offering.note || null,
+        appIconUrl: appIconUrl || null,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -438,6 +441,15 @@ export default function MainManage() {
               />
             </div>
           </div>
+        </Card>
+
+        <Card title="앱 아이콘" description="홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면 기본 아이콘이 표시됩니다.">
+          <ImageUploadField
+            id="app-icon"
+            value={appIconUrl}
+            onChange={setAppIconUrl}
+            aspect={1}
+          />
         </Card>
 
         <Card title="헌금 안내" description="주보의 헌금 안내 영역에 표시됩니다. 비워두면 해당 영역이 숨겨집니다.">

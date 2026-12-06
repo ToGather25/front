@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import defaultConfig from "@/config/church.config";
 import { getTenant } from "@/services/tenantService";
 import { getChurchIntro, INTRO_SECTION_TO_CONFIG_KEY } from "@/services/churchIntroService";
@@ -80,6 +80,54 @@ export function ChurchProvider({ children, initialChurch }) {
   useEffect(() => {
     if (state.church?.name) document.title = `${state.church.name} | ToGather`;
   }, [state.church?.name]);
+
+  // PWA 설치 아이콘(manifest)·탭 파비콘·iOS 홈 화면 아이콘도 멀티테넌트 값이다 — 빌드에
+  // 박힌 기본 ToGather 아이콘(index.html/manifest.webmanifest)은 한 배포가 여러 교회
+  // 도메인을 동시에 서빙하는 이 구조에서 특정 교회 전용으로 쓰일 수 없다. 교회가
+  // 커스텀 아이콘을 업로드했을 때만 런타임에 교체하고, 없으면 기본값을 그대로 둔다.
+  const originalManifestHrefRef = useRef(null);
+  useEffect(() => {
+    const iconUrl = state.church?.profile?.appIconUrl;
+    if (!iconUrl) return;
+
+    const setLink = (rel, href) => {
+      let el = document.querySelector(`link[rel="${rel}"]`);
+      if (!el) {
+        el = document.createElement("link");
+        el.rel = rel;
+        document.head.appendChild(el);
+      }
+      el.href = href;
+    };
+    setLink("icon", iconUrl);
+    setLink("apple-touch-icon", iconUrl);
+
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    if (!manifestLink) return;
+    if (!originalManifestHrefRef.current) originalManifestHrefRef.current = manifestLink.href;
+
+    let objectUrl;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(originalManifestHrefRef.current);
+        const manifest = await res.json();
+        manifest.icons = [{ src: iconUrl, sizes: "any", type: "image/png" }];
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(
+          new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }),
+        );
+        manifestLink.href = objectUrl;
+      } catch (err) {
+        console.warn("[ChurchProvider] PWA manifest 아이콘 교체 실패 — 기본 아이콘을 유지합니다.", err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [state.church?.profile?.appIconUrl]);
 
   useEffect(() => {
     if (initialChurch) return;

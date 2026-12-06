@@ -4,7 +4,8 @@ import api from "./api";
  * @typedef {{ representativeImageUrl: string|null, slogan: string|null,
  *   offeringBankName: string|null, offeringAccountNumber: string|null,
  *   offeringAccountHolder: string|null, offeringNote: string|null,
- *   instagramUrl: string|null, websiteUrl: string|null }} ChurchProfile
+ *   instagramUrl: string|null, websiteUrl: string|null,
+ *   appIconUrl: string|null }} ChurchProfile
  */
 
 /**

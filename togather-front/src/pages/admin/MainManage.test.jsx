@@ -70,6 +70,7 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
         offeringAccountNumber: null,
         offeringAccountHolder: null,
         offeringNote: "현장 헌금함을 이용해 주세요.",
+        appIconUrl: null,
       }),
     );
     expect(api.put).toHaveBeenCalledWith("/church/admin/worship-schedule", expect.anything());
