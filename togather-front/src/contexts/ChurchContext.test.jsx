@@ -58,6 +58,9 @@ function mockEndpoints({ tenant, intro, schedule, profile, menus }) {
 describe("ChurchContext", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // 캐시(localStorage)는 테스트 간 공유되는 jsdom 인스턴스에 남으므로, 매번 비워
+    // "캐시 없음" 상태에서 시작하는 테스트들이 이전 테스트가 써둔 캐시에 오염되지 않게 한다.
+    localStorage.clear();
   });
 
   it("초기 렌더 시 defaultConfig로 즉시 보여준다(로딩 중에도 화면이 비지 않음)", () => {
@@ -261,6 +264,39 @@ describe("ChurchContext", () => {
     await waitFor(() => expect(screen.getByTestId("loading").textContent).toBe("false"));
     expect(screen.getByTestId("name").textContent).toBe("실패교회");
     expect(screen.getByTestId("greetingTitle").textContent).toBe(defaultConfig.greeting.title);
+  });
+
+  it("직전 방문에서 캐시해둔 church가 있으면 로딩 없이 즉시 그 값을 보여주고, 응답이 오면 교체한다", async () => {
+    localStorage.setItem(
+      "togather:church-cache",
+      JSON.stringify({ ...defaultConfig, name: "캐시된교회" }),
+    );
+    api.get.mockReturnValue(new Promise(() => {})); // 아직 응답 없음 — 캐시만으로 판단
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+    // 캐시가 있으면 loading 단계 없이 처음부터 ready + 캐시된 값이어야 한다.
+    expect(screen.getByTestId("loading").textContent).toBe("false");
+    expect(screen.getByTestId("name").textContent).toBe("캐시된교회");
+  });
+
+  it("캐시된 church를 먼저 보여준 뒤에도 백그라운드 조회가 끝나면 최신 값으로 갱신하고 캐시도 다시 쓴다", async () => {
+    localStorage.setItem(
+      "togather:church-cache",
+      JSON.stringify({ ...defaultConfig, name: "오래된교회" }),
+    );
+    mockEndpoints({ tenant: { id: 1, name: "최신교회" } });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    expect(screen.getByTestId("name").textContent).toBe("오래된교회");
+    await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("최신교회"));
+    expect(JSON.parse(localStorage.getItem("togather:church-cache")).name).toBe("최신교회");
   });
 
   it("initialChurch가 주어지면 fetch를 생략하고 즉시 ready 상태다(테스트 주입용)", () => {

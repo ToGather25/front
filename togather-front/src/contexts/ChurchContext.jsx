@@ -44,6 +44,28 @@ function valueOf(settled, label) {
   return null;
 }
 
+const CHURCH_CACHE_KEY = "togather:church-cache";
+
+/** 직전 방문에서 받아온 church를 읽는다 — 다음 진입 때 네트워크 왕복 전에 스플래시/헤더가
+ * 바로 올바른 로고·이름을 보여주게 하기 위함(진짜 최신 데이터는 백그라운드에서 다시 받아
+ * state/캐시를 갱신한다). 프라이빗 브라우징 등으로 localStorage를 못 쓰면 조용히 건너뛴다. */
+function readCachedChurch() {
+  try {
+    const raw = localStorage.getItem(CHURCH_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedChurch(church) {
+  try {
+    localStorage.setItem(CHURCH_CACHE_KEY, JSON.stringify(church));
+  } catch {
+    // 저장 공간 부족/프라이빗 모드 등 — 캐시는 선택사항이므로 조용히 무시한다.
+  }
+}
+
 /**
  * ChurchProvider
  *
@@ -64,9 +86,12 @@ function valueOf(settled, label) {
  * initialChurch: 테스트에서 커스텀 config를 주입할 때만 사용(주어지면 fetch 자체를 생략한다).
  */
 export function ChurchProvider({ children, initialChurch }) {
-  const [state, setState] = useState({
-    church: initialChurch ?? defaultConfig,
-    status: initialChurch ? "ready" : "loading",
+  const [state, setState] = useState(() => {
+    if (initialChurch) return { church: initialChurch, status: "ready" };
+    const cached = readCachedChurch();
+    // 캐시가 있으면 로딩 화면 없이 바로 보여준다 — load() effect가 그동안 뒤에서
+    // 최신 데이터를 다시 받아 state/캐시를 갱신한다.
+    return cached ? { church: cached, status: "ready" } : { church: defaultConfig, status: "loading" };
   });
 
   // initialChurch가 리렌더마다 새 객체로 바뀌는 경우(관리자 화면의 실시간 미리보기 — 편집 중인
@@ -172,7 +197,11 @@ export function ChurchProvider({ children, initialChurch }) {
       const menuData = valueOf(menus, "메뉴");
       const nav = menuData?.length ? menuData : defaultConfig.nav;
 
-      if (!cancelled) setState({ church: { ...church, nav }, status: "ready" });
+      const finalChurch = { ...church, nav };
+      if (!cancelled) {
+        setState({ church: finalChurch, status: "ready" });
+        writeCachedChurch(finalChurch);
+      }
     }
 
     void load();
