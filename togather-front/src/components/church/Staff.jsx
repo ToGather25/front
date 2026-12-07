@@ -42,14 +42,10 @@ function StaffCard({ name, role, image, titleLabel, highlight }) {
   );
 }
 
-const STAFF_CHIPS = ["교역자", "시무장로", "협동·사역장로", "은퇴장로", "파송선교사"];
-
 export default function Staff() {
   const { church } = useChurch();
   const { headPastor, clergy, elders, associateElders, retiredElders, missionaries } =
     church.staff;
-  const [activeChip, setActiveChip] = useState("교역자");
-  const [query, setQuery] = useState("");
 
   const GROUPS = {
     교역자: clergy,
@@ -58,12 +54,20 @@ export default function Staff() {
     은퇴장로: retiredElders,
     파송선교사: missionaries,
   };
+  // 교역자 탭은 담임목사도 같이 보여주므로 clergy가 비어 있어도 담임목사가 있으면 유지한다 —
+  // 그 외 탭은 인원이 한 명도 없으면 눌러도 빈 상태만 뜨니 아예 목록에서 뺀다.
+  const STAFF_CHIPS = Object.keys(GROUPS).filter((chip) =>
+    chip === "교역자" ? GROUPS[chip].length > 0 || !!headPastor?.name : GROUPS[chip].length > 0,
+  );
+
+  const [activeChip, setActiveChip] = useState(() => STAFF_CHIPS[0] ?? "교역자");
+  const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
   const matchesQuery = (name) => !q || name.toLowerCase().includes(q);
 
-  const filteredGroup = GROUPS[activeChip].filter((p) => matchesQuery(p.name));
-  const showHeadPastor = activeChip === "교역자" && matchesQuery(headPastor.name);
+  const filteredGroup = (GROUPS[activeChip] ?? []).filter((p) => matchesQuery(p.name));
+  const showHeadPastor = activeChip === "교역자" && matchesQuery(headPastor?.name ?? "");
   const isEmpty = filteredGroup.length === 0 && !showHeadPastor;
 
   return (

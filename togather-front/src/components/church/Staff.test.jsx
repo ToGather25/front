@@ -60,4 +60,24 @@ describe("Staff", () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
   });
+
+  it("인원이 한 명도 없는 카테고리는 칩 목록에서 아예 빠진다", () => {
+    renderWithChurch(<Staff />, {
+      withRouter: true,
+      church: {
+        staff: {
+          headPastor: churchConfig.staff.headPastor,
+          clergy: churchConfig.staff.clergy,
+          elders: churchConfig.staff.elders,
+          associateElders: [],
+          retiredElders: [],
+          missionaries: churchConfig.staff.missionaries,
+        },
+      },
+    });
+
+    expect(screen.queryByRole("button", { name: "협동·사역장로" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "은퇴장로" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "시무장로" }).length).toBeGreaterThan(0);
+  });
 });
