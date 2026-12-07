@@ -49,6 +49,7 @@ jobs:
           provenance: false
           build-args: |
             VITE_KAKAO_MAP_KEY=${{ secrets.KAKAO_MAP_JAVASCRIPT_KEY }}
+            VITE_YOUTUBE_API_KEY=${{ secrets.YOUTUBE_DATA_API_KEY }}
           tags: ghcr.io/togather25/front:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/ToGather25/front

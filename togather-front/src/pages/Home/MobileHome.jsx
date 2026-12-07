@@ -4,7 +4,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import SearchSuggestionsPanel from "@/components/common/SearchSuggestionsPanel";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
-import { searchSermons, getLiveScreen } from "@/services/sermonService";
+import { getRecentSermons, getLiveScreen } from "@/services/sermonService";
 import { getPhotos } from "@/services/galleryService";
 import EmptyState from "@/components/common/EmptyState";
 import { lookupVerseText } from "@/utils/bibleVerse";
@@ -276,10 +276,13 @@ export default function MobileHome() {
     [church.id],
     { data: [] },
   );
-  const { data: sermonResponse = { sermons: [] } } = useFetch(
-    () => searchSermons(church.id, { size: 10 }),
-    [church.id],
-    { sermons: [] },
+  const channelId = church.social?.youtubeChannelId;
+  // 유튜브 채널의 최신 업로드 영상 하나를 그대로 쓴다(WordSermon.jsx와 동일 방식) — 관리자가
+  // 설교를 등록하지 않아도 채널에 영상만 올리면 자동으로 반영된다.
+  const { data: recentSermons = [] } = useFetch(
+    () => getRecentSermons(channelId, { limit: 1 }),
+    [channelId],
+    [],
   );
   const { data: photos = [] } = useFetch(
     () => getPhotos(church.id, { limit: 6 }),
@@ -287,39 +290,39 @@ export default function MobileHome() {
     [],
   );
   const { data: liveScreen } = useFetch(
-    () => getLiveScreen(church.id, church.social?.youtubeChannelId),
-    [church.id, church.social?.youtubeChannelId],
+    () => getLiveScreen(church.id, channelId),
+    [church.id, channelId],
     null,
   );
-  const sundaySermon = sermonResponse.sermons.find((s) => s.worshipType?.startsWith("주일"));
+  const latestVideo = recentSermons[0];
   const isLive = liveScreen?.state === "LIVE";
-  const videoDateLabel = sundaySermon?.sermonDate
-    ? new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR")
-    : "";
-  const videoTitle = isLive ? (liveScreen?.sermon?.title || "실시간 예배") : (sundaySermon?.title ?? "");
+  const videoTitle = isLive ? (liveScreen?.sermon?.title || "실시간 예배") : (latestVideo?.title ?? "");
   const videoSubtitle = isLive
     ? (liveScreen?.sermon?.description?.split("\n")[0] || "실시간 예배 중")
-    : videoDateLabel
-      ? `${videoDateLabel} | ${sundaySermon?.preacher || church.pastor || "담임목사"}`
-      : (sundaySermon?.preacher || church.pastor || "담임목사");
+    : latestVideo?.date
+      ? `${latestVideo.date} | ${church.pastor || "담임목사"}`
+      : (church.pastor || "담임목사");
+  const thisWeekSermon = latestVideo && {
+    scripture: latestVideo.description?.split("\n")[0] ?? "",
+  };
 
   return (
     <div className="flex flex-col bg-white">
       <MobileSearchBar />
-      <ThisWeekMessageSection sermon={sundaySermon} />
+      <ThisWeekMessageSection sermon={thisWeekSermon} />
       <QuickMenu />
       <VideoSection
         youtubeUrl={
           isLive && liveScreen?.youtubeLiveUrl
             ? liveScreen.youtubeLiveUrl
-            : (sundaySermon?.youtubeVideoId ?? sundaySermon?.videoId)
-              ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
+            : latestVideo
+              ? `https://www.youtube.com/watch?v=${latestVideo.videoId}`
               : church.social?.youtube
         }
         title={videoTitle}
         subtitle={videoSubtitle}
         isLive={isLive}
-        thumbnail={sundaySermon?.thumbnail}
+        thumbnail={latestVideo?.thumbnailUrl}
       />
       <NoticeAlertSection notices={noticeResponse.data} />
       <GallerySection photos={photos} />

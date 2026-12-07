@@ -1,6 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { getLiveScreen, searchSermons } from "@/services/sermonService";
+import { getLiveScreen, getRecentSermons } from "@/services/sermonService";
 import { lookupVerseText } from "@/utils/bibleVerse";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import rightArrow from "@/assets/web-icon/right-arrow.svg";
@@ -8,20 +8,21 @@ import quoteRight from "@/assets/web-icon/quote-right.svg";
 
 export default function MessageSection() {
   const { church } = useChurch();
-  // 최근 설교 중 주일예배(1부/2부 등)만 걸러 가장 최근 것을 쓴다. worshipType은 교회마다
-  // 자유 문자열(church.serviceTypes)이라 "주일"로 시작하는지만 본다. 목록은 이미 최신순 정렬.
-  const { data: sermons = [], loading } = useFetch(
-    () => searchSermons(church.id, { size: 10 }).then((r) => r.sermons),
-    [church.id],
+  const channelId = church.social?.youtubeChannelId;
+  // 유튜브 채널의 최신 업로드 영상 하나를 그대로 쓴다(WordSermon.jsx와 동일 방식) — 관리자가
+  // 설교를 등록하지 않아도 채널에 영상만 올리면 자동으로 반영된다.
+  const { data: recentSermons = [], loading } = useFetch(
+    () => getRecentSermons(channelId, { limit: 1 }),
+    [channelId],
     [],
   );
   const { data: liveScreen } = useFetch(
-    () => getLiveScreen(church.id, church.social?.youtubeChannelId),
-    [church.id, church.social?.youtubeChannelId],
+    () => getLiveScreen(church.id, channelId),
+    [church.id, channelId],
     null,
   );
   const isLive = liveScreen?.state === "LIVE";
-  const sundaySermon = sermons.find((s) => s.worshipType?.startsWith("주일"));
+  const latestVideo = recentSermons[0];
   const sermon = isLive
     ? {
         title: liveScreen.sermon?.title || "실시간 예배",
@@ -32,16 +33,13 @@ export default function MessageSection() {
         thumbnail: null,
         isLive: true,
       }
-    : sundaySermon && {
-        title: sundaySermon.title,
-        date: new Date(sundaySermon.sermonDate).toLocaleDateString("ko-KR"),
-        preacher: sundaySermon.preacher || church.pastor || "담임목사",
-        scripture: sundaySermon.scripture || "",
-        youtubeUrl:
-          sundaySermon.youtubeVideoId ?? sundaySermon.videoId
-            ? `https://www.youtube.com/watch?v=${sundaySermon.youtubeVideoId ?? sundaySermon.videoId}`
-            : (church.social?.youtube ?? null),
-        thumbnail: sundaySermon.thumbnail || null,
+    : latestVideo && {
+        title: latestVideo.title,
+        date: latestVideo.date,
+        preacher: church.pastor || "담임목사",
+        scripture: latestVideo.description?.split("\n")[0] ?? "",
+        youtubeUrl: `https://www.youtube.com/watch?v=${latestVideo.videoId}`,
+        thumbnail: latestVideo.thumbnailUrl || null,
         isLive: false,
       };
   const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
