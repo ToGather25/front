@@ -106,7 +106,7 @@ export default function MainBanner() {
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
-              fontSize: "72px",
+              fontSize: "60px",
               whiteSpace: honorBreaks ? "pre-line" : "normal",
               textShadow: "0 4px 30px rgba(0,0,0,.35)",
             }}
