@@ -74,6 +74,36 @@ function mockPrefillGets() {
   });
 }
 
+const SECTION_URL_FRAGMENTS = [
+  "worship-services",
+  "worship-order",
+  "volunteer",
+  "offering",
+  "support",
+  "districts",
+  "ministers",
+  "cover",
+  "news",
+  "prayer-topics",
+  "sermon-note",
+];
+
+/** 섹션 10개의 직전 발행본 조회가 전부 실패하는 상황을 흉내낸다 — 섹션마다 중복
+ * 안내가 뜨지 않고 토스트 하나만 뜨는지 확인하기 위함. */
+function mockPrefillGetsAllFail() {
+  api.get.mockImplementation((url) => {
+    if (url.includes("/draft")) return Promise.reject({ response: { status: 404 } });
+    if (url.includes("/settings")) return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
+    if (url.includes("/current")) {
+      return Promise.resolve({ data: { data: { issueNo: "제10-7", date: "2026년 2월 15일" } } });
+    }
+    if (SECTION_URL_FRAGMENTS.some((frag) => url.includes(frag))) {
+      return Promise.reject(new Error("network error"));
+    }
+    return Promise.reject(new Error(`unexpected GET url: ${url}`));
+  });
+}
+
 function mockCreateOnce() {
   api.post.mockResolvedValueOnce({
     data: { data: { id: 42, issueNo: "제10-8", juboDate: "2026-06-01", published: false } },
@@ -113,6 +143,20 @@ describe("JuboManage — 주보 관리", () => {
     });
     expect(screen.getByText("예배")).toBeInTheDocument();
     expect(screen.getByText("봉사")).toBeInTheDocument();
+  });
+
+  it("섹션 10개의 직전 발행본 조회가 전부 실패해도 안내는 한 번만 뜬다", async () => {
+    mockPrefillGetsAllFail();
+    mockCreateOnce();
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("제10-7 · 2026년 2월 15일");
+
+    await createIssue(user);
+
+    expect(
+      await screen.findAllByText("직전 발행본을 불러오지 못했습니다. 다시 시도해 주세요."),
+    ).toHaveLength(1);
   });
 
   it("미발행 초안이 있으면 새로고침 후에도 작성 폼 대신 같은 초안의 섹션 에디터를 바로 보여준다", async () => {

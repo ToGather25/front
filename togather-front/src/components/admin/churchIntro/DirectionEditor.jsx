@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Direction from "@/components/church/Direction";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -39,11 +40,10 @@ function Card({ title, children }) {
 
 export default function DirectionEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [transit, setTransit] = useState([]);
   const [lots, setLots] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (church.publicTransit) setTransit(church.publicTransit);
@@ -61,17 +61,15 @@ export default function DirectionEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       await Promise.all([
         updateChurchIntroSection("DIRECTIONS", cleanTransit),
         updateChurchIntroSection("PARKING", { lots: cleanLots }),
       ]);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[DirectionEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -85,8 +83,6 @@ export default function DirectionEditor() {
       preview={<Direction />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}

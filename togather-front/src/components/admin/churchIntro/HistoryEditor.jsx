@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection, patchChurchIntroSection } from "@/services/churchIntroService";
 import History from "@/components/church/History";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -43,13 +44,12 @@ function groupByDecade(events) {
 
 export default function HistoryEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [description, setDescription] = useState("");
   const [foundedYear, setFoundedYear] = useState("");
   const [foundedDate, setFoundedDate] = useState("");
   const [events, setEvents] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const h = church.history;
@@ -72,7 +72,6 @@ export default function HistoryEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       // 연혁 날짜는 PATCH로 보존/삭제하고, 나머지 연혁 콘텐츠는 기존처럼 PUT 전체교체로 저장한다.
       // PUT 바디에 foundedDate를 넣지 않으면 백엔드가 방금 PATCH로 저장한 날짜를 보존한다.
@@ -82,11 +81,10 @@ export default function HistoryEditor() {
         foundedYear: foundedYear ? Number(foundedYear) : null,
         items: groupedItems,
       });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[HistoryEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -100,8 +98,6 @@ export default function HistoryEditor() {
       preview={<History />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}

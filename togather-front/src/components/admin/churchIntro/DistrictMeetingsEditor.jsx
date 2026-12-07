@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Nurture from "@/pages/Nurture/Nurture";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -25,10 +26,9 @@ const ZONE_FIELDS = [
 
 export default function DistrictMeetingsEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [zones, setZones] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (church.districtMeetings) {
@@ -44,14 +44,12 @@ export default function DistrictMeetingsEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       await updateChurchIntroSection("DISTRICT_MEETINGS", content);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[DistrictMeetingsEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -65,8 +63,6 @@ export default function DistrictMeetingsEditor() {
       preview={<Nurture />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}

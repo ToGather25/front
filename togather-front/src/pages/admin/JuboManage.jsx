@@ -57,10 +57,8 @@ export default function JuboManage() {
   const [version, setVersion] = useState("v1");
   const [coverImageUrl, setCoverImageUrl] = useState(null);
   const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState(false);
 
   const [publishing, setPublishing] = useState(false);
-  const [publishError, setPublishError] = useState(false);
   const [published, setPublished] = useState(false);
 
   const [draftSaving, setDraftSaving] = useState(false);
@@ -68,6 +66,14 @@ export default function JuboManage() {
 
   const sectionRefs = useRef({});
   const pushToast = useToast();
+  // 섹션 10개가 각자 직전 발행본을 조회하는데, 하나가 실패하면 보통 전부 같이
+  // 실패한다 — 섹션마다 안내를 반복해서 띄우는 대신 처음 한 번만 알린다.
+  const prefillErrorShownRef = useRef(false);
+  function handlePrefillError() {
+    if (prefillErrorShownRef.current) return;
+    prefillErrorShownRef.current = true;
+    pushToast("직전 발행본을 불러오지 못했습니다. 다시 시도해 주세요.", "error");
+  }
 
   useEffect(() => {
     if (draft && juboId === null) {
@@ -87,7 +93,6 @@ export default function JuboManage() {
     e.preventDefault();
     if (!issueNo.trim() || !juboDate) return;
     setCreating(true);
-    setCreateError(false);
     try {
       const created = await createJuboIssue(church.id, {
         issueNo: issueNo.trim(),
@@ -99,7 +104,7 @@ export default function JuboManage() {
       setPublished(false);
     } catch (err) {
       console.error("[JuboManage] 주보 생성 실패:", err);
-      setCreateError(true);
+      pushToast("주보 생성에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setCreating(false);
     }
@@ -118,7 +123,6 @@ export default function JuboManage() {
   async function handlePublish() {
     if (!window.confirm("주보를 발행하시겠습니까? 발행 즉시 공개 화면에 반영됩니다.")) return;
     setPublishing(true);
-    setPublishError(false);
     try {
       await publishJubo(church.id, juboId);
       clearJuboDraftLocal(juboId);
@@ -126,7 +130,7 @@ export default function JuboManage() {
       refetchInfo();
     } catch (err) {
       console.error("[JuboManage] 주보 발행 실패:", err);
-      setPublishError(true);
+      pushToast("발행에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setPublishing(false);
     }
@@ -260,11 +264,6 @@ export default function JuboManage() {
               {creating ? "생성 중..." : "작성 시작"}
             </button>
           </form>
-          {createError && (
-            <p className="mt-3 text-caption text-red-500">
-              주보 생성에 실패했습니다. 다시 시도해 주세요.
-            </p>
-          )}
         </div>
       ) : (
         <>
@@ -273,6 +272,7 @@ export default function JuboManage() {
               <CoverSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.cover = el;
                 }}
@@ -282,6 +282,7 @@ export default function JuboManage() {
               <WorshipSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.worship = el;
                 }}
@@ -291,6 +292,7 @@ export default function JuboManage() {
               <NewsSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.news = el;
                 }}
@@ -300,6 +302,7 @@ export default function JuboManage() {
               <VolunteerSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.volunteer = el;
                 }}
@@ -309,6 +312,7 @@ export default function JuboManage() {
               <OfferingSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.offering = el;
                 }}
@@ -318,6 +322,7 @@ export default function JuboManage() {
               <SupportSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.support = el;
                 }}
@@ -327,6 +332,7 @@ export default function JuboManage() {
               <DistrictSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.district = el;
                 }}
@@ -336,6 +342,7 @@ export default function JuboManage() {
               <MinistersSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.ministers = el;
                 }}
@@ -345,6 +352,7 @@ export default function JuboManage() {
               <SermonNoteSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.sermonNote = el;
                 }}
@@ -354,6 +362,7 @@ export default function JuboManage() {
               <PrayerTopicsSectionEditor
                 churchId={church.id}
                 juboId={juboId}
+                onPrefillError={handlePrefillError}
                 ref={(el) => {
                   sectionRefs.current.prayerTopics = el;
                 }}
@@ -363,11 +372,6 @@ export default function JuboManage() {
 
           <div className="sticky bottom-0 z-10 -mx-8 -mb-8 border-t border-grey-2 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
             <div className="flex items-center justify-end gap-3 px-8 py-3">
-              {publishError && (
-                <span className="mr-auto text-caption text-red-500">
-                  발행에 실패했습니다. 다시 시도해 주세요.
-                </span>
-              )}
               <button
                 onClick={handleCancelDraft}
                 className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"

@@ -51,6 +51,6 @@ describe("GreetingEditor", () => {
         expect.objectContaining({ paragraphs: ["첫 문단", "둘째 문단"] }),
       ),
     );
-    expect(await screen.findByText("저장됨")).toBeInTheDocument();
+    expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 });

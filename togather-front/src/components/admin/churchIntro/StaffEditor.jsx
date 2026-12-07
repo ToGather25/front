@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Staff from "@/components/church/Staff";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -46,6 +47,7 @@ const GROUPS = [
 
 export default function StaffEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [headPastor, setHeadPastor] = useState({
     name: "",
     tel: "",
@@ -58,8 +60,6 @@ export default function StaffEditor() {
   const [groups, setGroups] = useState({ clergy: [], elders: [], associateElders: [], retiredElders: [] });
   const [missionaries, setMissionaries] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const s = church.staff;
@@ -97,7 +97,6 @@ export default function StaffEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       await updateChurchIntroSection("STAFF", {
         filterTags: church.staff?.filterTags, // 현재 화면에 쓰이지 않는 값 — 그대로 보존
@@ -105,11 +104,10 @@ export default function StaffEditor() {
         ...cleanGroups,
         missionaries: cleanMissionaries,
       });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[StaffEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -125,8 +123,6 @@ export default function StaffEditor() {
       preview={<Staff />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}

@@ -6,14 +6,17 @@ import { getCover } from "@/services/juboService";
 
 const EMPTY_PHOTOS = { church: "", panorama: "", group: "" };
 
-const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId }, ref) {
+const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId, onPrefillError }, ref) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getCover(churchId), [churchId], null);
   const [photos, setPhotos] = useState(EMPTY_PHOTOS);
+
+  useEffect(() => {
+    if (prefillError) onPrefillError?.();
+  }, [prefillError, onPrefillError]);
 
   useEffect(() => {
     if (initial) {
@@ -44,12 +47,6 @@ const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId }, 
   return (
     <div>
       {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
-      {prefillError && (
-        <div className="mb-3 flex items-center gap-2">
-          <p className="text-caption text-grey-5">직전 발행본을 불러오지 못했습니다.</p>
-          <button type="button" onClick={refetchPrefill} className="text-caption text-primary font-semibold">다시 시도</button>
-        </div>
-      )}
       <div className="grid grid-cols-3 gap-4 mb-4">
         <ImageUploadField
           id="cover-church-photo"

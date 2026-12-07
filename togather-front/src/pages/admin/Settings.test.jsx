@@ -50,7 +50,7 @@ describe("Settings — 교회 기본 정보 수정", () => {
     await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
     expect(api.put.mock.calls[0][0]).toBe("/church/admin/church-info");
     expect(api.put.mock.calls[0][1].pastor).toBe("김새이름");
-    expect(await screen.findByText("저장됨")).toBeInTheDocument();
+    expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 
   it("홈 배너/교회소개 수정은 다른 관리 화면으로 안내한다", () => {

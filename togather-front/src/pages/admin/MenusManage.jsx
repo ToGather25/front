@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useFetch } from "@/hooks/useFetch";
 import { getAdminMenus, updateAdminMenus } from "@/services/menuService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useToast } from "@/contexts/ToastContext";
 
 const MAX_DEPTH = 3;
 
@@ -144,10 +145,9 @@ function MenuNode({ node, path, onUpdate, onRemove, onMove, onAddChild, depth })
 
 export default function MenusManage() {
   const { data: initial, loading, error, refetch } = useFetch(() => getAdminMenus(), [], null);
+  const pushToast = useToast();
   const [tree, setTree] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     if (initial) setTree(initial);
@@ -171,14 +171,12 @@ export default function MenusManage() {
 
   async function handleSave() {
     setSaving(true);
-    setSaveError(false);
     try {
       await updateAdminMenus(withOrderNo(tree));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[MenusManage] 저장 실패:", err);
-      setSaveError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -189,8 +187,6 @@ export default function MenusManage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메뉴 관리</h1>
         <div className="flex items-center gap-3">
-          {saveError && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving || loading}

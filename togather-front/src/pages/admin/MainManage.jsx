@@ -5,6 +5,7 @@ import { getWorshipSchedule, updateWorshipSchedule } from "@/services/worshipSch
 import { getChurchProfile, updateChurchProfile } from "@/services/churchProfileService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { useToast } from "@/contexts/ToastContext";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -303,6 +304,7 @@ function ScheduleRows({ rows, onChange, addLabel }) {
 
 export default function MainManage() {
   const { church } = useChurch();
+  const pushToast = useToast();
 
   const {
     data: initialSchedule,
@@ -314,7 +316,7 @@ export default function MainManage() {
 
   const [regular, setRegular] = useState([]);
   const [departments, setDepartments] = useState([]);
-  const [banner, setBanner] = useState({ representativeImageUrl: "", instagramUrl: "", websiteUrl: "" });
+  const [banner, setBanner] = useState({ representativeImageUrl: "", instagramUrl: "" });
   const [appIconUrl, setAppIconUrl] = useState("");
   const [offering, setOffering] = useState({
     bankName: "",
@@ -323,8 +325,6 @@ export default function MainManage() {
     note: "",
   });
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState(null);
 
   useEffect(() => {
     if (initialSchedule) {
@@ -341,7 +341,6 @@ export default function MainManage() {
       setBanner({
         representativeImageUrl: initialProfile.representativeImageUrl ?? "",
         instagramUrl: initialProfile.instagramUrl ?? "",
-        websiteUrl: initialProfile.websiteUrl ?? "",
       });
       setAppIconUrl(initialProfile.appIconUrl ?? "");
       setOffering({
@@ -355,7 +354,6 @@ export default function MainManage() {
 
   async function handleSave() {
     setSaving(true);
-    setSaveError(null);
     try {
       // 예배 시간표는 통째 교체 — 빈 행은 보내지 않는다. _id는 화면 전용이라 제외한다.
       const notBlank = (r) => r.name.trim() || r.time.trim() || r.location.trim();
@@ -372,18 +370,16 @@ export default function MainManage() {
       await updateChurchProfile(church.id, {
         representativeImageUrl: banner.representativeImageUrl || null,
         instagramUrl: banner.instagramUrl || null,
-        websiteUrl: banner.websiteUrl || null,
         offeringBankName: offering.bankName || null,
         offeringAccountNumber: offering.accountNumber || null,
         offeringAccountHolder: offering.accountHolder || null,
         offeringNote: offering.note || null,
         appIconUrl: appIconUrl || null,
       });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[MainManage] 저장 실패:", err);
-      setSaveError("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -394,13 +390,12 @@ export default function MainManage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메인 페이지 관리</h1>
         <div className="flex items-center gap-3">
-          {saveError && <span className="text-body-5 text-red-500">{saveError}</span>}
           <button
             onClick={handleSave}
             disabled={saving || scheduleLoading}
             className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
           >
-            {saving ? "저장 중..." : saved ? "저장 완료 ✓" : "변경사항 저장"}
+            {saving ? "저장 중..." : "변경사항 저장"}
           </button>
         </div>
       </div>
@@ -426,18 +421,6 @@ export default function MainManage() {
                 value={banner.instagramUrl}
                 onChange={(e) => setBanner((p) => ({ ...p, instagramUrl: e.target.value }))}
                 placeholder="https://www.instagram.com/..."
-              />
-            </div>
-            <div>
-              <label className={labelCls} htmlFor="banner-website">
-                웹사이트 URL
-              </label>
-              <input
-                id="banner-website"
-                className={inputCls}
-                value={banner.websiteUrl}
-                onChange={(e) => setBanner((p) => ({ ...p, websiteUrl: e.target.value }))}
-                placeholder="https://..."
               />
             </div>
           </div>

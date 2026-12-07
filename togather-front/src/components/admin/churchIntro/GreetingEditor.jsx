@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Greeting from "@/components/church/Greeting";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -20,12 +21,11 @@ function Card({ title, children }) {
 
 export default function GreetingEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState(""); // 문단은 빈 줄로 구분해 하나의 텍스트로 편집한다
   const [signature, setSignature] = useState({ church: "", title: "", name: "", signatureImage: "" });
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const g = church.greeting;
@@ -48,18 +48,16 @@ export default function GreetingEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       await updateChurchIntroSection("GREETING", {
         title,
         paragraphs,
         signature: { ...signature, signatureImage: signature.signatureImage || null },
       });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[GreetingEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -73,8 +71,6 @@ export default function GreetingEditor() {
       preview={<Greeting />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}

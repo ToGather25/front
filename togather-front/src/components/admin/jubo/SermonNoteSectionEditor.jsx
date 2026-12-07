@@ -7,14 +7,17 @@ const inputCls =
 
 const EMPTY = { title: "", scripture: "", outline: [] };
 
-const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor({ churchId }, ref) {
+const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor({ churchId, onPrefillError }, ref) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-    refetch: refetchPrefill,
   } = useFetch(() => getSermonNote(churchId), [churchId], null);
   const [note, setNote] = useState(EMPTY);
+
+  useEffect(() => {
+    if (prefillError) onPrefillError?.();
+  }, [prefillError, onPrefillError]);
 
   useEffect(() => {
     if (initial) setNote(initial);
@@ -46,12 +49,6 @@ const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor({ ch
     <div>
       <h3 className="text-body-3 font-bold text-grey-10 mb-4">말씀</h3>
       {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
-      {prefillError && (
-        <div className="mb-3 flex items-center gap-2">
-          <p className="text-caption text-grey-5">직전 발행본을 불러오지 못했습니다.</p>
-          <button type="button" onClick={refetchPrefill} className="text-caption text-primary font-semibold">다시 시도</button>
-        </div>
-      )}
       <div className="flex flex-col gap-2 mb-4">
         <input
           className={inputCls}

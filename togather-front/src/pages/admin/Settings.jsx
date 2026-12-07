@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getChurchAdminInfo, updateChurchAdminInfo } from "@/services/churchInfoService";
+import { useToast } from "@/contexts/ToastContext";
 
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const inputCls =
@@ -44,17 +45,17 @@ function Section({ title, children }) {
 }
 
 export default function Settings() {
+  const pushToast = useToast();
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     getChurchAdminInfo()
       .then(setForm)
       .catch((err) => {
         console.error("[Settings] 조회 실패:", err);
-        setError(true);
+        setLoadError(true);
       });
   }, []);
 
@@ -64,14 +65,12 @@ export default function Settings() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       setForm(await updateChurchAdminInfo(form));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[Settings] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -99,7 +98,7 @@ export default function Settings() {
         <Section title="교회 기본 정보">
           {!form ? (
             <p className="text-body-5 text-grey-5">
-              {error ? "정보를 불러오지 못했습니다." : "불러오는 중..."}
+              {loadError ? "정보를 불러오지 못했습니다." : "불러오는 중..."}
             </p>
           ) : (
             <>
@@ -117,8 +116,6 @@ export default function Settings() {
                 >
                   {saving ? "저장 중..." : "저장"}
                 </button>
-                {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
-                {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
               </div>
             </>
           )}

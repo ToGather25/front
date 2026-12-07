@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Mission from "@/pages/Mission/Mission";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
@@ -27,14 +28,13 @@ const ACTIVITY_FIELDS = [
 
 export default function EvangelismEditor() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [description, setDescription] = useState("");
   const [leaderName, setLeaderName] = useState("");
   const [leaderTel, setLeaderTel] = useState("");
   const [schedule, setSchedule] = useState("");
   const [activities, setActivities] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const e = church.evangelism;
@@ -57,14 +57,12 @@ export default function EvangelismEditor() {
 
   async function handleSave() {
     setSaving(true);
-    setError(false);
     try {
       await updateChurchIntroSection("EVANGELISM", content);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
     } catch (err) {
       console.error("[EvangelismEditor] 저장 실패:", err);
-      setError(true);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -78,8 +76,6 @@ export default function EvangelismEditor() {
       preview={<Mission />}
       actions={
         <>
-          {error && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-          {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
           <button
             onClick={handleSave}
             disabled={saving}
