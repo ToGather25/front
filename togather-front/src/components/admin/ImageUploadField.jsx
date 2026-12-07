@@ -63,8 +63,20 @@ export default function ImageUploadField({
   wide = false,
 }) {
   const fileInputRef = useRef(null);
+  const boxRef = useRef(null);
   const [pendingFile, setPendingFile] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { uploading, error, setError, previewUrl, uploadFile } = useImageUpload(onChange);
+
+  // 모바일은 호버가 없어 탭으로 메뉴를 열어둔다 — 박스 바깥을 탭/클릭하면 닫는다.
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnOutside(e) {
+      if (!boxRef.current?.contains(e.target)) setMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutside);
+    return () => document.removeEventListener("pointerdown", closeOnOutside);
+  }, [menuOpen]);
 
   function handleFileChange(e) {
     const file = e.target.files?.[0];
@@ -137,55 +149,83 @@ export default function ImageUploadField({
           {label}
         </label>
       )}
-      {/* 박스 자체가 업로드 버튼이다 — 클릭하면 바로 파일 선택이 열린다(이미지가 있을 때는
-          호버 시 "이미지 변경" 오버레이로 같은 동작임을 알려준다). */}
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
-        disabled={uploading}
-        className={`group relative block w-full ${wide ? "" : "max-w-sm"} rounded-xl border border-grey-3 bg-grey-1 overflow-hidden disabled:cursor-wait`}
+      {/* 이미지가 없으면 박스 자체가 업로드 버튼이다. 있으면 박스를 눌렀을 때(모바일 탭)
+          또는 호버했을 때(데스크톱) "이미지 변경"/"이미지 삭제" 둘 중 하나를 고르는
+          팝업 메뉴를 보여준다 — 즉시 파일 선택을 열지 않는다. */}
+      <div
+        ref={boxRef}
+        className={`group relative w-full ${wide ? "" : "max-w-sm"} rounded-xl border border-grey-3 bg-grey-1 overflow-hidden`}
         style={{ aspectRatio: aspect }}
       >
-        {displayUrl ? (
-          <>
-            <img src={displayUrl} alt="" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-              <span className="text-white text-body-5 font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                이미지 변경
-              </span>
+        {displayUrl && <img src={displayUrl} alt="" className="w-full h-full object-cover" />}
+        <button
+          type="button"
+          onClick={() => (displayUrl ? setMenuOpen((v) => !v) : fileInputRef.current?.click())}
+          disabled={uploading}
+          aria-label={displayUrl ? "이미지 옵션 열기" : "이미지 업로드"}
+          className="absolute inset-0 w-full h-full disabled:cursor-wait"
+        >
+          {!displayUrl && (
+            <div className="absolute inset-1 rounded-lg border-2 border-dashed border-grey-3 group-hover:border-primary flex flex-col items-center justify-center gap-0.5 text-grey-5 group-hover:text-primary transition-colors">
+              <span className="text-body-5 font-semibold">이미지 없음</span>
+              <span className="text-caption">클릭하여 업로드</span>
             </div>
-          </>
-        ) : (
-          <div className="absolute inset-1 rounded-lg border-2 border-dashed border-grey-3 group-hover:border-primary flex flex-col items-center justify-center gap-0.5 text-grey-5 group-hover:text-primary transition-colors">
-            <span className="text-body-5 font-semibold">이미지 없음</span>
-            <span className="text-caption">클릭하여 업로드</span>
+          )}
+        </button>
+
+        {displayUrl && (
+          <div
+            className={`absolute inset-0 flex items-center justify-center gap-2 bg-black/0 transition-colors ${
+              menuOpen
+                ? "bg-black/40 pointer-events-auto"
+                : "pointer-events-none group-hover:bg-black/40 group-hover:pointer-events-auto"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                fileInputRef.current?.click();
+              }}
+              className={`px-3 py-1.5 rounded-lg bg-white text-grey-9 text-body-5 font-semibold shadow-sm transition-opacity ${
+                menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              }`}
+            >
+              이미지 변경
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onChange("");
+              }}
+              className={`px-3 py-1.5 rounded-lg bg-white text-red-500 text-body-5 font-semibold shadow-sm transition-opacity ${
+                menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              }`}
+            >
+              이미지 삭제
+            </button>
           </div>
         )}
+
         {uploading && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
             <BubbleLoader size="sm" className="text-white" />
           </div>
         )}
-      </button>
+      </div>
 
       {hiddenInputAndModal}
 
-      <div className="flex items-center gap-3 mt-2">
-        {value && !uploading && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="text-body-5 text-grey-5 underline"
-          >
-            이미지 삭제
-          </button>
-        )}
-        {error ? (
-          <p className="text-body-5 text-red-500">{error}</p>
-        ) : (
-          hint && <p className="text-body-5 text-grey-5">{hint}</p>
-        )}
-      </div>
+      {(error || hint) && (
+        <div className="mt-2">
+          {error ? (
+            <p className="text-body-5 text-red-500">{error}</p>
+          ) : (
+            <p className="text-body-5 text-grey-5">{hint}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -150,4 +150,46 @@ describe("ImageUploadField", () => {
     expect(screen.getByText("이미지 없음")).toBeInTheDocument();
     expect(screen.getByText("클릭하여 업로드")).toBeInTheDocument();
   });
+
+  it("이미지가 있을 때 박스를 누르면 이미지 변경/삭제를 고르는 팝업이 뜬다", async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ImageUploadField
+        id="banner"
+        label="배너 이미지"
+        value="https://cdn.example.com/existing.png"
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "이미지 옵션 열기" }));
+    const deleteBtn = screen.getByRole("button", { name: "이미지 삭제" });
+    expect(deleteBtn).toBeInTheDocument();
+
+    await user.click(deleteBtn);
+    expect(onChange).toHaveBeenCalledWith("");
+  });
+
+  it("팝업이 열린 상태에서 박스 바깥을 누르면 닫힌다", async () => {
+    const user = userEvent.setup();
+    render(
+      <div>
+        <ImageUploadField
+          id="banner"
+          label="배너 이미지"
+          value="https://cdn.example.com/existing.png"
+          onChange={vi.fn()}
+        />
+        <button type="button">바깥 버튼</button>
+      </div>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "이미지 옵션 열기" }));
+    const deleteBtn = screen.getByRole("button", { name: "이미지 삭제" });
+    expect(deleteBtn.className.split(" ")).toContain("opacity-100");
+
+    await user.click(screen.getByRole("button", { name: "바깥 버튼" }));
+    expect(deleteBtn.className.split(" ")).not.toContain("opacity-100");
+  });
 });
