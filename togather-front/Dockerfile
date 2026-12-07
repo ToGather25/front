@@ -7,6 +7,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Only public build settings. Server API keys must never be build arguments.
 ENV VITE_API_BASE_URL=/api
+ARG VITE_KAKAO_MAP_KEY
+ENV VITE_KAKAO_MAP_KEY=${VITE_KAKAO_MAP_KEY}
 RUN pnpm build
 
 FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
