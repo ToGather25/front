@@ -7,6 +7,7 @@ import { screen, fireEvent } from "@testing-library/react";
 import api from "@/services/api";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import WordBroadcast from "./WordBroadcast";
+import { __resetLiveDetectionCacheForTests } from "@/services/sermonService";
 
 function mockLiveScreen(data) {
   api.get.mockResolvedValue({ data: { data } });
@@ -15,6 +16,11 @@ function mockLiveScreen(data) {
 describe("WordBroadcast — 실시간 예배", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    __resetLiveDetectionCacheForTests();
+    // 기본값은 키 없음 — 실제 .env(로컬에만 있음)의 진짜 키가 새어 들어와 테스트가
+    // 실제 네트워크로 나가는 일을 막는다. 자동 감지를 검증하는 테스트만 아래에서
+    // 직접 stubEnv로 키를 넣는다.
+    vi.stubEnv("VITE_YOUTUBE_API_KEY", "");
   });
 
   afterEach(() => {

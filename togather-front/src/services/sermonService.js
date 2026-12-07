@@ -88,6 +88,46 @@ export function extractYoutubeVideoId(url) {
   return null;
 }
 
+// YouTube search.list는 유닛당 비용이 100(playlistItems의 100배)이라 호출 몇 번으로 일일
+// 쿼터(기본 10,000)가 바닥나 이후 모든 YouTube API 호출이 429로 실패한다. 이 앱은 데스크톱/
+// 모바일 버전이 같은 페이지에 동시에 마운트되는 구조라(CSS로만 숨김) 홈 화면 진입 한 번에
+// MessageSection·MobileHome이 각자 이 함수를 불러 중복 호출되고, WordBroadcast는 1분마다
+// 폴링까지 한다 — 채널별로 짧게 캐시해 같은 창에서 겹치는 호출은 네트워크 요청 하나를 같이 쓰게 한다.
+const liveDetectionCache = new Map(); // channelId -> { promise, expiresAt }
+const LIVE_DETECTION_TTL_MS = 60_000;
+
+/** 테스트 전용 — 모듈 스코프 캐시가 테스트 케이스 사이에 남아있지 않도록 비운다. */
+export function __resetLiveDetectionCacheForTests() {
+  liveDetectionCache.clear();
+}
+
+function detectLiveVideo(channelId, apiKey) {
+  const cached = liveDetectionCache.get(channelId);
+  if (cached && cached.expiresAt > Date.now()) return cached.promise;
+
+  const promise = (async () => {
+    try {
+      const url = new URL("https://www.googleapis.com/youtube/v3/search");
+      url.searchParams.set("part", "snippet");
+      url.searchParams.set("channelId", channelId);
+      url.searchParams.set("eventType", "live");
+      url.searchParams.set("type", "video");
+      url.searchParams.set("key", apiKey);
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const { items = [] } = await res.json();
+      const videoId = items[0]?.id?.videoId;
+      if (!videoId) return null;
+      return { videoId, title: items[0]?.snippet?.title };
+    } catch {
+      return null;
+    }
+  })();
+
+  liveDetectionCache.set(channelId, { promise, expiresAt: Date.now() + LIVE_DETECTION_TTL_MS });
+  return promise;
+}
+
 /**
  * 실시간 예배 화면 조회
  * @param {string} churchId
@@ -106,27 +146,14 @@ export async function getLiveScreen(churchId, channelId) {
   const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY;
   if (!apiKey || !channelId) return screen;
 
-  try {
-    const url = new URL("https://www.googleapis.com/youtube/v3/search");
-    url.searchParams.set("part", "snippet");
-    url.searchParams.set("channelId", channelId);
-    url.searchParams.set("eventType", "live");
-    url.searchParams.set("type", "video");
-    url.searchParams.set("key", apiKey);
-    const res = await fetch(url);
-    if (!res.ok) return screen;
-    const { items = [] } = await res.json();
-    const videoId = items[0]?.id?.videoId;
-    if (!videoId) return screen;
-    return {
-      ...screen,
-      state: "LIVE",
-      youtubeLiveUrl: `https://www.youtube.com/watch?v=${videoId}`,
-      sermon: { ...screen.sermon, title: items[0]?.snippet?.title },
-    };
-  } catch {
-    return screen;
-  }
+  const live = await detectLiveVideo(channelId, apiKey);
+  if (!live) return screen;
+  return {
+    ...screen,
+    state: "LIVE",
+    youtubeLiveUrl: `https://www.youtube.com/watch?v=${live.videoId}`,
+    sermon: { ...screen.sermon, title: live.title },
+  };
 }
 
 /**

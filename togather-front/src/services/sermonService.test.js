@@ -132,6 +132,44 @@ describe("getLiveScreen", () => {
     expect(api.get).toHaveBeenCalledWith("/church/sermons/live");
     expect(result).toEqual(responseData);
   });
+
+  it("같은 채널을 거의 동시에 조회해도 유튜브 search 호출은 한 번만 나간다(쿼터 보호)", async () => {
+    // search.list는 유닛당 비용이 비싸(100 units) — 데스크톱/모바일 버전이 같은 페이지에
+    // 동시에 마운트되는 이 앱 구조상 중복 호출이 흔해, 캐시/공유 없인 쿼터가 금방 바닥난다.
+    api.get.mockResolvedValue({
+      data: {
+        data: {
+          state: "NONE",
+          youtubeLiveUrl: null,
+          sermon: null,
+          bulletinAvailable: true,
+          recentSermons: [],
+        },
+      },
+    });
+    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [{ id: { videoId: "abc123" }, snippet: { title: "실시간 예배" } }],
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const channelId = "UCtest-dedupe-channel-id";
+    const [a, b] = await Promise.all([
+      getLiveScreen("1", channelId),
+      getLiveScreen("1", channelId),
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(a.state).toBe("LIVE");
+    expect(a.youtubeLiveUrl).toBe("https://www.youtube.com/watch?v=abc123");
+    expect(b).toEqual(a);
+
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("searchSermons", () => {
