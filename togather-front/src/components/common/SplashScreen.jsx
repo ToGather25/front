@@ -1,7 +1,11 @@
 import togatherLogo from "@/assets/logo/ToGather_logo.png";
 import ChurchLogo from "./ChurchLogo";
+import { useFetch } from "@/hooks/useFetch";
+import { getBuildCommit } from "@/services/versionService";
 
 export default function SplashScreen({ show }) {
+  const { data: commit } = useFetch(getBuildCommit, [], null);
+
   return (
     <div
       className={`fixed inset-0 z-[9999] flex flex-col items-center bg-grey-1 md:hidden transition-opacity duration-500 ease-out ${
@@ -17,7 +21,10 @@ export default function SplashScreen({ show }) {
         신앙생활
       </p>
       <div className="flex-[2]" />
-      <img src={togatherLogo} alt="ToGather" className="mb-10 w-28 opacity-40" />
+      <div className="mb-10 flex flex-col items-center">
+        <img src={togatherLogo} alt="ToGather" className="w-28 opacity-40" />
+        {commit && <p className="mt-1 text-caption text-grey-4">{commit}</p>}
+      </div>
     </div>
   );
 }
