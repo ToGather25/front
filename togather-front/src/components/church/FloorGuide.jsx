@@ -70,15 +70,17 @@ export default function FloorGuide() {
 
         {/* 사진 */}
         <div
-          className="w-full overflow-hidden rounded-2xl border border-bluegrey-3 bg-bluegrey-2 shrink-0"
+          className="w-full overflow-hidden rounded-2xl border border-bluegrey-3 bg-bluegrey-2 shrink-0 flex items-center justify-center"
           style={{ aspectRatio: "4/3" }}
         >
-          {currentFloor?.image && (
+          {currentFloor?.image ? (
             <img
               src={currentFloor.image}
               alt={currentFloor.floor}
               className="w-full h-full object-cover"
             />
+          ) : (
+            <span className="text-body-4 text-grey-5">도면 준비중</span>
           )}
         </div>
       </div>

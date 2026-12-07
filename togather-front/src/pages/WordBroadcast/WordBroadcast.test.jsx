@@ -167,7 +167,12 @@ describe("WordBroadcast — 실시간 예배", () => {
       }),
     );
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    // getLiveScreen의 자동 감지는 channelId가 있어야 돈다(sermonService.js) — 기본
+    // church.config.js는 테넌트별 실제 값이 비어 있으므로(채널 미설정) 테스트 전용 ID를 넣는다.
+    renderWithChurch(<WordBroadcast />, {
+      initialEntries: ["/말씀/방송"],
+      church: { social: { youtubeChannelId: "UCTESTCHANNEL000000000" } },
+    });
 
     // 자동 감지 라이브 → LIVE 섹션(영상 + 진행중 안내). sermon 메타가 없으면 LIVE 배지는 없다.
     expect(await screen.findByText("지금 예배가 진행중입니다")).toBeInTheDocument();

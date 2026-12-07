@@ -400,13 +400,18 @@ function FloorTab({ church }) {
             </button>
           )}
         </div>
-        <div className="w-full rounded-lg bg-bluegrey-2" style={{ aspectRatio: "4/3" }}>
-          {currentFloor.image && (
+        <div
+          className="w-full rounded-lg bg-bluegrey-2 flex items-center justify-center"
+          style={{ aspectRatio: "4/3" }}
+        >
+          {currentFloor.image ? (
             <img
               src={currentFloor.image}
               alt={currentFloor.floor}
               className="w-full h-full object-cover rounded-lg"
             />
+          ) : (
+            <span className="text-body-5 text-grey-5">도면 준비중</span>
           )}
         </div>
       </div>

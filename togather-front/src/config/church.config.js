@@ -4,32 +4,27 @@
  * SaaS 환경에서는 이 설정이 서브도메인/도메인 기반으로 서버에서 주입됩니다.
  * 예: GET /api/tenant?domain=togather.church
  *
- * 이 파일 자체가 이 배포(이 저장소)의 기본 교회 데이터(옥길교회)이기도 하다 —
+ * 이 파일 자체가 이 배포(이 저장소)의 기본 교회 데이터이기도 하다 —
  * ChurchProvider는 위 API 호출이 실패해도(백엔드 미배포 등) 이 값을 그대로 보여준다
- * (ChurchContext.jsx 참고). 즉 이 저장소를 그대로 배포하면 "옥길교회 프론트"로 동작한다.
+ * (ChurchContext.jsx 참고). 즉 이 저장소를 그대로 배포하면 아래 값 그대로 프론트가 동작한다.
+ * 새 테넌트 배포 시 아래 "입력하세요" placeholder를 실제 교회 데이터로 교체한다.
  */
-
-import floor1 from "@/assets/floors/1.png";
-import floor2 from "@/assets/floors/2.png";
-import floor3 from "@/assets/floors/3.png";
-import floor4 from "@/assets/floors/4.png";
-import floorB1 from "@/assets/floors/B1.png";
 
 const churchConfig = {
   // ── 식별자 ────────────────────────────────────────────
-  id: 1, // API 요청 시 churchId로 사용 — 백엔드 tenant 테이블의 실제 PK(옥길교회)와 일치해야 한다
+  id: 1, // API 요청 시 churchId로 사용 — 백엔드 tenant 테이블의 실제 PK와 일치해야 한다
   slug: "togather", // 서브도메인/URL 슬러그
 
   // ── 교회 기본 정보 ────────────────────────────────────
-  name: "옥길교회",
-  shortName: "옥길",
-  website: "www.okc.com",
-  address: "경기도 부천시 양지로 166번길 34 (옥길동)",
-  tel: "02) 2615-4067",
-  fax: "02) 2683-4326",
-  email: "okgil@gmail.com",
-  pastor: "임재호",
-  denomination: "대한예수교장로회 고신교단",
+  name: "교회명을 입력하세요",
+  shortName: "교회",
+  website: "웹사이트 주소를 입력하세요",
+  address: "주소를 입력하세요",
+  tel: "전화번호를 입력하세요",
+  fax: "팩스번호를 입력하세요",
+  email: "이메일을 입력하세요",
+  pastor: "담임목사명을 입력하세요",
+  denomination: "소속 교단을 입력하세요",
 
   // ── 지도 설정 (카카오맵) ──────────────────────────────
   location: {
@@ -44,8 +39,8 @@ const churchConfig = {
 
   // ── SNS ───────────────────────────────────────────────
   social: {
-    youtube: "https://www.youtube.com/@okgilchurch", // 채널 URL (푸터 링크용) — 옥길교회
-    youtubeChannelId: "UCEqVXU3lm5RbDRWbTSPc_yg", // UC로 시작하는 채널 ID (옥길교회)
+    youtube: null, // 채널 URL (푸터 링크용)
+    youtubeChannelId: null, // UC로 시작하는 채널 ID
     instagram: null,
     facebook: null,
   },
@@ -141,18 +136,11 @@ const churchConfig = {
   // ── 인사말 ────────────────────────────────────────────
   greeting: {
     title: "할렐루야!",
-    paragraphs: [
-      "옥길교회 홈페이지를 방문해 주셔서 감사합니다.",
-      "저희 옥길교회를 소개하겠습니다.",
-      "첫째, 저희 교회는 대한예수교장로회 고신교단에 속한 보수적인 교회입니다.\n1938년 9월 10일 대한예수교장로회 제27차 총회는 일제의 악랄하여 신사참배를 가결하였고 한상동 목사, 주남선 목사, 손명복 전도사 등 신실한 종들은 신사참배를 반대하여 투옥되었습니다. 그들은 해방 후 출옥하여 한국교회를 재건하기 위해 1946년 9월 20일에 개혁주의 보수인 신학교를 개교하였고, 이 학교는 후에 고려신학대학교로 발전하여 현재는 고신교단으로 발전하였습니다.",
-      "둘째, 저희 교회는 순수한 복음을 선포하고 가르치는 교회입니다.\n개혁주의 신앙과 신학의 기초 위에 그리스도 중심의 말씀을 선포하며, 순수한 복음을 가르치는 교회입니다.",
-      "셋째, 저희 교회는 다음세대를 길러내는 교회입니다.\n저희 교회는 유치부, 초등부, 중·고등부, 대학부, 청년부들에게 하나님의 말씀인 성경을 가르치고, 보수적인 신앙을 전수하고 또 받아 자라도록 노력하는 주님의 교회입니다.",
-      "이렇게 저희 옥길교회는 주의 복음과 사랑을 자녀들에게 전수하고, 이곳과 세계에 전파 하기 위해 노력하는 주님의 교회입니다. 감사합니다.",
-    ],
+    paragraphs: ["교회 소개 인사말을 입력하세요."],
     signature: {
-      church: "옥길교회",
+      church: "교회명을 입력하세요",
       title: "담임목사",
-      name: "임재호",
+      name: "담임목사명을 입력하세요",
       signatureImage: null, // 직인/캘리그라피 서명 이미지 URL — 없으면 교회 로고로 대체
     },
   },
@@ -160,55 +148,37 @@ const churchConfig = {
   // ── 교회 표어 ─────────────────────────────────────────
   slogan: {
     year: 2026,
-    title: "만민에게\n전파하라!",
-    scripture: "또 이르시되 너희는 온 천하에 다니며 만민에게 복음을 전파하라! (마가복음 16:15)",
-    missions: "엎드려 기도하고, 앉아서 성경읽고, 일어나 전도하자",
+    title: "교회 표어를 입력하세요.",
+    scripture: "성경 구절을 입력하세요.",
+    missions: "실천 목표를 입력하세요.",
   },
 
   // ── 교회 비전 ─────────────────────────────────────────
   vision: {
     year: 2026,
     mainTitle: `안녕하세요!
-옥길교회에 찾아와 주신 여러분을 주님의 이름으로 환영합니다.`,
-    mainVerse: `옥길교회는
-이 땅의 모든 사람들에게 복음의 밝은 빛을 비춰 구원의 길로 초대하고 (Calling),
-부름 받은 성도들을 온전한 그리스도인으로 양육하여 (Training),
-어두운 세상에서 빛의 역할을 하도록 세상으로 파송하는 교회입니다. (Sending)`,
+환영 문구를 입력하세요.`,
+    mainVerse: "교회 비전을 입력하세요.",
     items: [
       {
-        title: "말씀 공동체",
-        desc: "말씀으로 인도 선포하여 영혼의 구원 목표로 맺는 교회입니다.",
-        detailedDescription: [
-          { title: "예배 및 모임", text: "말씀의 은혜와 성령 충만함으로 가정·직장·사회를 변화시키는 일꾼 양성" },
-          { title: "주일학교", text: "유치부, 초등부, 중고등부, 대학부, 청년부" },
-          { title: "장년 교육", text: "성경공부(바이블 키), 제자훈련, 제직세미나, 새가족 및 학습/세례 교육" },
-          { title: "성경읽기", text: "전교인 300독 목표, 통독·타자·쓰기 대회 및 시상" },
-        ],
+        title: "비전 1",
+        desc: "비전 1 설명을 입력하세요.",
+        detailedDescription: [{ title: "세부 항목 1", text: "세부 설명 1을 입력하세요." }],
       },
       {
-        title: "기도 공동체",
-        desc: "하나님과의 깊은 기도로 영혼을 양육하는 교회입니다.",
-        detailedDescription: [
-          { title: "새벽기도회/수요기도회", text: "성경강해 중심 (서신서, 모세오경, 선지서)" },
-          { title: "특별새벽기도회", text: "신년, 고난주간, 여름행사, 새생명축제" },
-          { title: "중보/온가족 기도회", text: "당회원·여전도회 중보기도, 매월 마지막 금요일 온가족 기도회" },
-        ],
+        title: "비전 2",
+        desc: "비전 2 설명을 입력하세요.",
+        detailedDescription: [{ title: "세부 항목 2", text: "세부 설명 2를 입력하세요." }],
       },
       {
-        title: "선도 공동체",
-        desc: "우리는 사람 있어서 믿음 주심이 지혜로 세상으로 파송하는 교회입니다.",
-        detailedDescription: [
-          { title: "전도 활동", text: "수요전도팀, 주일전도, 계란전도(부활주일), 전도집회 및 전도축제" },
-          { title: "선교 후원", text: "국내 미자립교회 및 선교단체 후원, 주파송·교단 선교사 및 방문 선교사 섬김" },
-        ],
+        title: "비전 3",
+        desc: "비전 3 설명을 입력하세요.",
+        detailedDescription: [{ title: "세부 항목 3", text: "세부 설명 3을 입력하세요." }],
       },
       {
-        title: "무지개 공동체",
-        desc: "요람에서 무덤까지 말씀과 실력을 갖추어 모든 대가 조화를 이루는 무지개 공동체를 만듭니다.",
-        detailedDescription: [
-          { title: "주요 행사", text: "온가족예배(5월 3일), 가정세미나(5월 10일), 총출석주일(10월 18일)" },
-          { title: "운영 안내", text: "교회 성장에 따라 시설 및 예산을 지원하여 점진적으로 확대 시행" },
-        ],
+        title: "비전 4",
+        desc: "비전 4 설명을 입력하세요.",
+        detailedDescription: [{ title: "세부 항목 4", text: "세부 설명 4를 입력하세요." }],
       },
     ],
   },
@@ -244,7 +214,7 @@ const churchConfig = {
   staff: {
     filterTags: ["#담임목사", "#간사", "#행정장로", "#부목사"],
     headPastor: {
-      name: "임재호 목사",
+      name: "담임목사명을 입력하세요",
       tel: "02-1234-5678",
       email: "gather@gmail.com",
       role: "교회 내 역할 및 소속 부서 등을 입력하세요.",
@@ -252,128 +222,17 @@ const churchConfig = {
       education: ["OOO대학교 졸업", "OOO신대학원 졸업", "미국 OOO대학교 신학대학원"],
       career: ["OO교회 nnn사 사역", "전 OO교회 담임목사", "2008' OO역 박사 취득"],
     },
-    clergy: [
-      {
-        name: "박보아스 목사",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "교회 내 역할 및 소속 부서 등을 입력하세요.",
-        image: null,
-      },
-      {
-        name: "문건민 목사",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "교회 내 역할 및 소속 부서 등을 입력하세요.",
-        image: null,
-      },
-      {
-        name: "금진섭 목사",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "교회 내 역할 및 소속 부서 등을 입력하세요.",
-        image: null,
-      },
-      {
-        name: "김정희 간사",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "교회 내 역할 및 소속 부서 등을 입력하세요.",
-        image: null,
-      },
-    ],
-    elders: [
-      {
-        name: "유철선 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "시무장로",
-        image: null,
-      },
-      {
-        name: "변세건 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "시무장로",
-        image: null,
-      },
-      {
-        name: "이영실 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "시무장로",
-        image: null,
-      },
-      {
-        name: "이홍섭 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "시무장로",
-        image: null,
-      },
-    ],
-    associateElders: [
-      {
-        name: "김종칠 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "협동장로",
-        image: null,
-      },
-      {
-        name: "안현민 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "사역장로",
-        image: null,
-      },
-      {
-        name: "권길만 장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "협동장로",
-        image: null,
-      },
-    ],
-    retiredElders: [
-      {
-        name: "김봉석 은퇴장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "은퇴장로",
-        image: null,
-      },
-      {
-        name: "임대순 은퇴장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "은퇴장로",
-        image: null,
-      },
-      {
-        name: "손철기 은퇴장로",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "은퇴장로",
-        image: null,
-      },
-    ],
-    missionaries: [
-      {
-        name: "오범석(정양숙) 선교사",
-        tel: "02-1234-5678",
-        email: "gather@gmail.com",
-        role: "태국 방콕 파송",
-        location: "태국",
-        image: null,
-      },
-    ],
+    clergy: [],
+    elders: [],
+    associateElders: [],
+    retiredElders: [],
+    missionaries: [],
   },
 
   // ── 교회 연혁 ─────────────────────────────────────────
   history: {
-    description: "복음과 함께 걸어온 시간,\n하나님의 인도하심 가운데 걸어온 옥길교회의 발자취를 돌아봅니다.",
-    foundedYear: 1985,
+    description: "교회 역사 소개 문구를 입력하세요.",
+    foundedYear: null,
     items: [
     {
       era: "2020~",
@@ -431,30 +290,17 @@ const churchConfig = {
   },
 
   // ── 층별 안내 ─────────────────────────────────────────
+  // image: 안내도 이미지 URL — 없으면 "도면 준비중"으로 표시된다 (FloorGuide.jsx, MobileChurch.jsx)
   floorGuide: [
-    { floor: "4층", rooms: "사택, 테라스", image: floor4 },
-    { floor: "3층", rooms: "목양실, 당회실, 방송실, 재정부실", image: floor3 },
-    { floor: "2층", rooms: "본당, 자모실", image: floor2 },
-    { floor: "1층", rooms: "식당, 새가족실, 카페, 유치부실", image: floor1 },
+    { floor: "4층", rooms: "사택, 테라스", image: null },
+    { floor: "3층", rooms: "목양실, 당회실, 방송실, 재정부실", image: null },
+    { floor: "2층", rooms: "본당, 자모실", image: null },
+    { floor: "1층", rooms: "식당, 새가족실, 카페, 유치부실", image: null },
     {
       floor: "B1층",
       rooms: "중·고등부실, 초등부실, 소회의실1, 소회의실2, 소회의실3",
-      image: floorB1,
+      image: null,
     },
-  ],
-
-  // ── 소속 공동체 목록 (회원가입 선택지) ───────────────
-  communities: [
-    "옥길교회",
-    "청년부",
-    "유치부",
-    "초등부",
-    "중·고등부",
-    "새가족부",
-    "전도회",
-    "남선교회",
-    "여전도회",
-    "권사회",
   ],
 
   // ── 주일학교 부서 ─────────────────────────────────────
@@ -672,72 +518,18 @@ const churchConfig = {
           { label: "안내", value: "주차 공간이 협소하니 가급적 대중교통을 이용해 주세요." },
         ],
       },
-      {
-        name: "옥길새길중학교 주차장",
-        details: [
-          { label: "주차 요금", value: "무료" },
-          { label: "주차 가능 시간", value: "오전 9시 ~ 오후 3시" },
-          { label: "안내", value: "이용 가능 시간 외에는 주차할 수 없습니다." },
-        ],
-      },
-      {
-        name: "옥길 유치원 주차장",
-        details: [
-          { label: "주차 요금", value: "무료" },
-          { label: "주차 가능 시간", value: "오전 9시 ~ 오후 5시" },
-          { label: "안내", value: "이용 가능 시간 외에는 주차할 수 없습니다." },
-        ],
-      },
     ],
   },
 
   // ── 대중교통 안내 (오시는 길) ──────────────────────────
-  publicTransit: [
-    { subway: "1호선 역곡역 1번출구", bus: "19번 버스", dropoff: "LH 8단지 하차" },
-    { subway: "7호선 광명사거리역 6번출구", bus: "2번 버스", dropoff: "옥길단독2블록 상업지역 하차" },
-    { subway: "7호선 천왕역 3번출구", bus: "56-1번 버스", dropoff: "별빛마루도서관.소사경찰서 하차" },
-  ],
+  publicTransit: [],
 
   // ── 차량운행 안내 ─────────────────────────────────────
   // waypoints: 각 경유지의 위도(lat)·경도(lng)·표시명(label)·출발시각(time) —
   // lat/lng/label을 입력하면 지도에 경로가 표시되고, 표에는 label(위치)과 time(시간)이 열로 나온다.
   // 좌표는 카카오맵(map.kakao.com)에서 원하는 지점 우클릭 → "이 위치" 로 확인 가능합니다.
   transportGuide: {
-    routes: [
-      {
-        name: "청산역 라인",
-        color: "#3B5280",
-        waypoints: [
-          { lat: 37.4847, lng: 126.9291, label: "옥길교회 출발", time: "06:10" },
-          { lat: 37.4814, lng: 126.9407, label: "철산역 7호선 1번출구", time: "06:20" },
-          { lat: 37.479, lng: 126.931, label: "신림역", time: "06:35" },
-          { lat: 37.475, lng: 126.925, label: "신림사거리", time: "06:45" },
-          { lat: 37.480, lng: 126.935, label: "옥길교회 도착", time: "06:55" },
-        ],
-      },
-      {
-        name: "천왕역 라인",
-        color: "#E05C2D",
-        waypoints: [
-          { lat: 37.4847, lng: 126.9291, label: "옥길교회 출발", time: "07:40" },
-          { lat: 37.4814, lng: 126.9407, label: "천왕역 7호선 3번출구", time: "07:52" },
-          { lat: 37.479, lng: 126.931, label: "철산역", time: "08:05" },
-          { lat: 37.475, lng: 126.925, label: "광명사거리역", time: "08:18" },
-          { lat: 37.480, lng: 126.935, label: "옥길교회 도착", time: "08:30" },
-        ],
-      },
-      {
-        name: "광명시청 라인",
-        color: "#2D9E6B",
-        waypoints: [
-          { lat: 37.4847, lng: 126.9291, label: "옥길교회 출발", time: "06:30" },
-          { lat: 37.4814, lng: 126.9407, label: "광명시거리역", time: "06:42" },
-          { lat: 37.479, lng: 126.931, label: "광명시청", time: "06:55" },
-          { lat: 37.475, lng: 126.925, label: "역곡역", time: "07:08" },
-          { lat: 37.480, lng: 126.935, label: "옥길교회 도착", time: "07:20" },
-        ],
-      },
-    ],
+    routes: [],
     notes: [
       "차량 운행 관련 공지사항을 이곳에 입력하세요.",
       "차량 운행 관련 추가 공지사항을 이곳에 입력하세요.",

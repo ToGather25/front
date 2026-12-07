@@ -19,12 +19,16 @@ function mockRecentSermons(items) {
 
 const SERMONS = [youtubeItem("v1", "부활의 능력"), youtubeItem("v2", "참된 예배")];
 
+// getRecentSermons는 channelId가 "UC"로 시작해야 유튜브 호출을 진행한다(sermonService.js) —
+// 기본 church.config.js는 테넌트별 실제 값이 비어 있으므로(채널 미설정) 테스트 전용 채널 ID를 넣어준다.
+const TEST_CHURCH = { social: { youtubeChannelId: "UCTESTCHANNEL000000000" } };
+
 function renderDetail(id) {
   return renderWithChurch(
     <Routes>
       <Route path="/말씀/설교/:id" element={<WordSermonDetail />} />
     </Routes>,
-    { initialEntries: [`/말씀/설교/${id}`] },
+    { initialEntries: [`/말씀/설교/${id}`], church: TEST_CHURCH },
   );
 }
 
