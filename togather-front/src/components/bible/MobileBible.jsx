@@ -144,7 +144,7 @@ function FloatingMenuBox({ items, onSelect }) {
   );
 }
 
-function FloatingMenu({ mode, visible = true, onNavigate }) {
+function FloatingMenu({ mode, screen, visible = true, onNavigate }) {
   const [open, setOpen] = useState(false);
 
   // 스크롤에 의해 숨겨질 때는 펼쳐진 메뉴도 같이 접어, 다시 나타났을 때 메뉴가
@@ -161,9 +161,9 @@ function FloatingMenu({ mode, visible = true, onNavigate }) {
     { label: "나가기", target: "exit" },
   ];
 
-  // 읽기: 절 목록이 길어서 스크롤 시 숨김/표시가 필요 → 더 낮은 bottom-6.
-  // 쓰기: 이전장/다음장 버튼과 겹치지 않게 항상 bottom-25에 고정.
-  const bottomClass = mode === "READ" ? "bottom-6" : "bottom-23";
+  // 쓰기의 "성경 구절" 본문 화면만 이전장/다음장 버튼과 겹치지 않게 bottom-23으로
+  // 띄운다. 그 외(읽기 전체, 쓰기의 랭킹/내 구절/내 현황 등)는 읽기와 동일하게 bottom-6.
+  const bottomClass = mode === "WRITE" && screen === "main" ? "bottom-23" : "bottom-6";
 
   return (
     <>
@@ -459,6 +459,44 @@ function FontSizeControl({ size, onChange }) {
   );
 }
 
+/** 아직 안 읽은 구절이 남은 채로 다음 장으로 넘어가려 할 때 뜨는 확인 팝업 */
+function ConfirmReadAllModal({ onConfirm, onCancel }) {
+  return (
+    <div
+      className="fixed inset-0 z-[70] bg-grey-12/45 flex items-center justify-center px-8"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-xs bg-white rounded-2xl p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="text-body-3 font-bold text-grey-11 text-center mb-1.5">
+          모든 구절을 읽음 처리할까요?
+        </p>
+        <p className="text-body-5 text-grey-6 text-center mb-5">
+          아직 체크하지 않은 구절이 남아 있어요.
+        </p>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 h-11 rounded-xl bg-grey-1 text-grey-6 text-body-4 font-semibold"
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="flex-1 h-11 rounded-xl bg-primary text-white text-body-4 font-semibold"
+          >
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** 하단 이전장/다음장 버튼 — 읽기·쓰기 공통 */
 function ChapterNavButtons({ onPrev, onNext, hasPrev, hasNext }) {
   return (
@@ -504,6 +542,7 @@ function ReadMain({
   const { currentUser } = useAuth();
   const pushToast = useToast();
   const [checkedVerses, setCheckedVerses] = useState({});
+  const [showNextConfirm, setShowNextConfirm] = useState(false);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -581,6 +620,30 @@ function ReadMain({
     }
   };
 
+  // 체크가 안 끝난 채로 다음 장을 누르면, 바로 넘어가지 않고 "전체 읽음 처리"
+  // 여부를 먼저 물어본다 — 넘어간 뒤에는 이 장으로 돌아와 체크하기 번거로워서다.
+  function handleNextClick() {
+    if (allChecked || verses.length === 0) {
+      onNextChapter();
+    } else {
+      setShowNextConfirm(true);
+    }
+  }
+
+  function confirmReadAll() {
+    setShowNextConfirm(false);
+    const key = `${book}-${chapter}`;
+    if (currentUser && !completedChapters?.has(key)) {
+      updateBibleProgress("READ", { book, chapter, completed: true })
+        .then(() => setCompletedChapters((prev) => new Set(prev).add(key)))
+        .catch((err) => {
+          console.error("[MobileBible] 진도 저장 실패:", err);
+          pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+        });
+    }
+    onNextChapter();
+  }
+
   return (
     <div className="flex-1 overflow-y-auto flex flex-col" onScroll={onScroll}>
       <div className="flex items-center justify-between px-5 py-2.5">
@@ -634,11 +697,17 @@ function ReadMain({
         <BibleSourceNotice className="text-center" />
         <ChapterNavButtons
           onPrev={onPrevChapter}
-          onNext={onNextChapter}
+          onNext={handleNextClick}
           hasPrev={hasPrevChapter}
           hasNext={hasNextChapter}
         />
       </div>
+      {showNextConfirm && (
+        <ConfirmReadAllModal
+          onConfirm={confirmReadAll}
+          onCancel={() => setShowNextConfirm(false)}
+        />
+      )}
     </div>
   );
 }
@@ -840,7 +909,7 @@ export default function MobileBible({ mode }) {
   // 기본값으로 쓰고, 아래 진도 조회 effect가 서버의 마지막 위치로 덮어쓰지 않게 가드한다.
   const [book, setBook] = useState(() => (state?.book && BOOK_ABBREV[state.book]) || "창");
   const [chapter, setChapter] = useState(() => (state?.book ? (state.chapter ?? 1) : 1));
-  const [verse, setVerse] = useState(1);
+  const [verse, setVerse] = useState(() => (state?.book ? (state.verse ?? 1) : 1));
   const [fontSize, setFontSize] = useState("m");
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
   const { savedVerses: savedVersesList, addSavedVerse, removeSavedVerse, status, ranking, saveGoal } =
@@ -854,6 +923,25 @@ export default function MobileBible({ mode }) {
   // 막아 이 경합을 없앤다.
   const [progressLoaded, setProgressLoaded] = useState(false);
   const loadedProgress = useRef(false);
+
+  // "내 현황" 팝업에서 장을 클릭하면 같은 경로로 다시 navigate하는데(모드가 안 바뀌면
+  // 라우트도 안 바뀌어 컴포넌트가 리마운트되지 않는다), 위 useState 초기값들은 처음
+  // 마운트될 때 딱 한 번만 읽히므로 state가 또 바뀌어도 반영되지 않았다 — 최초 마운트
+  // 이후의 state 변화만 여기서 직접 반영한다.
+  const isFirstStateRef = useRef(true);
+  useEffect(() => {
+    if (isFirstStateRef.current) {
+      isFirstStateRef.current = false;
+      return;
+    }
+    if (!state?.book) return;
+    const abbr = BOOK_ABBREV[state.book];
+    if (!abbr) return;
+    setBook(abbr);
+    setChapter(state.chapter ?? 1);
+    setVerse(state.verse ?? 1);
+    setScreen("main");
+  }, [state]);
 
   // 읽기 화면 FAB(+) 숨김/표시 — 아래로 스크롤하면 숨기고 위로 스크롤하면 다시 보여준다.
   // (쓰기 화면은 이전장/다음장 버튼과 안 겹치는 고정 위치라 이 로직을 타지 않는다.)
@@ -1121,6 +1209,7 @@ export default function MobileBible({ mode }) {
       {screen !== "choose" && (
         <FloatingMenu
           mode={mode}
+          screen={screen}
           visible={mode === "READ" && screen === "main" ? fabVisible : true}
           onNavigate={(target) => {
             if (target === "mode") openModeRoute(mode === "READ" ? "WRITE" : "READ");
