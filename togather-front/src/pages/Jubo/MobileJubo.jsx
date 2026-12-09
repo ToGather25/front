@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -293,6 +293,14 @@ function WorshipPane({ issue, onOpenVerse }) {
   );
 }
 
+/** 소식 항목은 "제목: 내용" 한 문자열로 저장돼 있다 — 첫 번째 콜론만 기준으로 나눠
+ * 제목/내용 두 줄로 보여준다(콜론이 없으면 제목 없이 내용 한 줄만). */
+function splitNewsItem(item) {
+  const idx = item.indexOf(":");
+  if (idx === -1) return { title: null, body: item };
+  return { title: item.slice(0, idx).trim(), body: item.slice(idx + 1).trim() };
+}
+
 /** ────────── 소식 탭 ────────── */
 function NewsPane({ news }) {
   const [openIndex, setOpenIndex] = useState(news.length > 0 ? 0 : -1);
@@ -321,18 +329,29 @@ function NewsPane({ news }) {
               className="w-full flex items-center justify-between gap-2 px-4 py-3.5"
             >
               <span className="text-body-4 font-bold text-grey-11">
+                <span className="text-primary mr-1.5">{String(i + 1).padStart(2, "0")}</span>
                 {group.title}
-                <span className="ml-1.5 text-caption font-medium text-grey-5">{group.items.length}건</span>
               </span>
               <Icon d="M6 9l6 6 6-6" size={20} strokeWidth={2} className={open ? "" : "-rotate-90"} />
             </button>
             {open && (
-              <ul className="px-4 py-1">
-                {group.items.map((item, j) => (
-                  <li key={j} className="py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5 text-grey-8 leading-relaxed">
-                    {item}
-                  </li>
-                ))}
+              <ul className="px-4 py-2 flex flex-col gap-3.5">
+                {group.items.map((item, j) => {
+                  const { title, body } = splitNewsItem(item);
+                  return (
+                    <li key={j}>
+                      {title && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-1 h-4 rounded-full bg-blue-3 shrink-0" />
+                          <span className="text-body-4 font-bold text-grey-10">{title}</span>
+                        </div>
+                      )}
+                      <p className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}>
+                        {title ? body : `※ ${body}`}
+                      </p>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -354,9 +373,8 @@ function ServePane({ issue }) {
   }
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
-      <p className="text-caption text-grey-6">{shortDateLabel(issue.dateLabel)} 주일 봉사 안내입니다.</p>
-      <Box>
-        <div className="m-4.5 rounded-lg border border-bluegrey-2 overflow-hidden">
+      <Box title="다음주 예배위원">
+        <div className="mx-4.5 mb-4.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
           <table className="w-full text-body-5">
             <thead>
               <tr className="bg-bluegrey-1">
@@ -377,7 +395,6 @@ function ServePane({ issue }) {
           </table>
         </div>
       </Box>
-      <p className="text-caption text-grey-6 leading-relaxed">일정이 어려우시면 봉사부에 미리 알려 주세요. 서로 바꿔 섬길 수 있어요.</p>
     </div>
   );
 }
@@ -428,13 +445,9 @@ function OfferPane({ church, offering, onCopied }) {
 
       {offering.map((group) => (
         <Box key={group.title} title={group.title}>
-          <ul className="mx-4.5 mb-3.5">
-            {group.items.map((item, i) => (
-              <li key={i} className="text-body-5 text-grey-7 leading-relaxed py-1">
-                · {item}
-              </li>
-            ))}
-          </ul>
+          <p className="mx-4.5 mb-3.5 text-body-5 text-grey-7 leading-relaxed">
+            {group.items.join(", ")}
+          </p>
         </Box>
       ))}
     </div>
@@ -450,7 +463,7 @@ function SupportPane({ support }) {
         {support.length === 0 ? (
           <p className="mx-4.5 mb-3.5 text-body-5 text-grey-6">등록된 후원 기관이 없습니다.</p>
         ) : (
-          <div className="mx-4.5 mb-3.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
+          <div className="mx-4.5 mb-4.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
             <table className="w-full text-body-5">
               <thead>
                 <tr className="bg-bluegrey-1">
@@ -580,8 +593,15 @@ function WeeksSheet({ issues, currentId, onSelect, onClose }) {
   );
 }
 
-export default function MobileJubo({ church, issue, loading, onSelectIssue }) {
-  const [tab, setTab] = useState("예배");
+export default function MobileJubo({ church, issue, loading, onSelectIssue, initialTab }) {
+  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "예배");
+
+  // 검색 등 같은 /주보 경로의 다른 tab 쿼리로 이동하면 컴포넌트가 리마운트되지
+  // 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
+  useEffect(() => {
+    if (TABS.includes(initialTab)) setTab(initialTab);
+  }, [initialTab]);
+
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
   const pushToast = useToast();

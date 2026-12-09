@@ -71,7 +71,7 @@ export default function JuboV1Page1({ data }) {
           {church.denomination} · {church.name}
         </p>
         <p
-          className="relative text-3xl font-semibold whitespace-pre-line leading-snug"
+          className="relative text-2xl font-semibold whitespace-pre-line leading-snug"
           style={{ fontFamily: '"Gowun Batang", serif' }}
         >
           {sermon?.title || "설교 제목"}
@@ -115,7 +115,7 @@ export default function JuboV1Page1({ data }) {
             정보 없음
           </p>
         ) : (
-          <div className="flex-[1] min-h-0 overflow-hidden flex border border-blue-3 text-[11px]">
+          <div className="flex-[1] min-h-0 overflow-hidden flex border border-blue-3 text-[10px]">
             {volunteer.map(({ role, part2 }) => (
               <div key={role} className="flex-1 flex flex-col border-r border-blue-2 last:border-r-0">
                 <div className="shrink-0 bg-blue-1 text-grey-8 font-bold text-center py-1">{role}</div>

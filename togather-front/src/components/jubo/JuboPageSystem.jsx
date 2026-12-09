@@ -3,9 +3,30 @@ import { useEffect, useRef, useState } from "react";
 // 커스텀 스크롤바 트랙 위아래 여백(px) — 배경 가장자리에서 떨어뜨리는 용도.
 const THUMB_TRACK_INSET = 42;
 
-export default function JuboPageSystem({ issue, pages, onDownloadPdf, isDownloadingPdf = false }) {
+/** topic(예배/소식/봉사/예물/후원)을 다루는 첫 페이지의 인덱스 — 없으면 표지(0페이지)로. */
+function pageIndexForTopic(pages, topic) {
+  if (!topic) return 0;
+  const idx = pages.findIndex((p) => p.topics?.includes(topic));
+  return idx === -1 ? 0 : idx;
+}
+
+export default function JuboPageSystem({
+  issue,
+  pages,
+  onDownloadPdf,
+  isDownloadingPdf = false,
+  initialTopic,
+}) {
   const PAGES = pages;
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
+  const [currentPageIndex, setCurrentPageIndex] = useState(() => pageIndexForTopic(PAGES, initialTopic));
+
+  // 검색 등 같은 /주보 경로의 다른 tab 쿼리로 이동하면 컴포넌트가 리마운트되지
+  // 않고 initialTopic prop만 바뀐다 — 그 경우에만 페이지를 다시 맞춘다(사용자가 직접
+  // 넘기고 있는 페이지를 매 렌더 되돌리면 안 되므로 initialTopic 변경에만 반응한다).
+  useEffect(() => {
+    if (initialTopic) setCurrentPageIndex(pageIndexForTopic(PAGES, initialTopic));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTopic]);
   const thumbScrollRef = useRef(null);
   const [thumbBar, setThumbBar] = useState({ height: 0, top: 0 });
 

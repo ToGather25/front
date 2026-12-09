@@ -25,13 +25,13 @@ export default function JuboV1Page2({ data }) {
 
       <div className="flex-1 min-h-0 flex flex-col px-5 pt-3 pb-4 gap-3">
         <JuboV1SectionBar title={`${church.name} 소식`} />
-        {news.length === 0 ? (
+        {news.length === 0 && support.length === 0 ? (
           <p className="flex-[3] min-h-0 flex items-center justify-center text-[10px] text-grey-6 border border-blue-3">
             정보 없음
           </p>
         ) : (
           <div className="flex-[3] min-h-0 overflow-y-auto border border-blue-3 px-5 py-3">
-            <div className="flex flex-col gap-2.5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {news.map((group, i) => (
                 <div key={i} className="text-[10px]">
                   <p className="font-bold text-xs text-grey-12">
@@ -44,6 +44,19 @@ export default function JuboV1Page2({ data }) {
                   ))}
                 </div>
               ))}
+              {support.length > 0 && (
+                <div className="text-[10px]">
+                  <p className="font-bold text-xs text-grey-12">
+                    {news.length + 1}. 후원
+                  </p>
+                  {support.map(({ organization, target, region }, i) => (
+                    <div key={i} className="flex gap-2">
+                      <span className="shrink-0 font-semibold text-grey-10">{organization}</span>
+                      <span className="text-grey-8">{[target, region].filter(Boolean).join(" · ")}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -99,19 +112,6 @@ export default function JuboV1Page2({ data }) {
                 <div key={title} className="flex gap-3 py-1.5">
                   <span className="w-16 shrink-0 font-bold text-blue-5">{title}</span>
                   <span className="flex-1 text-grey-9">{items.join(" ")}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {support.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              {support.map(({ organization, target, region }, i) => (
-                <div key={i} className="flex gap-3">
-                  <span className="w-16 shrink-0 font-bold">* {organization}</span>
-                  <span className="flex-1 text-grey-9">
-                    {[target, region].filter(Boolean).join(" · ")}
-                  </span>
                 </div>
               ))}
             </div>
