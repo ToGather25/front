@@ -475,7 +475,7 @@ function StreakCalendar({ readDates = [], calDate, setCalDate, mode }) {
   );
 }
 
-// 책 하나를 탭했을 때 그 책의 장별(쓰기는 절 단위 포함) 완료 현황을 보여주는 팝업 —
+// 책 하나를 탭했을 때 그 책의 장별(절 단위 진행 포함) 완료 현황을 보여주는 팝업 —
 // 어떤 장을 아직 안 읽었는지/안 썼는지 확인하고 바로 그 장으로 이동할 수 있다.
 function BookDetailModal({ abbr, mode, completed, navigate, onClose }) {
   const bookName = BOOK_MAP[abbr];
@@ -505,8 +505,15 @@ function BookDetailModal({ abbr, mode, completed, navigate, onClose }) {
   };
   const doneCount = chapters.filter(isChapterDone).length;
 
+  // 쓰기는 절을 순서대로만 완료할 수 있어 완료한 절 수 = 이어서 써야 할 절 번호-1이다 —
+  // 그 장에서 마지막으로 쓰던(또는 아직 하나도 안 썼으면 1절) 위치로 바로 연다. 읽기는
+  // 체크 순서가 자유로워 "마지막 위치" 자체가 없으므로 항상 장 전체 화면을 보여준다.
   function goToChapter(chapter) {
-    navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", { state: { book: bookName, chapter } });
+    const total = getVerses(abbr, chapter).length;
+    const verse = mode === "write" ? Math.min((verseDoneCount[chapter] ?? 0) + 1, total || 1) : 1;
+    navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", {
+      state: { book: bookName, chapter, verse },
+    });
     onClose();
   }
 
@@ -550,11 +557,9 @@ function BookDetailModal({ abbr, mode, completed, navigate, onClose }) {
                     {c}
                     {chapterUnit}
                   </span>
-                  {mode === "write" && (
-                    <span className="text-caption-smaller leading-none opacity-70">
-                      {verseDoneCount[c] ?? 0}/{total}절
-                    </span>
-                  )}
+                  <span className="text-caption-smaller leading-none opacity-70">
+                    {verseDoneCount[c] ?? 0}/{total}절
+                  </span>
                 </button>
               );
             })}

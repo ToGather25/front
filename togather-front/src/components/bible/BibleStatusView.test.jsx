@@ -83,17 +83,17 @@ describe("BibleStatusView", () => {
     renderStatus();
     await user.click(screen.getByText("창세기"));
     expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "7장" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "7장0/24절" })).toBeInTheDocument();
   });
 
   it("팝업에서 장을 클릭하면 그 장으로 이동하고 팝업이 닫힌다", async () => {
     const user = userEvent.setup();
     renderStatus();
     await user.click(screen.getByText("창세기"));
-    await user.click(screen.getByRole("button", { name: "7장" }));
+    await user.click(screen.getByRole("button", { name: "7장0/24절" }));
 
     expect(navigateSpy).toHaveBeenCalledWith("/말씀/읽기", {
-      state: { book: "창세기", chapter: 7 },
+      state: { book: "창세기", chapter: 7, verse: 1 },
     });
     expect(screen.queryByRole("button", { name: "✕" })).not.toBeInTheDocument();
   });
