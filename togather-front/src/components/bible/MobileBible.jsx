@@ -500,7 +500,7 @@ function ConfirmReadAllModal({ onConfirm, onCancel }) {
 /** 하단 이전장/다음장 버튼 — 읽기·쓰기 공통 */
 function ChapterNavButtons({ onPrev, onNext, hasPrev, hasNext }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 pt-1">
       <button
         type="button"
         onClick={onPrev}
@@ -693,8 +693,7 @@ function ReadMain({
           );
         })}
       </div>
-      <div className="px-5 py-4 flex flex-col gap-6">
-        <BibleSourceNotice className="text-center" />
+      <div className="px-4 pb-8 flex flex-col gap-6">
         <ChapterNavButtons
           onPrev={onPrevChapter}
           onNext={handleNextClick}
@@ -885,8 +884,8 @@ function WriteMain({
       </div>
       {/* 고정 하단 바 대신 본문 흐름 안에 둔다 — FAB(+)에 가려지지 않고, 출처 문구가
           항상 화면 맨 아래에 온다. */}
-      <div className="p-4 flex flex-col gap-4">
-        <p className="text-body-5 text-grey-7 font-medium pb-2 border-b border-bluegrey-2">오늘 쓴 절 수 : <span className="text-blue-5">{todayCount}절</span></p>
+      <div className="px-4 pb-8 flex flex-col gap-4">
+        <p className="text-body-5 text-grey-7 font-medium">오늘 쓴 절 수 : <span className="text-blue-5">{todayCount}절</span></p>
         <ChapterNavButtons
           onPrev={onPrevChapter}
           onNext={onNextChapter}
@@ -948,11 +947,17 @@ export default function MobileBible({ mode }) {
   const [fabVisible, setFabVisible] = useState(true);
   const lastScrollTopRef = useRef(0);
   const handleReadScroll = useCallback((e) => {
-    const top = e.currentTarget.scrollTop;
+    const el = e.currentTarget;
+    const top = el.scrollTop;
     const diff = top - lastScrollTopRef.current;
-    if (Math.abs(diff) < 4) return;
-    setFabVisible(diff < 0 || top < 10);
     lastScrollTopRef.current = top;
+    if (Math.abs(diff) < 4) return;
+    // 바닥에 닿으면(또는 오버스크롤 바운스로 scrollTop이 살짝 줄어들면) 모바일에서
+    // "위로 스크롤"로 오인해 FAB가 다시 떴다 — 바닥 근처에서는 방향 판정을 건너뛰어
+    // 계속 숨겨진 채로 둔다. 오직 실제로 위로 스크롤할 때만 다시 보여준다.
+    const atBottom = top >= el.scrollHeight - el.clientHeight - 4;
+    if (atBottom) return;
+    setFabVisible(diff < 0);
   }, []);
 
   // 읽기 모드: 완료한 장 목록 + 마지막 위치를 진입 시 한 번 받아온다.
@@ -1110,6 +1115,7 @@ export default function MobileBible({ mode }) {
             >
               성경 쓰기
             </button>
+            <BibleSourceNotice className="text-center mt-4" />
           </div>
         </>
       )}
