@@ -742,9 +742,12 @@ export default function MobileChurch({ initialTab }) {
 
   // 사이드 메뉴(드로어)에서 같은 /교회소개 경로의 다른 tab 쿼리로 이동하면 컴포넌트가
   // 리마운트되지 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
+  // TABS는 useEnabledTabs가 매 렌더 새 배열을 반환해 deps에 넣으면 setTab → 재렌더 →
+  // 새 TABS → 다시 effect 실행으로 무한 루프가 돈다(탭이 응답 안 하는 것처럼 보였던 원인).
   useEffect(() => {
     if (TABS.includes(initialTab)) setTab(initialTab);
-  }, [initialTab, TABS]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab]);
 
   const ActiveContent = TAB_CONTENT[tab];
 
