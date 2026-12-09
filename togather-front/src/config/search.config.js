@@ -11,8 +11,8 @@ export const ALL_KEYWORDS = [
   { label: "스마트 주보", to: "/주보/목록", category: "주보" },
   { label: "헌금 안내", to: "/주보?tab=예물", category: "주보" },
   { label: "봉사 안내", to: "/주보?tab=봉사", category: "주보" },
-  { label: "구역모임", to: "/양육훈련/구역", category: "양육" },
-  { label: "제자훈련", to: "/양육훈련/제자", category: "양육" },
+  { label: "구역모임", to: "/양육훈련?tab=구역모임", category: "양육" },
+  { label: "제자훈련", to: "/양육훈련?tab=제자훈련", category: "양육" },
   { label: "소그룹", to: "/양육훈련", category: "양육" },
   { label: "교회 소개", to: "/교회소개", category: "교회" },
   { label: "예배 안내", to: "/말씀/안내", category: "예배" },
@@ -21,7 +21,7 @@ export const ALL_KEYWORDS = [
   { label: "주차 안내", to: "/교회소개?tab=오시는 길", category: "교회" },
   { label: "교회 행사", to: "/교회행사", category: "행사" },
   { label: "갤러리", to: "/갤러리", category: "행사" },
-  { label: "공지사항", to: "/교회소개", category: "소식" },
+  { label: "공지사항", to: "/공지사항", category: "소식" },
   { label: "새 가족 등록", to: "/register", category: "등록" },
   { label: "마이페이지", to: "/mypage", category: "내 정보" },
 ];
@@ -30,7 +30,7 @@ export const QUICK_SUGGESTIONS = [
   { label: "주일 예배", to: "/말씀/설교" },
   { label: "성경 타자", to: "/말씀/쓰기" },
   { label: "오시는 길", to: "/교회소개?tab=오시는 길" },
-  { label: "구역모임", to: "/양육훈련/구역" },
+  { label: "구역모임", to: "/양육훈련?tab=구역모임" },
   { label: "헌금 안내", to: "/주보?tab=예물" },
 ];
 
