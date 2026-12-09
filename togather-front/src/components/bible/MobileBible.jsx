@@ -144,8 +144,14 @@ function FloatingMenuBox({ items, onSelect }) {
   );
 }
 
-function FloatingMenu({ mode, onNavigate }) {
+function FloatingMenu({ mode, visible = true, onNavigate }) {
   const [open, setOpen] = useState(false);
+
+  // 스크롤에 의해 숨겨질 때는 펼쳐진 메뉴도 같이 접어, 다시 나타났을 때 메뉴가
+  // 열린 채로 뜨는 어색한 상태를 막는다.
+  useEffect(() => {
+    if (!visible) setOpen(false);
+  }, [visible]);
 
   const items = [
     { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
@@ -154,6 +160,10 @@ function FloatingMenu({ mode, onNavigate }) {
     { label: "랭킹", target: "ranking" },
     { label: "나가기", target: "exit" },
   ];
+
+  // 읽기: 절 목록이 길어서 스크롤 시 숨김/표시가 필요 → 더 낮은 bottom-6.
+  // 쓰기: 이전장/다음장 버튼과 겹치지 않게 항상 bottom-25에 고정.
+  const bottomClass = mode === "READ" ? "bottom-6" : "bottom-23";
 
   return (
     <>
@@ -165,7 +175,11 @@ function FloatingMenu({ mode, onNavigate }) {
           className="fixed inset-0 z-30"
         />
       )}
-      <div className="fixed right-5 bottom-6 z-40 flex flex-col items-end gap-3">
+      <div
+        className={`fixed right-5 ${bottomClass} z-40 flex flex-col items-end gap-3 transition-all duration-200 ${
+          visible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0 pointer-events-none"
+        }`}
+      >
         {open && (
           <FloatingMenuBox
             items={items}
@@ -455,7 +469,7 @@ function ChapterNavButtons({ onPrev, onNext, hasPrev, hasNext }) {
         disabled={!hasPrev}
         className="flex-1 h-12 rounded-xl bg-grey-1 text-grey-5 text-body-3 font-semibold disabled:opacity-50"
       >
-        이전장
+        이전 장
       </button>
       <button
         type="button"
@@ -463,7 +477,7 @@ function ChapterNavButtons({ onPrev, onNext, hasPrev, hasNext }) {
         disabled={!hasNext}
         className="flex-1 h-12 rounded-xl bg-primary text-white text-body-3 font-semibold disabled:opacity-50"
       >
-        다음장
+        다음 장
       </button>
     </div>
   );
@@ -485,6 +499,7 @@ function ReadMain({
   onNextChapter,
   hasPrevChapter,
   hasNextChapter,
+  onScroll,
 }) {
   const { currentUser } = useAuth();
   const pushToast = useToast();
@@ -567,7 +582,7 @@ function ReadMain({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto flex flex-col">
+    <div className="flex-1 overflow-y-auto flex flex-col" onScroll={onScroll}>
       <div className="flex items-center justify-between px-5 py-2.5">
         <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
           {BOOK_MAP[book]} {chapter}
@@ -615,14 +630,14 @@ function ReadMain({
           );
         })}
       </div>
-      <div className="px-5 pt-4 pb-10 flex flex-col gap-4 border-t border-bluegrey-2">
+      <div className="px-5 py-4 flex flex-col gap-6">
+        <BibleSourceNotice className="text-center" />
         <ChapterNavButtons
           onPrev={onPrevChapter}
           onNext={onNextChapter}
           hasPrev={hasPrevChapter}
           hasNext={hasNextChapter}
         />
-        <BibleSourceNotice className="text-center" />
       </div>
     </div>
   );
@@ -801,15 +816,14 @@ function WriteMain({
       </div>
       {/* 고정 하단 바 대신 본문 흐름 안에 둔다 — FAB(+)에 가려지지 않고, 출처 문구가
           항상 화면 맨 아래에 온다. */}
-      <div className="p-4 pb-10 flex flex-col gap-4">
-        <p className="text-body-5 text-grey-7 font-medium pb-2 border-b border-bluegrey-2">오늘 쓴 절 수 : {todayCount}절</p>
+      <div className="p-4 flex flex-col gap-4">
+        <p className="text-body-5 text-grey-7 font-medium pb-2 border-b border-bluegrey-2">오늘 쓴 절 수 : <span className="text-blue-5">{todayCount}절</span></p>
         <ChapterNavButtons
           onPrev={onPrevChapter}
           onNext={onNextChapter}
           hasPrev={hasPrevChapter}
           hasNext={hasNextChapter}
         />
-        <BibleSourceNotice className="text-center" />
       </div>
     </div>
   );
@@ -840,6 +854,18 @@ export default function MobileBible({ mode }) {
   // 막아 이 경합을 없앤다.
   const [progressLoaded, setProgressLoaded] = useState(false);
   const loadedProgress = useRef(false);
+
+  // 읽기 화면 FAB(+) 숨김/표시 — 아래로 스크롤하면 숨기고 위로 스크롤하면 다시 보여준다.
+  // (쓰기 화면은 이전장/다음장 버튼과 안 겹치는 고정 위치라 이 로직을 타지 않는다.)
+  const [fabVisible, setFabVisible] = useState(true);
+  const lastScrollTopRef = useRef(0);
+  const handleReadScroll = useCallback((e) => {
+    const top = e.currentTarget.scrollTop;
+    const diff = top - lastScrollTopRef.current;
+    if (Math.abs(diff) < 4) return;
+    setFabVisible(diff < 0 || top < 10);
+    lastScrollTopRef.current = top;
+  }, []);
 
   // 읽기 모드: 완료한 장 목록 + 마지막 위치를 진입 시 한 번 받아온다.
   useEffect(() => {
@@ -1022,6 +1048,7 @@ export default function MobileBible({ mode }) {
               onNextChapter={goNextChapter}
               hasPrevChapter={hasPrevChapter}
               hasNextChapter={hasNextChapter}
+              onScroll={handleReadScroll}
             />
           ) : (
             <WriteMain
@@ -1094,6 +1121,7 @@ export default function MobileBible({ mode }) {
       {screen !== "choose" && (
         <FloatingMenu
           mode={mode}
+          visible={mode === "READ" && screen === "main" ? fabVisible : true}
           onNavigate={(target) => {
             if (target === "mode") openModeRoute(mode === "READ" ? "WRITE" : "READ");
             else if (target === "exit") void navigate("/");
