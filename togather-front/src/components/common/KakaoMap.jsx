@@ -44,11 +44,19 @@ export default function KakaoMap({ address, churchId, level = 4, draggable = tru
       return;
     }
 
+    // maps.load()와 addressSearch는 둘 다 비동기라, 콜백이 돌아올 때쯤 컴포넌트가 이미
+    // 언마운트(라우트 이동 등)됐을 수 있다 — 그 상태로 containerRef.current(null)를 Map에
+    // 넘기면 SDK 내부에서 currentStyle을 읽다 TypeError가 난다. cancelled 플래그와
+    // containerRef.current 존재 여부로 그 경우를 건너뛴다.
+    let cancelled = false;
+
     window.kakao.maps.load(() => {
+      if (cancelled || !containerRef.current) return;
       try {
         const geocoder = new window.kakao.maps.services.Geocoder();
 
         geocoder.addressSearch(address, (result, status) => {
+          if (cancelled || !containerRef.current) return;
           if (status !== window.kakao.maps.services.Status.OK) {
             setError("주소를 찾을 수 없습니다.");
             return;
@@ -100,6 +108,10 @@ export default function KakaoMap({ address, churchId, level = 4, draggable = tru
         console.error("[KakaoMap]", e);
       }
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [address, level, draggable, showTraffic, showControls, showInfoWindow, printMode]);
 
   if (error) {
