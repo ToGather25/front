@@ -22,12 +22,12 @@ def run(*args, **kwargs):
     return subprocess.run(list(args), check=True, text=True, **kwargs)
 
 
-def request(url, context=None):
+def request(url, context=None, method="GET"):
     handlers = [NoRedirect()]
     if context:
         handlers.append(urllib.request.HTTPSHandler(context=context))
     opener = urllib.request.build_opener(*handlers)
-    req = urllib.request.Request(url, headers={"Host": "localhost"})
+    req = urllib.request.Request(url, headers={"Host": "localhost"}, method=method)
     try:
         with opener.open(req, timeout=10) as response:
             return response.status, response.headers, response.read()
@@ -55,8 +55,15 @@ def verify(base, protocol, context=None):
     status, headers, html = request(base + "/", context)
     assert status == 200 and b'id="root"' in html, "React index missing"
     assert request(base + "/some/deep/react/route", context)[2] == html, "SPA fallback broken"
-    for path in ["/assets/does-not-exist.js", "/missing.js", "/.env", "/actuator/health"]:
+    for path in ["/assets/does-not-exist.js", "/missing.js", "/.env", "/actuator/health", "/actuator/env", "/actuator/prometheus", "/actuator/info/other"]:
         assert request(base + path, context)[0] == 404, path
+    code, info_headers, body = request(base + "/actuator/info", context)
+    info = json.loads(body)
+    assert code == 200 and info["path"] == "/actuator/info", "Build info route not proxied"
+    assert info["host"] == "localhost" and info["proto"] == protocol
+    assert info_headers.get("Cache-Control") == "no-store", "Build info must not be cached"
+    assert request(base + "/actuator/info", context, "HEAD")[0] == 200
+    assert request(base + "/actuator/info", context, "POST")[0] == 403
     for path in ["/index.html", "/sw.js"]:
         code, response_headers, _ = request(base + path, context)
         assert code == 200 and "no-cache" in response_headers.get("Cache-Control", ""), path
