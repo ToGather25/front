@@ -107,7 +107,7 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
       <td className="pl-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
         {highlight(m.smallGroup) || "-"}
       </td>
-      <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
+      <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-3 font-semibold text-grey-9">
         {highlight(m.phone) || "-"}
       </td>
     </tr>
@@ -308,8 +308,8 @@ export default function Gyojeokbu({ onOpenMember }) {
               <div className="md:hidden">
                 <EmptyState message={emptyTitle} className="min-h-60" />
               </div>
-              <div className="hidden md:block py-24 text-center border-y border-bluegrey-7">
-                <div className="text-sub-tit-4 tracking-[-0.5px] mb-2">
+              <div className="hidden md:block py-24 text-center border-y border-bluegrey-5">
+                <div className="text-body-3 text-grey-5 tracking-[-0.5px] mb-2">
                   {emptyTitle}
                 </div>
                 {emptyDesc && <div className="text-body-3 text-grey-5">{emptyDesc}</div>}
@@ -335,7 +335,7 @@ export default function Gyojeokbu({ onOpenMember }) {
               </div>
 
               {/* 데스크탑: 테이블 */}
-              <div className="hidden md:block overflow-x-auto border-y border-bluegrey-7">
+              <div className="hidden md:block overflow-x-auto border-y border-bluegrey-5">
                 <table className="w-full border-collapse">
                   <thead>
                     <tr className="bg-bluegrey-1">

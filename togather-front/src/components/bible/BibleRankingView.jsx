@@ -86,7 +86,7 @@ export default function BibleRankingView({ neighbors, monthly, total, unit = "ì 
                   className={`rounded-full flex items-center justify-center font-bold ${
                     isMe
                       ? "w-24 h-24 md:w-36 md:h-36 bg-blue-7 text-white text-sub-tit-4 md:text-sub-tit-2 shadow-lg shadow-blue-3"
-                      : "w-16 h-16 md:w-24 md:h-24 bg-grey-2 text-grey-9 text-body-2 md:text-sub-tit-3"
+                      : "w-16 h-16 md:w-24 md:h-24 bg-grey-2 text-grey-9 text-body-5 md:text-body-3"
                   }`}
                 >
                   {u.name}
