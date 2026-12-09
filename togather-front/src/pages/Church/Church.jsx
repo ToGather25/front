@@ -7,8 +7,9 @@ import FloorGuide from "@/components/church/FloorGuide";
 import Direction from "@/components/church/Direction";
 import TransportGuide from "@/components/church/TransportGuide";
 import MobileChurch from "./MobileChurch";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 
-const TABS = [
+const ALL_TABS = [
   "인사말",
   "교회 비전",
   "교회 연혁",
@@ -30,7 +31,8 @@ const TAB_CONTENT = {
 
 export default function Church() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "인사말";
+  const TABS = useEnabledTabs("교회소개", ALL_TABS);
+  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : TABS[0];
 
   return (
     <>

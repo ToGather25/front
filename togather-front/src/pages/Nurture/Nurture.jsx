@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import { getNotices } from "@/services/noticeService";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -33,24 +34,12 @@ const CATEGORY_COLORS = {
   나눔: "bg-grey-2 text-grey-8",
 };
 
-/** 메뉴의 "양육·훈련" 항목 children에서 각 링크의 ?tab= 값만 뽑는다 — 관리자가 메뉴관리에서
- * 숨긴 탭은 공개 메뉴 API 응답(children) 자체에서 이미 빠져 있으므로, 탭 버튼도 그 목록을
- * 그대로 따라가면 메뉴에서 숨긴 게 탭에서도 같이 숨겨진다. */
-function tabParamFromTo(to) {
-  return new URLSearchParams(to?.split("?")[1] ?? "").get("tab");
-}
-
 export default function Nurture() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { church } = useChurch();
 
-  const navChildren = church.nav?.find((item) => item.label === "양육·훈련")?.children;
-  // nav에 해당 메뉴 자체가 없으면(아직 못 받아왔거나 구조가 다르면) 전부 보여주는 쪽으로
-  // 안전하게 폴백한다 — 모르는 상태에서 탭을 숨기는 것보다는 낫다.
-  const enabledTabs = navChildren?.length
-    ? TABS.filter((tab) => navChildren.some((child) => tabParamFromTo(child.to) === tab))
-    : TABS;
+  const enabledTabs = useEnabledTabs("양육·훈련", TABS);
 
   const activeTab = enabledTabs.includes(searchParams.get("tab"))
     ? searchParams.get("tab")

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
@@ -16,7 +17,7 @@ import Vision4 from "@/assets/web-icon/vision-4.png";
 
 const VISION_ICONS = [Vision1, Vision2, Vision3, Vision4];
 
-const TABS = ["인사말", "교회 비전", "교회 연혁", "섬기는 사람들", "층별 안내", "오시는 길", "차량운행 안내"];
+const ALL_TABS = ["인사말", "교회 비전", "교회 연혁", "섬기는 사람들", "층별 안내", "오시는 길", "차량운행 안내"];
 // 탭 식별자(라우팅 쿼리 값)는 기존대로 유지하고, 디자인에 맞춘 짧은 표시 라벨만 따로 둔다.
 const TAB_LABELS = { "차량운행 안내": "차량 운행" };
 
@@ -736,13 +737,14 @@ const TAB_CONTENT = {
 
 export default function MobileChurch({ initialTab }) {
   const { church } = useChurch();
-  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "인사말");
+  const TABS = useEnabledTabs("교회소개", ALL_TABS);
+  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : TABS[0]);
 
   // 사이드 메뉴(드로어)에서 같은 /교회소개 경로의 다른 tab 쿼리로 이동하면 컴포넌트가
   // 리마운트되지 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
   useEffect(() => {
     if (TABS.includes(initialTab)) setTab(initialTab);
-  }, [initialTab]);
+  }, [initialTab, TABS]);
 
   const ActiveContent = TAB_CONTENT[tab];
 

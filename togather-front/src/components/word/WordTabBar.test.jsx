@@ -1,14 +1,10 @@
 import { describe, it, expect } from "vite-plus/test";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { screen, fireEvent } from "@testing-library/react";
+import { renderWithChurch } from "@/test/renderWithChurch";
 import WordTabBar from "./WordTabBar";
 
 function renderTabBar(path = "/말씀") {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <WordTabBar />
-    </MemoryRouter>,
-  );
+  return renderWithChurch(<WordTabBar />, { initialEntries: [path] });
 }
 
 describe("WordTabBar", () => {

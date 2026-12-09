@@ -2,13 +2,14 @@ import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import { getNotices } from "@/services/noticeService";
 import { formatKoreanDate } from "@/utils/date";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import EmptyState from "@/components/common/EmptyState";
 
-const TABS = ["전도회 소개", "국내외 선교", "선교지 소식"];
+const ALL_TABS = ["전도회 소개", "국내외 선교", "선교지 소식"];
 const REPORT_PAGE_SIZE = 10;
 
 /** 보고 작성자(author) 이름으로 교회소개 "섬기는 사람들 > 파송 선교사" 목록에서 사역지를
@@ -89,7 +90,8 @@ export default function Mission() {
   }, [missionNewsResponse, missionaries]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "전도회 소개";
+  const TABS = useEnabledTabs("전도·선교", ALL_TABS);
+  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : TABS[0];
   const [selectedMissionary, setSelectedMissionary] = useState(null);
   const [selectedNews, setSelectedNews] = useState(null);
   const [missionType, setMissionType] = useState("국내");

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
@@ -36,7 +37,11 @@ export default function WordSermon() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const activeTab = searchParams.get("tab") || "예배 목록";
+  const enabledTabs = useEnabledTabs("예배·방송", ["예배 안내", "예배 목록", "스마트 주보"]);
+  // 기본 탭은 "예배 목록"(설교 영상) — 쿼리가 없거나 숨겨진 탭을 가리킬 때의 기본값이다.
+  const activeTab = enabledTabs.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : (enabledTabs.includes("예배 목록") ? "예배 목록" : enabledTabs[0]);
 
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
