@@ -6,6 +6,7 @@ import { withdrawAccount, updateMyProfile, getMyGroups } from "@/services/myPage
 import { formatDotDate } from "@/utils/date";
 import ImgUpload from "@/assets/web-icon/mypage-img-upload.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import EmptyState from "@/components/common/EmptyState";
 import { ReadonlyField, InputField, ModalOverlay } from "./shared";
 
 const GROUP_TYPE_LABEL = { REGION: "구역", DEPARTMENT: "부서", SMALL_GROUP: "소그룹" };
@@ -135,7 +136,7 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
                     <BubbleLoader size="sm" />
                   </div>
                 ) : groups.length === 0 ? (
-                  <p className="text-body-5 text-grey-5 px-4 py-3">참여 중인 부서 / 모임이 없습니다.</p>
+                  <EmptyState message="참여 중인 부서 / 모임이 없습니다." className="border-none min-h-0 py-3" />
                 ) : (
                   groups.map((g, i) => (
                     <div key={i} className="flex items-center justify-between px-4 py-2.5">

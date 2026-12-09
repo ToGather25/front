@@ -113,4 +113,34 @@ describe("BibleRead", () => {
 
     expect(await screen.findByRole("button", { name: "전체 해제" })).toBeInTheDocument();
   });
+
+  it("구절 하나만 체크해도 그 구절 번호로 서버에 저장한다", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    localStorage.setItem("bible-tutorial-seen", "true");
+    renderWithChurch(<BibleRead />, { withAuth: true });
+    await screen.findByText("창세기");
+
+    await user.click(screen.getAllByRole("checkbox")[0]);
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith("/my/bible/READ/progress", {
+        book: "창",
+        chapter: 1,
+        verse: 1,
+        completed: true,
+      }),
+    );
+  });
+
+  it("개별 구절 완료 기록이 있으면 그 구절만 체크 상태로 복원된다", async () => {
+    mockBibleGet({ completed: [{ book: "창", chapter: 1, verse: 2 }], lastPosition: null });
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    localStorage.setItem("bible-tutorial-seen", "true");
+    renderWithChurch(<BibleRead />, { withAuth: true });
+    await screen.findByText("창세기");
+
+    await waitFor(() => expect(screen.getAllByRole("checkbox")[1]).toBeChecked());
+    expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
+  });
 });

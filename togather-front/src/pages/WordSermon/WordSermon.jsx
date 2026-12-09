@@ -7,7 +7,8 @@ import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
 import MobileWorshipInfo from "./MobileWorshipInfo";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import { getRecentSermons, searchSermons } from "@/services/sermonService";
+import { getBroadcastRecentSermons, searchSermons } from "@/services/sermonService";
+import EmptyState from "@/components/common/EmptyState";
 
 const PAGE_SIZE = 12;
 // YouTube playlistItems는 한 번 호출로 최대 50개까지만 주므로, 검색/페이지네이션은
@@ -90,7 +91,7 @@ export default function WordSermon() {
     let cancelled = false;
     setLoading(true);
     setError(false);
-    getRecentSermons(church.social?.youtubeChannelId, { limit: FETCH_LIMIT })
+    getBroadcastRecentSermons(church.id, FETCH_LIMIT)
       .then((list) => {
         if (cancelled) return;
         setAllSermons(list);
@@ -105,7 +106,7 @@ export default function WordSermon() {
     return () => {
       cancelled = true;
     };
-  }, [church.social?.youtubeChannelId]);
+  }, [church.id]);
 
   const sermons = useMemo(() => {
     let list = allSermons;
@@ -246,16 +247,12 @@ export default function WordSermon() {
 
         {/* 검색했는데 결과 없음 */}
         {!loading && !error && sermons.length === 0 && query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-4 md:text-body-2">
-            검색 결과가 없습니다. 다른 검색어를 입력해 주세요.
-          </div>
+          <EmptyState message="검색 결과가 없습니다. 다른 검색어를 입력해 주세요." className="min-h-[60vh] border-none" />
         )}
 
         {/* 검색 안 했을 때 (데이터 없는 상태) */}
         {!loading && !error && sermons.length === 0 && !query && (
-          <div className="min-h-[60vh] flex items-center justify-center text-centre text-grey-6 text-body-4 md:text-body-2">
-            설교 데이터를 불러오는 중입니다.
-          </div>
+          <EmptyState message="등록된 설교가 없습니다." className="min-h-[60vh] border-none" />
         )}
 
         {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}

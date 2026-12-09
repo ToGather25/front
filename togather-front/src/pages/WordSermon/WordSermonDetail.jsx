@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
-import { getRecentSermons } from "@/services/sermonService";
+import { getBroadcastRecentSermons } from "@/services/sermonService";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 import BtnArrow from "@/assets/web-icon/btn-arrow.svg";
 import PlayButton from "@/assets/web-icon/play-button.svg";
@@ -31,7 +31,7 @@ export default function WordSermonDetail() {
     setPlaying(false);
     // 상세 전용 조회 API가 없다 — 유튜브 채널 최근 업로드 목록(영상ID/제목/날짜/썸네일
     // 전부 포함) 안에서 같은 videoId를 찾는다.
-    getRecentSermons(church.social?.youtubeChannelId, { limit: FETCH_LIMIT })
+    getBroadcastRecentSermons(church.id, FETCH_LIMIT)
       .then((list) => {
         if (cancelled) return;
         const found = list.find((s) => s.videoId === videoId);
@@ -62,7 +62,7 @@ export default function WordSermonDetail() {
     return () => {
       cancelled = true;
     };
-  }, [church.social?.youtubeChannelId, videoId]);
+  }, [church.id, videoId]);
 
   if (sermon === undefined) {
     return (

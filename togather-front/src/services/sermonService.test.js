@@ -133,42 +133,45 @@ describe("getLiveScreen", () => {
     expect(result).toEqual(responseData);
   });
 
-  it("같은 채널을 거의 동시에 조회해도 유튜브 search 호출은 한 번만 나간다(쿼터 보호)", async () => {
-    // search.list는 유닛당 비용이 비싸(100 units) — 데스크톱/모바일 버전이 같은 페이지에
-    // 동시에 마운트되는 이 앱 구조상 중복 호출이 흔해, 캐시/공유 없인 쿼터가 금방 바닥난다.
-    api.get.mockResolvedValue({
-      data: {
-        data: {
-          state: "NONE",
-          youtubeLiveUrl: null,
-          sermon: null,
-          bulletinAvailable: true,
-          recentSermons: [],
-        },
-      },
+  it("수동 상태가 LIVE가 아니면 백엔드 자동 감지(/church/broadcast/live)로 덧씌운다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/sermons/live") {
+        return Promise.resolve({
+          data: {
+            data: { state: "NONE", youtubeLiveUrl: null, sermon: null, bulletinAvailable: true, recentSermons: [] },
+          },
+        });
+      }
+      if (url === "/church/broadcast/live") {
+        return Promise.resolve({
+          data: { data: { live: true, videoId: "abc123", title: "실시간 예배", fallbackUrl: null } },
+        });
+      }
+      return Promise.resolve({ data: { data: null } });
     });
-    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        items: [{ id: { videoId: "abc123" }, snippet: { title: "실시간 예배" } }],
-      }),
+
+    const result = await getLiveScreen("1");
+
+    expect(result.state).toBe("LIVE");
+    expect(result.youtubeLiveUrl).toBe("https://www.youtube.com/watch?v=abc123");
+    expect(result.sermon.title).toBe("실시간 예배");
+  });
+
+  it("자동 감지 조회가 실패해도 에러를 던지지 않고 수동 상태를 그대로 반환한다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/sermons/live") {
+        return Promise.resolve({
+          data: {
+            data: { state: "NONE", youtubeLiveUrl: null, sermon: null, bulletinAvailable: true, recentSermons: [] },
+          },
+        });
+      }
+      return Promise.reject(new Error("network error"));
     });
-    vi.stubGlobal("fetch", fetchMock);
 
-    const channelId = "UCtest-dedupe-channel-id";
-    const [a, b] = await Promise.all([
-      getLiveScreen("1", channelId),
-      getLiveScreen("1", channelId),
-    ]);
+    const result = await getLiveScreen("1");
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(a.state).toBe("LIVE");
-    expect(a.youtubeLiveUrl).toBe("https://www.youtube.com/watch?v=abc123");
-    expect(b).toEqual(a);
-
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
+    expect(result.state).toBe("NONE");
   });
 });
 

@@ -13,6 +13,7 @@ import Gallery from "@/pages/Gallery/Gallery";
 import BibleRead from "@/pages/BibleRead/BibleRead";
 import BibleWrite from "@/pages/BibleWrite/BibleWrite";
 import Login from "@/pages/Login/Login";
+import OAuthCallback from "@/pages/Login/OAuthCallback";
 import FindPassword from "@/pages/FindPassword/FindPassword";
 import FindId from "@/pages/FindId/FindId";
 import Register from "@/pages/Register/Register";
@@ -80,6 +81,7 @@ export const routes = [
       { path: "양육훈련", element: <Nurture /> },
       // 기타
       { path: "login", element: <Login /> },
+      { path: "login/oauth/callback", element: <OAuthCallback /> },
       { path: "find-password", element: <FindPassword /> },
       { path: "find-id", element: <FindId /> },
       { path: "register", element: <Register /> },

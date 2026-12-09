@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { getErrorMessage } from "@/utils/apiErrors";
 import { useToast } from "@/contexts/ToastContext";
+import { OAUTH_PROVIDER_NAMES } from "@/services/oauthProviders";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import MobileRegister from "@/pages/Register/MobileRegister";
 import { YEAR_OPTIONS, MONTH_OPTIONS, daysInMonth } from "@/pages/Register/registerFields";
@@ -12,9 +13,13 @@ export default function Register() {
   const { church } = useChurch();
   // 가입 문의 연락처는 교회 대표번호를 쓴다 — 교회별로 달라 하드코딩하면 안 된다.
   const adminContact = church.tel;
-  const { register } = useAuth();
+  const { register, oauthRegister } = useAuth();
+  // 소셜 로그인 중 REGISTRATION_REQUIRED를 받으면 OAuthCallback.jsx가 이 state를 싣고
+  // 이 페이지로 보낸다 — provider가 준 이름만 미리 채우고, 나머지 필수 정보(생년월일/
+  // 전화번호/동의)는 일반 가입과 동일하게 받는다(oauth-design.md).
+  const oauth = useLocation().state?.oauth ?? null;
   const [form, setForm] = useState({
-    name: "",
+    name: oauth?.name ?? "",
     birthYear: "",
     birthMonth: "",
     birthDay: "",
@@ -57,13 +62,18 @@ export default function Register() {
     setSubmitError("");
     try {
       const birthdate = `${form.birthYear}-${String(form.birthMonth).padStart(2, "0")}-${String(form.birthDay).padStart(2, "0")}`;
-      await register({
+      const payload = {
         name: form.name,
         birthdate,
         phone: form.phone,
         isNewcomer: form.isNewcomer,
         agreePrivacy: form.agreePrivacy,
-      });
+      };
+      if (oauth) {
+        await oauthRegister(oauth.provider, { ...payload, providerUserId: oauth.providerUserId });
+      } else {
+        await register(payload);
+      }
       setStatus("done");
     } catch (err) {
       setStatus("idle");
@@ -102,7 +112,9 @@ export default function Register() {
           <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
             성도 확인을 위해 관리자 승인 대기 중입니다.
             <br />
-            승인이 완료되면 입력하신 번호로 가입 링크가 발송됩니다.
+            {oauth
+              ? `승인이 완료되면 ${OAUTH_PROVIDER_NAMES[oauth.provider]} 로그인 버튼으로 다시 로그인해 주세요.`
+              : "승인이 완료되면 입력하신 번호로 가입 링크가 발송됩니다."}
           </p>
           <Link
             to="/login"
@@ -169,6 +181,7 @@ export default function Register() {
             submitError={submitError}
             onChange={handleChange}
             onSubmit={handleSubmit}
+            oauthProviderName={oauth ? OAUTH_PROVIDER_NAMES[oauth.provider] : null}
           />
         )}
       </div>
@@ -231,7 +244,9 @@ export default function Register() {
             <div className="hidden md:block mb-8">
               <h2 className="text-headline-5 font-bold text-grey-11 mb-2">회원가입</h2>
               <p className="text-body-3 text-grey-6">
-                {church?.name ?? "교회"} 성도이신가요? 먼저 정보를 입력해 주세요.
+                {oauth
+                  ? `${OAUTH_PROVIDER_NAMES[oauth.provider]} 계정으로 가입을 진행합니다. 나머지 정보만 입력해 주세요.`
+                  : `${church?.name ?? "교회"} 성도이신가요? 먼저 정보를 입력해 주세요.`}
               </p>
             </div>
 

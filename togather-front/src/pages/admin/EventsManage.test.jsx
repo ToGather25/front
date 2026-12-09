@@ -104,7 +104,8 @@ describe("EventsManage — 관리자 CRUD", () => {
 
   it("신청자 버튼을 누르면 신청자 명단을 조회해 보여준다", async () => {
     api.get
-      .mockResolvedValueOnce({ data: { data: [EVENT] } })
+      .mockResolvedValueOnce({ data: { data: [EVENT] } }) // getEvents
+      .mockResolvedValueOnce({ data: { data: [] } }) // getCommunities(카테고리 select용)
       .mockResolvedValueOnce({
         data: { data: [{ name: "홍길동", phone: "010-1234-5678" }] },
       });
@@ -117,6 +118,24 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(api.get).toHaveBeenCalledWith("/church/admin/events/1/registrations");
     expect(await screen.findByText("홍길동")).toBeInTheDocument();
     expect(screen.getByText("010-1234-5678")).toBeInTheDocument();
+  });
+
+  it("주최 부서 선택지는 고정 분류(예배/내 공동체) 사이에 실제 공동체 목록을 끼워 보여준다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("/communities")) {
+        return Promise.resolve({ data: { data: [{ id: 1, name: "청년부" }, { id: 2, name: "선교회" }] } });
+      }
+      return Promise.resolve({ data: { data: [EVENT] } });
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "행사 등록" }));
+    const departmentSelect = screen.getByRole("combobox");
+    const optionLabels = [...departmentSelect.options].map((o) => o.value);
+
+    expect(optionLabels).toEqual(["예배", "청년부", "선교회", "내 공동체"]);
   });
 
   it("location이 null인 행사가 있어도 검색 시 크래시하지 않고 정상 렌더링된다", async () => {

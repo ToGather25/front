@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams, Link } from "react-router";
+import { useAuth } from "@/contexts/auth";
+import { getErrorMessage } from "@/utils/apiErrors";
+
+/**
+ * 소셜 로그인 provider(카카오/구글/네이버)가 인증 후 돌려보내는 콜백 페이지.
+ * Login.jsx가 리다이렉트 전에 심어둔 sessionStorage의 state/provider와 비교해 CSRF를
+ * 막고, 일치하면 code를 백엔드로 넘겨 로그인을 완료하거나 가입 화면으로 보낸다.
+ */
+export default function OAuthCallback() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { oauthLogin } = useAuth();
+  const [error, setError] = useState(null);
+  const ranRef = useRef(false);
+
+  useEffect(() => {
+    // StrictMode 이중 렌더/재마운트로 code가 두 번 교환되는 걸 막는다 — authorization
+    // code는 1회성이라 두 번째 호출은 provider 쪽에서 실패한다.
+    if (ranRef.current) return;
+    ranRef.current = true;
+
+    const code = searchParams.get("code");
+    const returnedState = searchParams.get("state");
+    const expectedState = sessionStorage.getItem("oauth_state");
+    const provider = sessionStorage.getItem("oauth_provider");
+    sessionStorage.removeItem("oauth_state");
+    sessionStorage.removeItem("oauth_provider");
+
+    if (!code || !provider || !returnedState || returnedState !== expectedState) {
+      setError("로그인 요청이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요.");
+      return;
+    }
+
+    oauthLogin(provider, code)
+      .then((result) => {
+        if (result.status === "REGISTRATION_REQUIRED") {
+          navigate("/register", { state: { oauth: result }, replace: true });
+        }
+        // LOGIN이면 oauthLogin이 이미 navigate 처리
+      })
+      .catch((err) => setError(getErrorMessage(err)));
+  }, [searchParams, oauthLogin, navigate]);
+
+  return (
+    <div className="min-h-[calc(100vh-72px)] flex items-center justify-center px-6">
+      {error ? (
+        <div className="w-full max-w-sm text-center">
+          <p className="text-body-3 text-grey-8 mb-6">{error}</p>
+          <Link
+            to="/login"
+            className="inline-block w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+          >
+            로그인으로 돌아가기
+          </Link>
+        </div>
+      ) : (
+        <p className="text-body-3 text-grey-6">로그인 처리 중입니다...</p>
+      )}
+    </div>
+  );
+}

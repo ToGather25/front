@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import FallbackImage from "./FallbackImage";
+import EmptyState from "@/components/common/EmptyState";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 
@@ -122,9 +123,7 @@ export default function Staff() {
         {/* 콘텐츠 */}
         <div className="flex-1 w-full min-w-0">
           {isEmpty ? (
-            <p className="text-center text-body-3 text-grey-5 py-16">
-              해당하는 {activeChip}가 없습니다.
-            </p>
+            <EmptyState message={`해당하는 ${activeChip}가 없습니다.`} className="border-none" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
               {showHeadPastor && (

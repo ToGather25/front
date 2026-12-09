@@ -1,6 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { getLiveScreen, getRecentSermons } from "@/services/sermonService";
+import { getBroadcastLive, getBroadcastRecentSermons } from "@/services/sermonService";
 import { lookupVerseText } from "@/utils/bibleVerse";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import rightArrow from "@/assets/web-icon/right-arrow.svg";
@@ -8,28 +8,23 @@ import quoteRight from "@/assets/web-icon/quote-right.svg";
 
 export default function MessageSection() {
   const { church } = useChurch();
-  const channelId = church.social?.youtubeChannelId;
-  // 유튜브 채널의 최신 업로드 영상 하나를 그대로 쓴다(WordSermon.jsx와 동일 방식) — 관리자가
-  // 설교를 등록하지 않아도 채널에 영상만 올리면 자동으로 반영된다.
+  // 유튜브 채널의 최신 업로드/라이브 여부는 백엔드가 서버에서 조회해 내려준다(키 보호 +
+  // Redis 캐시) — 프론트가 구글 API를 직접 부르지 않는다(getBroadcastLive/Sermons 참고).
   const { data: recentSermons = [], loading } = useFetch(
-    () => getRecentSermons(channelId, { limit: 1 }),
-    [channelId],
+    () => getBroadcastRecentSermons(church.id, 1),
+    [church.id],
     [],
   );
-  const { data: liveScreen } = useFetch(
-    () => getLiveScreen(church.id, channelId),
-    [church.id, channelId],
-    null,
-  );
-  const isLive = liveScreen?.state === "LIVE";
+  const { data: live } = useFetch(() => getBroadcastLive(church.id), [church.id], null);
+  const isLive = live?.live === true;
   const latestVideo = recentSermons[0];
   const sermon = isLive
     ? {
-        title: liveScreen.sermon?.title || "실시간 예배",
+        title: live.title || "실시간 예배",
         date: "실시간 예배 중",
         preacher: "",
-        scripture: liveScreen.sermon?.description?.split("\n")[0] ?? "",
-        youtubeUrl: liveScreen.youtubeLiveUrl,
+        scripture: "",
+        youtubeUrl: `https://www.youtube.com/watch?v=${live.videoId}`,
         thumbnail: null,
         isLive: true,
       }

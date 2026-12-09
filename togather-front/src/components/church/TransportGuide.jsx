@@ -1,4 +1,5 @@
 import { useChurch } from "@/contexts/ChurchContext";
+import EmptyState from "@/components/common/EmptyState";
 
 export default function TransportGuide() {
   const { church } = useChurch();
@@ -15,40 +16,44 @@ export default function TransportGuide() {
         </h3>
       </div>
 
-      {/* 테이블 */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-body-3 border-t border-bluegrey-3">
-          <thead>
-            <tr className="bg-bluegrey-1 border-b border-bluegrey-3">
-              <th className="py-4 px-5 text-center font-semibold text-grey-9">코스</th>
-              <th className="py-4 px-5 text-center font-semibold text-grey-9">위치</th>
-              <th className="py-4 px-5 text-center font-semibold text-grey-9">시간</th>
-            </tr>
-          </thead>
-          <tbody>
-            {validRoutes.map((route) => (
-              route.waypoints?.map((wp, idx) => (
-                <tr key={`${route.name}-${idx}`} className="border-b border-bluegrey-3">
-                  {/* 코스명 (첫 행만) */}
-                  {idx === 0 && (
-                    <td className="py-4 px-5 text-center align-middle font-semibold text-grey-11 bg-bluegrey-1" rowSpan={route.waypoints.length}>
-                      {route.name}
+      {/* 테이블 — 운행 코스가 없으면 표 자체를 안 그린다 */}
+      {validRoutes.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-body-3 border-t border-bluegrey-3">
+            <thead>
+              <tr className="bg-bluegrey-1 border-b border-bluegrey-3">
+                <th className="py-4 px-5 text-center font-semibold text-grey-9">코스</th>
+                <th className="py-4 px-5 text-center font-semibold text-grey-9">위치</th>
+                <th className="py-4 px-5 text-center font-semibold text-grey-9">시간</th>
+              </tr>
+            </thead>
+            <tbody>
+              {validRoutes.map((route) => (
+                route.waypoints?.map((wp, idx) => (
+                  <tr key={`${route.name}-${idx}`} className="border-b border-bluegrey-3">
+                    {/* 코스명 (첫 행만) */}
+                    {idx === 0 && (
+                      <td className="py-4 px-5 text-center align-middle font-semibold text-grey-11 bg-bluegrey-1" rowSpan={route.waypoints.length}>
+                        {route.name}
+                      </td>
+                    )}
+
+                    {/* 위치 */}
+                    <td className={`py-4 px-5 text-center ${wp.label.includes('출발') || wp.label.includes('도착') ? 'text-grey-7' : 'text-primary font-semibold'}`}>
+                      {wp.label}
                     </td>
-                  )}
 
-                  {/* 위치 */}
-                  <td className={`py-4 px-5 text-center ${wp.label.includes('출발') || wp.label.includes('도착') ? 'text-grey-7' : 'text-primary font-semibold'}`}>
-                    {wp.label}
-                  </td>
-
-                  {/* 시간 */}
-                  <td className="py-4 px-5 text-center text-grey-7">{wp.time}</td>
-                </tr>
-              ))
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    {/* 시간 */}
+                    <td className="py-4 px-5 text-center text-grey-7">{wp.time}</td>
+                  </tr>
+                ))
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState message="등록된 차량운행 안내가 없습니다." />
+      )}
 
       {/* 주의사항 */}
       {church.transportGuide?.notes && church.transportGuide.notes.length > 0 && (

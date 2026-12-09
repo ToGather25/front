@@ -1,8 +1,54 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { OT, NT, BOOK_MAP } from "@/config/bible.config";
-import { getLastPosition } from "@/utils/bibleReadingProgress";
+import EmptyState from "@/components/common/EmptyState";
+import bibleData from "@/data/bible.json";
 import IcoSettings from "@/assets/web-icon/admin-settings-white.svg";
+
+function getChapters(bookAbbr) {
+  const re = new RegExp(`^${bookAbbr}(\\d+):\\d+$`);
+  const set = new Set();
+  for (const key of Object.keys(bibleData)) {
+    const m = key.match(re);
+    if (m) set.add(Number(m[1]));
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+function getVerses(bookAbbr, chapter) {
+  const re = new RegExp(`^${bookAbbr}${chapter}:(\\d+)$`);
+  const arr = [];
+  for (const key of Object.keys(bibleData)) {
+    const m = key.match(re);
+    if (m) arr.push(Number(m[1]));
+  }
+  return arr.sort((a, b) => a - b);
+}
+
+// 서버의 완료 기록(book은 약어, 읽기는 verse=0이 "그 장 전체 완료")으로부터 책별
+// 진행률(%)을 계산한다 — 읽기는 장 단위, 쓰기는 절 단위로 완료를 센다.
+function computeBookProgress(mode, completed) {
+  const doneChapters = {}; // 읽기: abbr -> Set(chapter)
+  const doneVerseCount = {}; // 쓰기: abbr -> 완료한 절 개수
+  for (const c of completed) {
+    if (mode === "read") {
+      if (!c.verse) (doneChapters[c.book] ??= new Set()).add(c.chapter);
+    } else {
+      doneVerseCount[c.book] = (doneVerseCount[c.book] ?? 0) + 1;
+    }
+  }
+  const progress = {};
+  for (const abbr of [...OT, ...NT]) {
+    if (mode === "read") {
+      const total = getChapters(abbr).length;
+      progress[abbr] = total ? Math.round(((doneChapters[abbr]?.size ?? 0) / total) * 100) : 0;
+    } else {
+      const total = VERSE_COUNT[abbr] ?? 0;
+      progress[abbr] = total ? Math.round(((doneVerseCount[abbr] ?? 0) / total) * 100) : 0;
+    }
+  }
+  return progress;
+}
 
 // 성경 권별 절 수 (개역개정 기준)
 const VERSE_COUNT = {
@@ -249,7 +295,7 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
       <div className="mb-5 grid grid-cols-2 gap-4">
         {/* 전체 완독률 */}
         <div className="border border-bluegrey-3 rounded-2xl px-5 py-4">
-          <p className="text-body-5 text-grey-6 mb-2">전체 완독률</p>
+          <p className="text-body-5 text-grey-6 mb-2.5">전체 완독률</p>
           <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">{totalPct}%</p>
           <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden">
             <div
@@ -267,9 +313,9 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
               type="button"
               onClick={() => setModalOpen(true)}
               aria-label={goal ? "목표 수정" : "목표 설정"}
-              className="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 hover:bg-blue-8 transition-colors"
+              className="w-5 h-5 rounded-full bg-primary flex items-center justify-center shrink-0 hover:bg-blue-8 transition-colors"
             >
-              <img src={IcoSettings} className="w-4 h-4" alt="" />
+              <img src={IcoSettings} className="w-3 h-3" alt="" />
             </button>
           </div>
           <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">
@@ -429,9 +475,100 @@ function StreakCalendar({ readDates = [], calDate, setCalDate, mode }) {
   );
 }
 
-function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
+// 책 하나를 탭했을 때 그 책의 장별(쓰기는 절 단위 포함) 완료 현황을 보여주는 팝업 —
+// 어떤 장을 아직 안 읽었는지/안 썼는지 확인하고 바로 그 장으로 이동할 수 있다.
+function BookDetailModal({ abbr, mode, completed, navigate, onClose }) {
+  const bookName = BOOK_MAP[abbr];
+  const chapterUnit = bookName === "시편" ? "편" : "장";
+  const chapters = useMemo(() => getChapters(abbr), [abbr]);
+
+  const chapterDone = useMemo(() => {
+    const set = new Set();
+    completed.forEach((c) => {
+      if (c.book === abbr && !c.verse) set.add(c.chapter);
+    });
+    return set;
+  }, [completed, abbr]);
+
+  const verseDoneCount = useMemo(() => {
+    const map = {};
+    completed.forEach((c) => {
+      if (c.book === abbr && c.verse) map[c.chapter] = (map[c.chapter] ?? 0) + 1;
+    });
+    return map;
+  }, [completed, abbr]);
+
+  const isChapterDone = (c) => {
+    if (mode === "read") return chapterDone.has(c);
+    const total = getVerses(abbr, c).length;
+    return total > 0 && (verseDoneCount[c] ?? 0) >= total;
+  };
+  const doneCount = chapters.filter(isChapterDone).length;
+
+  function goToChapter(chapter) {
+    navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", { state: { book: bookName, chapter } });
+    onClose();
+  }
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-bluegrey-3 shrink-0">
+          <div>
+            <h3 className="text-sub-tit-5 font-bold text-grey-11">{bookName}</h3>
+            <p className="text-body-5 text-grey-5 mt-0.5">
+              {doneCount} / {chapters.length}
+              {chapterUnit} 완료
+            </p>
+          </div>
+          <button onClick={onClose} className="text-grey-5 hover:text-grey-9 text-xl leading-none">
+            ✕
+          </button>
+        </div>
+        <div className="overflow-y-auto px-6 py-5 flex-1">
+          <div className="grid grid-cols-5 gap-2">
+            {chapters.map((c) => {
+              const total = getVerses(abbr, c).length;
+              const done = isChapterDone(c);
+              return (
+                <button
+                  key={c}
+                  onClick={() => goToChapter(c)}
+                  className={`aspect-square rounded-lg flex flex-col items-center justify-center gap-0.5 border transition-all hover:shadow-md ${
+                    done
+                      ? "bg-blue-7 border-blue-7 text-white"
+                      : "bg-white border-bluegrey-3 text-grey-7 hover:border-blue-3"
+                  }`}
+                >
+                  <span className="text-body-5 font-bold leading-none">
+                    {c}
+                    {chapterUnit}
+                  </span>
+                  {mode === "write" && (
+                    <span className="text-caption-smaller leading-none opacity-70">
+                      {verseDoneCount[c] ?? 0}/{total}절
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BibleProgress({ bookProgress, completed = [], bookTab, setBookTab, navigate, mode }) {
   const [viewMode, setViewMode] = useState("list");
   const [startIdx, setStartIdx] = useState(0);
+  const [detailAbbr, setDetailAbbr] = useState(null);
 
   const PAGE = viewMode === "grid" ? 39 : 10;
   const allBooks = [...OT, ...NT];
@@ -530,9 +667,10 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
       </div>
 
       {listBooks.length === 0 ? (
-        <p className="text-body-5 text-grey-5 py-4 text-center">
-          {bookTab === "exclude" ? "완료되지 않은 성경이 없습니다" : "데이터가 없습니다"}
-        </p>
+        <EmptyState
+          message={bookTab === "exclude" ? "완료되지 않은 성경이 없습니다" : "데이터가 없습니다"}
+          className="border-none"
+        />
       ) : viewMode === "list" ? (
         <div className="flex flex-col gap-2">
           {visibleBooks.map((abbr) => {
@@ -540,13 +678,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
             return (
               <button
                 key={abbr}
-                onClick={() => {
-                  const book = BOOK_MAP[abbr];
-                  const lastChapter = mode === "read" ? getLastPosition(book) : null;
-                  navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", {
-                    state: lastChapter ? { book, chapter: lastChapter } : { book },
-                  });
-                }}
+                onClick={() => setDetailAbbr(abbr)}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-bluegrey-3 hover:border-blue-4 hover:bg-blue-1 transition-all text-left group"
               >
                 <div className="flex-1 min-w-0">
@@ -588,13 +720,7 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
             return (
               <button
                 key={abbr}
-                onClick={() => {
-                  const book = BOOK_MAP[abbr];
-                  const lastChapter = mode === "read" ? getLastPosition(book) : null;
-                  navigate(mode === "write" ? "/말씀/쓰기" : "/말씀/읽기", {
-                    state: lastChapter ? { book, chapter: lastChapter } : { book },
-                  });
-                }}
+                onClick={() => setDetailAbbr(abbr)}
                 className={`aspect-square rounded-lg flex flex-col items-center justify-center gap-0.5 border transition-all hover:shadow-md ${
                   done
                     ? "bg-blue-7 border-blue-7 text-white"
@@ -616,12 +742,22 @@ function BibleProgress({ bookProgress, bookTab, setBookTab, navigate, mode }) {
           {startIdx + 1}–{Math.min(startIdx + PAGE, listBooks.length)} / {listBooks.length}권
         </p>
       )}
+
+      {detailAbbr && (
+        <BookDetailModal
+          abbr={detailAbbr}
+          mode={mode}
+          completed={completed}
+          navigate={navigate}
+          onClose={() => setDetailAbbr(null)}
+        />
+      )}
     </div>
   );
 }
 
 export default function BibleStatusView({
-  bookProgress = {},
+  completed = [],
   config = {},
   mode = "read",
   status,
@@ -630,6 +766,8 @@ export default function BibleStatusView({
   const navigate = useNavigate();
   const [bookTab, setBookTab] = useState("OT");
   const [calDate, setCalDate] = useState(new Date());
+
+  const bookProgress = useMemo(() => computeBookProgress(mode, completed), [mode, completed]);
 
   const totalPct = status?.totalPct ?? 0;
   const monthGoalPct = status?.monthGoalPct ?? 0;
@@ -671,6 +809,7 @@ export default function BibleStatusView({
 
         <BibleProgress
           bookProgress={bookProgress}
+          completed={completed}
           bookTab={bookTab}
           setBookTab={setBookTab}
           navigate={navigate}

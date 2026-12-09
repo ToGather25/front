@@ -2,9 +2,11 @@ import { useState, useTransition } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import googleIcon from "@/assets/oAuth/google.png";
 import kakaoIcon from "@/assets/oAuth/kakao.png";
 import naverIcon from "@/assets/oAuth/naver.png";
+import { getOAuthAuthorizeUrl } from "@/services/oauthProviders";
 import eyeIcon from "@/assets/web-icon/eye.svg";
 import eyeOffIcon from "@/assets/web-icon/eye-off.svg";
 
@@ -20,21 +22,27 @@ const inputCls =
 export default function LoginPage() {
   const { login } = useAuth();
   const { church } = useChurch();
-  const [error, setError] = useState(null);
+  const pushToast = useToast();
   const [isPending, startTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
+
+  function handleOAuthClick(providerKey) {
+    const state = crypto.randomUUID();
+    sessionStorage.setItem("oauth_state", state);
+    sessionStorage.setItem("oauth_provider", providerKey);
+    window.location.href = getOAuthAuthorizeUrl(providerKey, state);
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
     const formData = new FormData(e.target);
     const email = formData.get("email");
     const password = formData.get("password");
-    setError(null);
     startTransition(async () => {
       try {
         await login({ email, password });
       } catch {
-        setError("이메일 또는 비밀번호가 일치하지 않습니다.");
+        pushToast("이메일 또는 비밀번호가 일치하지 않습니다.", "error");
       }
     });
   }
@@ -135,12 +143,6 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-body-4 text-red-700">
-                {error}
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={isPending}
@@ -161,6 +163,7 @@ export default function LoginPage() {
               <button
                 key={provider.key}
                 type="button"
+                onClick={() => handleOAuthClick(provider.key)}
                 aria-label={`${provider.name}로 로그인`}
                 className="w-12 h-12 rounded-full border border-grey-2 flex items-center justify-center overflow-hidden hover:brightness-95 active:scale-95 transition-all"
               >

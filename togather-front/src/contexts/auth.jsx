@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import api from "@/services/api";
+import { getOAuthRedirectUri } from "@/services/oauthProviders";
 
 export const authContext = createContext(null);
 
@@ -92,8 +93,45 @@ export function AuthProvider({ children }) {
     void navigate(user.isAdmin ? "/admin" : "/");
   }
 
+  /**
+   * 소셜 로그인 — OAuthCallback.jsx가 provider의 authorization code를 받아 호출한다.
+   * `/auth/login`과 달리 token/refreshToken이 data 안에 함께 온다(oauth-design.md 응답 형태).
+   * @param {"kakao"|"google"|"naver"} provider
+   * @param {string} code
+   * @returns {Promise<{status:"LOGIN"}|{status:"REGISTRATION_REQUIRED", provider:string,
+   *   providerUserId:string, name:string, email:string|null}>}
+   */
+  async function oauthLogin(provider, code) {
+    const res = await api.post(`/auth/oauth/${provider}`, {
+      code,
+      redirectUri: getOAuthRedirectUri(),
+    });
+    const data = res.data.data;
+    if (data.status === "LOGIN") {
+      setCurrentUser(data);
+      localStorage.setItem("token", data.token);
+      if (data.refreshToken) localStorage.setItem("refreshToken", data.refreshToken);
+      void navigate(data.isAdmin ? "/admin" : "/");
+      return { status: "LOGIN" };
+    }
+    return data; // REGISTRATION_REQUIRED — Register.jsx가 이어서 처리
+  }
+
   async function register(payload) {
     const res = await api.post("/auth/register", payload);
+    return res.data.data;
+  }
+
+  /**
+   * 소셜 가입 — oauthLogin이 REGISTRATION_REQUIRED를 반환했을 때 Register.jsx가 호출한다.
+   * 일반 register()와 달리 완결 토큰 단계 없이, 관리자 승인 즉시 계정이 만들어진다
+   * (이후 로그인은 다시 소셜 버튼으로).
+   * @param {"kakao"|"google"|"naver"} provider
+   * @param {{providerUserId:string, name:string, birthdate:string, phone:string,
+   *   isNewcomer:boolean, agreePrivacy:boolean}} payload
+   */
+  async function oauthRegister(provider, payload) {
+    const res = await api.post(`/auth/oauth/${provider}/register`, payload);
     return res.data.data;
   }
 
@@ -118,7 +156,16 @@ export function AuthProvider({ children }) {
 
   return (
     <authContext.Provider
-      value={{ currentUser, setCurrentUser, login, logout, register, completeRegistration }}
+      value={{
+        currentUser,
+        setCurrentUser,
+        login,
+        oauthLogin,
+        logout,
+        register,
+        oauthRegister,
+        completeRegistration,
+      }}
     >
       {children}
     </authContext.Provider>

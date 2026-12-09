@@ -1,47 +1,85 @@
 import { describe, it, expect, beforeEach } from "vite-plus/test";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Routes, Route } from "react-router";
 import { renderWithChurch } from "@/test/renderWithChurch";
+import churchConfig from "@/config/church.config";
 import Nurture from "./Nurture";
 
+// 로그인 필요 안내는 더 이상 이 페이지에서 카드 클릭을 가로채 보여주지 않는다 —
+// /말씀/읽기, /말씀/쓰기 쪽 화면이 각자 로그인 체크를 이미 갖고 있어서(BibleRead.jsx,
+// BibleWrite.jsx), 안내 팝업은 실제 그 화면에 들어갔을 때 뜬다. 여기서는 카드 클릭이
+// 로그인 여부와 무관하게 해당 라우트로 그냥 이동하는지만 확인한다.
 describe("Nurture — 성경읽기/쓰기 탭", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it("로그인하지 않은 상태로 성경 읽기 카드를 클릭하면 로그인 필요 모달을 보여주고 이동하지 않는다", async () => {
-    // Nurture는 useAuth()를 무조건 호출하므로 AuthProvider 컨텍스트가 필요하다
-    // (실제 앱에서는 항상 RootLayout이 AuthProvider로 감싸고 있음).
-    // localStorage는 beforeEach에서 비워지므로 currentUser는 null(비로그인)로 초기화된다.
+  it("성경 읽기 카드를 클릭하면 /말씀/읽기로 이동한다(로그인 체크는 그 화면 몫)", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<Nurture />, { withAuth: true, initialEntries: ["/양육훈련"] });
-
-    await user.click(screen.getByText("성경 읽기"));
-    expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
-  });
-
-  it("로그인하지 않은 상태로 성경 쓰기 카드를 클릭해도 로그인 필요 모달을 보여준다", async () => {
-    const user = userEvent.setup();
-    renderWithChurch(<Nurture />, { withAuth: true, initialEntries: ["/양육훈련"] });
-
-    await user.click(screen.getByText("성경 쓰기"));
-    expect(screen.getByText("로그인이 필요한 서비스입니다")).toBeInTheDocument();
-  });
-
-  it("로그인된 상태로 카드를 클릭하면 모달 없이 정상 이동한다", async () => {
-    // AuthProvider의 currentUser는 useState(JSON.parse(localStorage.getItem("user")))로
-    // 마운트 시점에 한 번만 초기화된다. 따라서 로그인 상태를 시뮬레이션하려면
-    // 컴포넌트를 렌더링하기 "전에" localStorage를 세팅해야 하며, 마운트 이후에
-    // localStorage를 바꿔도 이미 초기화된 currentUser state는 갱신되지 않는다.
-    localStorage.setItem(
-      "user",
-      JSON.stringify({ email: "test@togather.com", name: "홍길동" }),
+    renderWithChurch(
+      <Routes>
+        <Route path="/양육훈련" element={<Nurture />} />
+        <Route path="/말씀/읽기" element={<div>성경 읽기 화면 진입 확인용 마커</div>} />
+      </Routes>,
+      { withAuth: true, initialEntries: ["/양육훈련"] },
     );
 
-    const user = userEvent.setup();
-    renderWithChurch(<Nurture />, { withAuth: true, initialEntries: ["/양육훈련"] });
-
     await user.click(screen.getByText("성경 읽기"));
-    expect(screen.queryByText("로그인이 필요한 서비스입니다")).not.toBeInTheDocument();
+    expect(screen.getByText("성경 읽기 화면 진입 확인용 마커")).toBeInTheDocument();
+  });
+
+  it("성경 쓰기 카드를 클릭하면 /말씀/쓰기로 이동한다(로그인 체크는 그 화면 몫)", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(
+      <Routes>
+        <Route path="/양육훈련" element={<Nurture />} />
+        <Route path="/말씀/쓰기" element={<div>성경 쓰기 화면 진입 확인용 마커</div>} />
+      </Routes>,
+      { withAuth: true, initialEntries: ["/양육훈련"] },
+    );
+
+    await user.click(screen.getByText("성경 쓰기"));
+    expect(screen.getByText("성경 쓰기 화면 진입 확인용 마커")).toBeInTheDocument();
+  });
+
+  it("구역모임에서 데이터 없는 필드(장소/인원)는 아예 렌더하지 않는다", () => {
+    renderWithChurch(<Nurture />, {
+      withAuth: true,
+      initialEntries: ["/양육훈련?tab=구역모임"],
+      church: {
+        ...churchConfig,
+        districtMeetings: [{ name: "1구역", leader: "홍길동 구역장", time: "매주 목요일 오후 7:30" }],
+      },
+    });
+
+    expect(screen.getByText("구역장")).toBeInTheDocument();
+    expect(screen.getByText("모임")).toBeInTheDocument();
+    expect(screen.queryByText("장소")).not.toBeInTheDocument();
+    expect(screen.queryByText("인원")).not.toBeInTheDocument();
+  });
+
+  it("관리자가 메뉴관리에서 숨긴 탭(공개 메뉴 API 응답에 없는 항목)은 탭 버튼에서도 빠진다", () => {
+    renderWithChurch(<Nurture />, {
+      withAuth: true,
+      initialEntries: ["/양육훈련"],
+      church: {
+        ...churchConfig,
+        nav: churchConfig.nav.map((item) =>
+          item.label === "양육·훈련"
+            ? {
+                ...item,
+                children: item.children.filter(
+                  (c) => c.label !== "제자훈련" && c.label !== "양육 프로그램",
+                ),
+              }
+            : item,
+        ),
+      },
+    });
+
+    expect(screen.getByRole("button", { name: "구역모임" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "제자훈련" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "양육프로그램" })).not.toBeInTheDocument();
   });
 });

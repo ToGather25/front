@@ -8,7 +8,8 @@ import {
   deleteEvent,
   getEventRegistrations,
 } from "@/services/eventsService";
-import { EVENT_CATEGORIES, getDepartmentStyle } from "@/config/events.config";
+import { getCommunities } from "@/services/galleryService";
+import { buildEventCategories, getDepartmentStyle } from "@/config/events.config";
 import { formatDotDate, formatTimeRange } from "@/utils/date";
 import { getRegistrationState } from "@/utils/eventStatus";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
@@ -20,10 +21,10 @@ const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
-function emptyForm() {
+function emptyForm(categories) {
   return {
     title: "",
-    department: EVENT_CATEGORIES[0],
+    department: categories[0],
     date: "",
     startTime: "",
     endTime: "",
@@ -37,8 +38,8 @@ function emptyForm() {
   };
 }
 
-function toFormState(event) {
-  if (!event) return emptyForm();
+function toFormState(event, categories) {
+  if (!event) return emptyForm(categories);
   return {
     ...event,
     startTime: event.startTime ?? "",
@@ -50,9 +51,9 @@ function toFormState(event) {
   };
 }
 
-function EventFormModal({ event, onClose, onSave, saving }) {
+function EventFormModal({ event, categories, onClose, onSave, saving }) {
   const isEdit = !!event;
-  const [form, setForm] = useState(toFormState(event));
+  const [form, setForm] = useState(toFormState(event, categories));
 
   const set = (key) => (e) =>
     setForm((prev) => ({
@@ -101,7 +102,7 @@ function EventFormModal({ event, onClose, onSave, saving }) {
                 value={form.department}
                 onChange={set("department")}
               >
-                {EVENT_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
@@ -298,6 +299,8 @@ export default function EventsManage() {
     loading,
     refetch,
   } = useFetch(() => getEvents(church.id), [church.id], []);
+  const { data: communities = [] } = useFetch(() => getCommunities(church.id), [church.id], []);
+  const categories = buildEventCategories(communities);
   const [tab, setTab] = useState("전체");
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null); // null | "new" | event
@@ -345,6 +348,7 @@ export default function EventsManage() {
       {modal && (
         <EventFormModal
           event={modal === "new" ? null : modal}
+          categories={categories}
           onClose={() => setModal(null)}
           onSave={handleSave}
           saving={saving}
@@ -382,7 +386,7 @@ export default function EventsManage() {
       {/* Filter row */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <div className="flex gap-2 overflow-x-auto">
-          {["전체", ...EVENT_CATEGORIES].map((t) => (
+          {["전체", ...categories].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}

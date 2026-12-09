@@ -2,30 +2,28 @@ vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test";
+import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
 import { screen, fireEvent } from "@testing-library/react";
 import api from "@/services/api";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import WordBroadcast from "./WordBroadcast";
-import { __resetLiveDetectionCacheForTests } from "@/services/sermonService";
 
-function mockLiveScreen(data) {
-  api.get.mockResolvedValue({ data: { data } });
+const DEFAULT_BROADCAST_LIVE = { live: false, videoId: null, title: null, fallbackUrl: null };
+
+// getLiveScreen은 /church/sermons/live(관리자 수동 상태)를 먼저 보고, state가 LIVE가
+// 아니면 /church/broadcast/live(백엔드가 서버에서 조회한 실제 유튜브 라이브 여부)를
+// 덧씌운다 — 두 엔드포인트를 URL별로 따로 모킹한다.
+function mockLiveScreen(sermonsLive, broadcastLive = DEFAULT_BROADCAST_LIVE) {
+  api.get.mockImplementation((url) => {
+    if (url === "/church/sermons/live") return Promise.resolve({ data: { data: sermonsLive } });
+    if (url === "/church/broadcast/live") return Promise.resolve({ data: { data: broadcastLive } });
+    return Promise.resolve({ data: { data: null } });
+  });
 }
 
 describe("WordBroadcast — 실시간 예배", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    __resetLiveDetectionCacheForTests();
-    // 기본값은 키 없음 — 실제 .env(로컬에만 있음)의 진짜 키가 새어 들어와 테스트가
-    // 실제 네트워크로 나가는 일을 막는다. 자동 감지를 검증하는 테스트만 아래에서
-    // 직접 stubEnv로 키를 넣는다.
-    vi.stubEnv("VITE_YOUTUBE_API_KEY", "");
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
   });
 
   it("LIVE 상태면 실시간 배지와 영상, 설교 정보를 보여준다", async () => {
@@ -144,35 +142,13 @@ describe("WordBroadcast — 실시간 예배", () => {
     expect(screen.getByText("이번 주 주보")).toBeInTheDocument();
   });
 
-  it("수동 방송이 없어도(NONE) 유튜브 자동 감지가 라이브면 LIVE로 표시한다", async () => {
-    // VITE_YOUTUBE_API_KEY는 .env(git에 커밋되지 않음)에만 있어 CI에는 없다 — 키가
-    // 없으면 getLiveScreen이 자동 감지 fetch를 시도하기 전에 원본 screen을 그대로
-    // 반환해버려서 아래 fetch 모킹이 전혀 쓰이지 않는다. 이 테스트에서만 키를 넣는다
-    // (다른 테스트까지 키를 주면 실제 네트워크로 나가버린다).
-    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
-    mockLiveScreen({
-      state: "NONE",
-      youtubeLiveUrl: null,
-      sermon: null,
-      bulletinAvailable: false,
-      recentSermons: [],
-    });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          items: [{ id: { videoId: "auto1234567" }, snippet: { title: "자동 라이브" } }],
-        }),
-      }),
+  it("수동 방송이 없어도(NONE) 백엔드 자동 감지가 라이브면 LIVE로 표시한다", async () => {
+    mockLiveScreen(
+      { state: "NONE", youtubeLiveUrl: null, sermon: null, bulletinAvailable: false, recentSermons: [] },
+      { live: true, videoId: "auto1234567", title: "자동 라이브", fallbackUrl: null },
     );
 
-    // getLiveScreen의 자동 감지는 channelId가 있어야 돈다(sermonService.js) — 기본
-    // church.config.js는 테넌트별 실제 값이 비어 있으므로(채널 미설정) 테스트 전용 ID를 넣는다.
-    renderWithChurch(<WordBroadcast />, {
-      initialEntries: ["/말씀/방송"],
-      church: { social: { youtubeChannelId: "UCTESTCHANNEL000000000" } },
-    });
+    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
 
     // 자동 감지 라이브 → LIVE 섹션(영상 + 진행중 안내). sermon 메타가 없으면 LIVE 배지는 없다.
     expect(await screen.findByText("지금 예배가 진행중입니다")).toBeInTheDocument();

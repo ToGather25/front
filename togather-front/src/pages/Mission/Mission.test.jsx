@@ -121,4 +121,37 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.getByText("보고일")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^\d+$/ }).length).toBeGreaterThan(1);
   });
+
+  it("선교지 소식이 하나도 없으면 빈 상태 문구를 보여준다", async () => {
+    api.get.mockResolvedValue({ data: { data: [], total: 0 } });
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+
+    expect(await screen.findByText("등록된 선교지 소식이 없습니다.")).toBeInTheDocument();
+  });
+
+  it("전도회 정보가 비어 있으면 카드/사역 목록을 숨기고 빈 상태 문구만 보여준다", async () => {
+    const church = {
+      ...defaultConfig,
+      evangelism: { description: "", leader: {}, schedule: "", activities: [] },
+    };
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=전도회 소개"], withRouter: true, church });
+
+    expect(screen.queryByText("회장")).not.toBeInTheDocument();
+    expect(screen.queryByText("정기 일정")).not.toBeInTheDocument();
+    expect(screen.getByText("등록된 사역 정보가 없습니다.")).toBeInTheDocument();
+  });
+
+  it("국내 선교 정보가 비어 있으면 그쪽만 빈 상태로, 해외는 정상 표시된다", () => {
+    const church = {
+      ...defaultConfig,
+      missions: {
+        국내: { title: "", description: "", items: [] },
+        해외: defaultConfig.missions.해외,
+      },
+    };
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 선교"], withRouter: true, church });
+
+    expect(screen.getByText("등록된 국내 선교 정보가 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText(defaultConfig.missions.해외.title)).toBeInTheDocument();
+  });
 });

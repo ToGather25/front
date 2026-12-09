@@ -1,4 +1,5 @@
 import { Avatar, RoleChip } from "./shared";
+import EmptyState from "@/components/common/EmptyState";
 
 function Card({ title, children }) {
   return (
@@ -140,7 +141,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
                 ))}
               </ul>
             ) : (
-              <p className="text-body-4 text-grey-5">등록된 가족 정보가 없습니다.</p>
+              <EmptyState message="등록된 가족 정보가 없습니다." className="border-none min-h-0 py-0 justify-start" />
             )}
           </Card>
         </div>

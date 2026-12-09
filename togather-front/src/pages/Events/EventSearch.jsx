@@ -6,6 +6,7 @@ import { EVENT_SORT_OPTIONS, getDepartmentStyle } from "@/config/events.config";
 import { formatMonthDay } from "@/utils/date";
 import EventSearchBar from "@/components/events/EventSearchBar";
 import HighlightText from "@/components/common/HighlightText";
+import EmptyState from "@/components/common/EmptyState";
 
 function EventResultRow({ event, query }) {
   const ds = getDepartmentStyle(event.department);
@@ -68,9 +69,7 @@ export default function EventSearch() {
         </div>
       ) : results.length === 0 ? (
         <div>
-          <p className="text-body-2 text-grey-8 font-semibold mb-8">
-            '{q}'에 대한 검색 결과가 없습니다.
-          </p>
+          <EmptyState message={`'${q}'에 대한 검색 결과가 없습니다.`} className="mb-8" />
           {recent.length > 0 && (
             <div>
               <p className="text-body-3 font-semibold text-grey-9 mb-2">최근 등록된 행사</p>

@@ -7,6 +7,7 @@ import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ChurchNewsTabs from "@/components/common/ChurchNewsTabs";
 import SearchInput from "@/components/common/SearchInput";
+import EmptyState from "@/components/common/EmptyState";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const TABS = ["전체", "공지", "행사", "소식"];
@@ -215,9 +216,7 @@ export default function Notice() {
                       </div>
 
                       {paged.length === 0 ? (
-                        <div className="py-20 flex items-center justify-center text-grey-5 text-body-5 md:text-body-3">
-                          공지사항이 없습니다.
-                        </div>
+                        <EmptyState message="공지사항이 없습니다." className="border-none rounded-none" />
                       ) : (
                         <div className="flex flex-col">
                           {paged.map((n, i) => {

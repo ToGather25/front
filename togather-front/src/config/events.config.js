@@ -1,32 +1,29 @@
 /**
  * Events Configuration
- * 실제 서비스에서는 API로 대체 예정
  */
 
-export const EVENT_CATEGORIES = ["예배", "청년부", "선교회", "내 공동체"];
+// 교회마다 공통으로 쓰는 고정 분류 — 나머지(공동체)는 교회가 관리하는 실제 공동체
+// 목록(getCommunities)에서 가져와 그 사이에 끼워 넣는다(buildEventCategories).
+export const WORSHIP_CATEGORY = "예배";
+export const MY_COMMUNITY_CATEGORY = "내 공동체";
 
 /**
- * 부서별 뱃지/텍스트 색상 매핑.
- * tokens.css에 green 계열 토큰이 없어 "선교회"만 하드코딩 hex 사용
- * (Notice.jsx의 TAG_STYLES와 동일한 관례).
+ * @param {{name:string}[]} communities - getCommunities(churchId) 응답
+ * @returns {string[]}
  */
+export function buildEventCategories(communities) {
+  return [WORSHIP_CATEGORY, ...communities.map((c) => c.name), MY_COMMUNITY_CATEGORY];
+}
+
+/** 고정 분류 2개만 전용 색상을 쓰고, 나머지 공동체는 DEFAULT_DEPARTMENT_STYLE로 통일한다
+ * — 공동체는 교회마다 달라 전부 색을 미리 정해둘 수 없다. */
 export const DEPARTMENT_STYLES = {
-  예배: {
+  [WORSHIP_CATEGORY]: {
     chip: "bg-blue-1 text-blue-8",
     dot: "bg-blue-7",
     text: "text-blue-7",
   },
-  청년부: {
-    chip: "bg-[#e3f2fd] text-[#1a7bc0]",
-    dot: "bg-blue-11",
-    text: "text-[#1a7bc0]",
-  },
-  선교회: {
-    chip: "bg-[#e0f5eb] text-[#00713c]",
-    dot: "bg-[#008848]",
-    text: "text-[#00713c]",
-  },
-  "내 공동체": {
+  [MY_COMMUNITY_CATEGORY]: {
     chip: "bg-point-1 text-point-8",
     dot: "bg-point-7",
     text: "text-point-8",

@@ -4,7 +4,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import SearchSuggestionsPanel from "@/components/common/SearchSuggestionsPanel";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
-import { getRecentSermons, getLiveScreen } from "@/services/sermonService";
+import { getBroadcastRecentSermons, getBroadcastLive } from "@/services/sermonService";
 import { getPhotos } from "@/services/galleryService";
 import EmptyState from "@/components/common/EmptyState";
 import { lookupVerseText } from "@/utils/bibleVerse";
@@ -216,7 +216,7 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
           {thumbnail && (
             <img
               src={thumbnail}
-              alt="예배 영상 썸네일"
+              alt="예배 영상"
               className="absolute inset-0 w-full h-full object-cover"
             />
           )}
@@ -224,7 +224,7 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
           <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
             <p className="text-white text-[16px] font-bold leading-snug line-clamp-2">{title}</p>
             {subtitle && (
-              <span className="self-start py-1 rounded bg-black/40 text-white text-[12px] font-medium line-clamp-1">
+              <span className="self-start py-1 rounded text-white text-[12px] font-medium line-clamp-1">
                 {subtitle}
               </span>
             )}
@@ -276,12 +276,11 @@ export default function MobileHome() {
     [church.id],
     { data: [] },
   );
-  const channelId = church.social?.youtubeChannelId;
-  // 유튜브 채널의 최신 업로드 영상 하나를 그대로 쓴다(WordSermon.jsx와 동일 방식) — 관리자가
-  // 설교를 등록하지 않아도 채널에 영상만 올리면 자동으로 반영된다.
+  // 유튜브 채널의 최신 업로드/라이브 여부는 백엔드가 서버에서 조회해 내려준다(키 보호 +
+  // Redis 캐시) — 프론트가 구글 API를 직접 부르지 않는다(getBroadcastLive/Sermons 참고).
   const { data: recentSermons = [] } = useFetch(
-    () => getRecentSermons(channelId, { limit: 1 }),
-    [channelId],
+    () => getBroadcastRecentSermons(church.id, 1),
+    [church.id],
     [],
   );
   const { data: photos = [] } = useFetch(
@@ -289,16 +288,12 @@ export default function MobileHome() {
     [church.id],
     [],
   );
-  const { data: liveScreen } = useFetch(
-    () => getLiveScreen(church.id, channelId),
-    [church.id, channelId],
-    null,
-  );
+  const { data: live } = useFetch(() => getBroadcastLive(church.id), [church.id], null);
   const latestVideo = recentSermons[0];
-  const isLive = liveScreen?.state === "LIVE";
-  const videoTitle = isLive ? (liveScreen?.sermon?.title || "실시간 예배") : (latestVideo?.title ?? "");
+  const isLive = live?.live === true;
+  const videoTitle = isLive ? (live.title || "실시간 예배") : (latestVideo?.title ?? "");
   const videoSubtitle = isLive
-    ? (liveScreen?.sermon?.description?.split("\n")[0] || "실시간 예배 중")
+    ? "실시간 예배 중"
     : latestVideo?.date
       ? `${latestVideo.date} | ${church.pastor || "담임목사"}`
       : (church.pastor || "담임목사");
@@ -313,11 +308,11 @@ export default function MobileHome() {
       <QuickMenu />
       <VideoSection
         youtubeUrl={
-          isLive && liveScreen?.youtubeLiveUrl
-            ? liveScreen.youtubeLiveUrl
+          isLive && live?.videoId
+            ? `https://www.youtube.com/watch?v=${live.videoId}`
             : latestVideo
               ? `https://www.youtube.com/watch?v=${latestVideo.videoId}`
-              : church.social?.youtube
+              : (live?.fallbackUrl ?? church.social?.youtube)
         }
         title={videoTitle}
         subtitle={videoSubtitle}

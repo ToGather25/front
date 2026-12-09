@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { searchKeywords } from "@/config/search.config";
 import HighlightText from "@/components/common/HighlightText";
+import EmptyState from "@/components/common/EmptyState";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 
 export default function Search() {
@@ -39,9 +40,7 @@ export default function Search() {
       {q.trim() === "" ? (
         <p className="text-body-2 text-grey-8 font-semibold">검색어를 입력해 주세요.</p>
       ) : results.length === 0 ? (
-        <p className="text-body-2 text-grey-8 font-semibold">
-          '{q}'에 대한 검색 결과가 없습니다.
-        </p>
+        <EmptyState message={`'${q}'에 대한 검색 결과가 없습니다.`} />
       ) : (
         <div>
           <p className="text-body-4 text-grey-7 mb-2">

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { saveLastPosition, getLastPosition } from "@/utils/bibleReadingProgress";
 import BibleStatusView from "./BibleStatusView";
 
 const navigateSpy = vi.fn();
@@ -15,7 +14,7 @@ vi.mock("react-router", async (importOriginal) => {
   };
 });
 
-const BOOK_PROGRESS = { 창: 100, 출: 50, 레: 0 };
+const COMPLETED = [{ book: "창", chapter: 1, verse: 0 }];
 const CONFIG = { totalValue: "128,450 절" };
 // 예전 MOCK_READ_DATES와 같은 값 — 실제로는 status.activeDates(API 응답)로 받는다.
 const ACTIVE_DATES = [3, 4, 5, 6, 9, 10, 14, 15, 16, 17, 18, 22];
@@ -23,7 +22,7 @@ const ACTIVE_DATES = [3, 4, 5, 6, 9, 10, 14, 15, 16, 17, 18, 22];
 function renderStatus(props = {}) {
   return render(
     <MemoryRouter>
-      <BibleStatusView bookProgress={BOOK_PROGRESS} config={CONFIG} mode="read" {...props} />
+      <BibleStatusView completed={COMPLETED} config={CONFIG} mode="read" {...props} />
     </MemoryRouter>,
   );
 }
@@ -79,24 +78,23 @@ describe("BibleStatusView", () => {
     expect(screen.getByTitle("바둑판 형태 (20권)")).toBeInTheDocument();
   });
 
-  it("마지막 읽은 위치가 없는 책을 클릭하면 chapter 없이 이동한다(회귀)", async () => {
+  it("책 카드를 클릭하면 장별 완료 현황 팝업이 뜬다", async () => {
     const user = userEvent.setup();
     renderStatus();
     await user.click(screen.getByText("창세기"));
-    expect(navigateSpy).toHaveBeenCalledWith("/말씀/읽기", {
-      state: { book: "창세기" },
-    });
+    expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "7장" })).toBeInTheDocument();
   });
 
-  it("마지막 읽은 위치가 저장된 책을 클릭하면 해당 장으로 이동한다(신규)", async () => {
+  it("팝업에서 장을 클릭하면 그 장으로 이동하고 팝업이 닫힌다", async () => {
     const user = userEvent.setup();
-    saveLastPosition("창세기", 7);
-    expect(getLastPosition("창세기")).toBe(7);
-
     renderStatus();
     await user.click(screen.getByText("창세기"));
+    await user.click(screen.getByRole("button", { name: "7장" }));
+
     expect(navigateSpy).toHaveBeenCalledWith("/말씀/읽기", {
       state: { book: "창세기", chapter: 7 },
     });
+    expect(screen.queryByRole("button", { name: "✕" })).not.toBeInTheDocument();
   });
 });

@@ -211,7 +211,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
             </div>
           ) : inquiries.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-body-4 text-grey-5">등록된 문의 내역이 없습니다.</p>
+              <EmptyState message="등록된 문의 내역이 없습니다." className="border-none" />
             </div>
           ) : (
             <>

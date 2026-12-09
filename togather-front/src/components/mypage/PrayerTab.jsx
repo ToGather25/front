@@ -6,6 +6,7 @@ import { formatDotDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
 import { Pagination, MobileBottomSheet, ReadonlyField, IconBack, FabButton } from "./shared";
+import IcoReply from "@/assets/mob-icon/corner-down-right.svg";
 
 const PRAYER_PAGE_SIZE = 4;
 const PRAYER_TYPES = ["기도", "상담"];
@@ -117,12 +118,11 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                     {item.title && <p className="text-body-6 text-grey-7 mt-1.5">{item.content}</p>}
                     {reply && (
                       <div className="mt-2.5 pt-2.5 border-t border-grey-2">
-                        <div className="flex items-start gap-1.5">
-                          <span className="text-primary font-bold shrink-0 text-body-6">↳</span>
-                          <p className="text-body-6 text-grey-6">
-                            <span className="font-semibold text-grey-8">{reply.author}</span> — {reply.text}
-                          </p>
+                        <div className="flex items-center gap-1.5">
+                          <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
+                          <span className="text-body-6 font-semibold text-grey-8">{reply.author}</span>
                         </div>
+                        <p className="text-body-6 text-grey-6 mt-1">{reply.text}</p>
                       </div>
                     )}
                   </div>
@@ -203,7 +203,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
             </div>
           ) : prayers.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-body-4 text-grey-5">등록된 기도/상담 내역이 없습니다.</p>
+              <EmptyState message="등록된 기도/상담 내역이 없습니다." className="border-none" />
             </div>
           ) : (
             <>
@@ -235,13 +235,11 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                       {item.title && <p className="text-body-5 text-grey-7 mt-2">{item.content}</p>}
                       {reply && (
                         <div className="mt-3 pt-3 border-t border-grey-2">
-                          <div className="flex items-start gap-2 pl-1">
-                            <span className="text-primary font-bold shrink-0">|</span>
-                            <p className="text-body-5 text-grey-6">
-                              <span className="font-semibold text-grey-8">{reply.author}</span> —{" "}
-                              {reply.text}
-                            </p>
+                          <div className="flex items-center gap-2">
+                            <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
+                            <span className="text-body-5 font-semibold text-grey-8">{reply.author}</span>
                           </div>
+                          <p className="text-body-5 text-grey-6 mt-1.5">{reply.text}</p>
                         </div>
                       )}
                     </div>

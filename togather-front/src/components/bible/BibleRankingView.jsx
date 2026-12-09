@@ -1,3 +1,5 @@
+import EmptyState from "@/components/common/EmptyState";
+
 // 숫자를 한국어 단위로 포맷 (예: 12345566 → "1,234만 5천 566")
 function formatUnderMan(n) {
   if (n < 1000) return `${n.toLocaleString()}`;
@@ -32,18 +34,7 @@ function RankTable({ title, rows, unit }) {
       </div>
       <div className="border border-t-0 border-bluegrey-3 rounded-b-xl overflow-hidden flex flex-col flex-1">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 flex-1 text-grey-4 py-4">
-            <svg
-              className="w-8 h-8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.5l7-7 4 4 7-7M3 19h18" />
-            </svg>
-            <p className="text-body-5">아직 기록이 없습니다</p>
-          </div>
+          <EmptyState message="아직 기록이 없습니다" className="flex-1 border-none" />
         ) : (
           <div className="overflow-y-auto max-h-[60vh]">
             {rows.map(({ rank, name, count, trend }, i) => (

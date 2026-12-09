@@ -461,7 +461,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             </div>
             <div className="flex-1 overflow-y-auto flex flex-col gap-2.5 p-4 md:p-6">
               {selectedEvents.length === 0 ? (
-                <p className="text-body-4 text-bluegrey-5 text-center py-10">일정이 없습니다.</p>
+                <EmptyState message="일정이 없습니다." className="border-none" />
               ) : (
                 selectedEvents.map((item) => (
                   <ScheduleRow key={item.id} item={item} onClick={() => openEdit(item)} />

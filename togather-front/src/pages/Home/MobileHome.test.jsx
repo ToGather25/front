@@ -1,7 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
+import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { screen } from "@testing-library/react";
 import { renderWithChurch } from "@/test/renderWithChurch";
-import churchConfig from "@/config/church.config";
 import MobileHome from "./MobileHome";
 
 vi.mock("@/services/api", () => ({
@@ -10,21 +9,9 @@ vi.mock("@/services/api", () => ({
 
 import api from "@/services/api";
 
-// getRecentSermons는 channelId가 "UC"로 시작해야 유튜브 호출을 진행한다(sermonService.js) —
-// 기본 church.config.js는 테넌트별 실제 값이 비어 있으므로(채널 미설정) 테스트 전용 채널 ID를 넣어준다.
-const TEST_CHURCH = {
-  ...churchConfig,
-  social: { ...churchConfig.social, youtubeChannelId: "UCTESTCHANNEL000000000" },
-};
-
 describe("MobileHome — 모바일 홈", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
   });
 
   it("공지 알림 섹션에서 쓸 수 있도록 넉넉한 limit으로 공지를 조회한다", async () => {
@@ -46,10 +33,6 @@ describe("MobileHome — 모바일 홈", () => {
           },
         });
       }
-      if (url.includes("/church/sermons")) {
-        return Promise.resolve({ data: { data: { content: [], pageInfo: {} } } });
-      }
-      if (url.includes("/gallery")) return Promise.resolve({ data: { data: [] } });
       return Promise.resolve({ data: { data: [] } });
     });
     renderWithChurch(<MobileHome />, { withRouter: true });
@@ -60,36 +43,33 @@ describe("MobileHome — 모바일 홈", () => {
     });
   });
 
-  it("이번 주말씀 섹션에서 유튜브 최신 영상의 설명 첫 줄을 성구로 보여준다", async () => {
+  it("이번 주말씀 섹션에서 유튜브 최신 영상(백엔드가 내려주는 값)의 설명 첫 줄을 성구로 보여준다", async () => {
+    // getBroadcastRecentSermons/getBroadcastLive는 백엔드가 서버에서 유튜브를 조회해
+    // 내려주는 값이라(ChurchBroadcastController), 프론트 테스트는 그냥 api.get만 모킹하면
+    // 된다 — 채널ID/VITE_YOUTUBE_API_KEY/window.fetch 모킹이 전혀 필요 없다.
     api.get.mockImplementation((url) => {
-      if (url.includes("/gallery")) return Promise.resolve({ data: { data: [] } });
-      return Promise.resolve({ data: { data: [] } });
-    });
-    vi.stubEnv("VITE_YOUTUBE_API_KEY", "test-key");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          items: [
-            {
-              snippet: {
-                resourceId: { videoId: "v1" },
+      if (url.includes("/church/broadcast/sermons")) {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                videoId: "v1",
                 title: "부활의 능력",
-                publishedAt: "2026-07-12T00:00:00Z",
-                thumbnails: {},
+                date: "2026.07.12",
+                thumbnailUrl: null,
                 description: "로마서 9:15\n기타 설명",
               },
-            },
-          ],
-        }),
-      }),
-    );
-    renderWithChurch(<MobileHome />, { withRouter: true, church: TEST_CHURCH });
+            ],
+          },
+        });
+      }
+      if (url.includes("/church/broadcast/live")) {
+        return Promise.resolve({ data: { data: { live: false, videoId: null, title: null, fallbackUrl: null } } });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    renderWithChurch(<MobileHome />, { withRouter: true });
     expect(await screen.findByText("이번 주말씀")).toBeInTheDocument();
-    // 출처 라인(`{sermon.scripture}`)은 최신 영상이 ThisWeekMessageSection까지
-    // 전달됐을 때만 렌더링된다 — 목업/빈 상태로 폴백하면 "아직 준비된 말씀이 없습니다"만
-    // 보이고 이 텍스트는 나오지 않는다.
     expect(await screen.findByText(/로마서 9:15/)).toBeInTheDocument();
   });
 });

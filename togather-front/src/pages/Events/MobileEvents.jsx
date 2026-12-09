@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { useFetch } from "@/hooks/useFetch";
 import { getEvents } from "@/services/eventsService";
-import { EVENT_CATEGORIES, getDepartmentStyle } from "@/config/events.config";
+import { getCommunities } from "@/services/galleryService";
+import { buildEventCategories, getDepartmentStyle } from "@/config/events.config";
 import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import RegistrationButton from "@/components/events/RegistrationButton";
 import EventSearchBar from "@/components/events/EventSearchBar";
@@ -34,10 +35,10 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ enabled, onToggle }) {
+function FilterChips({ categories, enabled, onToggle }) {
   return (
     <div className="flex gap-1 overflow-x-auto">
-      {EVENT_CATEGORIES.map((cat) => {
+      {categories.map((cat) => {
         const ds = getDepartmentStyle(cat);
         const on = enabled.includes(cat);
         return (
@@ -135,7 +136,7 @@ export default function MobileEvents({ church }) {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   });
-  const [enabledCategories, setEnabledCategories] = useState(() => [...EVENT_CATEGORIES]);
+  const [enabledCategories, setEnabledCategories] = useState([]);
   const [showPicker, setShowPicker] = useState(false);
   const [dayDetailDate, setDayDetailDate] = useState(null);
 
@@ -147,6 +148,14 @@ export default function MobileEvents({ church }) {
     [church.id, year, month],
     [],
   );
+  const { data: communities = [] } = useFetch(() => getCommunities(church.id), [church.id], []);
+  const categories = buildEventCategories(communities);
+  // 공동체 목록이 도착하면(최초 1회) 전부 켠 상태로 맞춘다 — 그 전까지는 "예배"/"내 공동체"만
+  // 보이던 칩에 실제 공동체가 끼어들어도 기본으로 켜져 있어야 하기 때문.
+  useEffect(() => {
+    setEnabledCategories(categories);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [communities]);
   const allEvents = [...events, ...buildRegularWorshipEvents(year, month, church.worshipSchedule)];
 
   const toggleCategory = (cat) =>
@@ -209,7 +218,7 @@ export default function MobileEvents({ church }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 px-5 pb-3">
-        <FilterChips enabled={enabledCategories} onToggle={toggleCategory} />
+        <FilterChips categories={categories} enabled={enabledCategories} onToggle={toggleCategory} />
         <ViewToggleButton view={view} onToggle={() => setView((v) => (v === "grid" ? "list" : "grid"))} />
       </div>
 

@@ -36,6 +36,14 @@ function getVerses(bookAbbr, chapter) {
   return arr.sort((a, b) => a.verse - b.verse);
 }
 
+// 필사용 textarea는 글자 위에 그대로 덧쓰는 효과라 커서가 항상 "입력한 글자 다음"에
+// 있어야 한다 — 다른 곳을 눌렀다 돌아오거나 글자 중간을 클릭하면 브라우저가 커서를
+// 앞/중간으로 옮겨버려서, 그 상태로 지우기를 눌러도 끝 글자가 지워지지 않는다.
+function snapCaretToEnd(e) {
+  const len = e.target.value.length;
+  e.target.setSelectionRange(len, len);
+}
+
 // ── 책 선택 모달 ───────────────────────────────────────
 function BookModal({ current, onSelect, onClose }) {
   const [tab, setTab] = useState(OT.includes(current) ? "OT" : "NT");
@@ -88,76 +96,6 @@ function BookModal({ current, onSelect, onClose }) {
     </div>
   );
 }
-
-// ── 내 현황 데이터 ───────────────────────────────────────
-const BOOK_PROGRESS_WRITE = {
-  창: 100,
-  출: 100,
-  레: 73,
-  민: 100,
-  신: 73,
-  수: 17,
-  삿: 21,
-  룻: 0,
-  삼상: 0,
-  삼하: 0,
-  왕상: 0,
-  왕하: 0,
-  대상: 0,
-  대하: 0,
-  스: 0,
-  느: 0,
-  에: 0,
-  욥: 0,
-  시: 32,
-  잠: 0,
-  전: 0,
-  아: 0,
-  사: 0,
-  렘: 0,
-  애: 0,
-  겔: 0,
-  단: 0,
-  호: 0,
-  욜: 0,
-  암: 0,
-  옵: 0,
-  욘: 0,
-  미: 0,
-  나: 0,
-  합: 0,
-  습: 0,
-  학: 0,
-  슥: 0,
-  말: 0,
-  마: 45,
-  막: 0,
-  눅: 0,
-  요: 100,
-  행: 0,
-  롬: 60,
-  고전: 0,
-  고후: 0,
-  갈: 100,
-  엡: 100,
-  빌: 0,
-  골: 0,
-  살전: 0,
-  살후: 0,
-  딤전: 0,
-  딤후: 0,
-  딛: 0,
-  몬: 0,
-  히: 0,
-  약: 0,
-  벧전: 0,
-  벧후: 0,
-  요일: 0,
-  요이: 0,
-  요삼: 0,
-  유: 0,
-  계: 0,
-};
 
 const WRITE_STATUS_CONFIG = {
   sectionTitle: "쓰기 전체 현황",
@@ -817,6 +755,8 @@ export default function BibleWrite() {
                         ref={textareaRef}
                         value={typed}
                         onChange={handleTyping}
+                        onFocus={snapCaretToEnd}
+                        onClick={snapCaretToEnd}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") e.preventDefault();
                         }}
@@ -902,7 +842,11 @@ export default function BibleWrite() {
         )}
         {activeMenu === "내 현황" && (
           <BibleStatusView
-            bookProgress={BOOK_PROGRESS_WRITE}
+            completed={completedVerses.map((v) => ({
+              book: v.bookAbbr,
+              chapter: v.chapter,
+              verse: v.verse,
+            }))}
             config={WRITE_STATUS_CONFIG}
             mode="write"
             status={status}

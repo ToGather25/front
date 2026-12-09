@@ -88,72 +88,58 @@ export function extractYoutubeVideoId(url) {
   return null;
 }
 
-// YouTube search.list는 유닛당 비용이 100(playlistItems의 100배)이라 호출 몇 번으로 일일
-// 쿼터(기본 10,000)가 바닥나 이후 모든 YouTube API 호출이 429로 실패한다. 이 앱은 데스크톱/
-// 모바일 버전이 같은 페이지에 동시에 마운트되는 구조라(CSS로만 숨김) 홈 화면 진입 한 번에
-// MessageSection·MobileHome이 각자 이 함수를 불러 중복 호출되고, WordBroadcast는 1분마다
-// 폴링까지 한다 — 채널별로 짧게 캐시해 같은 창에서 겹치는 호출은 네트워크 요청 하나를 같이 쓰게 한다.
-const liveDetectionCache = new Map(); // channelId -> { promise, expiresAt }
-const LIVE_DETECTION_TTL_MS = 60_000;
-
-/** 테스트 전용 — 모듈 스코프 캐시가 테스트 케이스 사이에 남아있지 않도록 비운다. */
-export function __resetLiveDetectionCacheForTests() {
-  liveDetectionCache.clear();
-}
-
-function detectLiveVideo(channelId, apiKey) {
-  const cached = liveDetectionCache.get(channelId);
-  if (cached && cached.expiresAt > Date.now()) return cached.promise;
-
-  const promise = (async () => {
-    try {
-      const url = new URL("https://www.googleapis.com/youtube/v3/search");
-      url.searchParams.set("part", "snippet");
-      url.searchParams.set("channelId", channelId);
-      url.searchParams.set("eventType", "live");
-      url.searchParams.set("type", "video");
-      url.searchParams.set("key", apiKey);
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const { items = [] } = await res.json();
-      const videoId = items[0]?.id?.videoId;
-      if (!videoId) return null;
-      return { videoId, title: items[0]?.snippet?.title };
-    } catch {
-      return null;
-    }
-  })();
-
-  liveDetectionCache.set(channelId, { promise, expiresAt: Date.now() + LIVE_DETECTION_TTL_MS });
-  return promise;
+/**
+ * 유튜브 채널 라이브 여부 — 백엔드가 서버에서 YouTube Data API를 직접 호출해(API 키는
+ * 서버 env에만 있음, Redis 캐시) 반환한다(ChurchBroadcastController.java 주석:
+ * "프론트는 유튜브를 직접 부르지 않는다"). 관리자가 수동으로 설정하는 실시간 예배
+ * 화면(getLiveScreen, BEFORE/LIVE/ENDED 상태 머신)과는 별개의, 더 단순한 "채널 자체가
+ * 지금 라이브인가"만 보는 기능 — 홈 화면처럼 그 정도만 필요한 곳에 쓴다.
+ * @param {string} churchId
+ * @returns {Promise<{live:boolean, videoId:string|null, title:string|null, fallbackUrl:string|null}>}
+ */
+// oxlint-disable-next-line no-unused-vars
+export async function getBroadcastLive(churchId) {
+  const res = await api.get(`/church/broadcast/live`);
+  return res.data.data;
 }
 
 /**
- * 실시간 예배 화면 조회
+ * 유튜브 채널의 최근 업로드 영상 — 역시 백엔드가 서버에서 조회해 반환한다(위 설명 참고).
  * @param {string} churchId
- * @param {string} [channelId] - UC로 시작하는 유튜브 채널 ID(church.social.youtubeChannelId).
- *   자동 라이브 감지에 쓰이며, 없으면 수동(관리자 설정) 상태만 반환한다.
+ * @param {number} [limit]
+ * @returns {Promise<{videoId:string, title:string, date:string, thumbnailUrl:string, description:string}[]>}
+ */
+// oxlint-disable-next-line no-unused-vars
+export async function getBroadcastRecentSermons(churchId, limit = 12) {
+  const res = await api.get(`/church/broadcast/sermons`, { params: { limit } });
+  return res.data.data;
+}
+
+/**
+ * 실시간 예배 화면 조회. 관리자가 수동으로 넘기는 BEFORE/LIVE/ENDED 상태 위에, 백엔드가
+ * 서버에서 조회한 실제 유튜브 라이브 여부(getBroadcastLive)를 덧씌운다 — 관리자가 방송
+ * 시작을 깜빡해도 채널이 실제로 라이브면 화면은 LIVE로 보여준다(그레이스풀: 조회 실패 시
+ * 수동 상태를 그대로 둔다).
+ * @param {string} churchId
  * @returns {Promise<{state:string, youtubeLiveUrl:string|null, sermon:object|null,
  *   bulletinAvailable:boolean, recentSermons:object[]}>}
  */
-// oxlint-disable-next-line no-unused-vars
-export async function getLiveScreen(churchId, channelId) {
+export async function getLiveScreen(churchId) {
   const screen = (await api.get(`/church/sermons/live`)).data.data;
+  if (screen.state === "LIVE") return screen;
 
-  // 자동 라이브 감지 — getRecentSermons와 같은 이유로 백엔드(YOUTUBE_API_KEY 미설정 시 항상
-  // false) 대신 프론트에서 YouTube Data API v3를 직접 호출한다. 감지 실패 시 수동(관리자 설정)
-  // 화면을 그대로 사용(그레이스풀).
-  const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY;
-  if (!apiKey || !channelId) return screen;
-
-  const live = await detectLiveVideo(channelId, apiKey);
-  if (!live) return screen;
-  return {
-    ...screen,
-    state: "LIVE",
-    youtubeLiveUrl: `https://www.youtube.com/watch?v=${live.videoId}`,
-    sermon: { ...screen.sermon, title: live.title },
-  };
+  try {
+    const live = await getBroadcastLive(churchId);
+    if (!live?.live || !live.videoId) return screen;
+    return {
+      ...screen,
+      state: "LIVE",
+      youtubeLiveUrl: `https://www.youtube.com/watch?v=${live.videoId}`,
+      sermon: { ...screen.sermon, title: live.title },
+    };
+  } catch {
+    return screen;
+  }
 }
 
 /**
@@ -185,42 +171,3 @@ export async function getSermonDetail(churchId, publicId) {
   return res.data.data;
 }
 
-/**
- * 최근 설교(유튜브 채널 업로드) 목록 조회 — 백엔드 경유 대신 프론트에서 YouTube Data API v3를
- * 직접 호출한다(VITE_YOUTUBE_API_KEY). 로컬/운영 백엔드에 YOUTUBE_API_KEY가 없어도 동작하도록
- * 하기 위한 선택이며, 키가 클라이언트 번들에 노출되는 트레이드오프를 감수한 것 — 신규 기능에는
- * 이 패턴을 그대로 따르지 말고 가능하면 백엔드 경유를 우선할 것.
- * 채널 전체를 페이지로 훑는 기능은 없고 "최근 N개"만 지원(YouTube playlistItems 한 번 호출 상한).
- * @param {string} channelId - UC로 시작하는 유튜브 채널 ID(church.social.youtubeChannelId)
- * @param {{ limit?:number }} params
- * @returns {Promise<{videoId:string, title:string, date:string, thumbnailUrl:string, description:string}[]>}
- */
-export async function getRecentSermons(channelId, { limit = 50 } = {}) {
-  const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY;
-  if (!apiKey || !channelId?.startsWith("UC")) return [];
-
-  const uploadsPlaylistId = `UU${channelId.slice(2)}`; // 업로드 재생목록(채널ID의 UC→UU 치환)
-  const url = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
-  url.searchParams.set("part", "snippet");
-  url.searchParams.set("maxResults", String(limit));
-  url.searchParams.set("playlistId", uploadsPlaylistId);
-  url.searchParams.set("key", apiKey);
-
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`YouTube API ${res.status}`);
-  const { items = [] } = await res.json();
-
-  return items
-    .map(({ snippet }) => {
-      const videoId = snippet?.resourceId?.videoId;
-      if (!videoId) return null;
-      return {
-        videoId,
-        title: snippet.title,
-        date: snippet.publishedAt?.slice(0, 10).replaceAll("-", "."),
-        thumbnailUrl: snippet.thumbnails?.medium?.url,
-        description: snippet.description,
-      };
-    })
-    .filter(Boolean);
-}

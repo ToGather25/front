@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import KakaoMap from "@/components/common/KakaoMap";
+import EmptyState from "@/components/common/EmptyState";
 
 export default function Direction() {
   const { church } = useChurch();
@@ -92,7 +93,7 @@ export default function Direction() {
               ))}
             </div>
           ) : (
-            <p className="text-body-4 text-grey-5 text-center">정보가 없습니다.</p>
+            <EmptyState message="정보가 없습니다." />
           )}
         </div>
 
@@ -124,7 +125,7 @@ export default function Direction() {
             </tbody>
           </table>
         ) : (
-          <p className="text-body-4 text-grey-5 text-center py-4">정보가 없습니다.</p>
+          <EmptyState message="정보가 없습니다." />
         )}
       </div>
     </div>

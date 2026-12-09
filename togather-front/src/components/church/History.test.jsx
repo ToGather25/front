@@ -27,4 +27,12 @@ describe("History", () => {
     const firstEvent = churchConfig.history.items[0].events[0];
     expect(screen.getByText(firstEvent.date)).toBeInTheDocument();
   });
+
+  it("등록된 연혁이 없으면 타임라인 선/점 없이 빈 상태 문구만 보여준다", () => {
+    renderWithChurch(<History />, { church: { history: { items: [] } } });
+
+    expect(screen.getByText("등록된 교회 연혁이 없습니다.")).toBeInTheDocument();
+    expect(document.querySelector(".history-timeline")).not.toBeInTheDocument();
+    expect(document.querySelector(".history-dot")).not.toBeInTheDocument();
+  });
 });

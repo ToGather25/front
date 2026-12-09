@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import FallbackImage from "@/components/church/FallbackImage";
+import EmptyState from "@/components/common/EmptyState";
 import MobileSundaySchool from "./MobileSundaySchool";
 
 // 주일학교 부서명 -> 갤러리 공동체명 (갤러리 쪽 명칭이 다른 경우만 매핑)
@@ -10,77 +11,96 @@ const GALLERY_COMMUNITY_MAP = {
 
 
 function DeptContent({ dept }) {
+  const hasWorship = dept.worship?.time || dept.worship?.location;
+  const hasPastor = Boolean(dept.pastor?.name);
+  const hasActivities = dept.activities?.length > 0;
+
   return (
     <div className="flex flex-col gap-8">
       {/* 소개 */}
       <div>
-        <div className="inline-block px-3 py-1 bg-blue-1 text-blue-7 text-body-5 font-semibold rounded-full mb-4">
-          {dept.ageRange}
-        </div>
-        <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">{dept.key}</h2>
-        <p className="text-body-2 text-blue-6 font-medium mb-4">"{dept.vision}"</p>
-        <div className="text-body-3 text-grey-7 whitespace-pre-line leading-relaxed max-w-2xl">
-          {dept.description}
-        </div>
-      </div>
-
-      {/* 카드 3열 */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* 예배 안내 */}
-        <div className="border border-bluegrey-3 rounded-2xl p-6">
-          <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
-            예배 안내
-          </h3>
-          <dl className="flex flex-col gap-2 text-body-4">
-            <div className="flex gap-2">
-              <dt className="text-grey-5 w-16 shrink-0">시간</dt>
-              <dd className="text-grey-9">{dept.worship.time}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-grey-5 w-16 shrink-0">장소</dt>
-              <dd className="text-grey-9">{dept.worship.location}</dd>
-            </div>
-          </dl>
-        </div>
-
-        {/* 담당 교역자 */}
-        <div className="border border-bluegrey-3 rounded-2xl p-6">
-          <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
-            담당 교역자
-          </h3>
-          <div className="flex gap-8">
-            <FallbackImage
-              src={dept.pastor.image}
-              alt={dept.pastor.name}
-              className="w-25 h-30 rounded-lg object-cover shrink-0"
-              fallback={<div className="w-25 h-30 rounded-lg bg-grey-3 shrink-0" />}
-            />
-            <div>
-              <p className="text-body-3 font-semibold text-grey-11 py-2">{dept.pastor.name}</p>
-              <p className="text-body-5 text-grey-6">{dept.pastor.role}</p>
-              <p className="text-body-5 text-grey-6">{dept.pastor.tel}</p>
-            </div>
+        {dept.ageRange && (
+          <div className="inline-block px-3 py-1 bg-blue-1 text-blue-7 text-body-5 font-semibold rounded-full mb-4">
+            {dept.ageRange}
           </div>
-        </div>
-
-        {/* 주요 활동 */}
-        <div className="border border-bluegrey-3 rounded-2xl p-6">
-          <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
-            주요 활동
-          </h3>
-          <ul className="flex flex-col gap-2">
-            {dept.activities.map((act) => (
-              <li key={act} className="flex items-center gap-2 text-body-4 text-grey-8">
-                <span className="text-blue-5 text-body-5">-</span>
-                {act}
-              </li>
-            ))}
-          </ul>
-        </div>
+        )}
+        <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">{dept.key}</h2>
+        {dept.vision && (
+          <p className="text-body-2 text-blue-6 font-medium mb-4">"{dept.vision}"</p>
+        )}
+        {dept.description && (
+          <div className="text-body-3 text-grey-7 whitespace-pre-line leading-relaxed max-w-2xl">
+            {dept.description}
+          </div>
+        )}
       </div>
+
+      {/* 카드 3열 — 데이터 없는 카드는 통째로 숨긴다 */}
+      {(hasWorship || hasPastor || hasActivities) && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {hasWorship && (
+            <div className="border border-bluegrey-3 rounded-2xl p-6">
+              <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
+                <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
+                예배 안내
+              </h3>
+              <dl className="flex flex-col gap-2 text-body-4">
+                {dept.worship.time && (
+                  <div className="flex gap-2">
+                    <dt className="text-grey-5 w-16 shrink-0">시간</dt>
+                    <dd className="text-grey-9">{dept.worship.time}</dd>
+                  </div>
+                )}
+                {dept.worship.location && (
+                  <div className="flex gap-2">
+                    <dt className="text-grey-5 w-16 shrink-0">장소</dt>
+                    <dd className="text-grey-9">{dept.worship.location}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          )}
+
+          {hasPastor && (
+            <div className="border border-bluegrey-3 rounded-2xl p-6">
+              <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
+                <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
+                담당 교역자
+              </h3>
+              <div className="flex gap-8">
+                <FallbackImage
+                  src={dept.pastor.image}
+                  alt={dept.pastor.name}
+                  className="w-25 h-30 rounded-lg object-cover shrink-0"
+                  fallback={<div className="w-25 h-30 rounded-lg bg-grey-3 shrink-0" />}
+                />
+                <div>
+                  <p className="text-body-3 font-semibold text-grey-11 py-2">{dept.pastor.name}</p>
+                  {dept.pastor.role && <p className="text-body-5 text-grey-6">{dept.pastor.role}</p>}
+                  {dept.pastor.tel && <p className="text-body-5 text-grey-6">{dept.pastor.tel}</p>}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {hasActivities && (
+            <div className="border border-bluegrey-3 rounded-2xl p-6">
+              <h3 className="text-sub-tit-5 font-semibold text-grey-10 mb-4 flex items-center gap-2">
+                <span className="w-1.5 h-5 rounded-full bg-blue-7 inline-block" />
+                주요 활동
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {dept.activities.map((act) => (
+                  <li key={act} className="flex items-center gap-2 text-body-4 text-grey-8">
+                    <span className="text-blue-5 text-body-5">-</span>
+                    {act}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -90,8 +110,18 @@ export default function SundaySchool() {
   const DEPARTMENTS = church.sundaySchool ?? [];
   const [searchParams, setSearchParams] = useSearchParams();
   const deptNames = DEPARTMENTS.map((d) => d.key);
-  const activeTab = deptNames.includes(searchParams.get("tab")) ? searchParams.get("tab") : DEPARTMENTS[0].key;
+  const activeTab = deptNames.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : DEPARTMENTS[0]?.key;
   const dept = DEPARTMENTS.find((d) => d.key === activeTab);
+
+  if (!dept) {
+    return (
+      <div className="px-4 py-10 md:max-w-[1400px] md:mx-auto md:px-8">
+        <EmptyState message="등록된 주일학교 부서가 없습니다." />
+      </div>
+    );
+  }
 
   return (
     <div>

@@ -16,6 +16,7 @@ import BibleRankingView from "@/components/bible/BibleRankingView";
 import BibleVersesView from "@/components/bible/BibleVersesView";
 import BibleStatusView from "@/components/bible/BibleStatusView";
 import MobileBible from "@/components/bible/MobileBible";
+import EmptyState from "@/components/common/EmptyState";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import IcoBellAlert from "@/assets/mob-icon/bell-alert.svg";
 
@@ -75,76 +76,6 @@ function getChapters(bookFullName) {
   }
   return [...set].sort((a, b) => a - b);
 }
-
-// ── 내 현황 데이터 ───────────────────────────────────────
-const BOOK_PROGRESS_READ = {
-  창: 100,
-  출: 85,
-  레: 40,
-  민: 100,
-  신: 60,
-  수: 30,
-  삿: 0,
-  룻: 100,
-  삼상: 0,
-  삼하: 0,
-  왕상: 0,
-  왕하: 0,
-  대상: 0,
-  대하: 0,
-  스: 0,
-  느: 0,
-  에: 0,
-  욥: 0,
-  시: 55,
-  잠: 20,
-  전: 0,
-  아: 0,
-  사: 0,
-  렘: 0,
-  애: 0,
-  겔: 0,
-  단: 0,
-  호: 0,
-  욜: 0,
-  암: 0,
-  옵: 0,
-  욘: 100,
-  미: 0,
-  나: 0,
-  합: 0,
-  습: 0,
-  학: 0,
-  슥: 0,
-  말: 0,
-  마: 70,
-  막: 100,
-  눅: 0,
-  요: 100,
-  행: 0,
-  롬: 45,
-  고전: 0,
-  고후: 0,
-  갈: 100,
-  엡: 100,
-  빌: 100,
-  골: 0,
-  살전: 0,
-  살후: 0,
-  딤전: 0,
-  딤후: 0,
-  딛: 0,
-  몬: 0,
-  히: 0,
-  약: 0,
-  벧전: 0,
-  벧후: 0,
-  요일: 0,
-  요이: 0,
-  요삼: 0,
-  유: 0,
-  계: 0,
-};
 
 const READ_STATUS_CONFIG = {
   sectionTitle: "읽기 전체 현황",
@@ -253,6 +184,10 @@ export default function BibleRead() {
   // completedChapters: null이면 아직 서버에서 완료 기록을 못 받아온 상태 — 그동안은
   // 체크 상태를 함부로 건드리지 않는다(아래 effect들이 null을 가드로 쓴다).
   const [completedChapters, setCompletedChapters] = useState(null);
+  // 구절 하나씩 체크한 기록(verse>=1) — 장 전체 완료(verse=0, "전체 선택")와는 별도로 쌓인다.
+  const [completedVerses, setCompletedVerses] = useState(new Set());
+  // "내 현황" 책별 진행률·상세 팝업에 그대로 넘길 원본 완료 기록(서버 응답 그대로, book은 약어).
+  const [completedList, setCompletedList] = useState([]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -261,8 +196,19 @@ export default function BibleRead() {
       .then(({ completed, lastPosition }) => {
         if (cancelled) return;
         // 서버는 book을 bible.json 약어(예: "창")로 주고받는다 — 화면 state는 전체 이름을 쓴다.
+        const list = completed ?? [];
+        setCompletedList(list);
         setCompletedChapters(
-          new Set((completed ?? []).map((c) => `${BOOK_MAP[c.book] ?? c.book}-${c.chapter}`)),
+          new Set(
+            list.filter((c) => !c.verse).map((c) => `${BOOK_MAP[c.book] ?? c.book}-${c.chapter}`),
+          ),
+        );
+        setCompletedVerses(
+          new Set(
+            list
+              .filter((c) => c.verse)
+              .map((c) => `${BOOK_MAP[c.book] ?? c.book}-${c.chapter}-${c.verse}`),
+          ),
         );
         // state로 특정 장이 지정된 경우(검색/다른 화면에서 이동)는 그 위치를 우선한다 —
         // 서버의 마지막 위치로는 덮어쓰지 않는다.
@@ -293,17 +239,24 @@ export default function BibleRead() {
 
   const allChecked = verses.length > 0 && verses.every((_, idx) => !!checkedVerses[idx]);
 
-  // 장을 옮기면 이미 완료 기록이 있는 장인지 확인해 체크 상태를 복원한다.
+  // 장을 옮기면 이미 완료 기록이 있는 장/구절인지 확인해 체크 상태를 복원한다.
   useEffect(() => {
     if (completedChapters === null) return;
-    if (!completedChapters.has(`${selectedBook}-${chapter}`)) return;
-    const all = {};
-    verses.forEach((_, idx) => {
-      all[idx] = true;
+    if (completedChapters.has(`${selectedBook}-${chapter}`)) {
+      const all = {};
+      verses.forEach((_, idx) => {
+        all[idx] = true;
+      });
+      setCheckedVerses(all);
+      return;
+    }
+    const restored = {};
+    verses.forEach((v, idx) => {
+      if (completedVerses.has(`${selectedBook}-${chapter}-${v.num}`)) restored[idx] = true;
     });
-    setCheckedVerses(all);
+    setCheckedVerses(restored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [completedChapters, selectedBook, chapter]);
+  }, [completedChapters, completedVerses, selectedBook, chapter]);
 
   // 전체 선택/해제로 장이 완료·취소될 때만 서버에 저장한다(완료 기록과 다를 때만).
   useEffect(() => {
@@ -328,8 +281,25 @@ export default function BibleRead() {
   }, [allChecked]);
 
   const toggleVerse = useCallback(
-    (idx) => setCheckedVerses((prev) => ({ ...prev, [idx]: !prev[idx] })),
-    [],
+    (idx) => {
+      const num = verses[idx]?.num;
+      const next = !checkedVerses[idx];
+      setCheckedVerses((prev) => ({ ...prev, [idx]: next }));
+      if (!currentUser || num == null) return;
+      const book = BOOK_ABBREV[selectedBook] ?? selectedBook;
+      updateBibleProgress("READ", { book, chapter, verse: num, completed: next })
+        .then(() => {
+          setCompletedVerses((prev) => {
+            const key = `${selectedBook}-${chapter}-${num}`;
+            const set = new Set(prev);
+            if (next) set.add(key);
+            else set.delete(key);
+            return set;
+          });
+        })
+        .catch((err) => console.error("[BibleRead] 구절 읽음 저장 실패:", err));
+    },
+    [verses, checkedVerses, currentUser, selectedBook, chapter],
   );
 
   const toggleCheckAll = () => {
@@ -452,11 +422,14 @@ export default function BibleRead() {
 
   return (
     <>
-      <BibleTutorial />
       <div className="md:hidden">
         <MobileBible mode="READ" />
       </div>
       <div className="hidden md:flex h-screen">
+        {/* 모바일은 자체 "읽기/쓰기 선택" 화면을 먼저 보여주므로(MobileBible.jsx), 튜토리얼도
+            그 화면을 거쳐 실제 읽기 화면에 들어간 뒤(screen==="main")에 뜬다. 데스크톱은
+            선택 화면 없이 바로 본문이라 여기서 바로 띄운다. */}
+        <BibleTutorial />
         {/* 공통 사이드바 */}
         <BibleSidebar
           sidebarOpen={sidebarOpen}
@@ -839,7 +812,7 @@ export default function BibleRead() {
           )}
           {activeMenu === "내 현황" && (
             <BibleStatusView
-              bookProgress={BOOK_PROGRESS_READ}
+              completed={completedList}
               config={READ_STATUS_CONFIG}
               mode="read"
               status={status}
@@ -900,7 +873,7 @@ export default function BibleRead() {
             </p>
           )}
           {searchQuery.trim() && searchResults.length === 0 && (
-            <p className="px-4 py-8 text-body-4 text-grey-5 text-center">검색 결과가 없습니다.</p>
+            <EmptyState message="검색 결과가 없습니다." className="border-none" />
           )}
           {searchResults.map((r, i) => (
             <button

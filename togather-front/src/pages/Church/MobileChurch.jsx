@@ -184,35 +184,39 @@ function HistoryTab({ church }) {
         {description && <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line mb-3">{description}</p>}
         {foundedYear && <p className="text-sub-tit-1 font-bold text-blue-2 text-center">since {foundedYear}</p>}
       </div>
-      <div ref={containerRef} className="relative pl-6">
-        <div className="absolute left-[3px] top-0.5 bottom-0.5 w-0.5 bg-bluegrey-2" />
-        <div
-          className="absolute left-[3px] top-0.5 w-0.5 bg-primary transition-[height] duration-150 ease-out"
-          style={{ height: `calc(${scrollProgress * 100}% - 4px)` }}
-        />
-        <div
-          className="absolute left-0 w-2 h-2 rounded-full bg-primary shadow-[0_0_0_6px_rgba(59,82,128,0.15)] transition-[top] duration-150 ease-out"
-          style={{ top: `calc(${scrollProgress * 100}% - 4px)` }}
-        />
-        <div className="flex flex-col gap-6">
-          {items.map((item, i) => (
-            <div
-              key={i}
-              data-history-item
-              className={`transition-opacity duration-300 ${Math.abs(i - activeIndex) <= 1 ? "opacity-100" : "opacity-40"}`}
-            >
-              <h3 className="text-body-3 font-bold text-grey-11 mb-1.5">{item.era}</h3>
-              <div className="flex flex-col gap-1">
-                {item.events?.map((event, j) => (
-                  <p key={j} className="text-caption text-grey-7">
-                    <span className="font-medium text-grey-9">{event.date}</span> · {event.content}
-                  </p>
-                ))}
+      {items.length === 0 ? (
+        <EmptyState message="등록된 교회 연혁이 없습니다." />
+      ) : (
+        <div ref={containerRef} className="relative pl-6">
+          <div className="absolute left-[3px] top-0.5 bottom-0.5 w-0.5 bg-bluegrey-2" />
+          <div
+            className="absolute left-[3px] top-0.5 w-0.5 bg-primary transition-[height] duration-150 ease-out"
+            style={{ height: `calc(${scrollProgress * 100}% - 4px)` }}
+          />
+          <div
+            className="absolute left-0 w-2 h-2 rounded-full bg-primary shadow-[0_0_0_6px_rgba(59,82,128,0.15)] transition-[top] duration-150 ease-out"
+            style={{ top: `calc(${scrollProgress * 100}% - 4px)` }}
+          />
+          <div className="flex flex-col gap-6">
+            {items.map((item, i) => (
+              <div
+                key={i}
+                data-history-item
+                className={`transition-opacity duration-300 ${Math.abs(i - activeIndex) <= 1 ? "opacity-100" : "opacity-40"}`}
+              >
+                <h3 className="text-body-3 font-bold text-grey-11 mb-1.5">{item.era}</h3>
+                <div className="flex flex-col gap-1">
+                  {item.events?.map((event, j) => (
+                    <p key={j} className="text-caption text-grey-7">
+                      <span className="font-medium text-grey-9">{event.date}</span> · {event.content}
+                    </p>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -449,7 +453,9 @@ function DirectionTab({ church }) {
   const [selectedLot, setSelectedLot] = useState(0);
   const pushToast = useToast();
   const { main: mainAddress, paren: dong } = splitAddress(church.address);
-  const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(church.address)}`;
+  // 주소만 검색하면 같은 건물/주소에 등록된 다른 상호가 먼저 뜨는 경우가 있어
+  // 교회 이름을 함께 붙여 검색한다(카카오맵이 교회 상호를 인식하면 그쪽을 우선 매칭).
+  const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(`${church.name} ${church.address}`)}`;
 
   async function handleCopyAddress() {
     try {
@@ -535,7 +541,7 @@ function DirectionTab({ church }) {
             })}
           </div>
         ) : (
-          <p className="text-body-5 text-grey-5">정보가 없습니다.</p>
+          <EmptyState message="정보가 없습니다." />
         )}
       </div>
 
@@ -564,7 +570,7 @@ function DirectionTab({ church }) {
             ))}
           </dl>
         ) : (
-          <p className="text-body-5 text-grey-5">정보가 없습니다.</p>
+          <EmptyState message="정보가 없습니다." />
         )}
       </div>
     </div>

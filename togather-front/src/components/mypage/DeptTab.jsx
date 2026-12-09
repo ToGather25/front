@@ -4,6 +4,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getMyGroups } from "@/services/myPageService";
 import UserBlack from "@/assets/web-icon/mypage-user-black.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import EmptyState from "@/components/common/EmptyState";
 import { ReadonlyField, InputField, ModalOverlay, IconBack } from "./shared";
 
 const GROUP_TYPE_LABEL = { REGION: "구역", DEPARTMENT: "부서", SMALL_GROUP: "소그룹" };
@@ -124,7 +125,7 @@ export default function DeptTab({ profile }) {
               </button>
             </div>
           ) : groups.length === 0 ? (
-            <p className="text-body-5 text-grey-5 py-4">참여 중인 부서 / 모임이 없습니다.</p>
+            <EmptyState message="참여 중인 부서 / 모임이 없습니다." />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {groups.map((g, i) => (

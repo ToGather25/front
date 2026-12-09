@@ -52,9 +52,11 @@ export default function MobileSundaySchool({ departments, dept, onSelect, galler
             {dept.key}
             <Icon d="M6 9l6 6 6-6" size={18} className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
-          <span className="shrink-0 px-2.5 py-1 rounded-full bg-blue-1 text-blue-7 text-body-6 font-semibold">
-            {dept.ageRange}
-          </span>
+          {dept.ageRange && (
+            <span className="shrink-0 px-2.5 py-1 rounded-full bg-blue-1 text-blue-7 text-body-6 font-semibold">
+              {dept.ageRange}
+            </span>
+          )}
 
           {open && (
             <>
@@ -86,7 +88,7 @@ export default function MobileSundaySchool({ departments, dept, onSelect, galler
         </div>
 
         <div className="bg-white rounded-2xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] flex flex-col gap-3">
-          <p className="text-body-3 text-blue-7 font-bold">"{dept.vision}"</p>
+          {dept.vision && <p className="text-body-3 text-blue-7 font-bold">"{dept.vision}"</p>}
           <Link
             to={`/갤러리?community=${encodeURIComponent(galleryName)}`}
             className="block"
@@ -102,51 +104,63 @@ export default function MobileSundaySchool({ departments, dept, onSelect, galler
               }
             />
           </Link>
-          <p className="text-body-5 text-grey-7 whitespace-pre-line leading-relaxed">
-            {dept.description}
-          </p>
+          {dept.description && (
+            <p className="text-body-5 text-grey-7 whitespace-pre-line leading-relaxed">
+              {dept.description}
+            </p>
+          )}
         </div>
 
-        <SectionCard title="예배 안내">
-          <div className="flex flex-col gap-2 text-body-5 text-grey-8">
-            <div className="flex items-center gap-1.5">
-              <Icon d="M12 7v5l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" className="shrink-0 text-grey-5" />
-              시간: {dept.worship.time}
+        {(dept.worship?.time || dept.worship?.location) && (
+          <SectionCard title="예배 안내">
+            <div className="flex flex-col gap-2 text-body-5 text-grey-8">
+              {dept.worship.time && (
+                <div className="flex items-center gap-1.5">
+                  <Icon d="M12 7v5l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" className="shrink-0 text-grey-5" />
+                  시간: {dept.worship.time}
+                </div>
+              )}
+              {dept.worship.location && (
+                <div className="flex items-center gap-1.5">
+                  <Icon
+                    d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+                    className="shrink-0 text-grey-5"
+                  />
+                  장소: {dept.worship.location}
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-1.5">
-              <Icon
-                d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
-                className="shrink-0 text-grey-5"
+          </SectionCard>
+        )}
+
+        {dept.pastor?.name && (
+          <SectionCard title="담당 교역자">
+            <div className="flex items-center gap-3">
+              <FallbackImage
+                src={dept.pastor.image}
+                alt={dept.pastor.name}
+                className="w-11 h-11 rounded-full object-cover shrink-0"
+                fallback={<div className="w-11 h-11 rounded-full bg-grey-3 shrink-0" />}
               />
-              장소: {dept.worship.location}
+              <div>
+                <p className="text-body-4 font-semibold text-grey-10">{dept.pastor.name}</p>
+                {dept.pastor.tel && <p className="text-body-6 text-grey-6">{dept.pastor.tel}</p>}
+              </div>
             </div>
-          </div>
-        </SectionCard>
+          </SectionCard>
+        )}
 
-        <SectionCard title="담당 교역자">
-          <div className="flex items-center gap-3">
-            <FallbackImage
-              src={dept.pastor.image}
-              alt={dept.pastor.name}
-              className="w-11 h-11 rounded-full object-cover shrink-0"
-              fallback={<div className="w-11 h-11 rounded-full bg-grey-3 shrink-0" />}
-            />
-            <div>
-              <p className="text-body-4 font-semibold text-grey-10">{dept.pastor.name}</p>
-              <p className="text-body-6 text-grey-6">{dept.pastor.tel}</p>
-            </div>
-          </div>
-        </SectionCard>
-
-        <SectionCard title="주요 활동">
-          <ul className="flex flex-col gap-2">
-            {dept.activities.map((act) => (
-              <li key={act} className="flex items-center gap-1.5 text-body-5 text-grey-8">
-                - {act}
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
+        {dept.activities?.length > 0 && (
+          <SectionCard title="주요 활동">
+            <ul className="flex flex-col gap-2">
+              {dept.activities.map((act) => (
+                <li key={act} className="flex items-center gap-1.5 text-body-5 text-grey-8">
+                  - {act}
+                </li>
+              ))}
+            </ul>
+          </SectionCard>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import EmptyState from "@/components/common/EmptyState";
 
 export default function History() {
   const { church } = useChurch();
@@ -61,7 +62,10 @@ export default function History() {
         </h2>
       </div>
 
-      {/* 타임라인 섹션 */}
+      {/* 타임라인 섹션 — 연혁 데이터가 없으면 선/점도 그릴 대상이 없으므로 아예 안 그린다 */}
+      {items.length === 0 ? (
+        <EmptyState message="등록된 교회 연혁이 없습니다." />
+      ) : (
       <div ref={containerRef} className="relative">
         <style>{`
           .history-timeline {
@@ -149,6 +153,7 @@ export default function History() {
         ))}
         </div>
       </div>
+      )}
     </div>
   );
 }

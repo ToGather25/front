@@ -31,7 +31,7 @@ export default function SplashScreen({ show }) {
       <div className="flex-[2]" />
       <div className="mb-10 flex flex-col items-center">
         <img src={togatherLogo} alt="ToGather" className="w-28 opacity-40" />
-        {commit && <p className="mt-1 text-caption text-grey-4">{commit}</p>}
+        {commit && <p className="mt-1 text-caption-smaller text-bluegrey-3">{commit}</p>}
       </div>
     </div>
   );

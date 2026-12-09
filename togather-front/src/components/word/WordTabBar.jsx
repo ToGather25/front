@@ -16,7 +16,7 @@ export default function WordTabBar() {
       style={{ top: "var(--header-offset)" }}
     >
       <div className="max-w-[1400px] mx-auto px-4 md:px-8">
-        <div className="flex overflow-x-auto">
+        <div className="flex overflow-x-auto touch-pan-x">
           {TABS.map((tabItem) => (
             <button
               key={tabItem.tab}

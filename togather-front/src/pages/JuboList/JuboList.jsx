@@ -141,7 +141,7 @@ export default function JuboList({ hideHeader = false }) {
         )}
 
         {!loading && !error && filtered.length === 0 && !query && (
-          <EmptyState message="주보 데이터를 불러오는 중입니다." className="min-h-60 md:min-h-[60vh]" />
+          <EmptyState message="등록된 주보가 없습니다." className="min-h-60 md:min-h-[60vh]" />
         )}
 
         {!loading && !error && filtered.length > 0 && (

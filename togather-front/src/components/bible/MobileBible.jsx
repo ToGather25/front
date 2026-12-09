@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import BibleTutorial from "./BibleTutorial";
 import { useToast } from "@/contexts/ToastContext";
 import BibleSourceNotice from "./BibleSourceNotice";
 import BibleRankingView from "./BibleRankingView";
@@ -12,24 +13,6 @@ import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import bibleData from "@/data/bible.json";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 
-const BOOK_PROGRESS_READ = {
-  창: 100, 출: 85, 레: 40, 민: 100, 신: 60, 수: 30, 삿: 0, 룻: 100, 삼상: 0, 삼하: 0,
-  왕상: 0, 왕하: 0, 대상: 0, 대하: 0, 스: 0, 느: 0, 에: 0, 욥: 0, 시: 55, 잠: 20,
-  전: 0, 아: 0, 사: 0, 렘: 0, 애: 0, 겔: 0, 단: 0, 호: 0, 욜: 0, 암: 0,
-  옵: 0, 욘: 100, 미: 0, 나: 0, 합: 0, 습: 0, 학: 0, 슥: 0, 말: 0, 마: 70,
-  막: 100, 눅: 0, 요: 100, 행: 0, 롬: 45, 고전: 0, 고후: 0, 갈: 100, 엡: 100, 빌: 100,
-  골: 0, 살전: 0, 살후: 0, 딤전: 0, 딤후: 0, 딛: 0, 몬: 0, 히: 0, 약: 0, 벧전: 0,
-  벧후: 0, 요일: 0, 요이: 0, 요삼: 0, 유: 0, 계: 0,
-};
-const BOOK_PROGRESS_WRITE = {
-  창: 100, 출: 100, 레: 73, 민: 100, 신: 73, 수: 17, 삿: 21, 룻: 0, 삼상: 0, 삼하: 0,
-  왕상: 0, 왕하: 0, 대상: 0, 대하: 0, 스: 0, 느: 0, 에: 0, 욥: 0, 시: 32, 잠: 0,
-  전: 0, 아: 0, 사: 0, 렘: 0, 애: 0, 겔: 0, 단: 0, 호: 0, 욜: 0, 암: 0,
-  옵: 0, 욘: 0, 미: 0, 나: 0, 합: 0, 습: 0, 학: 0, 슥: 0, 말: 0, 마: 45,
-  막: 0, 눅: 0, 요: 100, 행: 0, 롬: 60, 고전: 0, 고후: 0, 갈: 100, 엡: 100, 빌: 0,
-  골: 0, 살전: 0, 살후: 0, 딤전: 0, 딤후: 0, 딛: 0, 몬: 0, 히: 0, 약: 0, 벧전: 0,
-  벧후: 0, 요일: 0, 요이: 0, 요삼: 0, 유: 0, 계: 0,
-};
 const READ_STATUS_CONFIG = {
   totalLabel: "읽은 구절 수 총합", totalValue: "128,450 절", visitCount: "215 일",
   completeCount: "1번", monthVerse: "248절", monthVerseLabel: "이번달 읽은 구절수",
@@ -58,6 +41,19 @@ function getVerses(bookAbbr, chapter) {
     if (m) arr.push({ num: Number(m[1]), text: text.trim() });
   }
   return arr.sort((a, b) => a.num - b.num);
+}
+
+// 시편은 "장"이 아니라 "편"으로 부른다(데스크톱 BibleRead.jsx/BibleWrite.jsx와 동일 규칙).
+function chapterLabel(bookAbbr) {
+  return BOOK_MAP[bookAbbr] === "시편" ? "편" : "장";
+}
+
+// 필사용 textarea는 글자 위에 그대로 덧쓰는 효과라 커서가 항상 "입력한 글자 다음"에
+// 있어야 한다 — 다른 곳을 탭했다 돌아오거나 글자 중간을 탭하면 브라우저가 커서를
+// 앞/중간으로 옮겨버려서, 그 상태로 지우기를 눌러도 끝 글자가 지워지지 않는다.
+function snapCaretToEnd(e) {
+  const len = e.target.value.length;
+  e.target.setSelectionRange(len, len);
 }
 
 function Icon({ d, size = 20, strokeWidth = 1.8, className = "", fill = "none" }) {
@@ -338,14 +334,16 @@ function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }
   const [localChapter, setLocalChapter] = useState(chapter);
   const verses = useMemo(() => getVerses(book, localChapter), [book, localChapter]);
 
+  const unit = chapterLabel(book);
+
   return (
     <PickerSheet
-      title="장·절 선택"
+      title={`${unit}·절 선택`}
       onClose={onClose}
       tabs={
         <div className="grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-3">
           {[
-            ["chapter", "장"],
+            ["chapter", unit],
             ["verse", "절"],
           ].map(([v, label]) => (
             <button
@@ -374,7 +372,8 @@ function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }
                 n === localChapter ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
               }`}
             >
-              {n}장
+              {n}
+              {unit}
             </button>
           ))}
         </div>
@@ -446,6 +445,30 @@ function FontSizeControl({ size, onChange }) {
   );
 }
 
+/** 하단 이전장/다음장 버튼 — 읽기·쓰기 공통 */
+function ChapterNavButtons({ onPrev, onNext, hasPrev, hasNext }) {
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={onPrev}
+        disabled={!hasPrev}
+        className="flex-1 h-12 rounded-xl bg-grey-1 text-grey-5 text-body-3 font-semibold disabled:opacity-50"
+      >
+        이전장
+      </button>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={!hasNext}
+        className="flex-1 h-12 rounded-xl bg-primary text-white text-body-3 font-semibold disabled:opacity-50"
+      >
+        다음장
+      </button>
+    </div>
+  );
+}
+
 /** ────────── 읽기 본문 ────────── */
 function ReadMain({
   book,
@@ -458,6 +481,10 @@ function ReadMain({
   onToggleSave,
   completedChapters,
   setCompletedChapters,
+  onPrevChapter,
+  onNextChapter,
+  hasPrevChapter,
+  hasNextChapter,
 }) {
   const { currentUser } = useAuth();
   const pushToast = useToast();
@@ -543,13 +570,14 @@ function ReadMain({
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
         <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
-          {BOOK_MAP[book]} {chapter}장
+          {BOOK_MAP[book]} {chapter}
+          {chapterLabel(book)}
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
         <div className="flex items-center gap-2">
           <FontSizeControl size={fontSize} onChange={onFontSize} />
           <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
-            장 선택
+            {chapterLabel(book)} 선택
           </button>
         </div>
       </div>
@@ -587,8 +615,14 @@ function ReadMain({
           );
         })}
       </div>
-      <div className="px-5 pb-10">
-        <BibleSourceNotice />
+      <div className="px-5 pt-4 pb-10 flex flex-col gap-4 border-t border-bluegrey-2">
+        <ChapterNavButtons
+          onPrev={onPrevChapter}
+          onNext={onNextChapter}
+          hasPrev={hasPrevChapter}
+          hasNext={hasNextChapter}
+        />
+        <BibleSourceNotice className="text-center" />
       </div>
     </div>
   );
@@ -606,6 +640,10 @@ function WriteMain({
   onFontSize,
   savedVerses,
   onToggleSave,
+  onPrevChapter,
+  onNextChapter,
+  hasPrevChapter,
+  hasNextChapter,
 }) {
   const { currentUser } = useAuth();
   const pushToast = useToast();
@@ -637,7 +675,7 @@ function WriteMain({
 
   useEffect(() => {
     if (!isDone || !nextVerse) return;
-    const t = setTimeout(() => onOpenVerse(nextVerse.num), 700);
+    const t = setTimeout(() => onOpenVerse(nextVerse.num), 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDone, nextVerse]);
@@ -666,13 +704,14 @@ function WriteMain({
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
         <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
-          {BOOK_MAP[book]} {chapter}장 {verse}절
+          {BOOK_MAP[book]} {chapter}
+          {chapterLabel(book)} {verse}절
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
         <div className="flex items-center gap-2">
           <FontSizeControl size={fontSize} onChange={onFontSize} />
           <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
-            장/절 선택
+            {chapterLabel(book)}/절 선택
           </button>
         </div>
       </div>
@@ -695,25 +734,9 @@ function WriteMain({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-caption font-semibold text-primary">
-              {BOOK_MAP[book]} {chapter}장 {verse}절
+              {BOOK_MAP[book]} {chapter}
+              {chapterLabel(book)} {verse}절
             </span>
-            {isDone && (
-              <>
-                <span className="w-1 h-1 rounded-full bg-grey-3" />
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setTyped("");
-                    setIsCorrect(null);
-                    textareaRef.current?.focus();
-                  }}
-                  className="text-caption text-grey-4"
-                >
-                  다시 쓰기
-                </button>
-              </>
-            )}
           </div>
           <SaveVerseButton
             saved={!!savedVerses[`${book}-${chapter}-${verse}`]}
@@ -756,6 +779,8 @@ function WriteMain({
                 ref={textareaRef}
                 value={typed}
                 onChange={handleChange}
+                onFocus={snapCaretToEnd}
+                onClick={snapCaretToEnd}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.preventDefault();
                 }}
@@ -768,17 +793,23 @@ function WriteMain({
         ) : (
           <p className="text-body-5 text-grey-6">해당 구절이 없습니다.</p>
         )}
-        {isDone && (
+        {isDone && !nextVerse && (
           <p className="mt-4 text-caption font-semibold text-primary">
-            {nextVerse ? "완료! 다음 구절로 넘어갑니다." : "이 장의 마지막 구절을 완료했어요."}
+            이 장의 마지막 구절을 완료했어요.
           </p>
         )}
       </div>
       {/* 고정 하단 바 대신 본문 흐름 안에 둔다 — FAB(+)에 가려지지 않고, 출처 문구가
           항상 화면 맨 아래에 온다. */}
-      <div className="p-4 flex flex-col gap-3">
+      <div className="p-4 pb-10 flex flex-col gap-4">
         <p className="text-body-5 text-grey-7 font-medium pb-2 border-b border-bluegrey-2">오늘 쓴 절 수 : {todayCount}절</p>
-        <BibleSourceNotice />
+        <ChapterNavButtons
+          onPrev={onPrevChapter}
+          onNext={onNextChapter}
+          hasPrev={hasPrevChapter}
+          hasNext={hasNextChapter}
+        />
+        <BibleSourceNotice className="text-center" />
       </div>
     </div>
   );
@@ -802,6 +833,8 @@ export default function MobileBible({ mode }) {
     useBibleLibrary(mode, !!currentUser);
   const pushToast = useToast();
   const [completedChapters, setCompletedChapters] = useState(null);
+  // "내 현황" 책별 진행률·상세 팝업에 그대로 넘길 원본 완료 기록(서버 응답 그대로, book은 약어).
+  const [completedList, setCompletedList] = useState([]);
   // 마지막 위치 복원이 끝나기 전에 읽기/쓰기 화면이 먼저 열리면, 그 화면의 위치 저장
   // effect가 기본값(창 1장)으로 서버를 덮어써 버린다 — 복원이 끝날 때까지 화면 진입을
   // 막아 이 경합을 없앤다.
@@ -814,7 +847,9 @@ export default function MobileBible({ mode }) {
     loadedProgress.current = true;
     getBibleProgress("READ")
       .then(({ completed, lastPosition }) => {
-        setCompletedChapters(new Set((completed ?? []).map((c) => `${c.book}-${c.chapter}`)));
+        const list = completed ?? [];
+        setCompletedList(list);
+        setCompletedChapters(new Set(list.filter((c) => !c.verse).map((c) => `${c.book}-${c.chapter}`)));
         if (!state?.book && lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
@@ -827,13 +862,14 @@ export default function MobileBible({ mode }) {
       .finally(() => setProgressLoaded(true));
   }, [mode, currentUser]);
 
-  // 쓰기 모드: 마지막 위치를 진입 시 한 번 받아온다. "내 구절"(♥로 저장한 구절)은
+  // 쓰기 모드: 완료 기록 + 마지막 위치를 진입 시 한 번 받아온다. "내 구절"(♥로 저장한 구절)은
   // 완료 기록과 별개로 useBibleLibrary가 /bible/saved-verses에서 받아온다.
   useEffect(() => {
     if (mode !== "WRITE" || !currentUser || loadedProgress.current) return;
     loadedProgress.current = true;
     getBibleProgress("WRITE")
-      .then(({ lastPosition }) => {
+      .then(({ completed, lastPosition }) => {
+        setCompletedList(completed ?? []);
         if (!state?.book && lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
@@ -845,6 +881,35 @@ export default function MobileBible({ mode }) {
   }, [mode, currentUser]);
 
   const chapters = useMemo(() => getChapters(book), [book]);
+  const allBooks = useMemo(() => [...OT, ...NT], []);
+  const hasPrevChapter = book !== allBooks[0] || chapter !== 1;
+  const hasNextChapter =
+    book !== allBooks[allBooks.length - 1] || chapter !== (chapters[chapters.length - 1] ?? 1);
+
+  function goPrevChapter() {
+    if (chapter > 1) {
+      setChapter(chapter - 1);
+    } else {
+      const prevBook = allBooks[allBooks.indexOf(book) - 1];
+      if (!prevBook) return;
+      const prevChapters = getChapters(prevBook);
+      setBook(prevBook);
+      setChapter(prevChapters[prevChapters.length - 1] ?? 1);
+    }
+    setVerse(1);
+  }
+
+  function goNextChapter() {
+    if (chapters.includes(chapter + 1)) {
+      setChapter(chapter + 1);
+    } else {
+      const nextBook = allBooks[allBooks.indexOf(book) + 1];
+      if (!nextBook) return;
+      setBook(nextBook);
+      setChapter(1);
+    }
+    setVerse(1);
+  }
 
   function openModeRoute(targetMode) {
     if (targetMode === mode) {
@@ -914,7 +979,7 @@ export default function MobileBible({ mode }) {
     <div className="fixed inset-0 bg-white flex flex-col z-10">
       {screen === "choose" && (
         <>
-          <TopBar title="성경" onBack={() => navigate(-1)} />
+          <TopBar title="성경" onBack={() => navigate("/")} />
           <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 pb-20">
             <p className="text-sub-tit-3 font-semibold text-grey-9 mb-2">오늘 하실 신앙 활동은 무엇인가요?</p>
             <button
@@ -937,6 +1002,7 @@ export default function MobileBible({ mode }) {
 
       {screen === "main" && (
         <>
+          {mode === "READ" && <BibleTutorial />}
           <TopBar title={`성경 ${modeLabel}`} onBack={() => setScreen("choose")} />
           {!progressLoaded ? (
             <div className="flex-1" />
@@ -952,6 +1018,10 @@ export default function MobileBible({ mode }) {
               onToggleSave={toggleSave}
               completedChapters={completedChapters}
               setCompletedChapters={setCompletedChapters}
+              onPrevChapter={goPrevChapter}
+              onNextChapter={goNextChapter}
+              hasPrevChapter={hasPrevChapter}
+              hasNextChapter={hasNextChapter}
             />
           ) : (
             <WriteMain
@@ -963,6 +1033,10 @@ export default function MobileBible({ mode }) {
               onOpenChapter={() => setSheet("chapterverse")}
               onOpenVerse={(n) => setVerse(n)}
               onFontSize={setFontSize}
+              onPrevChapter={goPrevChapter}
+              onNextChapter={goNextChapter}
+              hasPrevChapter={hasPrevChapter}
+              hasNextChapter={hasNextChapter}
               savedVerses={savedVerseDict}
               onToggleSave={toggleSave}
             />
@@ -1009,7 +1083,7 @@ export default function MobileBible({ mode }) {
           <TopBar title="내 현황" onBack={() => setScreen("main")} />
           <BibleStatusView
             mode={mode === "READ" ? "read" : "write"}
-            bookProgress={mode === "READ" ? BOOK_PROGRESS_READ : BOOK_PROGRESS_WRITE}
+            completed={completedList}
             config={mode === "READ" ? READ_STATUS_CONFIG : WRITE_STATUS_CONFIG}
             status={status}
             onSaveGoal={handleSaveGoal}
@@ -1031,12 +1105,12 @@ export default function MobileBible({ mode }) {
       {sheet === "book" && <BookSheet current={book} onSelect={selectBook} onClose={() => setSheet(null)} />}
       {sheet === "chapter" && (
         <NumberSheet
-          title="장 선택"
+          title={`${chapterLabel(book)} 선택`}
           count={chapters.length || 1}
           current={chapter}
           onSelect={selectChapter}
           onClose={() => setSheet(null)}
-          labelSuffix="장"
+          labelSuffix={chapterLabel(book)}
         />
       )}
       {sheet === "chapterverse" && (

@@ -1,0 +1,53 @@
+/**
+ * 소셜 로그인(카카오/구글/네이버) authorize URL 구성.
+ * 토큰 교환은 백엔드(POST /auth/oauth/{provider})가 하고, 프론트는 사용자를 각 provider의
+ * 인증 페이지로 보내는 역할만 한다(docs/oauth-design.md "백엔드 코드-교환 방식").
+ */
+
+export const OAUTH_PROVIDER_NAMES = { kakao: "카카오", google: "구글", naver: "네이버" };
+
+export const OAUTH_REDIRECT_PATH = "/login/oauth/callback";
+
+export function getOAuthRedirectUri() {
+  return `${window.location.origin}${OAUTH_REDIRECT_PATH}`;
+}
+
+function buildAuthorizeUrl(base, params) {
+  const url = new URL(base);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return url.toString();
+}
+
+/**
+ * @param {"kakao"|"google"|"naver"} provider
+ * @param {string} state - CSRF 방지용 1회성 랜덤 값(세션스토리지에 저장해 콜백에서 비교)
+ */
+export function getOAuthAuthorizeUrl(provider, state) {
+  const redirectUri = getOAuthRedirectUri();
+  switch (provider) {
+    case "kakao":
+      return buildAuthorizeUrl("https://kauth.kakao.com/oauth/authorize", {
+        client_id: import.meta.env.VITE_KAKAO_OAUTH_CLIENT_ID,
+        redirect_uri: redirectUri,
+        response_type: "code",
+        state,
+      });
+    case "google":
+      return buildAuthorizeUrl("https://accounts.google.com/o/oauth2/v2/auth", {
+        client_id: import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID,
+        redirect_uri: redirectUri,
+        response_type: "code",
+        scope: "openid email profile",
+        state,
+      });
+    case "naver":
+      return buildAuthorizeUrl("https://nid.naver.com/oauth2.0/authorize", {
+        client_id: import.meta.env.VITE_NAVER_OAUTH_CLIENT_ID,
+        redirect_uri: redirectUri,
+        response_type: "code",
+        state,
+      });
+    default:
+      throw new Error(`지원하지 않는 소셜 로그인 provider: ${provider}`);
+  }
+}

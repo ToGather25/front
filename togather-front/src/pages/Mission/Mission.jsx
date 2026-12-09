@@ -6,6 +6,7 @@ import { getNotices } from "@/services/noticeService";
 import { formatKoreanDate } from "@/utils/date";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import NumberedPagination from "@/components/common/NumberedPagination";
+import EmptyState from "@/components/common/EmptyState";
 
 const TABS = ["전도회 소개", "국내외 선교", "선교지 소식"];
 const REPORT_PAGE_SIZE = 10;
@@ -139,7 +140,7 @@ export default function Mission() {
         style={{ top: "var(--header-offset)" }}
       >
         <div className="max-w-[1400px] mx-auto px-5 md:px-8">
-          <div className="flex overflow-x-auto">
+          <div className="flex overflow-x-auto touch-pan-x">
             {TABS.map((tab) => (
               <button
                 key={tab}
@@ -163,74 +164,88 @@ export default function Mission() {
         {activeTab === "전도회 소개" && (
           <div>
             <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
-            <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
-              {EVANGELISM_INFO.description}
-            </p>
+            {EVANGELISM_INFO?.description && (
+              <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
+                {EVANGELISM_INFO.description}
+              </p>
+            )}
 
-            <div className="grid grid-cols-2 gap-3 mb-8 md:gap-4 md:mb-10 max-w-2xl">
-              <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
-                <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                  <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
-                  </svg>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-body-5 text-grey-5 mb-0.5">회장</p>
-                  <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
-                    {EVANGELISM_INFO.leader.name}
-                  </p>
-                  <p className="text-body-5 text-grey-6">{EVANGELISM_INFO.leader.tel}</p>
-                </div>
+            {(EVANGELISM_INFO?.leader?.name || EVANGELISM_INFO?.schedule) && (
+              <div className="grid grid-cols-2 gap-3 mb-8 md:gap-4 md:mb-10 max-w-2xl">
+                {EVANGELISM_INFO.leader?.name && (
+                  <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
+                    <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                      <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-body-5 text-grey-5 mb-0.5">회장</p>
+                      <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
+                        {EVANGELISM_INFO.leader.name}
+                      </p>
+                      {EVANGELISM_INFO.leader.tel && (
+                        <p className="text-body-5 text-grey-6">{EVANGELISM_INFO.leader.tel}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {EVANGELISM_INFO.schedule && (
+                  <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
+                    <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                      <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-body-5 text-grey-5 mb-0.5">정기 일정</p>
+                      <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
+                        {EVANGELISM_INFO.schedule}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
-                <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                  <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-body-5 text-grey-5 mb-0.5">정기 일정</p>
-                  <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
-                    {EVANGELISM_INFO.schedule}
-                  </p>
-                </div>
-              </div>
-            </div>
+            )}
 
             <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">주요 사역</h3>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
-              {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
-                <div
-                  key={name}
-                  className="border border-bluegrey-3 rounded-2xl p-4 flex flex-col items-center text-center gap-2 md:p-6 md:flex-row md:items-start md:text-left md:gap-6"
-                >
-                  <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-5 h-5 text-blue-7"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
-                      />
-                    </svg>
+            {EVANGELISM_INFO?.activities?.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
+                {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
+                  <div
+                    key={name}
+                    className="border border-bluegrey-3 rounded-2xl p-4 flex flex-col items-center text-center gap-2 md:p-6 md:flex-row md:items-start md:text-left md:gap-6"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-5 h-5 text-blue-7"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+                        />
+                      </svg>
+                    </div>
+                    <div className="w-full min-w-0 md:flex-1">
+                      <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                      {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
+                      {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
+                    </div>
                   </div>
-                  <div className="w-full min-w-0 md:flex-1">
-                    <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
-                    <p className="text-body-5 text-grey-6">{schedule}</p>
-                    <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState message="등록된 사역 정보가 없습니다." />
+            )}
           </div>
         )}
 
@@ -253,56 +268,65 @@ export default function Mission() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-              {["국내", "해외"].map((type) => (
-                <div key={type} className={type === missionType ? "" : "hidden md:block"}>
-                  <div className="hidden md:flex items-center gap-3 mb-6">
-                    <div className="w-1 h-6 bg-primary rounded-sm" />
-                    <h2 className="text-sub-tit-3 font-bold text-grey-11">
-                      {MISSION_CONTENT[type].title}
-                    </h2>
-                  </div>
-
-                  <p className="hidden md:block text-body-3 text-grey-7 mb-6">
-                    {MISSION_CONTENT[type].description}
-                  </p>
-
-                  <div className="grid grid-cols-3 md:grid-cols-2 gap-3 md:gap-4">
-                    {MISSION_CONTENT[type].items.map(({ name, schedule, location }) => (
-                      <div
-                        key={name}
-                        className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 flex flex-col items-center text-center gap-3 md:flex-row md:items-start md:text-left md:gap-6"
-                      >
-                        <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                          <svg
-                            className="w-5 h-5 text-blue-7"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </div>
-                        <div className="w-full min-w-0 md:flex-1">
-                          <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
-                          <p className="text-body-5 text-grey-6">{schedule}</p>
-                          <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
-                        </div>
+              {["국내", "해외"].map((type) => {
+                const content = MISSION_CONTENT?.[type];
+                return (
+                  <div key={type} className={type === missionType ? "" : "hidden md:block"}>
+                    {content?.title && (
+                      <div className="hidden md:flex items-center gap-3 mb-6">
+                        <div className="w-1 h-6 bg-primary rounded-sm" />
+                        <h2 className="text-sub-tit-3 font-bold text-grey-11">{content.title}</h2>
                       </div>
-                    ))}
+                    )}
+
+                    {content?.description && (
+                      <p className="hidden md:block text-body-3 text-grey-7 mb-6">
+                        {content.description}
+                      </p>
+                    )}
+
+                    {content?.items?.length > 0 ? (
+                      <div className="grid grid-cols-3 md:grid-cols-2 gap-3 md:gap-4">
+                        {content.items.map(({ name, schedule, location }) => (
+                          <div
+                            key={name}
+                            className="border border-bluegrey-3 rounded-2xl p-4 md:p-6 flex flex-col items-center text-center gap-3 md:flex-row md:items-start md:text-left md:gap-6"
+                          >
+                            <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                              <svg
+                                className="w-5 h-5 text-blue-7"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                              </svg>
+                            </div>
+                            <div className="w-full min-w-0 md:flex-1">
+                              <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                              {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
+                              {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <EmptyState message={`등록된 ${type} 선교 정보가 없습니다.`} />
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -318,28 +342,32 @@ export default function Mission() {
                   현지에서 전해오는 생생한 선교 소식을 전합니다.
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-                  {missionaryGroups.map((group) => (
-                    <div
-                      key={group.author}
-                      onClick={() => openMissionary(group.author)}
-                      className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-                    >
-                      <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
-                        <NewsThumbIcon />
-                      </div>
-                      <div className="p-3 md:p-5">
-                        <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
-                          {group.author}
-                        </p>
-                        <div className="flex items-center justify-between gap-2 mt-2">
-                          <span className="text-body-5 text-grey-6 truncate">{group.reports[0]?.title}</span>
-                          <span className="shrink-0 text-body-5 text-grey-5">총 {group.reports.length}건</span>
+                {missionaryGroups.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+                    {missionaryGroups.map((group) => (
+                      <div
+                        key={group.author}
+                        onClick={() => openMissionary(group.author)}
+                        className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+                      >
+                        <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
+                          <NewsThumbIcon />
+                        </div>
+                        <div className="p-3 md:p-5">
+                          <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
+                            {group.author}
+                          </p>
+                          <div className="flex items-center justify-between gap-2 mt-2">
+                            <span className="text-body-5 text-grey-6 truncate">{group.reports[0]?.title}</span>
+                            <span className="shrink-0 text-body-5 text-grey-5">총 {group.reports.length}건</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState message="등록된 선교지 소식이 없습니다." />
+                )}
               </>
             ) : selectedNews ? (
               /* 보고 상세 — 데스크톱은 팝업이 아니라 공지사항과 같은 인라인 화면으로 띄운다

@@ -16,7 +16,7 @@ const churchConfig = {
   slug: "togather", // 서브도메인/URL 슬러그
 
   // ── 교회 기본 정보 ────────────────────────────────────
-  name: "교회명을 입력하세요",
+  name: "교회",
   shortName: "교회",
   website: "웹사이트 주소를 입력하세요",
   address: "주소를 입력하세요",

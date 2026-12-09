@@ -440,7 +440,7 @@ function MobileHeader({ onMenuOpen, visible, barRef }) {
         className="relative bg-white border-b border-bluegrey-2 flex items-center justify-between px-5 h-14"
       >
         <Link to="/" className="flex items-center gap-2">
-          <ChurchLogo className="h-24 w-25 object-contain" alt="" />
+          <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
         </Link>
         <div className="flex items-center">
           {/* <span aria-hidden="true" className="p-1.5">
@@ -570,10 +570,10 @@ function MobileDrawer({ isOpen, onClose }) {
 // ─────────────────────────────────────────────────────
 // Bottom Nav Icons
 // ─────────────────────────────────────────────────────
-function IconBible({ active }) {
+function IconBible({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : "text-grey-6"}`}
+      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -588,10 +588,10 @@ function IconBible({ active }) {
   );
 }
 
-function IconWorship({ active }) {
+function IconWorship({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : "text-grey-6"}`}
+      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -606,10 +606,10 @@ function IconWorship({ active }) {
   );
 }
 
-function IconHome({ active }) {
+function IconHome({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : "text-grey-6"}`}
+      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -624,10 +624,10 @@ function IconHome({ active }) {
   );
 }
 
-function IconCalendar({ active }) {
+function IconCalendar({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : "text-grey-6"}`}
+      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -642,10 +642,10 @@ function IconCalendar({ active }) {
   );
 }
 
-function IconMyPage({ active }) {
+function IconMyPage({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : "text-grey-6"}`}
+      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -666,7 +666,7 @@ function IconMyPage({ active }) {
 const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/find-id", "/find-password"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
 
-function BottomNav({ visible }) {
+function BottomNav({ visible, onDark }) {
   // useLocation().pathname은 한글 경로에서 percent-encoding된 채로 오므로, 아래
   // match 비교들이 리터럴 한글 문자열과 맞춰지도록 디코딩해서 사용한다.
   const { pathname: rawPathname } = useLocation();
@@ -680,21 +680,21 @@ function BottomNav({ visible }) {
   if (HIDE_BOTTOM_NAV_ON.some((p) => pathname.startsWith(p))) return null;
 
   const tabs = [
-    { label: "홈", to: "/", icon: (a) => <IconHome active={a} />, match: (p) => p === "/" },
+    { label: "홈", to: "/", icon: (a) => <IconHome active={a} dark={onDark} />, match: (p) => p === "/" },
     {
       label: "예배",
       to: "/말씀",
-      icon: (a) => <IconWorship active={a} />,
+      icon: (a) => <IconWorship active={a} dark={onDark} />,
       match: (p) => p === "/말씀" || (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/쓰기")),
     },
     {
       label: "성경",
       to: "/말씀/읽기",
-      icon: (a) => <IconBible active={a} />,
+      icon: (a) => <IconBible active={a} dark={onDark} />,
       match: (p) => p.startsWith("/말씀/읽기") || p.startsWith("/말씀/쓰기"),
     },
-    { label: "행사", to: "/교회행사", icon: (a) => <IconCalendar active={a} />, match: (p) => p.startsWith("/교회행사") },
-    { label: "마이페이지", to: "/mypage", icon: (a) => <IconMyPage active={a} />, match: (p) => p.startsWith("/mypage") },
+    { label: "행사", to: "/교회행사", icon: (a) => <IconCalendar active={a} dark={onDark} />, match: (p) => p.startsWith("/교회행사") },
+    { label: "마이페이지", to: "/mypage", icon: (a) => <IconMyPage active={a} dark={onDark} />, match: (p) => p.startsWith("/mypage") },
   ];
 
   const activeIndex = tabs.findIndex((tab) => tab.match(pathname));
@@ -737,7 +737,7 @@ function BottomNav({ visible }) {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
-        className="relative w-[400px] max-w-[calc(100%-38px)] h-[60px] rounded-full bg-white/40 backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.7),0px_3px_40px_0px_rgba(36,42,57,0.1)] touch-none pointer-events-auto"
+        className={`relative w-[400px] max-w-[calc(100%-38px)] h-[60px] rounded-full ${onDark ? "bg-white/70" : "bg-white/40"} backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.7),0px_3px_40px_0px_rgba(36,42,57,0.1)] touch-none pointer-events-auto`}
       >
         {/* 활성 탭 배경 — 탭이 바뀔 때 슬라이드로 따라 이동한다(overshoot로 살짝 통통 튀는 느낌).
             드래그 중에는 손가락을 1:1로 따라가야 하니 transition을 끄고, 손을 떼는 순간 다시 스프링 애니메이션을 켠다.
@@ -763,7 +763,11 @@ function BottomNav({ visible }) {
                 className="flex-1 flex flex-col items-center justify-center gap-1 active:scale-90 transition-transform duration-150"
               >
                 {tab.icon(active)}
-                <span className={`text-[10px] font-medium ${active ? "text-primary" : "text-grey-6"}`}>{tab.label}</span>
+                <span
+                  className={`text-[10px] font-medium ${active ? "text-primary" : onDark ? "text-grey-8" : "text-grey-6"}`}
+                >
+                  {tab.label}
+                </span>
               </Link>
             );
           })}
@@ -862,8 +866,10 @@ function Layout() {
         </div>
       )}
 
-      {/* 모바일 바텀 네비 — 헤더와 같은 스크롤 방향 신호를 공유해 함께 숨겨지고 나타난다 */}
-      <BottomNav visible={headerVisible} />
+      {/* 모바일 바텀 네비 — 헤더와 같은 스크롤 방향 신호를 공유해 함께 숨겨지고 나타난다.
+          홈 히어로 위에 떠 있을 때(headerTransparent와 동일 조건)는 그 아래가 어두운
+          배경이라 더 또렷한 스타일을 쓴다. */}
+      <BottomNav visible={headerVisible} onDark={headerTransparent} />
 
       {/* 모바일 스플래시 — 교회 데이터 로딩 동안 노출 */}
       <SplashScreen show={showSplash} />

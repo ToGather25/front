@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
-import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
-import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import SearchInput from "@/components/common/SearchInput";
@@ -35,10 +33,28 @@ const CATEGORY_COLORS = {
   나눔: "bg-grey-2 text-grey-8",
 };
 
+/** 메뉴의 "양육·훈련" 항목 children에서 각 링크의 ?tab= 값만 뽑는다 — 관리자가 메뉴관리에서
+ * 숨긴 탭은 공개 메뉴 API 응답(children) 자체에서 이미 빠져 있으므로, 탭 버튼도 그 목록을
+ * 그대로 따라가면 메뉴에서 숨긴 게 탭에서도 같이 숨겨진다. */
+function tabParamFromTo(to) {
+  return new URLSearchParams(to?.split("?")[1] ?? "").get("tab");
+}
+
 export default function Nurture() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "성경읽기/쓰기";
   const navigate = useNavigate();
+  const { church } = useChurch();
+
+  const navChildren = church.nav?.find((item) => item.label === "양육·훈련")?.children;
+  // nav에 해당 메뉴 자체가 없으면(아직 못 받아왔거나 구조가 다르면) 전부 보여주는 쪽으로
+  // 안전하게 폴백한다 — 모르는 상태에서 탭을 숨기는 것보다는 낫다.
+  const enabledTabs = navChildren?.length
+    ? TABS.filter((tab) => navChildren.some((child) => tabParamFromTo(child.to) === tab))
+    : TABS;
+
+  const activeTab = enabledTabs.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : (enabledTabs.includes("성경읽기/쓰기") ? "성경읽기/쓰기" : enabledTabs[0]);
 
   // "성경읽기/쓰기" 탭은 이 페이지 안에 전용 모바일 화면이 없다 — 모바일에서는
   // 실제 모바일 화면(MobileBible)을 가진 /말씀/읽기로 바로 보낸다.
@@ -48,14 +64,11 @@ export default function Nurture() {
     }
   }, [activeTab, navigate]);
 
-  const { church } = useChurch();
   const ZONES = church.districtMeetings ?? [];
   const NURTURE_PROGRAMS = church.nurturePrograms ?? [];
   const DISCIPLE_TRAINING = church.discipleTraining?.courses ?? [];
   const DISCIPLE_TRAINING_INFO = church.discipleTraining?.info ?? [];
   const DISCIPLE_TRAINING_NOTE = church.discipleTraining?.note ?? "";
-  const { currentUser } = useAuth();
-  const [showLoginRequired, setShowLoginRequired] = useState(false);
   const [boardPage, setBoardPage] = useState(1);
   const [boardQuery, setBoardQuery] = useState("");
   const [selectedPost, setSelectedPost] = useState(null);
@@ -85,14 +98,6 @@ export default function Nurture() {
     boardPage * BOARD_PAGE_SIZE,
   );
 
-  function handleBibleCardClick(e) {
-    if (!currentUser) {
-      e.preventDefault();
-      setShowLoginRequired(true);
-    }
-  }
-
-
   return (
     <div>
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
@@ -110,8 +115,8 @@ export default function Nurture() {
         style={{ top: "var(--header-offset)" }}
       >
         <div className="max-w-[1400px] mx-auto px-5 md:px-8">
-          <div className="flex overflow-x-auto">
-            {TABS.map((tab) => (
+          <div className="flex overflow-x-auto touch-pan-x">
+            {enabledTabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setSearchParams({ tab })}
@@ -145,26 +150,34 @@ export default function Nurture() {
                 <div key={zone.name} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
                   <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{zone.name}</h3>
                   <dl className="space-y-2 md:space-y-3 text-body-5 md:text-body-4">
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">구역장</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9 font-medium">{zone.leader}</dd>
-                    </div>
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">모임</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">{zone.time}</dd>
-                    </div>
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">장소</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">{zone.location}</dd>
-                    </div>
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">인원</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">총 {zone.members}명</dd>
-                    </div>
+                    {zone.leader && (
+                      <div className="flex gap-3">
+                        <dt className="text-grey-5 font-medium w-10 shrink-0">구역장</dt>
+                        <div className="text-grey-5">|</div>
+                        <dd className="text-grey-9 font-medium">{zone.leader}</dd>
+                      </div>
+                    )}
+                    {zone.time && (
+                      <div className="flex gap-3">
+                        <dt className="text-grey-5 font-medium w-10 shrink-0">모임</dt>
+                        <div className="text-grey-5">|</div>
+                        <dd className="text-grey-9">{zone.time}</dd>
+                      </div>
+                    )}
+                    {zone.location && (
+                      <div className="flex gap-3">
+                        <dt className="text-grey-5 font-medium w-10 shrink-0">장소</dt>
+                        <div className="text-grey-5">|</div>
+                        <dd className="text-grey-9">{zone.location}</dd>
+                      </div>
+                    )}
+                    {zone.members != null && (
+                      <div className="flex gap-3">
+                        <dt className="text-grey-5 font-medium w-10 shrink-0">인원</dt>
+                        <div className="text-grey-5">|</div>
+                        <dd className="text-grey-9">총 {zone.members}명</dd>
+                      </div>
+                    )}
                   </dl>
                 </div>
               ))}
@@ -242,48 +255,58 @@ export default function Nurture() {
                   <h3 className="text-sub-tit-4 md:text-sub-tit-2 font-bold text-grey-11 mb-5 md:mb-10">
                     {church.name} 제자훈련학교
                   </h3>
-                  <dl className="flex flex-col gap-2">
-                    {DISCIPLE_TRAINING_INFO.map(({ label, value }) => (
-                      <div key={label} className="flex gap-3 text-body-4 md:text-body-3">
-                        <dt className="text-grey-5 font-medium w-10 shrink-0">{label}</dt>
-                        <div className="text-grey-4">|</div>
-                        <dd className="text-grey-9 font-medium">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {DISCIPLE_TRAINING_INFO.length > 0 && (
+                    <dl className="flex flex-col gap-2">
+                      {DISCIPLE_TRAINING_INFO.map(({ label, value }) => (
+                        <div key={label} className="flex gap-3 text-body-4 md:text-body-3">
+                          <dt className="text-grey-5 font-medium w-10 shrink-0">{label}</dt>
+                          <div className="text-grey-4">|</div>
+                          <dd className="text-grey-9 font-medium">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
 
-                <p className="text-body-5 md:text-body-4 text-primary leading-relaxed whitespace-pre-line rounded-xl">
-                  {DISCIPLE_TRAINING_NOTE}
-                </p>
+                {DISCIPLE_TRAINING_NOTE && (
+                  <p className="text-body-5 md:text-body-4 text-primary leading-relaxed whitespace-pre-line rounded-xl">
+                    {DISCIPLE_TRAINING_NOTE}
+                  </p>
+                )}
               </div>
 
               {/* 단계별 과정 — 타임라인 */}
-              <ol className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10">
-                {DISCIPLE_TRAINING.map(({ name, schedule, location, desc }, idx) => (
-                  <li key={name} className="group relative flex gap-4">
-                    {/* rail: 점 + 세로선 */}
-                    <div className="flex flex-col items-center w-3 shrink-0">
-                      <span className="w-3 h-3 rounded-full bg-bluegrey-4 mt-1.5 shrink-0 transition-all group-hover:bg-primary group-hover:shadow-[0_0_0_4px_rgba(59,82,128,0.15)]" />
-                      {idx < DISCIPLE_TRAINING.length - 1 && (
-                        <span className="flex-1 w-0.5 bg-bluegrey-3" />
-                      )}
-                    </div>
-                    {/* 내용 */}
-                    <div
-                      className={`flex-1 -mt-0.5 ${idx < DISCIPLE_TRAINING.length - 1 ? "mb-5 md:mb-8" : ""}`}
-                    >
-                      <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-1 transition-colors group-hover:text-primary">
-                        {name}
-                      </h3>
-                      <p className="text-body-5 md:text-body-4 text-grey-6 mb-2">{desc}</p>
-                      <p className="text-body-6 md:text-body-5 text-grey-5">
-                        {schedule} · {location}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              {DISCIPLE_TRAINING.length > 0 ? (
+                <ol className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10">
+                  {DISCIPLE_TRAINING.map(({ name, schedule, location, desc }, idx) => (
+                    <li key={name} className="group relative flex gap-4">
+                      {/* rail: 점 + 세로선 */}
+                      <div className="flex flex-col items-center w-3 shrink-0">
+                        <span className="w-3 h-3 rounded-full bg-bluegrey-4 mt-1.5 shrink-0 transition-all group-hover:bg-primary group-hover:shadow-[0_0_0_4px_rgba(59,82,128,0.15)]" />
+                        {idx < DISCIPLE_TRAINING.length - 1 && (
+                          <span className="flex-1 w-0.5 bg-bluegrey-3" />
+                        )}
+                      </div>
+                      {/* 내용 */}
+                      <div
+                        className={`flex-1 -mt-0.5 ${idx < DISCIPLE_TRAINING.length - 1 ? "mb-5 md:mb-8" : ""}`}
+                      >
+                        <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-1 transition-colors group-hover:text-primary">
+                          {name}
+                        </h3>
+                        {desc && <p className="text-body-5 md:text-body-4 text-grey-6 mb-2">{desc}</p>}
+                        {(schedule || location) && (
+                          <p className="text-body-6 md:text-body-5 text-grey-5">
+                            {[schedule, location].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <EmptyState message="등록된 제자훈련 과정이 없습니다." />
+              )}
             </div>
           </div>
         )}
@@ -298,30 +321,40 @@ export default function Nurture() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
-              {NURTURE_PROGRAMS.map((prog) => (
-                <div key={prog.title} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
-                  <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
-                  <dl className="space-y-2 text-body-5 md:text-body-4">
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">난이도</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">{prog.level}</dd>
-                    </div>
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">기간</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">{prog.duration}</dd>
-                    </div>
-                    <div className="flex gap-3">
-                      <dt className="text-grey-5 font-medium w-10 shrink-0">일정</dt>
-                      <div className="text-grey-5">|</div>
-                      <dd className="text-grey-9">{prog.schedule}</dd>
-                    </div>
-                  </dl>
-                </div>
-              ))}
-            </div>
+            {NURTURE_PROGRAMS.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+                {NURTURE_PROGRAMS.map((prog) => (
+                  <div key={prog.title} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
+                    <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
+                    <dl className="space-y-2 text-body-5 md:text-body-4">
+                      {prog.level && (
+                        <div className="flex gap-3">
+                          <dt className="text-grey-5 font-medium w-10 shrink-0">난이도</dt>
+                          <div className="text-grey-5">|</div>
+                          <dd className="text-grey-9">{prog.level}</dd>
+                        </div>
+                      )}
+                      {prog.duration && (
+                        <div className="flex gap-3">
+                          <dt className="text-grey-5 font-medium w-10 shrink-0">기간</dt>
+                          <div className="text-grey-5">|</div>
+                          <dd className="text-grey-9">{prog.duration}</dd>
+                        </div>
+                      )}
+                      {prog.schedule && (
+                        <div className="flex gap-3">
+                          <dt className="text-grey-5 font-medium w-10 shrink-0">일정</dt>
+                          <div className="text-grey-5">|</div>
+                          <dd className="text-grey-9">{prog.schedule}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState message="등록된 양육 프로그램이 없습니다." />
+            )}
           </div>
         )}
 
@@ -449,7 +482,6 @@ export default function Nurture() {
             <div className="flex flex-col md:flex-row gap-6 items-center justify-center">
               <Link
                 to="/말씀/쓰기"
-                onClick={handleBibleCardClick}
                 className="w-72 max-w-[90vw] h-80 bg-blue-8 rounded-2xl flex flex-col items-center justify-center gap-6 text-white hover:bg-blue-9 transition-colors"
               >
                 <span className="text-sub-tit-3 font-semibold">성경 쓰기</span>
@@ -469,7 +501,6 @@ export default function Nurture() {
               </Link>
               <Link
                 to="/말씀/읽기"
-                onClick={handleBibleCardClick}
                 className="w-72 max-w-[90vw] h-80 bg-white border-2 border-blue-3 rounded-2xl flex flex-col items-center justify-center gap-6 text-grey-11 hover:bg-blue-1 transition-colors"
               >
                 <span className="text-sub-tit-3 font-semibold">성경 읽기</span>
@@ -491,13 +522,6 @@ export default function Nurture() {
           </div>
         )}
       </div>
-
-      {showLoginRequired && (
-        <LoginRequiredModal
-          message="성경 읽기·쓰기를 이용하려면 로그인해 주세요."
-          onCancel={() => setShowLoginRequired(false)}
-        />
-      )}
     </div>
   );
 }

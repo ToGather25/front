@@ -161,7 +161,14 @@ function BackButton({ onClick }) {
   );
 }
 
-export default function MobileRegister({ form, status, submitError, onChange, onSubmit }) {
+export default function MobileRegister({
+  form,
+  status,
+  submitError,
+  onChange,
+  onSubmit,
+  oauthProviderName = null,
+}) {
   const navigate = useNavigate();
   // 하나 답하면 다음 화면으로 넘어가는 대신, 토스 회원가입처럼 질문이 아래로 쌓인다 —
   // revealedCount는 지금까지 화면에 쌓인 질문 개수다. 확인 버튼은 화면 하단에 고정되고,
@@ -308,6 +315,12 @@ export default function MobileRegister({ form, status, submitError, onChange, on
     <div className="h-[calc(100dvh-72px)] flex flex-col" onKeyDown={handleFormKeyDown}>
       <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col">
         <BackButton onClick={() => navigate(-1)} />
+
+        {oauthProviderName && (
+          <p className="text-body-5 text-grey-6 -mt-2 mb-2">
+            {oauthProviderName} 계정으로 가입을 진행합니다.
+          </p>
+        )}
 
         <div className="flex-1 min-h-0 flex flex-col justify-center gap-8">
           <div ref={revealedCount === 1 ? latestBlockRef : undefined}>

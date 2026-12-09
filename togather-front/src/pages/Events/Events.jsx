@@ -3,12 +3,14 @@ import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getEvents } from "@/services/eventsService";
-import { EVENT_CATEGORIES, getDepartmentStyle } from "@/config/events.config";
+import { getCommunities } from "@/services/galleryService";
+import { buildEventCategories, getDepartmentStyle } from "@/config/events.config";
 import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import EventSearchBar from "@/components/events/EventSearchBar";
 import RegistrationButton from "@/components/events/RegistrationButton";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { ClockIcon, LocationIcon } from "@/components/common/icons";
+import EmptyState from "@/components/common/EmptyState";
 import MobileEvents from "./MobileEvents";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
@@ -33,6 +35,8 @@ export default function Events() {
     loading,
     refetch: refetchEvents,
   } = useFetch(() => getEvents(church.id, { year, month: month + 1 }), [church.id, year, month], []);
+  const { data: communities = [] } = useFetch(() => getCommunities(church.id), [church.id], []);
+  const categories = buildEventCategories(communities);
 
   const regularWorshipEvents = buildRegularWorshipEvents(year, month, church.worshipSchedule);
   const allEvents = [...events, ...regularWorshipEvents];
@@ -106,7 +110,7 @@ export default function Events() {
           className="w-full md:w-auto shrink-0 border border-bluegrey-3 rounded-full pl-4 pr-8 py-2 text-body-4 text-grey-8 bg-white focus:outline-none focus:border-blue-5"
         >
           <option value="">전체 카테고리</option>
-          {EVENT_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <option key={cat} value={cat}>
               {cat}
             </option>
@@ -232,9 +236,7 @@ export default function Events() {
                   <BubbleLoader size="sm" />
                 </div>
               ) : selectedEvents.length === 0 ? (
-                <div className="px-6 py-10 text-center text-body-4 text-bluegrey-5">
-                  일정이 없습니다.
-                </div>
+                <EmptyState message="일정이 없습니다." className="mx-6 mt-6 min-h-32 md:min-h-32" />
               ) : (
                 selectedEvents.map((evt) => {
                   const ds = getDepartmentStyle(evt.department);
