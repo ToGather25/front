@@ -47,7 +47,7 @@ export default function BibleVersesView({ mode = "read", items = [], onRemove, o
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <p className="text-body-3 text-grey-6">{emptyMessage}</p>
-            <p className="text-body-4 text-grey-4 mt-1">{emptySubMessage}</p>
+            <p className="text-body-4 text-grey-4 mt-2">{emptySubMessage}</p>
           </div>
         ) : (
           <>
