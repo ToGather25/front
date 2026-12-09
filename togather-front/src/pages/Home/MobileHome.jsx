@@ -214,10 +214,12 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
       <a href={youtubeUrl || "#"} target="_blank" rel="noopener noreferrer" className="block">
         <div className="aspect-video rounded-xl overflow-hidden bg-primary-darker relative">
           {thumbnail && (
+            // 유튜브 썸네일은 영상 원본 비율에 따라 좌우에 검은 여백이 박혀서 오는 경우가
+            // 있다 — 컨테이너보다 10%씩 크게 깔아 그 여백이 밖으로 밀려나게 한다.
             <img
               src={thumbnail}
               alt="예배 영상"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute -inset-[10%] w-[120%] h-[120%] max-w-none object-cover"
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />

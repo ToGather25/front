@@ -67,16 +67,20 @@ export default function MessageSection() {
                 className={`flex-[1.5] h-[450px] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
                   sermon.thumbnail ? "" : "bg-primary"
                 }`}
-                style={
-                  sermon.thumbnail
-                    ? {
-                        backgroundImage: `url('${sermon.thumbnail}')`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                      }
-                    : undefined
-                }
               >
+                {/* 유튜브 썸네일은 영상 원본 비율에 따라 좌우에 검은 여백이 박혀서 오는 경우가
+                    있다 — 카드보다 10%씩 크게 깔아 그 여백이 카드 밖으로 밀려나게 한다. */}
+                {sermon.thumbnail && (
+                  <div
+                    className="absolute -inset-[10%]"
+                    style={{
+                      backgroundImage: `url('${sermon.thumbnail}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
+                  />
+                )}
+
                 {/* 오버레이 */}
                 <div className="absolute inset-0 bg-gradient-to-b from-grey-11/20 to-grey-11/80 group-hover:from-grey-11/30 group-hover:to-grey-11/85 transition-colors" />
 
