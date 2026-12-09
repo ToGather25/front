@@ -37,6 +37,18 @@ function introToChurchFields(intro) {
   return out;
 }
 
+/** 테넌트 조회는 church.id를 정하는 단일 지점이라 실패하면 이후 요청이 전부 기본
+ * 교회(church.config.js)로 떨어진다 — 커스텀 도메인 접속 직후의 일시적 네트워크
+ * 끊김(DNS, SW 활성화 등) 한 번으로 "엉뚱한 교회가 보이는" 일이 없게 한 번 재시도한다. */
+async function getTenantWithRetry(domain) {
+  try {
+    return await getTenant(domain);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return getTenant(domain);
+  }
+}
+
 /** 실패한 조회는 조용히 건너뛴다 — 기본 설정으로 계속 보여준다. */
 function valueOf(settled, label) {
   if (settled.status === "fulfilled") return settled.value;
@@ -163,7 +175,7 @@ export function ChurchProvider({ children, initialChurch }) {
 
       // 1) 테넌트 — 이후 요청의 X-Church-Id를 정하므로 먼저 단독으로 조회한다.
       try {
-        const tenant = await getTenant(
+        const tenant = await getTenantWithRetry(
           import.meta.env.VITE_DEV_CHURCH_DOMAIN || window.location.hostname,
         );
         setCurrentChurchId(tenant.id);

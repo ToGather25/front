@@ -1318,6 +1318,23 @@ export default defineConfig({
       workbox: {
         // bible.json 포함으로 번들이 커짐 — 8MB로 제한 상향
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // 기본 navigateFallback은 프리캐시된 index.html을 CacheFirst로 서빙한다 —
+        // 배포 직후 autoUpdate가 구 리비전을 지우고 신 리비전을 아직 다 못 받아온
+        // 찰나에 캐시가 비어 네트워크로 폴백하는데, 그 fetch 자체가 한 번이라도
+        // 실패하면(TypeError: Failed to fetch) 재시도 없이 그대로 reject되어
+        // "사이트에 연결할 수 없음"으로 보였다. 내비게이션만 NetworkFirst로 돌려
+        // 평소엔 최신 HTML을 바로 받고, 진짜 오프라인일 때만 캐시로 떨어지게 한다.
+        navigateFallback: undefined,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "html-shell",
+              networkTimeoutSeconds: 4,
+            },
+          },
+        ],
       },
       manifest: {
         name: "ToGather",

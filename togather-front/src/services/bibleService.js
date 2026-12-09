@@ -3,8 +3,8 @@ import api from "./api";
 /**
  * @typedef {{book:string, chapter:number, verse:number}} BiblePosition
  * @typedef {{completed:BiblePosition[], lastPosition:BiblePosition|null}} BibleProgress
- * @typedef {{id:string, book:string, chapter:number, verseFrom:number, verseTo:number|null,
- *   text:string}} SavedVerse
+ * @typedef {{id:string, mode:"READ"|"WRITE", book:string, chapter:number, verseFrom:number,
+ *   verseTo:number|null, text:string}} SavedVerse
  * @typedef {{books:string[], totalVerses:number, achievedVerses:number}} BibleGoal
  * @typedef {{totalPct:number, monthGoalPct:number, goal:BibleGoal|null,
  *   activeDates:number[]}} BibleStatus
@@ -41,17 +41,18 @@ export async function updateBiblePosition(mode, { book, chapter, verse = 0 }) {
 }
 
 /**
- * 내 저장 구절 목록 — 읽기/쓰기 공통(모드 구분 없음).
+ * 내 저장 구절 목록 — 읽기/쓰기 각각 하트 버튼이 따로 있어 모드별로 분리해 관리한다.
+ * @param {"READ"|"WRITE"} mode
  * @returns {Promise<SavedVerse[]>}
  */
-export async function getSavedVerses() {
-  const res = await api.get(`/bible/saved-verses`);
+export async function getSavedVerses(mode) {
+  const res = await api.get(`/bible/saved-verses`, { params: { mode } });
   return res.data.data;
 }
 
 /**
  * 구절 저장 — book은 전체 이름("로마서")·약어("롬") 둘 다 받는다.
- * @param {{book:string, chapter:number, verseFrom:number, verseTo?:number|null, text:string}} payload
+ * @param {{mode:"READ"|"WRITE", book:string, chapter:number, verseFrom:number, verseTo?:number|null, text:string}} payload
  * @returns {Promise<SavedVerse>}
  */
 export async function saveVerse(payload) {

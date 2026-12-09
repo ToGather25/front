@@ -11,8 +11,8 @@ import {
 /**
  * 성경 읽기/쓰기 화면의 "랭킹"·"내 구절"·"내 현황" 탭이 공유하는 데이터를 모은다 —
  * 데스크톱(BibleRead/BibleWrite)과 모바일(MobileBible)이 전부 이 훅 하나로 통일한다.
- * 저장 구절(/bible/saved-verses)은 읽기/쓰기 공통이고(모드 구분 없음), 현황·랭킹은
- * mode별로 따로 조회한다.
+ * 저장 구절(/bible/saved-verses)·현황·랭킹 전부 읽기/쓰기 각자 하트 버튼이 있는 만큼
+ * mode별로 따로 저장·조회한다(같은 위치라도 읽기에서 저장한 것과 쓰기에서 저장한 것은 별개).
  *
  * @param {"READ"|"WRITE"} mode
  * @param {boolean} enabled - 로그인 전에는 호출하지 않는다.
@@ -25,7 +25,7 @@ export function useBibleLibrary(mode, enabled) {
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    getSavedVerses()
+    getSavedVerses(mode)
       .then((list) => {
         if (!cancelled) setSavedVerses(list);
       })
@@ -45,11 +45,14 @@ export function useBibleLibrary(mode, enabled) {
     };
   }, [mode, enabled]);
 
-  const addSavedVerse = useCallback(async (payload) => {
-    const created = await saveVerse(payload);
-    setSavedVerses((prev) => [...prev, created]);
-    return created;
-  }, []);
+  const addSavedVerse = useCallback(
+    async (payload) => {
+      const created = await saveVerse({ ...payload, mode });
+      setSavedVerses((prev) => [...prev, created]);
+      return created;
+    },
+    [mode],
+  );
 
   const removeSavedVerse = useCallback(async (id) => {
     await deleteSavedVerse(id);

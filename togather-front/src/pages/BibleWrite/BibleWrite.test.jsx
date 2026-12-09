@@ -13,10 +13,10 @@ import api from "@/services/api";
 
 // api.get을 BibleWrite(+내부 MobileBible)가 부르는 엔드포인트별로 분기한다 — 단일
 // mockResolvedValue로는 저장구절/현황/랭킹 GET도 진도 응답 모양을 받아 배열 순회가 깨진다.
-function mockBibleGet(progress = { completed: [], lastPosition: null }) {
+function mockBibleGet(progress = { completed: [], lastPosition: null }, saved = []) {
   api.get.mockImplementation((url) => {
     if (url.startsWith("/my/bible/")) return Promise.resolve({ data: { data: progress } });
-    if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: [] } });
+    if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: saved } });
     if (url.endsWith("/status")) {
       return Promise.resolve({
         data: { data: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: [] } },
@@ -246,8 +246,21 @@ describe("BibleWrite — 서버 진도 복원", () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
   });
 
-  it("서버 완료 기록에 있는 절은 '내 구절'에 복원되어 보인다", async () => {
-    mockBibleGet({ completed: [{ book: "창", chapter: 1, verse: 1 }], lastPosition: null });
+  it("하트로 저장한 구절이 '내 구절'에 보인다(완료 기록이 아니라 저장 구절 기준)", async () => {
+    mockBibleGet(
+      { completed: [], lastPosition: null },
+      [
+        {
+          id: "v1",
+          mode: "WRITE",
+          book: "창세기",
+          chapter: 1,
+          verseFrom: 1,
+          verseTo: null,
+          text: bibleData["창1:1"].trim(),
+        },
+      ],
+    );
     const user = userEvent.setup();
     renderWithChurch(<BibleWrite />, { withAuth: true });
 

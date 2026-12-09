@@ -831,11 +831,17 @@ export default function BibleWrite() {
         {activeMenu === "내 구절" && (
           <BibleVersesView
             mode="write"
-            items={completedVerses}
+            items={savedVerses}
+            onRemove={(id) =>
+              removeSavedVerse(id).catch((err) => {
+                console.error("[BibleWrite] 구절 저장 취소 실패:", err);
+                pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
+              })
+            }
             onSelect={(v) => {
-              setSelectedBook(v.bookAbbr);
+              setSelectedBook(BOOK_ABBREV[v.book] ?? v.book);
               setSelectedChapter(v.chapter);
-              setSelectedVerse(v.verse);
+              setSelectedVerse(v.verseFrom);
               setActiveMenu("성경쓰기");
             }}
           />
