@@ -36,7 +36,7 @@ function DepartmentGrid({ title, items, onSelect }) {
             className="flex flex-col items-start p-4 rounded-xl bg-bluegrey-1 text-left"
           >
             <span className="text-body-4 font-bold text-grey-11">{w.name}</span>
-            <span className="text-body-5 font-semibold text-primary mt-1">{w.time}</span>
+            <span className="text-caption font-semibold text-primary mt-1">{w.time}</span>
             {w.location && <span className="text-caption text-grey-6 mt-0.5">{w.location}</span>}
           </button>
         ))}
@@ -63,7 +63,8 @@ function ScheduleGroup({ title, items, onSelect }) {
               className="flex-1 flex items-center justify-between p-4 rounded-xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] text-left"
             >
               <p className="text-body-5 text-grey-8">
-                <span className="text-body-4 font-bold text-grey-11">{w.name}</span> {w.time}
+                <span className="text-body-4 font-bold text-grey-11 mr-2">{w.name}</span> 
+                <span className="font-semibold">{w.time}</span>
                 {w.location && <span className="block text-caption text-grey-6 mt-0.5">장소: {w.location}</span>}
               </p>
               <Icon d="M9 6l6 6-6 6" size={18} className="shrink-0 text-grey-5" />
