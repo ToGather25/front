@@ -188,10 +188,8 @@ export default function BibleWrite() {
       ...(align === "left" ? { left: r.left } : { right: window.innerWidth - r.right }),
     };
   };
-  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal } = useBibleLibrary(
-    "WRITE",
-    !!currentUser,
-  );
+  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal, refreshStatus } =
+    useBibleLibrary("WRITE", !!currentUser);
   const pushToast = useToast();
 
   useEffect(() => {
@@ -352,7 +350,9 @@ export default function BibleWrite() {
           chapter: selectedChapter,
           verse: selectedVerse,
           completed: true,
-        }).catch((err) => console.error("[BibleWrite] 진도 저장 실패:", err));
+        })
+          .then(refreshStatus)
+          .catch((err) => console.error("[BibleWrite] 진도 저장 실패:", err));
       }
     } else {
       setIsCorrect(null);

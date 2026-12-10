@@ -68,5 +68,14 @@ export function useBibleLibrary(mode, enabled) {
     [mode],
   );
 
-  return { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal };
+  // 읽기/쓰기 화면이 진도를 저장한 직후 호출해 "내 현황"(전체·이번달 진행률,
+  // 활동일)을 최신으로 맞춘다 — 마운트 시 1회 조회만으로는 반영되지 않는다.
+  const refreshStatus = useCallback(() => {
+    if (!enabled) return;
+    getBibleStatus(mode)
+      .then(setStatus)
+      .catch((err) => console.error("[useBibleLibrary] 현황 갱신 실패:", err));
+  }, [mode, enabled]);
+
+  return { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal, refreshStatus };
 }

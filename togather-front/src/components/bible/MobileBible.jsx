@@ -533,6 +533,7 @@ function ReadMain({
   onToggleSave,
   completedChapters,
   setCompletedChapters,
+  onProgressSaved,
   onPrevChapter,
   onNextChapter,
   hasPrevChapter,
@@ -580,6 +581,7 @@ function ReadMain({
           else next.delete(key);
           return next;
         });
+        onProgressSaved(book, chapter, 0, allChecked);
       })
       .catch((err) => {
         console.error("[MobileBible] 진도 저장 실패:", err);
@@ -635,7 +637,10 @@ function ReadMain({
     const key = `${book}-${chapter}`;
     if (currentUser && !completedChapters?.has(key)) {
       updateBibleProgress("READ", { book, chapter, completed: true })
-        .then(() => setCompletedChapters((prev) => new Set(prev).add(key)))
+        .then(() => {
+          setCompletedChapters((prev) => new Set(prev).add(key));
+          onProgressSaved(book, chapter, 0, true);
+        })
         .catch((err) => {
           console.error("[MobileBible] 진도 저장 실패:", err);
           pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
@@ -727,6 +732,7 @@ function WriteMain({
   onNextChapter,
   hasPrevChapter,
   hasNextChapter,
+  onProgressSaved,
 }) {
   const { currentUser } = useAuth();
   const pushToast = useToast();
@@ -774,10 +780,12 @@ function WriteMain({
     if (val === target) {
       setIsCorrect(true);
       setTodayCount((c) => c + 1);
-      updateBibleProgress("WRITE", { book, chapter, verse, completed: true }).catch((err) => {
-        console.error("[MobileBible] 진도 저장 실패:", err);
-        pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
-      });
+      updateBibleProgress("WRITE", { book, chapter, verse, completed: true })
+        .then(() => onProgressSaved(book, chapter, verse, true))
+        .catch((err) => {
+          console.error("[MobileBible] 진도 저장 실패:", err);
+          pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+        });
     } else {
       setIsCorrect(null);
     }
@@ -911,12 +919,34 @@ export default function MobileBible({ mode }) {
   const [verse, setVerse] = useState(() => (state?.book ? (state.verse ?? 1) : 1));
   const [fontSize, setFontSize] = useState("m");
   const [sheet, setSheet] = useState(null); // null | "book" | "chapter" | "verse"
-  const { savedVerses: savedVersesList, addSavedVerse, removeSavedVerse, status, ranking, saveGoal } =
-    useBibleLibrary(mode, !!currentUser);
+  const {
+    savedVerses: savedVersesList,
+    addSavedVerse,
+    removeSavedVerse,
+    status,
+    ranking,
+    saveGoal,
+    refreshStatus,
+  } = useBibleLibrary(mode, !!currentUser);
   const pushToast = useToast();
   const [completedChapters, setCompletedChapters] = useState(null);
   // "내 현황" 책별 진행률·상세 팝업에 그대로 넘길 원본 완료 기록(서버 응답 그대로, book은 약어).
   const [completedList, setCompletedList] = useState([]);
+
+  // 읽기/쓰기 저장이 성공하면 완료 기록과 전체 현황(status)을 함께 갱신한다 — 안 하면
+  // "내 현황" 탭이 다시 들어오기 전까지 방금 읽거나 쓴 결과를 못 보여준다.
+  const onProgressSaved = useCallback(
+    (bookAbbr, chapterNum, verseNum, completed) => {
+      setCompletedList((prev) => {
+        const filtered = prev.filter(
+          (c) => !(c.book === bookAbbr && c.chapter === chapterNum && (c.verse || 0) === verseNum),
+        );
+        return completed ? [...filtered, { book: bookAbbr, chapter: chapterNum, verse: verseNum }] : filtered;
+      });
+      refreshStatus();
+    },
+    [refreshStatus],
+  );
   // 마지막 위치 복원이 끝나기 전에 읽기/쓰기 화면이 먼저 열리면, 그 화면의 위치 저장
   // effect가 기본값(창 1장)으로 서버를 덮어써 버린다 — 복원이 끝날 때까지 화면 진입을
   // 막아 이 경합을 없앤다.
@@ -1138,6 +1168,7 @@ export default function MobileBible({ mode }) {
               onToggleSave={toggleSave}
               completedChapters={completedChapters}
               setCompletedChapters={setCompletedChapters}
+              onProgressSaved={onProgressSaved}
               onPrevChapter={goPrevChapter}
               onNextChapter={goNextChapter}
               hasPrevChapter={hasPrevChapter}
@@ -1160,6 +1191,7 @@ export default function MobileBible({ mode }) {
               hasNextChapter={hasNextChapter}
               savedVerses={savedVerseDict}
               onToggleSave={toggleSave}
+              onProgressSaved={onProgressSaved}
             />
           )}
         </>

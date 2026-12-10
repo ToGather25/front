@@ -142,7 +142,7 @@ export default function BibleRead() {
   const [selectedBook, setSelectedBook] = useState(state?.book ?? "창세기");
   const [chapter, setChapter] = useState(state?.chapter ?? 1);
   const [checkedVerses, setCheckedVerses] = useState({});
-  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal } =
+  const { savedVerses, status, ranking, addSavedVerse, removeSavedVerse, saveGoal, refreshStatus } =
     useBibleLibrary("READ", !!currentUser);
   const pushToast = useToast();
   const [bookOpen, setBookOpen] = useState(false);
@@ -188,6 +188,18 @@ export default function BibleRead() {
   const [completedVerses, setCompletedVerses] = useState(new Set());
   // "내 현황" 책별 진행률·상세 팝업에 그대로 넘길 원본 완료 기록(서버 응답 그대로, book은 약어).
   const [completedList, setCompletedList] = useState([]);
+
+  // 체크/해제가 성공하면 완료 기록(책별 진행률의 원본)과 전체 현황(status)을 함께
+  // 갱신한다 — 안 하면 "내 현황" 탭이 다시 들어오기 전까지 체크 결과를 못 보여준다.
+  const applyCompletedEntry = useCallback((book, chapterNum, verseNum, completed) => {
+    setCompletedList((prev) => {
+      const filtered = prev.filter(
+        (c) => !(c.book === book && c.chapter === chapterNum && (c.verse || 0) === verseNum),
+      );
+      return completed ? [...filtered, { book, chapter: chapterNum, verse: verseNum }] : filtered;
+    });
+    refreshStatus();
+  }, [refreshStatus]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -275,6 +287,7 @@ export default function BibleRead() {
           else next.delete(key);
           return next;
         });
+        applyCompletedEntry(BOOK_ABBREV[selectedBook] ?? selectedBook, chapter, 0, allChecked);
       })
       .catch((err) => console.error("[BibleRead] 진도 저장 실패:", err));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -296,10 +309,11 @@ export default function BibleRead() {
             else set.delete(key);
             return set;
           });
+          applyCompletedEntry(book, chapter, num, next);
         })
         .catch((err) => console.error("[BibleRead] 구절 읽음 저장 실패:", err));
     },
-    [verses, checkedVerses, currentUser, selectedBook, chapter],
+    [verses, checkedVerses, currentUser, selectedBook, chapter, applyCompletedEntry],
   );
 
   const toggleCheckAll = () => {
