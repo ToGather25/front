@@ -2,7 +2,12 @@ import { useState, useRef } from "react";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { withdrawAccount, updateMyProfile, getMyGroups } from "@/services/myPageService";
+import {
+  withdrawAccount,
+  updateMyProfile,
+  uploadMyProfilePhoto,
+  getMyGroups,
+} from "@/services/myPageService";
 import { formatDotDate } from "@/utils/date";
 import ImgUpload from "@/assets/web-icon/mypage-img-upload.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -24,6 +29,8 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   // 모바일 "교적 정보" 섹션은 데스크톱의 별도 부서/직책 탭 내용을 병합해 보여준다.
   const { data: groups, loading: groupsLoading } = useFetch(() => getMyGroups(), [church.id], []);
@@ -58,6 +65,27 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
     }
   }
 
+  async function handlePhotoChange(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("이미지 파일만 업로드할 수 있습니다.");
+      return;
+    }
+    setPhotoError("");
+    setPhotoUploading(true);
+    try {
+      await uploadMyProfilePhoto(file);
+      onProfileSaved?.();
+    } catch (err) {
+      console.error("[InfoTab] 프로필 사진 업로드 실패:", err);
+      setPhotoError("업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setPhotoUploading(false);
+    }
+  }
+
   function resetInfo() {
     setUserForm({
       name: profile?.name ?? "",
@@ -74,13 +102,18 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
       <div className="md:hidden space-y-4">
         <section className="bg-bluegrey-1 rounded-xl p-4 flex items-center gap-3">
           <div className="relative shrink-0">
-            <div className="w-14 h-14 rounded-full bg-grey-5 flex items-center justify-center text-body-2 font-bold text-white">
-              {userForm.name[0]}
+            <div className="w-14 h-14 rounded-full bg-grey-5 flex items-center justify-center text-body-2 font-bold text-white overflow-hidden">
+              {profile?.profileImageUrl ? (
+                <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                userForm.name[0]
+              )}
             </div>
             <button
               onClick={() => fileInputRef.current?.click()}
+              disabled={photoUploading}
               aria-label="프로필 이미지 변경"
-              className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-body-6 border-2 border-white"
+              className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-body-6 border-2 border-white disabled:opacity-50"
             >
               +
             </button>
@@ -95,6 +128,7 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             </p>
           </div>
         </section>
+        {photoError && <p className="text-body-6 text-red-500">{photoError}</p>}
 
         <section className="bg-white border border-bluegrey-2 rounded-xl p-4">
           <h2 className="text-body-3 font-bold text-grey-11 mb-3.5">기본 정보</h2>
@@ -201,8 +235,12 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
           </button>
         </div>
         <div className="flex items-center gap-5">
-          <div className="w-20 h-20 rounded-full bg-grey-5 flex items-center justify-center text-headline-5 font-bold text-white shrink-0">
-            {userForm.name[0]}
+          <div className="w-20 h-20 rounded-full bg-grey-5 flex items-center justify-center text-headline-5 font-bold text-white shrink-0 overflow-hidden">
+            {profile?.profileImageUrl ? (
+              <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
+            ) : (
+              userForm.name[0]
+            )}
           </div>
           <div>
             <p className="text-body-3 font-bold text-grey-10 mb-1">{userForm.name}</p>
@@ -211,11 +249,13 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             </p>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 bg-primary text-white text-body-5 rounded-lg px-4 py-2 hover:bg-blue-8 transition-colors"
+              disabled={photoUploading}
+              className="flex items-center gap-2 bg-primary text-white text-body-5 rounded-lg px-4 py-2 hover:bg-blue-8 transition-colors disabled:opacity-50"
             >
               <IconUpload />
-              이미지 업로드
+              {photoUploading ? "업로드 중..." : "이미지 업로드"}
             </button>
+            {photoError && <p className="text-body-5 text-red-500 mt-2">{photoError}</p>}
           </div>
         </div>
       </section>
@@ -310,7 +350,14 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
       </div>
       </div>
 
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handlePhotoChange}
+        aria-label="프로필 사진 파일"
+        className="hidden"
+      />
 
       {modal === "withdraw-confirm" && (
         <ModalOverlay onClose={() => setModal(null)}>

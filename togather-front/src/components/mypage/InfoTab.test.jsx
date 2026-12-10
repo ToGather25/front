@@ -52,3 +52,39 @@ describe("InfoTab — 회원탈퇴", () => {
     expect(localStorage.getItem("user")).not.toBeNull();
   });
 });
+
+describe("InfoTab — 프로필 사진 업로드", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.setItem("user", JSON.stringify({ email: "hong@example.com" }));
+  });
+
+  it("이미지를 고르면 업로드하고 onProfileSaved로 프로필을 다시 불러온다", async () => {
+    api.post.mockResolvedValue({
+      data: { data: { name: "홍길동", profileImageUrl: "https://example.test/a.png" } },
+    });
+    const onProfileSaved = vi.fn();
+    const user = userEvent.setup();
+    renderWithChurch(
+      <InfoTab
+        userForm={{ name: "홍길동" }}
+        setUserForm={() => {}}
+        onNavigateDept={() => {}}
+        onProfileSaved={onProfileSaved}
+      />,
+      { withAuth: true },
+    );
+
+    const file = new File(["img"], "photo.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("프로필 사진 파일"), file);
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/my/profile/photo",
+        expect.any(FormData),
+        expect.objectContaining({ headers: { "Content-Type": "multipart/form-data" } }),
+      ),
+    );
+    await waitFor(() => expect(onProfileSaved).toHaveBeenCalled());
+  });
+});

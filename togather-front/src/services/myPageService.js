@@ -17,6 +17,7 @@ import api from "./api";
  * @property {string} registeredAt  - "YYYY-MM-DD"
  * @property {string} baptismDate   - "YYYY-MM-DD", 교적부 미연결이면 null
  * @property {string} address
+ * @property {string|null} profileImageUrl
  */
 /** @typedef {{type:string, name:string}} MyGroup - type: DISTRICT/DEPARTMENT/SERVICE */
 
@@ -36,6 +37,20 @@ export async function getMyProfile() {
  */
 export async function updateMyProfile(payload) {
   const res = await api.patch(`/my/profile`, payload);
+  return res.data.data;
+}
+
+/**
+ * 프로필 사진 업로드 — 업로드된 이미지의 공개 URL이 바로 계정에 반영된다.
+ * @param {File} file
+ * @returns {Promise<MyProfile>}
+ */
+export async function uploadMyProfilePhoto(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await api.post(`/my/profile/photo`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return res.data.data;
 }
 
