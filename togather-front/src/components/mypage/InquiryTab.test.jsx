@@ -28,7 +28,7 @@ describe("InquiryTab", () => {
 
   it("answer 필드를 답변으로 표시한다", () => {
     renderWithChurch(<InquiryTab inquiries={INQUIRIES} setInquiries={() => {}} />);
-    expect(screen.getByText("사무실 — 반영 완료했습니다.")).toBeInTheDocument();
+    expect(screen.getAllByText("사무실 — 반영 완료했습니다.").length).toBeGreaterThan(0);
   });
 
   it("짧은 문의 내용은 그대로 보이고 '더보기' 버튼이 없다", () => {

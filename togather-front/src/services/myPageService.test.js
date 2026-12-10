@@ -58,13 +58,13 @@ describe("myPageService — 실 API 경로", () => {
   });
 
   it("addMyPrayer는 POST /my/prayers를 정확한 payload로 호출한다", async () => {
-    const payload = { type: "상담", content: "고민이 있습니다" };
-    api.post.mockResolvedValue({ data: { data: { id: 20, ...payload, status: "답변 대기", createdAt: "2026-03-15T09:00:00" } } });
+    const payload = { type: "상담", title: "진로 고민", content: "고민이 있습니다" };
+    api.post.mockResolvedValue({ data: { data: { id: 20, ...payload, status: "진행 중", createdAt: "2026-03-15T09:00:00" } } });
 
     const result = await addMyPrayer("1", payload);
 
     expect(api.post).toHaveBeenCalledWith("/my/prayers", payload);
-    expect(result.status).toBe("답변 대기");
+    expect(result.status).toBe("진행 중");
   });
 
   it("getMyInquiries는 GET /my/inquiries를 호출한다", async () => {

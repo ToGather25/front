@@ -41,7 +41,16 @@ describe("PrayerTab", () => {
 
   it("신청 시 유형을 선택할 수 있고 addMyPrayer를 호출한다", async () => {
     api.post.mockResolvedValue({
-      data: { data: { id: 2, type: "상담", content: "고민이 있습니다", status: "답변 대기", createdAt: "2026-03-15T09:00:00" } },
+      data: {
+        data: {
+          id: 2,
+          type: "상담",
+          title: "진로 고민",
+          content: "고민이 있습니다",
+          status: "진행 중",
+          createdAt: "2026-03-15T09:00:00",
+        },
+      },
     });
     const setPrayers = vi.fn();
     const user = userEvent.setup();
@@ -52,11 +61,16 @@ describe("PrayerTab", () => {
     // 렌더되므로(실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 쪽으로 좁혀서 검증한다.
     const desktop = within(document.querySelector(".hidden.md\\:flex"));
     await user.click(desktop.getByRole("button", { name: "상담" }));
+    await user.type(desktop.getByPlaceholderText("상담 제목을 입력해 주세요."), "진로 고민");
     await user.type(desktop.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
     await user.click(desktop.getByRole("button", { name: "신청" }));
 
     await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith("/my/prayers", { type: "상담", content: "고민이 있습니다" }),
+      expect(api.post).toHaveBeenCalledWith("/my/prayers", {
+        type: "상담",
+        title: "진로 고민",
+        content: "고민이 있습니다",
+      }),
     );
   });
 

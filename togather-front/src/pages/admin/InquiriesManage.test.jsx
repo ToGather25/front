@@ -45,34 +45,42 @@ describe("InquiriesManage", () => {
   });
 
   it("기도/상담 탭에서 목록을 조회하고 답변을 저장한다", async () => {
-    api.put.mockResolvedValue({ data: { data: { ...PRAYERS[0], reply: { text: "함께 기도합니다" } } } });
+    api.put.mockResolvedValue({
+      data: { data: { ...PRAYERS[0], reply: { author: "담당 교역자", text: "함께 기도합니다" } } },
+    });
     const user = userEvent.setup();
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText("답변자 이름"), "담당 교역자");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "함께 기도합니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith("/church/admin/prayers/1/reply", {
+        author: "담당 교역자",
         text: "함께 기도합니다",
       }),
     );
   });
 
   it("교인 문의 탭으로 전환해 답변을 저장한다", async () => {
-    api.put.mockResolvedValue({ data: { data: { ...INQUIRIES[0], answer: "본당 옆 주차장입니다" } } });
+    api.put.mockResolvedValue({
+      data: { data: { ...INQUIRIES[0], answer: "본당 옆 주차장입니다", answerAuthor: "사무실" } },
+    });
     const user = userEvent.setup();
     renderWithChurch(<InquiriesManage />);
 
     await user.click(screen.getByRole("button", { name: "문의 답변" }));
     expect(await screen.findByText("주차 문의")).toBeInTheDocument();
 
+    await user.type(screen.getByPlaceholderText("답변자 이름"), "사무실");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "본당 옆 주차장입니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith("/church/admin/member-inquiries/7/answer", {
+        author: "사무실",
         answer: "본당 옆 주차장입니다",
       }),
     );
@@ -84,6 +92,7 @@ describe("InquiriesManage", () => {
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText("답변자 이름"), "담당 교역자");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "함께 기도합니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 
