@@ -429,7 +429,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
 // ─────────────────────────────────────────────────────
 // Mobile Header (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-function MobileHeader({ onMenuOpen, visible, barRef }) {
+function MobileHeader({ title, onMenuOpen, visible, barRef }) {
   return (
     <header
       className="sticky top-0 z-50 overflow-hidden transition-transform duration-300 ease-in-out md:hidden"
@@ -439,9 +439,15 @@ function MobileHeader({ onMenuOpen, visible, barRef }) {
         ref={barRef}
         className="relative bg-white border-b border-bluegrey-2 flex items-center justify-between px-5 h-14"
       >
-        <Link to="/" className="flex items-center gap-2">
-          <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
-        </Link>
+        {/* 메인 5화면은 로고 대신 화면 제목을 보여준다(진입 페이지는 이 헤더 자체를 숨기고
+            자체 뒤로가기+제목 헤더를 쓴다 — RootLayout의 hideMobileHeader 참고). */}
+        {title ? (
+          <h1 className="text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h1>
+        ) : (
+          <Link to="/" className="flex items-center gap-2">
+            <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
+          </Link>
+        )}
         <div className="flex items-center">
           {/* <span aria-hidden="true" className="p-1.5">
             <img src={IcoBell} className="w-6 h-6" alt="" />
@@ -663,7 +669,20 @@ function IconMyPage({ active, dark }) {
 // ─────────────────────────────────────────────────────
 // Bottom Navigation Bar (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-const HIDE_BOTTOM_NAV_ON = ["/login", "/register", "/find-id", "/find-password"];
+// 모바일 메인 5화면(홈/예배/성경/교회행사/마이페이지) 중 성경은 RootLayout 밖
+// (AuthOnlyLayout)에서 완전히 독립된 전체화면을 쓰고, 교회행사는 공지사항·갤러리와
+// 묶인 ChurchNewsTabs(뒤로가기+탭전환)를 그대로 쓰기로 해 메인 처리에서 뺐다 — 실제로
+// 로고 영역에 제목을 쓰는 화면은 홈/예배/마이페이지 3개뿐이다.
+// 값이 null이면 메인 화면은 맞지만(하단 네비 노출) 로고를 그대로 보여준다 — 홈이 그 경우.
+const MOBILE_MAIN_TITLES = {
+  "/": null,
+  "/말씀": "예배·방송",
+  "/말씀/설교": "예배·방송",
+  "/교회행사": "교회 소식",
+  "/mypage": "마이페이지",
+};
+// 로그인/회원가입은 자체 뒤로가기+제목 헤더가 없어 기존 로고 헤더를 그대로 유지한다.
+const AUTH_LOGO_PAGES = ["/login", "/register"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
 
 function BottomNav({ visible, onDark }) {
@@ -677,7 +696,7 @@ function BottomNav({ visible, onDark }) {
   // 드래그 중에는 숫자(소수 포함) 인덱스로 손가락을 1:1 추적하고, 손을 떼면 null로 돌아가 activeIndex 기준 스냅 애니메이션을 탄다.
   const [dragIndex, setDragIndex] = useState(null);
 
-  if (HIDE_BOTTOM_NAV_ON.some((p) => pathname.startsWith(p))) return null;
+  if (!(pathname in MOBILE_MAIN_TITLES)) return null;
 
   const tabs = [
     { label: "홈", to: "/", icon: (a) => <IconHome active={a} dark={onDark} />, match: (p) => p === "/" },
@@ -781,7 +800,6 @@ function BottomNav({ visible, onDark }) {
 // Root Layout
 // ─────────────────────────────────────────────────────
 const BIBLE_PAGES = ["/말씀/읽기", "/말씀/쓰기"];
-const HIDE_MOBILE_HEADER_ON = ["/주보"];
 
 function Layout() {
   // 한글 경로의 percent-encoding을 풀어야 BIBLE_PAGES 등 리터럴 한글 문자열
@@ -800,10 +818,15 @@ function Layout() {
   // "현재 화면에 실제로 보이는 헤더의 높이"가 된다 — sticky 서브탭이 이 값을 참조한다.
   const headerHeight = desktopBarHeight + mobileBarHeight;
 
-  const showBottomNav = !HIDE_BOTTOM_NAV_ON.some((p) => pathname.startsWith(p));
+  const mobileMainTitle = MOBILE_MAIN_TITLES[pathname];
+  const showBottomNav = mobileMainTitle !== undefined;
   const hideFooterOnMobile = HIDE_FOOTER_ON_MOBILE.some((p) => pathname.startsWith(p));
   const isBiblePage = BIBLE_PAGES.some((p) => pathname.startsWith(p));
-  const hideMobileHeader = HIDE_MOBILE_HEADER_ON.some((p) => pathname.startsWith(p));
+  // 메인 5화면이 아니면 "진입 페이지"다 — 로그인/회원가입만 예외로 기존 로고 헤더를
+  // 유지하고, 그 외(교회행사·공지사항·갤러리·주보 등)는 각자의 뒤로가기+제목 헤더를
+  // 쓰므로 루트의 로고 헤더 자체를 숨긴다.
+  const hideMobileHeader =
+    mobileMainTitle === undefined && !AUTH_LOGO_PAGES.some((p) => pathname.startsWith(p));
   // 모바일에서 푸터가 보이면 푸터 자신이 바텀 네비 높이만큼 하단 여백을 이미 두므로,
   // main에 또 같은 여백을 주면 콘텐츠와 푸터 사이에 빈 공간이 이중으로 생긴다.
   const footerVisibleOnMobile = !isBiblePage && !hideFooterOnMobile;
@@ -846,9 +869,11 @@ function Layout() {
         />
       )}
 
-      {/* 모바일 헤더 (스마트 주보 페이지 제외) */}
+      {/* 모바일 헤더 — 메인 5화면(+로그인/회원가입)만 보이고, 나머지 진입 페이지는 각자의
+          뒤로가기+제목 헤더를 쓰므로 숨긴다. */}
       {!hideMobileHeader && (
         <MobileHeader
+          title={mobileMainTitle}
           onMenuOpen={() => setDrawerOpen(true)}
           visible={headerVisible}
           barRef={mobileBarRef}

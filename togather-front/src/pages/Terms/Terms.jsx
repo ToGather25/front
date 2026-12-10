@@ -1,3 +1,5 @@
+import MobilePageHeader from "@/components/common/MobilePageHeader";
+
 const SECTIONS = [
   {
     title: "제1조 (목적)",
@@ -54,7 +56,9 @@ const SECTIONS = [
 export default function Terms() {
   return (
     <div>
-      <div className="relative h-[160px] bg-blue-9 flex items-end overflow-hidden">
+      {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더, 데스크톱은 Hero를 쓴다 */}
+      <MobilePageHeader title="이용 약관" className="md:hidden" />
+      <div className="hidden md:flex relative h-[160px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">이용 약관</h1>

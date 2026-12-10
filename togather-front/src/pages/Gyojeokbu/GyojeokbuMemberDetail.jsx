@@ -1,5 +1,6 @@
 import { Avatar, RoleChip } from "./shared";
 import EmptyState from "@/components/common/EmptyState";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 function Card({ title, children }) {
   return (
@@ -54,9 +55,13 @@ function displayAddress(m) {
  */
 export default function GyojeokbuMemberDetail({ member: m, index, total, onBack, onPrev, onNext }) {
   return (
+    <div>
+      {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다(이전/다음 이동은 데스크톱
+          전용 Top bar에만 남긴다) */}
+      <MobilePageHeader title={m.name} onBack={onBack} className="md:hidden" />
     <div className="max-w-[1200px] mx-auto px-4 py-8 md:px-8 md:py-12">
       {/* Top bar */}
-      <div className="flex items-center gap-2 mb-8">
+      <div className="hidden md:flex items-center gap-2 mb-8">
         <button
           onClick={onBack}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-body-4 font-semibold text-grey-8 hover:bg-bluegrey-1 transition-colors"
@@ -146,6 +151,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
           </Card>
         </div>
       </div>
+    </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
   ReadonlyField,
   IconBack,
   FabButton,
+  CollapsibleContent,
 } from "./shared";
 import IcoReply from "@/assets/mob-icon/corner-down-right.svg";
 
@@ -300,7 +301,9 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                           <StatusBadge status={item.status} />
                         </div>
                       </div>
-                      {item.title && <p className="text-body-5 text-grey-7 mt-2">{item.content}</p>}
+                      {item.title && (
+                        <CollapsibleContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
+                      )}
                       {reply && (
                         <div className="mt-3 pt-3 border-t border-grey-2">
                           <div className="flex items-center gap-2">

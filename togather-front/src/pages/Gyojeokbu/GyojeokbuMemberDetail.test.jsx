@@ -7,7 +7,9 @@ const BASE_MEMBER = { id: "m1", name: "김민수", role: "장로", region: "1구
 
 describe("GyojeokbuMemberDetail — 연락처 정보", () => {
   it("데이터가 없으면 전화번호/이메일/주소가 '-'로 표시되고 가족은 안내 문구가 뜬다", () => {
-    renderWithChurch(<GyojeokbuMemberDetail member={BASE_MEMBER} index={0} total={1} onBack={() => {}} />);
+    renderWithChurch(<GyojeokbuMemberDetail member={BASE_MEMBER} index={0} total={1} onBack={() => {}} />, {
+      withRouter: true,
+    });
     expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(3);
     expect(screen.getByText("등록된 가족 정보가 없습니다.")).toBeInTheDocument();
   });
@@ -20,6 +22,7 @@ describe("GyojeokbuMemberDetail — 연락처 정보", () => {
         total={1}
         onBack={() => {}}
       />,
+      { withRouter: true },
     );
     const link = screen.getByRole("link", { name: "010-1234-5678" });
     expect(link).toHaveAttribute("href", "tel:01012345678");
@@ -33,6 +36,7 @@ describe("GyojeokbuMemberDetail — 연락처 정보", () => {
         total={1}
         onBack={() => {}}
       />,
+      { withRouter: true },
     );
     expect(screen.getByText("경기도 부천시 옥길동")).toBeInTheDocument();
     expect(screen.queryByText(/101동/)).not.toBeInTheDocument();
@@ -46,6 +50,7 @@ describe("GyojeokbuMemberDetail — 연락처 정보", () => {
         total={1}
         onBack={() => {}}
       />,
+      { withRouter: true },
     );
     expect(screen.getByText("경기도 부천시 옥길동")).toBeInTheDocument();
   });

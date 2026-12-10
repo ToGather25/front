@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { searchKeywords } from "@/config/search.config";
 import HighlightText from "@/components/common/HighlightText";
 import EmptyState from "@/components/common/EmptyState";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 
 export default function Search() {
@@ -18,10 +19,13 @@ export default function Search() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10">
+    <div>
+      {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다 */}
+      <MobilePageHeader title="검색" className="md:hidden" />
+      <div className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10">
       <form
         onSubmit={handleSearch}
-        className="sticky z-30 bg-white border-b border-bluegrey-3 py-3 mb-6"
+        className="sticky z-30 bg-white py-3 mb-3"
         style={{ top: "var(--header-offset)" }}
       >
         <label className="flex items-center gap-3 h-12 px-4 rounded-full bg-bluegrey-1 border border-transparent focus-within:border-blue-6 focus-within:bg-white transition-all">
@@ -38,7 +42,7 @@ export default function Search() {
       </form>
 
       {q.trim() === "" ? (
-        <p className="text-body-2 text-grey-8 font-semibold">검색어를 입력해 주세요.</p>
+        <EmptyState message="검색어를 입력해 주세요." />
       ) : results.length === 0 ? (
         <EmptyState message={`'${q}'에 대한 검색 결과가 없습니다.`} />
       ) : (
@@ -62,6 +66,7 @@ export default function Search() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

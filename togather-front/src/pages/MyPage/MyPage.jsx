@@ -15,7 +15,6 @@ import HeartHandBlue from "@/assets/web-icon/mypage-heart-hand-blue.svg";
 import HeartHandWhite from "@/assets/web-icon/mypage-heart-hand-white.svg";
 import ChatBlue from "@/assets/web-icon/mypage-chat-blue.svg";
 import ChatWhite from "@/assets/web-icon/mypage-chat-white.svg";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
 import InfoTab from "@/components/mypage/InfoTab";
 import DeptTab from "@/components/mypage/DeptTab";
 import ScheduleTab from "@/components/mypage/ScheduleTab";
@@ -180,14 +179,12 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="md:hidden">
-        <MobilePageHeader title="마이페이지" />
-      </div>
-      {/* 탭바의 containing block이 짧으면(헤더만 감싸는 wrapper) sticky가 그 높이만큼만
+      {/* 모바일 메인 화면이라 루트 헤더(로고 영역)가 "마이페이지" 제목을 보여준다.
+          탭바의 containing block이 짧으면(헤더만 감싸는 wrapper) sticky가 그 높이만큼만
           유지되고 사라진다 — 콘텐츠와 같은 긴 부모(min-h-screen 루트) 아래 형제로 둬야
           스크롤 내내 고정된다. */}
       <div
-        className="md:hidden flex gap-5 px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        className="md:hidden flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
         {MOBILE_TABS.map((t) => (
@@ -195,10 +192,10 @@ export default function MyPage() {
             key={t.key}
             type="button"
             onClick={() => setActiveTab(t.key)}
-            className={`shrink-0 py-3 text-body-5 border-b-2 -mb-px whitespace-nowrap ${
+            className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
               activeTab === t.key || (t.key === "info" && activeTab === "dept")
-                ? "border-primary text-primary font-bold"
-                : "border-transparent text-grey-6"
+                ? "border-blue-8 text-blue-8 font-semibold"
+                : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {t.label}
@@ -206,7 +203,7 @@ export default function MyPage() {
         ))}
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-4 pb-36 md:px-8 md:pt-10 md:pb-40">
+      <div className="max-w-6xl mx-auto px-4 pt-7 pb-36 md:px-8 md:pt-10 md:pb-40">
         <h1 className="hidden md:block text-headline-4 font-bold text-grey-11 mb-8">마이페이지</h1>
 
         <div className="flex flex-col md:flex-row md:gap-6 md:items-start">

@@ -12,14 +12,16 @@ const TABS = [
 export default function ChurchNewsTabs({ active }) {
   return (
     <div className="md:hidden">
-      <MobilePageHeader title="교회소식" />
-      <div className="flex gap-5 px-5 border-b border-bluegrey-2">
+      {active !== "교회행사" && (
+        <MobilePageHeader title="교회소식" />
+      )}
+      <div className="flex px-5 border-b border-bluegrey-2">
         {TABS.map((t) => (
           <Link
             key={t.label}
             to={t.to}
-            className={`py-3 text-body-5 border-b-2 -mb-px whitespace-nowrap ${
-              t.label === active ? "border-primary text-primary font-bold" : "border-transparent text-grey-6"
+            className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
+              t.label === active ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {t.label}

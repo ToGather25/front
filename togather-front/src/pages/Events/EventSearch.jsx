@@ -7,6 +7,7 @@ import { formatMonthDay } from "@/utils/date";
 import EventSearchBar from "@/components/events/EventSearchBar";
 import HighlightText from "@/components/common/HighlightText";
 import EmptyState from "@/components/common/EmptyState";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 function EventResultRow({ event, query }) {
   const ds = getDepartmentStyle(event.department);
@@ -53,7 +54,10 @@ export default function EventSearch() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10">
+    <div>
+      {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다 */}
+      <MobilePageHeader title="교회행사 검색" className="md:hidden" />
+      <div className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10">
       <div
         className="sticky z-30 bg-white border-b border-bluegrey-3 py-3 mb-6 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
@@ -106,6 +110,7 @@ export default function EventSearch() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -62,7 +62,7 @@ function CommunityListScreen({ church, communities, photos, loading, onSelectCom
           <BubbleLoader size="sm" />
         </div>
       ) : (
-        <div className="px-5 py-5 flex flex-col gap-6">
+        <div className="px-5 py-8 flex flex-col gap-6">
           {mainCommunity && countOf(mainCommunity.id) > 0 && (
             <button
               type="button"

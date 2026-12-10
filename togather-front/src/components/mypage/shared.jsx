@@ -362,6 +362,44 @@ export function ModalOverlay({ children, onClose }) {
   );
 }
 
+// 2줄(대략 60자)을 넘어가는 내용만 접어두고 펼침 화살표를 보여준다 — 실제 줄바꿈
+// 여부까지 재지 않는 대략치라, 짧은 글은 화살표 자체를 안 보여준다.
+const CONTENT_PREVIEW_THRESHOLD = 60;
+
+/** 문의/기도/상담 내용 — 제목 바로 아래에 보여주되, 길면 2줄로 접어두고 화살표를
+ * 눌러 펼친다("더보기" 텍스트 대신 아이콘 토글 — 눌러서 펼치면 화살표가 180도
+ * 돌아 "접기" 방향을 가리킨다). 화살표는 flex로 텍스트 옆에 늘어놓지 않고 내용
+ * 블록의 오른쪽 위 모서리에 고정한다 — 텍스트 쪽에 화살표 너비만큼 오른쪽
+ * 여백(pr-6)을 비워둬서 겹치지 않게 한다. */
+export function CollapsibleContent({ content, className = "" }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!content) return null;
+  const isLong = content.length > CONTENT_PREVIEW_THRESHOLD;
+  return (
+    <div className={`relative ${className}`}>
+      <p className={`${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-2"}`}>{content}</p>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-label={expanded ? "접기" : "더보기"}
+          className="absolute top-0 right-0 text-grey-5 hover:text-primary transition-colors"
+        >
+          <svg
+            className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function StatusBadge({ status }) {
   const styles = {
     "진행 중": "text-primary border border-primary",

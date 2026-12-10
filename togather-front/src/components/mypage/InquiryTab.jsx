@@ -6,49 +6,21 @@ import { formatDotDate } from "@/utils/date";
 import IcoReply from "@/assets/mob-icon/corner-down-right.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { StatusBadge, Pagination, InputField, ReadonlyField, MobileBottomSheet, IconBack, FabButton } from "./shared";
+import {
+  StatusBadge,
+  Pagination,
+  InputField,
+  ReadonlyField,
+  MobileBottomSheet,
+  IconBack,
+  FabButton,
+  CollapsibleContent,
+} from "./shared";
 
 const PAGE_SIZE = 5;
 
-// 2줄(대략 60자)을 넘어가는 문의 내용만 접어두고 펼침 화살표를 보여준다 — 실제 줄바꿈
-// 여부까지 재지 않는 대략치라, 짧은 글은 화살표 자체를 안 보여준다.
-const CONTENT_PREVIEW_THRESHOLD = 60;
 // 답변은 한 줄로 접어두므로 내용보다 훨씬 짧은 기준을 쓴다.
 const ANSWER_PREVIEW_THRESHOLD = 24;
-
-/** 문의 내용 — 한 번 쓰고 나면 다시 볼 방법이 없던 걸 제목 바로 아래에 보여주되, 길면
- * 2줄로 접어두고 화살표를 눌러 펼친다("더보기" 텍스트 대신 아이콘 토글 — 눌러서 펼치면
- * 화살표가 180도 돌아 "접기" 방향을 가리킨다). 화살표는 flex로 텍스트 옆에 늘어놓지
- * 않고 내용 블록의 오른쪽 위 모서리에 고정한다 — 텍스트 쪽에 화살표 너비만큼 오른쪽
- * 여백(pr-6)을 비워둬서 겹치지 않게 한다. */
-function InquiryContent({ content, className = "" }) {
-  const [expanded, setExpanded] = useState(false);
-  if (!content) return null;
-  const isLong = content.length > CONTENT_PREVIEW_THRESHOLD;
-  return (
-    <div className={`relative ${className}`}>
-      <p className={`${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-2"}`}>{content}</p>
-      {isLong && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-label={expanded ? "접기" : "더보기"}
-          className="absolute top-0 right-0 text-grey-5 hover:text-primary transition-colors"
-        >
-          <svg
-            className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
-}
 
 /** 문의 답변 — 한 줄로 접어두고, 한 줄을 넘는 답변만 화살표를 보여준다(짧은 답변은
  * 눌러도 아무 일도 안 일어나는 장식 아이콘이 되지 않도록). 눌러서 펼치면 화살표가
@@ -278,7 +250,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
                         <StatusBadge status={item.status} />
                       </div>
                     </div>
-                    <InquiryContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
+                    <CollapsibleContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
                     {item.answer && (
                       <div className="mt-3 pt-3 border-t border-grey-2">
                         <div className="flex items-center gap-2">

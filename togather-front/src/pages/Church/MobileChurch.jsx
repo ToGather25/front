@@ -755,7 +755,7 @@ export default function MobileChurch({ initialTab }) {
     <div className="w-full">
       <MobilePageHeader title="교회 소개" />
       <div
-        className="flex gap-5 px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+        className="flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
         {TABS.map((t) => (
@@ -763,8 +763,8 @@ export default function MobileChurch({ initialTab }) {
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`shrink-0 py-3 text-body-5 border-b-2 -mb-px whitespace-nowrap ${
-              t === tab ? "border-primary text-primary font-bold" : "border-transparent text-grey-6"
+            className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
+              t === tab ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {TAB_LABELS[t] ?? t}

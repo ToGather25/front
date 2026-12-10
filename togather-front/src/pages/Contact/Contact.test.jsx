@@ -25,7 +25,7 @@ describe("Contact", () => {
   it("필수 필드를 채우고 제출하면 문의 API를 호출하고 완료 화면을 보여준다", async () => {
     api.post.mockResolvedValue({ data: { data: { contactId: 1 } } });
     const user = userEvent.setup();
-    renderWithChurch(<Contact />);
+    renderWithChurch(<Contact />, { withRouter: true });
 
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "문의 보내기" }));
@@ -52,7 +52,7 @@ describe("Contact", () => {
       }),
     );
     const user = userEvent.setup();
-    renderWithChurch(<Contact />);
+    renderWithChurch(<Contact />, { withRouter: true });
 
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "문의 보내기" }));
@@ -64,7 +64,7 @@ describe("Contact", () => {
   it("API가 실패하면 에러 메시지를 보여주고 완료 화면으로 넘어가지 않는다", async () => {
     api.post.mockRejectedValue(new Error("network error"));
     const user = userEvent.setup();
-    renderWithChurch(<Contact />);
+    renderWithChurch(<Contact />, { withRouter: true });
 
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "문의 보내기" }));

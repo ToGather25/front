@@ -109,7 +109,7 @@ export default function Nurture() {
               <button
                 key={tab}
                 onClick={() => setSearchParams({ tab })}
-                className={`px-3.5 py-3 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
+                className={`px-3.5 py-2 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
                   activeTab === tab
                     ? "border-blue-8 text-blue-8 font-semibold"
                     : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
@@ -123,7 +123,7 @@ export default function Nurture() {
       </div>
 
       {/* Content */}
-      <div className="max-w-[1400px] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25">
+      <div className="max-w-[1400px] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 구역모임 */}
         {activeTab === "구역모임" && (
           <div>

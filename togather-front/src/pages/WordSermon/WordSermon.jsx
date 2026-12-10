@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
 import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
@@ -143,8 +142,7 @@ export default function WordSermon() {
 
   return (
     <div>
-      {/* Hero — 모바일은 흰 배경 + 제목만 */}
-      <MobilePageHeader title="예배·방송" className="md:hidden" />
+      {/* Hero — 모바일은 메인 화면이라 루트 헤더(로고 영역)가 제목을 보여준다 */}
       <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[1400px] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
@@ -155,7 +153,7 @@ export default function WordSermon() {
       <WordTabBar />
 
       {activeTab === "예배 목록" && (
-      <div className="max-w-[1400px] mx-auto px-4 py-5 md:px-8 md:py-12">
+      <div className="max-w-[1400px] mx-auto px-4 py-8 md:px-8 md:py-12">
         {/* 검색바 */}
         <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
           <div className="flex items-center flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">

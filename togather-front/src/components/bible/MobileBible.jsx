@@ -104,7 +104,7 @@ function TopBar({ title, onBack }) {
       ) : (
         <span />
       )}
-      <h2 className="text-center text-body-3 font-bold text-grey-11 truncate">{title}</h2>
+      <h2 className="text-center text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h2>
       <span />
     </header>
   );
