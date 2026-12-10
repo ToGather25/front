@@ -1,12 +1,28 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import KakaoMap from "@/components/common/KakaoMap";
 import EmptyState from "@/components/common/EmptyState";
+import IcoLocation from "@/assets/web-icon/main-location.svg";
 
 export default function Direction() {
   const { church } = useChurch();
   const lots = church.parking.lots;
   const [selectedLot, setSelectedLot] = useState(0);
+  const pushToast = useToast();
+  // 주소만 검색하면 같은 건물/주소에 등록된 다른 상호가 먼저 뜨는 경우가 있어
+  // 교회 이름을 함께 붙여 검색한다(카카오맵이 교회 상호를 인식하면 그쪽을 우선 매칭) —
+  // MobileChurch.jsx DirectionTab과 동일한 로직.
+  const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(`${church.name} ${church.address}`)}`;
+
+  async function handleCopyAddress() {
+    try {
+      await navigator.clipboard.writeText(church.address);
+      pushToast("주소가 복사되었습니다");
+    } catch {
+      // 클립보드 미지원 환경 — 조용히 무시
+    }
+  }
 
   return (
     <div className="flex flex-col md:flex-row md:gap-12 md:items-stretch">
@@ -16,6 +32,24 @@ export default function Direction() {
           address={church.address}
           className="w-full flex-1 rounded-2xl overflow-hidden mb-3"
         />
+        
+        <div className="grid grid-cols-2 gap-3">
+          <a
+            href={kakaoMapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center h-11 rounded-xl bg-primary text-body-4 font-bold text-white hover:bg-blue-8 transition-colors"
+          >
+            카카오맵에서 보기
+          </a>
+          <button
+            type="button"
+            onClick={handleCopyAddress}
+            className="flex items-center justify-center h-11 rounded-xl bg-bluegrey-2 text-body-4 font-bold text-grey-9 hover:bg-bluegrey-3 transition-colors"
+          >
+            주소 복사
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 min-w-0 mt-8 md:mt-0">

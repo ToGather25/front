@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import churchConfig from "@/config/church.config";
 import Direction from "./Direction";
@@ -58,5 +59,26 @@ describe("Direction", () => {
       expect(screen.getByText(route.bus)).toBeInTheDocument();
       expect(screen.getByText(route.dropoff)).toBeInTheDocument();
     });
+  });
+
+  it("복사 버튼을 누르면 주소가 클립보드에 복사된다", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    renderWithChurch(<Direction />);
+
+    await userEvent.click(screen.getByRole("button", { name: "주소 복사" }));
+    expect(writeText).toHaveBeenCalledWith(churchConfig.address);
+    expect(await screen.findByText("주소가 복사되었습니다")).toBeInTheDocument();
+  });
+
+  it("카카오맵 링크는 교회 이름+주소로 검색하는 외부 URL을 새 탭으로 연다", () => {
+    renderWithChurch(<Direction />);
+    const link = screen.getByRole("link", { name: "카카오맵에서 보기" });
+    expect(link).toHaveAttribute(
+      "href",
+      `https://map.kakao.com/link/search/${encodeURIComponent(`${churchConfig.name} ${churchConfig.address}`)}`,
+    );
+    expect(link).toHaveAttribute("target", "_blank");
   });
 });
