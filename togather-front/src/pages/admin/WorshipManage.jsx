@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import {
   searchSermons,
+  searchYoutubeUploads,
   createSermon,
   updateSermon,
   deleteSermon,
@@ -38,11 +39,120 @@ function toFormState(sermon, defaultWorshipType) {
   return { ...emptyForm(defaultWorshipType), ...sermon };
 }
 
-function SermonModal({ initial, onClose, onSave, saving, serviceTypes }) {
+/** 설교 등록 모달 안에서 접었다 펼 수 있는 유튜브 검색 패널 — search.list(100 unit)는 쓰지 않고
+ * 백엔드가 캐시해둔 채널 업로드 목록을 제목/설명 키워드·날짜 범위로 걸러온 결과만 보여준다.
+ * 설교자·성경구절은 영상 제목/설명에 그 텍스트가 실제로 있을 때만 keyword로 찾힌다. */
+function YoutubeImportPanel({ churchId, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [results, setResults] = useState(null);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleSearch() {
+    setSearching(true);
+    setError(null);
+    try {
+      setResults(await searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo }));
+    } catch {
+      setError("유튜브 영상을 불러오지 못했습니다.");
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  return (
+    <div className="border border-grey-3 rounded-xl p-3">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="text-body-5 font-semibold text-primary"
+      >
+        {open ? "유튜브 검색 닫기" : "유튜브에서 불러오기"}
+      </button>
+      {open && (
+        <div className="mt-3 flex flex-col gap-2">
+          <input
+            className={inputCls}
+            placeholder="제목·설교자·성경구절 키워드 (영상 제목/설명에 포함된 텍스트만 검색됨)"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="date"
+              className={inputCls}
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <input
+              type="date"
+              className={inputCls}
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleSearch}
+            disabled={searching}
+            className="px-4 py-2 rounded-lg bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+          >
+            {searching ? "검색 중..." : "검색"}
+          </button>
+          {error && <p className="text-body-5 text-red-500">{error}</p>}
+          {results &&
+            (results.length === 0 ? (
+              <p className="text-body-5 text-grey-5 py-2">검색 결과가 없습니다.</p>
+            ) : (
+              <div className="max-h-48 overflow-y-auto flex flex-col gap-1.5">
+                {results.map((v) => (
+                  <button
+                    key={v.videoId}
+                    type="button"
+                    onClick={() => {
+                      onSelect(v);
+                      setOpen(false);
+                    }}
+                    className="flex items-center gap-2 p-2 rounded-lg border border-grey-2 hover:border-primary text-left transition-colors"
+                  >
+                    {v.thumbnailUrl && (
+                      <img
+                        src={v.thumbnailUrl}
+                        alt=""
+                        className="w-16 h-9 object-cover rounded shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-body-5 font-medium text-grey-10 truncate">{v.title}</p>
+                      <p className="text-caption text-grey-5">{v.date}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId }) {
   const isEdit = !!initial;
   const [form, setForm] = useState(() => toFormState(initial, serviceTypes[0]));
 
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+
+  function handleYoutubeSelect(video) {
+    setForm((prev) => ({
+      ...prev,
+      title: video.title ?? prev.title,
+      sermonDate: video.date ?? prev.sermonDate,
+      youtubeVideoId: video.videoId,
+    }));
+  }
 
   const handleSubmit = () => {
     if (!form.title.trim() || !form.sermonDate) return;
@@ -111,11 +221,12 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes }) {
               />
             </div>
           </div>
+          <YoutubeImportPanel churchId={churchId} onSelect={handleYoutubeSelect} />
           <div>
             <label className={labelCls}>유튜브 영상 ID</label>
             <input
               className={inputCls}
-              placeholder="예: dQw4w9WgXcQ (선택)"
+              placeholder="예: dQw4w9WgXcQ (선택, 위 검색으로 자동 입력 가능)"
               value={form.youtubeVideoId}
               onChange={set("youtubeVideoId")}
             />
@@ -360,6 +471,7 @@ export default function WorshipManage() {
           onSave={handleSave}
           saving={saving}
           serviceTypes={serviceTypes}
+          churchId={church.id}
         />
       )}
       {broadcastSermonId && (

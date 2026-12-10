@@ -1,6 +1,26 @@
 import api from "./api";
 
 /**
+ * 설교 등록 모달에서 유튜브 영상을 검색해 고른다 — search.list(비쌈) 대신 캐시된 채널 업로드
+ * 목록을 제목/설명 키워드·날짜 범위로 로컬 필터링한 결과를 돌려준다(백엔드 처리).
+ * 설교자/성경구절은 YouTube에 구조적 필드가 없어, 영상 제목·설명에 그 텍스트가 실제로
+ * 있을 때만 keyword로 찾힌다.
+ * @param {string} churchId
+ * @param {{ keyword?:string, dateFrom?:string, dateTo?:string }} params - 날짜는 "YYYY-MM-DD"
+ * @returns {Promise<{videoId:string, title:string, date:string|null, thumbnailUrl:string|null, description:string|null}[]>}
+ */
+export async function searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo } = {}) {
+  const res = await api.get(`/church/admin/sermons/youtube-search`, {
+    params: {
+      keyword: keyword || undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+    },
+  });
+  return res.data.data;
+}
+
+/**
  * 설교 등록 (관리자)
  * @param {string} churchId
  * @param {{ title:string, scripture?:string, preacher?:string, worshipType?:string, youtubeVideoId?:string, sermonDate:string }} payload
