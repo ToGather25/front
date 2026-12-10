@@ -5,24 +5,82 @@ import { useToast } from "@/contexts/ToastContext";
 import { formatDotDate } from "@/utils/date";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { Pagination, MobileBottomSheet, ReadonlyField, IconBack, FabButton } from "./shared";
+import {
+  StatusBadge,
+  InputField,
+  Pagination,
+  MobileBottomSheet,
+  ReadonlyField,
+  IconBack,
+  FabButton,
+} from "./shared";
 import IcoReply from "@/assets/mob-icon/corner-down-right.svg";
 
 const PRAYER_PAGE_SIZE = 4;
 const PRAYER_TYPES = ["기도", "상담"];
+// 답변은 한 줄로 접어두므로 짧은 기준을 쓴다(문의 내역 AnswerPreview와 동일한 값).
+const REPLY_PREVIEW_THRESHOLD = 24;
+
+/** 기도/상담 답변 — 한 줄로 접어두고, 한 줄을 넘는 답변만 화살표를 보여준다. 문의
+ * 내역의 AnswerPreview와 동일한 상호작용(짧은 답변은 장식 아이콘이 되지 않음). */
+function ReplyPreview({ reply }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!reply) return null;
+  const isLong = reply.text.length > REPLY_PREVIEW_THRESHOLD;
+  return (
+    <div className="mt-2.5">
+      <div className="flex items-center gap-1.5">
+        <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
+        <span className="text-body-6 font-semibold text-grey-8">{reply.author}</span>
+      </div>
+      <div className="relative">
+        <p className={`text-body-6 text-grey-6 mt-1 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}>
+          {reply.text}
+        </p>
+        {isLong && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded((v) => !v);
+            }}
+            aria-label={expanded ? "접기" : "더보기"}
+            className="absolute top-1 right-0 text-grey-4 hover:text-primary transition-colors"
+          >
+            <svg
+              className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function PrayerTab({ profile, prayers, setPrayers, loading, loadError, onRetry }) {
   const { church } = useChurch();
   const pushToast = useToast();
-  const [prayerForm, setPrayerForm] = useState({ type: "기도", content: "" });
+  const [prayerForm, setPrayerForm] = useState({ type: "기도", title: "", content: "" });
   const [prayerFilter, setPrayerFilter] = useState("전체");
   const [prayerPage, setPrayerPage] = useState(1);
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [prayerWriteMode, setPrayerWriteMode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [addError, setAddError] = useState("");
+  // 문의 내역과 동일하게, 카드를 누르면 제목·내용 전체를 바텀시트로 보여준다(조회 전용).
+  const [detailItem, setDetailItem] = useState(null);
 
   async function handleAddPrayer() {
+    if (!prayerForm.title) {
+      pushToast("제목을 입력해 주세요", "warning");
+      return;
+    }
     if (!prayerForm.content) {
       pushToast("내용을 입력해 주세요", "warning");
       return;
@@ -32,7 +90,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
     try {
       const created = await addMyPrayer(church.id, prayerForm);
       setPrayers((prev) => [created, ...prev]);
-      setPrayerForm({ type: "기도", content: "" });
+      setPrayerForm({ type: "기도", title: "", content: "" });
       setPrayerPage(1);
       setMobileModalOpen(false);
       setPrayerWriteMode(false);
@@ -97,11 +155,18 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
               {pagedPrayers.map((item) => {
                 const reply = item.reply;
                 return (
-                  <div key={item.id} className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)]">
+                  <div
+                    key={item.id}
+                    onClick={() => setDetailItem(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === "Enter" && setDetailItem(item)}
+                    className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] cursor-pointer"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
-                          className={`shrink-0 text-body-6 rounded-md px-2 py-0.5 font-bold ${
+                          className={`shrink-0 text-body-6 rounded-md px-2 py-0.5 font-semibold ${
                             item.type === "기도" ? "bg-primary/10 text-primary" : "bg-orange/20 text-orange"
                           }`}
                         >
@@ -111,20 +176,14 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                           {item.title ?? item.content}
                         </p>
                       </div>
-                      <span className="shrink-0 text-body-6 text-grey-5">
-                        {formatDotDate(item.createdAt?.slice(0, 10))}
-                      </span>
+                      <StatusBadge status={item.status} />
                     </div>
-                    {item.title && <p className="text-body-6 text-grey-7 mt-1.5">{item.content}</p>}
-                    {reply && (
-                      <div className="mt-2.5 pt-2.5 border-t border-grey-2">
-                        <div className="flex items-center gap-1.5">
-                          <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-                          <span className="text-body-6 font-semibold text-grey-8">{reply.author}</span>
-                        </div>
-                        <p className="text-body-6 text-grey-6 mt-1">{reply.text}</p>
-                      </div>
-                    )}
+                    <p
+                      className={`text-body-6 text-grey-5 mt-1 ${reply ? "pb-2 border-b border-bluegrey-3" : ""}`}
+                    >
+                      {formatDotDate(item.createdAt?.slice(0, 10))}
+                    </p>
+                    <ReplyPreview reply={reply} />
                   </div>
                 );
               })}
@@ -153,6 +212,17 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
             />
           </MobileBottomSheet>
         )}
+
+        {detailItem && (
+          <MobileBottomSheet
+            title={detailItem.title ?? detailItem.type}
+            onClose={() => setDetailItem(null)}
+          >
+            <p className="text-body-4 text-grey-9 whitespace-pre-wrap leading-relaxed">
+              {detailItem.content}
+            </p>
+          </MobileBottomSheet>
+        )}
       </div>
 
       {/* ── Desktop ── */}
@@ -164,7 +234,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
             <button
               onClick={() => {
                 setPrayerWriteMode(true);
-                setPrayerForm({ type: "기도", content: "" });
+                setPrayerForm({ type: "기도", title: "", content: "" });
                 setAddError("");
               }}
               className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
@@ -211,12 +281,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                 {pagedPrayers.map((item) => {
                   const reply = item.reply;
                   return (
-                    <div
-                      key={item.id}
-                      className={`border border-grey-3 rounded-xl p-5 ${
-                        item.status === "답변 완료" ? "bg-grey-1" : ""
-                      }`}
-                    >
+                    <div key={item.id} className="border border-grey-3 rounded-xl p-5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span
@@ -228,9 +293,12 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                           </span>
                           <p className="text-body-4 font-semibold text-grey-11">{item.title ?? item.content}</p>
                         </div>
-                        <span className="shrink-0 text-body-5 text-grey-6">
-                          {formatDotDate(item.createdAt?.slice(0, 10))}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-body-5 text-grey-6">
+                            {formatDotDate(item.createdAt?.slice(0, 10))}
+                          </span>
+                          <StatusBadge status={item.status} />
+                        </div>
                       </div>
                       {item.title && <p className="text-body-5 text-grey-7 mt-2">{item.content}</p>}
                       {reply && (
@@ -312,12 +380,18 @@ function PrayerForm({ form, setForm, addError, submitting, onSubmit, onCancel, s
             ))}
           </div>
         </div>
+        <InputField
+          label="제목"
+          value={form.title}
+          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+          placeholder={form.type === "기도" ? "기도 제목을 입력해 주세요." : "상담 제목을 입력해 주세요."}
+        />
         <div>
           <label className="block text-body-5 text-grey-7 mb-1">내용</label>
           <textarea
             value={form.content}
             onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-            placeholder={form.type === "기도" ? "기도 제목을 작성해주세요." : "상담 내용을 작성해주세요."}
+            placeholder={form.type === "기도" ? "기도 내용을 작성해주세요." : "상담 내용을 작성해주세요."}
             rows={10}
             className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
           />

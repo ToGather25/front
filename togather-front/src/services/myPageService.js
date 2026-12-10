@@ -3,7 +3,7 @@ import api from "./api";
 /** @typedef {{id:number, title:string, date:string, memo:string|null, location:string|null,
  *   category:string|null, startTime:string|null, endTime:string|null}} MySchedule */
 /** @typedef {{id:number, type:string, title?:string, content:string, status:string, reply?:{author:string, text:string}|null, createdAt:string, memberName?:string}} MyPrayer */
-/** @typedef {{id:number, title:string, content:string, status:string, answer:string|null, createdAt:string, memberName?:string}} MyInquiry */
+/** @typedef {{id:number, title:string, content:string, status:string, answer:string|null, answerAuthor?:string|null, createdAt:string, memberName?:string}} MyInquiry */
 /**
  * @typedef {Object} MyProfile
  * @property {string} name

@@ -1,7 +1,7 @@
 import api from "./api";
 
 /** @typedef {{id:number, type:string, title?:string, content:string, status:string, memberName?:string, reply:{author:string,text:string}|null, createdAt:string}} AdminPrayer */
-/** @typedef {{id:number, title:string, content:string, status:string, memberName?:string, answer:string|null, createdAt:string}} AdminMemberInquiry */
+/** @typedef {{id:number, title:string, content:string, status:string, memberName?:string, answer:string|null, answerAuthor?:string|null, createdAt:string}} AdminMemberInquiry */
 
 /** 기도/상담 전체 목록 (관리자) @returns {Promise<AdminPrayer[]>} */
 export async function getAdminPrayers() {
@@ -9,9 +9,9 @@ export async function getAdminPrayers() {
   return res.data.data;
 }
 
-/** 기도/상담 답변 저장 (관리자) @param {number} id @param {string} text */
-export async function replyToPrayer(id, text) {
-  const res = await api.put(`/church/admin/prayers/${id}/reply`, { text });
+/** 기도/상담 답변 저장 (관리자) @param {number} id @param {string} author 답변 작성자 이름 @param {string} text */
+export async function replyToPrayer(id, author, text) {
+  const res = await api.put(`/church/admin/prayers/${id}/reply`, { author, text });
   return res.data.data;
 }
 
@@ -23,8 +23,8 @@ export async function getAdminMemberInquiries() {
   return res.data.data;
 }
 
-/** 교인 문의 답변 저장 (관리자) @param {number} id @param {string} answer */
-export async function answerMemberInquiry(id, answer) {
-  const res = await api.put(`/church/admin/member-inquiries/${id}/answer`, { answer });
+/** 교인 문의 답변 저장 (관리자) @param {number} id @param {string} author 답변 작성자 이름 @param {string} answer */
+export async function answerMemberInquiry(id, author, answer) {
+  const res = await api.put(`/church/admin/member-inquiries/${id}/answer`, { author, answer });
   return res.data.data;
 }

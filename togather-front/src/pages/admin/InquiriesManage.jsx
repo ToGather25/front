@@ -14,14 +14,19 @@ const TABS = [
   { key: "inquiry", label: "문의 답변" },
 ];
 
-function AnswerForm({ id, initialValue, placeholder, onSave }) {
+function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
   const [editing, setEditing] = useState(!initialValue);
+  const [author, setAuthor] = useState(initialAuthor ?? "");
   const [value, setValue] = useState(initialValue ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const pushToast = useToast();
 
   async function handleSave() {
+    if (!author.trim()) {
+      pushToast("답변자 이름을 입력해 주세요", "warning");
+      return;
+    }
     if (!value.trim()) {
       pushToast("답변 내용을 입력해 주세요", "warning");
       return;
@@ -29,7 +34,7 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
     setSaving(true);
     setError(null);
     try {
-      await onSave(id, value.trim());
+      await onSave(id, value.trim(), author.trim());
       setEditing(false);
     } catch (err) {
       console.error("[InquiriesManage] 답변 저장 실패:", err);
@@ -45,7 +50,12 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
   if (!editing) {
     return (
       <div className="mt-3 pt-3 border-t border-grey-2 flex items-start justify-between gap-3">
-        <p className="text-body-5 text-grey-7 flex-1">{initialValue}</p>
+        <div className="flex-1">
+          {initialAuthor && (
+            <p className="text-caption font-semibold text-grey-8 mb-0.5">{initialAuthor}</p>
+          )}
+          <p className="text-body-5 text-grey-7">{initialValue}</p>
+        </div>
         <button
           onClick={() => setEditing(true)}
           className="shrink-0 text-caption text-primary font-semibold"
@@ -58,6 +68,13 @@ function AnswerForm({ id, initialValue, placeholder, onSave }) {
 
   return (
     <div className="mt-3 pt-3 border-t border-grey-2">
+      <input
+        type="text"
+        className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary mb-2"
+        value={author}
+        onChange={(e) => setAuthor(e.target.value)}
+        placeholder="답변자 이름"
+      />
       <textarea
         className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary"
         rows={3}
@@ -121,9 +138,10 @@ function PrayerList() {
           <AnswerForm
             id={item.id}
             initialValue={item.reply?.text ?? null}
+            initialAuthor={item.reply?.author ?? null}
             placeholder="답변을 입력하세요."
-            onSave={async (id, text) => {
-              await replyToPrayer(id, text);
+            onSave={async (id, text, author) => {
+              await replyToPrayer(id, author, text);
               refetch();
             }}
           />
@@ -177,9 +195,10 @@ function MemberInquiryList() {
           <AnswerForm
             id={item.id}
             initialValue={item.answer}
+            initialAuthor={item.answerAuthor}
             placeholder="답변을 입력하세요."
-            onSave={async (id, answer) => {
-              await answerMemberInquiry(id, answer);
+            onSave={async (id, answer, author) => {
+              await answerMemberInquiry(id, author, answer);
               refetch();
             }}
           />
