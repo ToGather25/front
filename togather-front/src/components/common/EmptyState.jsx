@@ -6,7 +6,7 @@
 export default function EmptyState({ message, className = "" }) {
   return (
     <div
-      className={`flex items-center justify-center min-h-40 md:min-h-56 rounded-xl border border-bluegrey-2 text-center px-6 ${className}`}
+      className={`flex items-center justify-center min-h-40 md:min-h-56 text-center px-6 ${className}`}
     >
       <p className="text-body-5 md:text-body-3 text-grey-5">{message}</p>
     </div>

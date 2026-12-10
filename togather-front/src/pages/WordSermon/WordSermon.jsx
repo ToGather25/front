@@ -185,7 +185,7 @@ export default function WordSermon() {
                 setWorshipFilter(e.target.value);
                 setPage(1);
               }}
-              className="shrink-0 h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none max-w-[108px] md:max-w-[140px]"
+              className="shrink-0 h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none max-w-[120px] md:max-w-[150px]"
             >
               <option value="전체">예배 선택</option>
               {worshipOptions.map((opt) => (
