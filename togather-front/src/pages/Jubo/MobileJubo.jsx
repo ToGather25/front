@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { useToast } from "@/contexts/ToastContext";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText, parseScriptureRef } from "@/utils/bibleVerse";
+import { parseLocalDate } from "@/utils/date";
 
 const TABS = ["예배", "소식", "봉사", "예물", "후원"];
 
@@ -51,8 +52,8 @@ function shortDateLabel(dateLabel) {
   return (dateLabel ?? "").replace(/^\d+년\s*/, "");
 }
 
-/** 주보 week-nav: 이전/다음 주보 이동 + 날짜 버튼(지난 주보 시트) + 공유 */
-function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks, onCopied }) {
+/** 주보 week-nav: 날짜 버튼(연/월/주차 선택 시트) + 공유 */
+function WeekNav({ issue, onOpenWeeks, onCopied }) {
   async function handleShare() {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -64,34 +65,14 @@ function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks, onC
 
   return (
     <div className="flex items-center justify-between px-5 py-2">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onOlder}
-          disabled={!canOlder}
-          aria-label="이전 주보"
-          className="w-[30px] h-[30px] rounded-full border border-bluegrey-3 flex items-center justify-center disabled:text-grey-4"
-        >
-          <Icon d="M15 6l-6 6 6 6" size={16} />
-        </button>
-        <button
-          type="button"
-          onClick={onOpenWeeks}
-          className="flex items-center gap-1 px-1.5 py-1 rounded-lg"
-        >
-          <span className="text-body-3 font-bold text-grey-11">{shortDateLabel(issue?.dateLabel)}</span>
-          <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          onClick={onNewer}
-          disabled={!canNewer}
-          aria-label="다음 주보"
-          className="w-[30px] h-[30px] rounded-full border border-bluegrey-3 flex items-center justify-center disabled:text-grey-4"
-        >
-          <Icon d="M9 6l6 6-6 6" size={16} />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onOpenWeeks}
+        className="flex items-center gap-1 px-1.5 py-1 rounded-lg"
+      >
+        <span className="text-body-3 font-bold text-grey-11">{shortDateLabel(issue?.dateLabel)}</span>
+        <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
+      </button>
       <button type="button" onClick={handleShare} aria-label="공유" className="w-9 h-9 flex items-center justify-center text-grey-8">
         <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />
       </button>
@@ -101,13 +82,13 @@ function WeekNav({ issue, canOlder, canNewer, onOlder, onNewer, onOpenWeeks, onC
 
 function TabBar({ active, onChange }) {
   return (
-    <div className="sticky top-0 z-10 bg-white flex gap-2 px-5 py-3 overflow-x-auto border-b border-bluegrey-2">
+    <div className="sticky top-0 z-10 bg-white flex gap-2 px-5 overflow-x-auto">
       {TABS.map((t) => (
         <button
           key={t}
           type="button"
           onClick={() => onChange(t)}
-          className={`shrink-0 h-8 px-4 rounded-full border text-body-5 ${
+          className={`shrink-0 h-7 px-3 rounded-full border text-body-5 ${
             t === active ? "bg-primary text-white font-bold" : "border-bluegrey-3 text-grey-6"
           }`}
         >
@@ -549,41 +530,89 @@ function VerseScreen({ issue, override, onBack }) {
   );
 }
 
-/** ────────── 지난 주보 선택 시트 ────────── */
-function WeeksSheet({ issues, currentId, onSelect, onClose }) {
+/** ────────── 지난 주보 선택 시트 (연/월/주차) ────────── */
+function weekOfMonth(day) {
+  return Math.ceil(day / 7);
+}
+
+function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
+  const parsed = issues.map((i) => ({ issue: i, date: parseLocalDate(i.date) })).filter((x) => x.date);
+  const current = parsed.find((x) => String(x.issue.id) === String(currentId));
+  const [y, setY] = useState(current?.date.getFullYear() ?? new Date().getFullYear());
+  const [m, setM] = useState(current?.date.getMonth() ?? new Date().getMonth());
+
+  const monthsWithIssue = new Set(parsed.filter((x) => x.date.getFullYear() === y).map((x) => x.date.getMonth()));
+
+  const weeksInMonth = parsed
+    .filter((x) => x.date.getFullYear() === y && x.date.getMonth() === m)
+    .reduce((acc, x) => {
+      acc[weekOfMonth(x.date.getDate())] = x.issue;
+      return acc;
+    }, {});
+
   return (
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[82%] bg-white rounded-t-[22px] pt-2.5 px-5 pb-6 flex flex-col">
-        <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5 shrink-0" />
-        <h3 className="text-body-3 font-bold text-grey-11 mb-1">지난 주보</h3>
-        <p className="text-caption text-grey-6 mb-2.5">날짜를 선택하세요.</p>
-        <div className="overflow-y-auto">
-          {issues.map((w) => {
-            const active = String(w.id) === String(currentId);
+      <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 px-5 pb-6">
+        <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
+        <h3 className="text-body-3 font-bold text-grey-11 mb-3">지난 주보</h3>
+
+        <div className="flex items-center justify-center gap-6 pb-4">
+          <button
+            type="button"
+            onClick={() => setY((v) => v - 1)}
+            aria-label="이전 해"
+            className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
+          >
+            <Icon d="M15 6l-6 6 6 6" size={16} />
+          </button>
+          <span className="text-sub-tit-4 font-bold text-grey-11">{y}년</span>
+          <button
+            type="button"
+            onClick={() => setY((v) => v + 1)}
+            aria-label="다음 해"
+            className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
+          >
+            <Icon d="M9 6l6 6-6 6" size={16} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-4 gap-2 mb-4">
+          {Array.from({ length: 12 }, (_, i) => i).map((i) => {
+            const has = monthsWithIssue.has(i);
+            const on = i === m;
             return (
               <button
-                key={w.id}
+                key={i}
                 type="button"
-                onClick={() => onSelect(w.id)}
-                className="w-full grid grid-cols-[1fr_22px] gap-1 items-center py-3 border-t border-bluegrey-1 first:border-t-0 text-left"
+                disabled={!has}
+                onClick={() => setM(i)}
+                className={`h-13 rounded-lg border text-body-4 disabled:opacity-35 disabled:text-grey-4 ${
+                  on ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+                }`}
               >
-                <b className="text-body-4 font-semibold text-grey-11 flex items-center gap-1.5">
-                  {shortDateLabel(w.dateLabel)}
-                  {w.current && (
-                    <span className="h-5 px-1.5 rounded-md bg-bluegrey-1 text-primary text-[10.5px] font-semibold flex items-center">
-                      이번 주
-                    </span>
-                  )}
-                </b>
-                <span className="text-caption text-grey-6 col-span-1 row-start-2">{w.sermonTitle}</span>
-                <span
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center row-span-2 row-start-1 ${
-                    active ? "bg-primary border-primary text-white" : "border-bluegrey-4 text-transparent"
-                  }`}
-                >
-                  <Icon d="M5 12.5l4.5 4.5L19 7" size={12} strokeWidth={3} />
-                </span>
+                {i + 1}월
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-caption text-grey-6 mb-2">주차를 선택하세요.</p>
+        <div className="grid grid-cols-5 gap-2">
+          {[1, 2, 3, 4, 5].map((w) => {
+            const matched = weeksInMonth[w];
+            const active = matched && String(matched.id) === String(currentId);
+            return (
+              <button
+                key={w}
+                type="button"
+                disabled={!matched}
+                onClick={() => matched && onSelect(matched.id)}
+                className={`h-11 rounded-lg border text-body-4 disabled:opacity-35 disabled:text-grey-4 ${
+                  active ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+                }`}
+              >
+                {w}주
               </button>
             );
           })}
@@ -622,22 +651,10 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
     );
   }
 
-  const currentIndex = issues.findIndex((i) => String(i.id) === String(issue.id));
-  const canOlder = currentIndex !== -1 && currentIndex < issues.length - 1;
-  const canNewer = currentIndex > 0;
-
   return (
     <div className="relative w-full min-h-[calc(100dvh-72px-60px)]">
       <MobilePageHeader title="스마트 주보" />
-      <WeekNav
-        issue={issue}
-        canOlder={canOlder}
-        canNewer={canNewer}
-        onOlder={() => canOlder && onSelectIssue(issues[currentIndex + 1].id)}
-        onNewer={() => canNewer && onSelectIssue(issues[currentIndex - 1].id)}
-        onOpenWeeks={() => setSubScreen("weeks")}
-        onCopied={pushToast}
-      />
+      <WeekNav issue={issue} onOpenWeeks={() => setSubScreen("weeks")} onCopied={pushToast} />
       <TabBar active={tab} onChange={setTab} />
 
       {tab === "예배" && (
@@ -660,7 +677,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
         <VerseScreen issue={issue} override={verseOverride} onBack={() => setSubScreen(null)} />
       )}
       {subScreen === "weeks" && (
-        <WeeksSheet
+        <JuboWeekSheet
           issues={issues}
           currentId={issue.id}
           onSelect={(id) => {

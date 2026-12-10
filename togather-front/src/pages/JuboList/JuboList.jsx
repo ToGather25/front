@@ -160,13 +160,13 @@ export default function JuboList({ hideHeader = false }) {
                       void navigate(`/주보?issue=${issue.id}`);
                     }
                   }}
-                  className={`flex items-center gap-3 py-3.5 text-left cursor-pointer ${
+                  className={`flex items-center gap-3 px-2 py-3.5 text-left cursor-pointer ${
                     idx < pageItems.length - 1 ? "border-b border-bluegrey-2" : ""
                   }`}
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-body-5 font-bold text-grey-11 truncate">
-                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보`}
+                      {`${issue.dateLabel} 주보` || issue.sermonTitle?.trim()}
                     </p>
                     <p className="text-caption text-grey-6 mt-0.5">{issue.dateLabel}</p>
                   </div>

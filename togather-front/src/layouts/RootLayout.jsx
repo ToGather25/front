@@ -781,6 +781,7 @@ function BottomNav({ visible, onDark }) {
 // Root Layout
 // ─────────────────────────────────────────────────────
 const BIBLE_PAGES = ["/말씀/읽기", "/말씀/쓰기"];
+const HIDE_MOBILE_HEADER_ON = ["/주보"];
 
 function Layout() {
   // 한글 경로의 percent-encoding을 풀어야 BIBLE_PAGES 등 리터럴 한글 문자열
@@ -802,6 +803,7 @@ function Layout() {
   const showBottomNav = !HIDE_BOTTOM_NAV_ON.some((p) => pathname.startsWith(p));
   const hideFooterOnMobile = HIDE_FOOTER_ON_MOBILE.some((p) => pathname.startsWith(p));
   const isBiblePage = BIBLE_PAGES.some((p) => pathname.startsWith(p));
+  const hideMobileHeader = HIDE_MOBILE_HEADER_ON.some((p) => pathname.startsWith(p));
   // 모바일에서 푸터가 보이면 푸터 자신이 바텀 네비 높이만큼 하단 여백을 이미 두므로,
   // main에 또 같은 여백을 주면 콘텐츠와 푸터 사이에 빈 공간이 이중으로 생긴다.
   const footerVisibleOnMobile = !isBiblePage && !hideFooterOnMobile;
@@ -844,12 +846,14 @@ function Layout() {
         />
       )}
 
-      {/* 모바일 헤더 */}
-      <MobileHeader
-        onMenuOpen={() => setDrawerOpen(true)}
-        visible={headerVisible}
-        barRef={mobileBarRef}
-      />
+      {/* 모바일 헤더 (스마트 주보 페이지 제외) */}
+      {!hideMobileHeader && (
+        <MobileHeader
+          onMenuOpen={() => setDrawerOpen(true)}
+          visible={headerVisible}
+          barRef={mobileBarRef}
+        />
+      )}
 
       {/* 모바일 드로어 */}
       <MobileDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
