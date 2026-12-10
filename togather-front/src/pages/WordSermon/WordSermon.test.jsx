@@ -49,7 +49,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
     renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교"] });
     await screen.findAllByText("부활의 능력");
 
-    const input = screen.getByPlaceholderText("설교 제목 검색");
+    const input = screen.getByPlaceholderText("설교 제목, 날짜 검색");
     fireEvent.change(input, { target: { value: "부활" } });
     fireEvent.submit(input.closest("form"));
 

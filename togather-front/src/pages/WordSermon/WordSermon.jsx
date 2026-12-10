@@ -156,7 +156,7 @@ export default function WordSermon() {
       <div className="max-w-[1400px] mx-auto px-4 py-8 md:px-8 md:py-12">
         {/* 검색바 */}
         <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
-          <div className="flex items-center flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
+          <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
             <img
               src={IcoSearch}
               className="ml-3 md:ml-4 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"
@@ -166,8 +166,8 @@ export default function WordSermon() {
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="설교 제목 검색"
-              className="flex-1 min-w-0 h-full pl-2 pr-2 bg-transparent text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 outline-none"
+              placeholder="설교 제목, 날짜 검색"
+              className="flex-1 min-w-0 w-0 h-full pl-2 pr-2 bg-transparent text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 outline-none"
             />
             {inputVal && (
               <button
@@ -179,14 +179,14 @@ export default function WordSermon() {
               </button>
             )}
             <span className="w-px h-5 bg-bluegrey-2 shrink-0" />
-            <select
-              value={worshipFilter}
-              onChange={(e) => {
-                setWorshipFilter(e.target.value);
-                setPage(1);
-              }}
-              className="shrink-0 h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none max-w-[120px] md:max-w-[150px]"
-            >
+              <select
+                value={worshipFilter}
+                onChange={(e) => {
+                  setWorshipFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="shrink-0 w-[130px] md:w-[180px] h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none"
+              >
               <option value="전체">예배 선택</option>
               {worshipOptions.map((opt) => (
                 <option key={opt} value={opt}>
