@@ -3,8 +3,8 @@ import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
 
 const STEPS = [
-  { id: 1, label: "등록카드 작성" },
-  { id: 2, label: "교역자와의 만남" },
+  { id: 1, label: "회원가입" },
+  { id: 2, label: "교역자의 승인" },
   { id: 3, label: "새가족 교육" },
   { id: 4, label: "교회 등록" },
 ];
