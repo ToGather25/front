@@ -26,8 +26,6 @@ const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-const normalize = (s) => (s ?? "").replace(/\s/g, "").toLowerCase();
-
 function sortEvents(list, sort) {
   const arr = [...list];
   if (sort === "createdAt") {
@@ -59,15 +57,10 @@ export async function getEvents(churchId, params = {}) {
  * @returns {Promise<Event[]>}
  */
 export async function searchEvents(churchId, { q = "", sort = "date" } = {}) {
-  // 백엔드에 검색 전용 엔드포인트가 없어 전체 목록을 받아 클라이언트에서 필터링한다.
-  const res = await api.get(`/churches/${churchId}/events`);
-  const key = normalize(q);
-  const list = key
-    ? res.data.data.filter((e) =>
-        [e.title, e.description, e.location, e.department].some((f) => normalize(f).includes(key)),
-      )
-    : res.data.data;
-  return sortEvents(list, sort);
+  const res = await api.get(`/churches/${churchId}/events`, {
+    params: q ? { keyword: q } : {},
+  });
+  return sortEvents(res.data.data, sort);
 }
 
 /**

@@ -35,11 +35,11 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ categories, enabled, onToggle }) {
+function FilterChips({ categories, enabled, onToggle, communities }) {
   return (
     <div className="flex gap-1 overflow-x-auto">
       {categories.map((cat) => {
-        const ds = getDepartmentStyle(cat);
+        const ds = getDepartmentStyle(cat, communities);
         const on = enabled.includes(cat);
         return (
           <button
@@ -82,8 +82,8 @@ function ViewToggleButton({ view, onToggle }) {
   );
 }
 
-function EventCard({ event }) {
-  const ds = getDepartmentStyle(event.department);
+function EventCard({ event, communities }) {
+  const ds = getDepartmentStyle(event.department, communities);
   return (
     <article className="border border-bluegrey-2 rounded-xl bg-white p-4 flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-caption text-grey-6">
@@ -218,7 +218,12 @@ export default function MobileEvents({ church }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 px-5 pb-3">
-        <FilterChips categories={categories} enabled={enabledCategories} onToggle={toggleCategory} />
+        <FilterChips
+          categories={categories}
+          enabled={enabledCategories}
+          onToggle={toggleCategory}
+          communities={communities}
+        />
         <ViewToggleButton view={view} onToggle={() => setView((v) => (v === "grid" ? "list" : "grid"))} />
       </div>
 
@@ -267,7 +272,7 @@ export default function MobileEvents({ church }) {
                       {dayEvents.slice(0, 2).map((e) => (
                         <span
                           key={e.id}
-                          className={`block w-full truncate rounded-xs px-1 text-[8px] leading-[13px] ${getDepartmentStyle(e.department).chip}`}
+                          className={`block w-full truncate rounded-xs px-1 text-[8px] leading-[13px] ${getDepartmentStyle(e.department, communities).chip}`}
                         >
                           {e.title}
                         </span>
@@ -293,7 +298,7 @@ export default function MobileEvents({ church }) {
                   {formatKoreanDate(g.dateStr)} 일정
                 </div>
                 {g.events.map((e) => (
-                  <EventCard key={e.id} event={e} />
+                  <EventCard key={e.id} event={e} communities={communities} />
                 ))}
               </div>
             ))
@@ -306,7 +311,9 @@ export default function MobileEvents({ church }) {
           <MobilePageHeader title={formatKoreanDate(dayDetailDate)} onBack={() => setDayDetailDate(null)} />
           <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
             {eventsForDate(dayDetailDate).length > 0 ? (
-              eventsForDate(dayDetailDate).map((e) => <EventCard key={e.id} event={e} />)
+              eventsForDate(dayDetailDate).map((e) => (
+                <EventCard key={e.id} event={e} communities={communities} />
+              ))
             ) : (
               <EmptyState message="이 날은 등록된 일정이 없어요." />
             )}

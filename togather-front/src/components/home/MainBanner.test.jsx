@@ -1,8 +1,18 @@
-import { describe, it, expect, beforeAll } from "vite-plus/test";
-import { screen } from "@testing-library/react";
+import { describe, it, expect, beforeAll, vi } from "vite-plus/test";
+import { screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import defaultConfig from "@/config/church.config";
 import MainBanner from "./MainBanner";
+
+const navigateSpy = vi.fn();
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useNavigate: () => navigateSpy,
+  };
+});
 
 // MainBanner는 제목 줄바꿈 여부를 재려고 canvas 2d context로 measureText를 쓴다.
 // jsdom은 canvas 2d context를 구현하지 않아 getContext가 null을 반환하므로 최소 스텁으로 채운다.
@@ -43,5 +53,23 @@ describe("MainBanner — 홈 히어로 배너", () => {
     expect(
       screen.getByText((_, el) => el?.textContent === defaultConfig.mainBanner.subtitle),
     ).toBeInTheDocument();
+  });
+
+  it("검색창에서 엔터를 누르면 특정 화면이 아니라 검색 결과 페이지로 이동한다", async () => {
+    renderBanner(undefined);
+    const user = userEvent.setup();
+    const input = screen.getByPlaceholderText("원하는 기능을 검색해보세요");
+    await user.type(input, "예배");
+    fireEvent.submit(input.closest("form"));
+    expect(navigateSpy).toHaveBeenCalledWith("/검색?q=%EC%98%88%EB%B0%B0");
+  });
+
+  it("검색 아이콘을 눌러도 검색 결과 페이지로 이동한다", async () => {
+    renderBanner(undefined);
+    const user = userEvent.setup();
+    const input = screen.getByPlaceholderText("원하는 기능을 검색해보세요");
+    await user.type(input, "주보");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    expect(navigateSpy).toHaveBeenCalledWith("/검색?q=%EC%A3%BC%EB%B3%B4");
   });
 });

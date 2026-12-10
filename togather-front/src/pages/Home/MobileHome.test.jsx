@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import MobileHome from "./MobileHome";
 
@@ -8,6 +9,15 @@ vi.mock("@/services/api", () => ({
 }));
 
 import api from "@/services/api";
+
+const navigateSpy = vi.fn();
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useNavigate: () => navigateSpy,
+  };
+});
 
 describe("MobileHome — 모바일 홈", () => {
   beforeEach(() => {
@@ -71,5 +81,25 @@ describe("MobileHome — 모바일 홈", () => {
     renderWithChurch(<MobileHome />, { withRouter: true });
     expect(await screen.findByText("이번 주말씀")).toBeInTheDocument();
     expect(await screen.findByText(/로마서 9:15/)).toBeInTheDocument();
+  });
+
+  it("검색창에서 엔터를 누르면 특정 화면이 아니라 검색 결과 페이지로 이동한다", async () => {
+    api.get.mockResolvedValue({ data: { data: [] } });
+    renderWithChurch(<MobileHome />, { withRouter: true });
+    const user = userEvent.setup();
+    const input = screen.getByPlaceholderText("검색어를 입력하세요.");
+    await user.type(input, "성경");
+    fireEvent.submit(input.closest("form"));
+    expect(navigateSpy).toHaveBeenCalledWith("/검색?q=%EC%84%B1%EA%B2%BD");
+  });
+
+  it("검색 아이콘을 눌러도 검색 결과 페이지로 이동한다", async () => {
+    api.get.mockResolvedValue({ data: { data: [] } });
+    renderWithChurch(<MobileHome />, { withRouter: true });
+    const user = userEvent.setup();
+    const input = screen.getByPlaceholderText("검색어를 입력하세요.");
+    await user.type(input, "주보");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    expect(navigateSpy).toHaveBeenCalledWith("/검색?q=%EC%A3%BC%EB%B3%B4");
   });
 });

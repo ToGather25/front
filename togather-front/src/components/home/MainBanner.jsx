@@ -21,6 +21,17 @@ export default function MainBanner() {
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState("");
 
+  // 엔터/검색 아이콘 제출 둘 다 여기로 — 추천 목록에서 어떤 항목을 고르든 상관없이
+  // 항상 검색 결과 페이지로 보낸다(특정 화면으로 바로 건너뛰지 않는다).
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSearchActive(false);
+    setQuery("");
+    void navigate(`/검색?q=${encodeURIComponent(trimmed)}`);
+  };
+
   // 제목에 들어간 줄바꿈(\n)은 한 줄로 이어붙였을 때 화면 절반을 넘게
   // 채우는 경우에만 실제로 반영한다 — 짧은 제목이 의도치 않게 둘로
   // 쪼개지는 것을 막기 위함.
@@ -124,7 +135,7 @@ export default function MainBanner() {
         </div>
 
         {/* Search bar */}
-        <div className="relative mt-15 w-full max-w-[460px]">
+        <form onSubmit={handleSearch} className="relative mt-15 w-full max-w-[460px]">
           <div
             className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full"
             style={{
@@ -156,7 +167,9 @@ export default function MainBanner() {
                 취소
               </button>
             )}
-            <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
+            <button type="submit" aria-label="검색">
+              <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
+            </button>
           </div>
 
           {searchActive && (
@@ -170,7 +183,7 @@ export default function MainBanner() {
               className="absolute left-0 right-0 top-full mt-2 z-30"
             />
           )}
-        </div>
+        </form>
       </div>
     </section>
   );

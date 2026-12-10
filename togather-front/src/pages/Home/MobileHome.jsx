@@ -20,14 +20,27 @@ function MobileSearchBar() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
+  // 엔터/검색 아이콘 제출 둘 다 여기로 — 추천 목록에서 어떤 항목을 고르든 상관없이
+  // 항상 검색 결과 페이지로 보낸다(특정 화면으로 바로 건너뛰지 않는다).
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setOpen(false);
+    setQuery("");
+    void navigate(`/검색?q=${encodeURIComponent(trimmed)}`);
+  };
+
   return (
-    <div className="relative px-4 pt-5 py-3">
+    <form onSubmit={handleSearch} className="relative px-4 pt-5 py-3">
       <div
         className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-bluegrey-2 border transition-colors ${
           open ? "border-bluegrey-7" : "border-transparent"
         }`}
       >
-        <img src={IcoSearch} className="w-4 h-4 shrink-0" alt="" />
+        <button type="submit" aria-label="검색">
+          <img src={IcoSearch} className="w-4 h-4 shrink-0" alt="" />
+        </button>
         <input
           type="text"
           value={query}
@@ -50,7 +63,7 @@ function MobileSearchBar() {
           className="absolute left-4 right-4 top-full mt-1 z-30"
         />
       )}
-    </div>
+    </form>
   );
 }
 

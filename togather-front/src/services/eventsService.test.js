@@ -79,21 +79,22 @@ describe("eventsService — 실 API 경로", () => {
     expect(result).toEqual({ success: true });
   });
 
-  it("searchEvents는 전체 목록을 조회해 검색어로 클라이언트 필터링한다", async () => {
-    api.get.mockResolvedValue({ data: { data: EVENTS } });
+  it("searchEvents는 keyword 파라미터로 백엔드 검색 API를 호출한다", async () => {
+    api.get.mockResolvedValue({ data: { data: [EVENTS[1]] } });
 
     const result = await searchEvents("1", { q: "바자회", sort: "date" });
 
-    expect(api.get).toHaveBeenCalledWith("/churches/1/events");
+    expect(api.get).toHaveBeenCalledWith("/churches/1/events", { params: { keyword: "바자회" } });
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe(2);
   });
 
-  it("searchEvents는 검색어가 없으면 전체 목록을 정렬만 해서 반환한다", async () => {
+  it("searchEvents는 검색어가 없으면 keyword 없이 전체 목록을 정렬만 해서 반환한다", async () => {
     api.get.mockResolvedValue({ data: { data: EVENTS } });
 
     const result = await searchEvents("1", { q: "", sort: "date" });
 
+    expect(api.get).toHaveBeenCalledWith("/churches/1/events", { params: {} });
     expect(result).toHaveLength(2);
   });
 
