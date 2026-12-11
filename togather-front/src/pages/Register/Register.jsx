@@ -70,7 +70,10 @@ export default function Register() {
         agreePrivacy: form.agreePrivacy,
       };
       if (oauth) {
-        await oauthRegister(oauth.provider, { ...payload, providerUserId: oauth.providerUserId });
+        await oauthRegister(oauth.provider, {
+          ...payload,
+          registrationTicket: oauth.registrationTicket,
+        });
       } else {
         await register(payload);
       }

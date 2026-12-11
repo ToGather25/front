@@ -136,4 +136,67 @@ describe("AuthProvider", () => {
 
     expect(localStorage.getItem("token")).toBeNull();
   });
+
+  it("oauthLogin은 ApiResponse 봉투 없는 flat 응답(LOGIN)에서 바로 토큰을 읽는다", async () => {
+    // /auth/oauth/{provider}는 다른 인증 API와 달리 {success,data} 봉투가 없다(oauth-design.md).
+    api.post.mockResolvedValue({
+      data: { status: "LOGIN", token: "access-token", refreshToken: "refresh-token", isAdmin: false },
+    });
+    renderAuth();
+
+    const result = await authRef.oauthLogin("kakao", "auth-code");
+
+    expect(result).toEqual({ status: "LOGIN" });
+    expect(localStorage.getItem("token")).toBe("access-token");
+    expect(localStorage.getItem("refreshToken")).toBe("refresh-token");
+  });
+
+  it("oauthLogin은 flat 응답의 REGISTRATION_REQUIRED 필드를 그대로 돌려준다", async () => {
+    api.post.mockResolvedValue({
+      data: {
+        status: "REGISTRATION_REQUIRED",
+        provider: "KAKAO",
+        registrationTicket: "signed-ticket",
+        registrationTicketExpiresIn: 300,
+        name: "홍길동",
+        email: null,
+      },
+    });
+    renderAuth();
+
+    const result = await authRef.oauthLogin("kakao", "auth-code");
+
+    expect(result).toEqual({
+      status: "REGISTRATION_REQUIRED",
+      provider: "KAKAO",
+      registrationTicket: "signed-ticket",
+      registrationTicketExpiresIn: 300,
+      name: "홍길동",
+      email: null,
+    });
+  });
+
+  it("oauthRegister는 응답을 ApiResponse 봉투({data:{...}})로 받아 data만 돌려준다", async () => {
+    api.post.mockResolvedValue({ data: { success: true, data: { requestId: 1, status: "PENDING" } } });
+    renderAuth();
+
+    const result = await authRef.oauthRegister("kakao", {
+      registrationTicket: "signed-ticket",
+      name: "홍길동",
+      birthdate: "1990-01-01",
+      phone: "01012345678",
+      isNewcomer: true,
+      agreePrivacy: true,
+    });
+
+    expect(api.post).toHaveBeenCalledWith("/auth/oauth/kakao/register", {
+      registrationTicket: "signed-ticket",
+      name: "홍길동",
+      birthdate: "1990-01-01",
+      phone: "01012345678",
+      isNewcomer: true,
+      agreePrivacy: true,
+    });
+    expect(result).toEqual({ requestId: 1, status: "PENDING" });
+  });
 });

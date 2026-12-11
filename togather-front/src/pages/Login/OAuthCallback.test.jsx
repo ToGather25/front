@@ -41,8 +41,9 @@ describe("OAuthCallback", () => {
   it("state가 일치하고 LOGIN 응답이면 토큰을 저장한다", async () => {
     sessionStorage.setItem("oauth_state", "match-state");
     sessionStorage.setItem("oauth_provider", "google");
+    // /auth/oauth/{provider}는 ApiResponse 봉투 없는 flat 응답이다(oauth-design.md).
     api.post.mockResolvedValue({
-      data: { data: { status: "LOGIN", token: "access-token", refreshToken: "refresh-token", isAdmin: false } },
+      data: { status: "LOGIN", token: "access-token", refreshToken: "refresh-token", isAdmin: false },
     });
     renderCallback("?code=abc123&state=match-state");
 
@@ -58,13 +59,12 @@ describe("OAuthCallback", () => {
     sessionStorage.setItem("oauth_provider", "naver");
     api.post.mockResolvedValue({
       data: {
-        data: {
-          status: "REGISTRATION_REQUIRED",
-          provider: "naver",
-          providerUserId: "naver-user-1",
-          name: "홍길동",
-          email: null,
-        },
+        status: "REGISTRATION_REQUIRED",
+        provider: "naver",
+        registrationTicket: "signed-ticket-1",
+        registrationTicketExpiresIn: 300,
+        name: "홍길동",
+        email: null,
       },
     });
     renderCallback("?code=abc123&state=match-state");

@@ -77,6 +77,54 @@ describe("Register", () => {
     );
   });
 
+  it("소셜 가입(oauth)이면 registrationTicket을 실어 오Auth 가입 API를 호출한다", async () => {
+    api.post.mockResolvedValue({ data: { data: { requestId: 1, status: "PENDING" } } });
+    const user = userEvent.setup();
+    const utils = renderWithChurch(<Register />, {
+      withAuth: true,
+      initialEntries: [
+        {
+          pathname: "/register",
+          state: {
+            oauth: {
+              status: "REGISTRATION_REQUIRED",
+              provider: "kakao",
+              registrationTicket: "signed-ticket",
+              registrationTicketExpiresIn: 300,
+              name: "홍길동",
+              email: null,
+            },
+          },
+        },
+      ],
+    });
+    const desktopEl = utils.container.querySelector('[data-testid="desktop-register"]');
+    const desktop = within(desktopEl);
+
+    await user.selectOptions(desktopEl.querySelector('select[name="birthYear"]'), "1995");
+    await user.selectOptions(desktopEl.querySelector('select[name="birthMonth"]'), "5");
+    await user.selectOptions(desktopEl.querySelector('select[name="birthDay"]'), "10");
+    await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
+    await user.click(desktop.getByLabelText("새신자입니다"));
+    await user.click(desktop.getByLabelText(/개인정보 수집.*동의합니다/));
+    await user.click(desktop.getByRole("button", { name: "가입 신청하기" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/auth/oauth/kakao/register",
+        expect.objectContaining({
+          name: "홍길동",
+          registrationTicket: "signed-ticket",
+          phone: "010-1111-2222",
+        }),
+      ),
+    );
+    expect(api.post).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ providerUserId: expect.anything() }),
+    );
+  });
+
   it("이미 승인 처리 중인 정보로 제출하면(409 SU001) 중복 신청 모달을 보여준다", async () => {
     api.post.mockRejectedValue({ response: { status: 409, data: { code: "SU001" } } });
     const user = userEvent.setup();

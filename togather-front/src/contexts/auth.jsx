@@ -95,18 +95,19 @@ export function AuthProvider({ children }) {
 
   /**
    * 소셜 로그인 — OAuthCallback.jsx가 provider의 authorization code를 받아 호출한다.
-   * `/auth/login`과 달리 token/refreshToken이 data 안에 함께 온다(oauth-design.md 응답 형태).
+   * `/auth/oauth/{provider}`는 다른 인증 API와 달리 ApiResponse 봉투({success,data}) 없는
+   * flat 응답이다(oauth-design.md) — res.data를 그대로 쓴다.
    * @param {"kakao"|"google"|"naver"} provider
    * @param {string} code
    * @returns {Promise<{status:"LOGIN"}|{status:"REGISTRATION_REQUIRED", provider:string,
-   *   providerUserId:string, name:string, email:string|null}>}
+   *   registrationTicket:string, registrationTicketExpiresIn:number, name:string, email:string|null}>}
    */
   async function oauthLogin(provider, code) {
     const res = await api.post(`/auth/oauth/${provider}`, {
       code,
       redirectUri: getOAuthRedirectUri(),
     });
-    const data = res.data.data;
+    const data = res.data;
     if (data.status === "LOGIN") {
       setCurrentUser(data);
       localStorage.setItem("token", data.token);
@@ -127,8 +128,9 @@ export function AuthProvider({ children }) {
    * 일반 register()와 달리 완결 토큰 단계 없이, 관리자 승인 즉시 계정이 만들어진다
    * (이후 로그인은 다시 소셜 버튼으로).
    * @param {"kakao"|"google"|"naver"} provider
-   * @param {{providerUserId:string, name:string, birthdate:string, phone:string,
-   *   isNewcomer:boolean, agreePrivacy:boolean}} payload
+   * @param {{registrationTicket:string, name:string, birthdate:string, phone:string,
+   *   isNewcomer:boolean, agreePrivacy:boolean}} payload - 신원은 서버 서명 티켓으로만
+   *   검증한다(providerUserId를 클라이언트가 보내는 방식은 쓰지 않음).
    */
   async function oauthRegister(provider, payload) {
     const res = await api.post(`/auth/oauth/${provider}/register`, payload);
