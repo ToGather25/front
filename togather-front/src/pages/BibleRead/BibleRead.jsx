@@ -625,7 +625,7 @@ export default function BibleRead() {
                                 }`}
                               >
                                 <span className="text-body-3 font-bold text-grey-10">{abbr}</span>
-                                <span className="text-[var(--size-10)] text-grey-6 mt-0.5 truncate w-full text-center">
+                                <span className="text-[length:var(--size-10)] text-grey-6 mt-0.5 truncate w-full text-center">
                                   {fullName}
                                 </span>
                               </button>

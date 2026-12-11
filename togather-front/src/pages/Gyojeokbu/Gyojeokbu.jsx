@@ -203,7 +203,7 @@ export default function Gyojeokbu({ onOpenMember }) {
       <MobilePageHeader title="교적부" className="md:hidden" />
       <div className="max-w-[var(--size-1400)] mx-auto px-4 md:pt-14 md:px-8 md:pb-28">
         {/* Page title (desktop) */}
-        <h1 className="hidden md:block text-[var(--size-36)] font-semibold tracking-[var(--size-neg-0-72)] text-black mb-10">
+        <h1 className="hidden md:block text-[length:var(--size-36)] font-semibold tracking-[var(--size-neg-0-72)] text-black mb-10">
           교적부
         </h1>
 

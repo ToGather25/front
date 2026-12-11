@@ -102,7 +102,7 @@ function MiniCalendar({ year, month, countByDay, detailByDay }) {
                 aria-hidden="true"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-6 shrink-0" />
-                <span className="text-[var(--size-10)] leading-none text-blue-6 font-semibold">
+                <span className="text-[length:var(--size-10)] leading-none text-blue-6 font-semibold">
                   {count || 1}
                 </span>
               </span>
@@ -172,7 +172,7 @@ export default function NoticeSection() {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`px-[var(--size-18)] py-2.5 rounded-full text-[var(--size-15)] font-semibold transition-all ${
+                  className={`px-[var(--size-18)] py-2.5 rounded-full text-[length:var(--size-15)] font-semibold transition-all ${
                     t === tab
                       ? "bg-blue-8 text-white"
                       : "bg-transparent text-grey-9 hover:bg-bluegrey-2"
@@ -184,7 +184,7 @@ export default function NoticeSection() {
             </div>
             <Link
               to="/공지사항"
-              className="inline-flex items-center gap-1.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[length:var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
             >
               전체보기
               <svg
@@ -258,7 +258,7 @@ export default function NoticeSection() {
               </div>
             ))}
             {rows.length === 0 && (
-              <div className="absolute inset-0 flex items-center justify-center text-center text-grey-5 text-[var(--size-15)]">
+              <div className="absolute inset-0 flex items-center justify-center text-center text-grey-5 text-[length:var(--size-15)]">
                 공지사항이 없습니다.
               </div>
             )}
@@ -296,7 +296,7 @@ export default function NoticeSection() {
                   />
                 </svg>
               </button>
-              <span className="text-[var(--size-15)] font-semibold text-grey-9 tracking-[0.02em] w-20 text-center tabular-nums">
+              <span className="text-[length:var(--size-15)] font-semibold text-grey-9 tracking-[0.02em] w-20 text-center tabular-nums">
                 {year}년 {month + 1}월
               </span>
               <button
@@ -330,7 +330,7 @@ export default function NoticeSection() {
             </div>
             <Link
               to="/교회행사"
-              className="inline-flex items-center gap-1.5 py-2.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+              className="inline-flex items-center gap-1.5 py-2.5 text-[length:var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
             >
               전체보기
               <svg

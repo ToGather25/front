@@ -47,7 +47,7 @@ function FilterChips({ categories, enabled, onToggle, communities }) {
             type="button"
             onClick={() => onToggle(cat)}
             aria-pressed={on}
-            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[var(--size-10)] ${
+            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[length:var(--size-10)] ${
               on ? ds.chip : "text-grey-5"
             }`}
           >
@@ -272,13 +272,13 @@ export default function MobileEvents({ church }) {
                       {dayEvents.slice(0, 2).map((e) => (
                         <span
                           key={e.id}
-                          className={`block w-full truncate rounded-xs px-1 text-[var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department, communities).chip}`}
+                          className={`block w-full truncate rounded-xs px-1 text-[length:var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department, communities).chip}`}
                         >
                           {e.title}
                         </span>
                       ))}
                       {dayEvents.length > 2 && (
-                        <span className="text-[var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayEvents.length - 2}</span>
+                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayEvents.length - 2}</span>
                       )}
                     </div>
                   </button>

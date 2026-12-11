@@ -90,7 +90,7 @@ export default function SearchSection() {
 
   return (
     <section className="w-full py-[var(--size-100)] pb-[var(--size-100)] px-8 flex flex-col items-center">
-      <h2 className="text-[var(--size-38)] font-bold tracking-[var(--size-neg-1-2)] text-grey-12 mb-8 text-center leading-[1.3]">
+      <h2 className="text-[length:var(--size-38)] font-bold tracking-[var(--size-neg-1-2)] text-grey-12 mb-8 text-center leading-[1.3]">
         원하는 기능을 빠르게 검색해보세요
       </h2>
 

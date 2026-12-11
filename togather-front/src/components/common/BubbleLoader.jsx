@@ -1,7 +1,7 @@
 const SIZE_FONT = {
-  sm: "text-[var(--size-6)]",
-  md: "text-[var(--size-8)]",
-  lg: "text-[var(--size-10)]",
+  sm: "text-[length:var(--size-6)]",
+  md: "text-[length:var(--size-8)]",
+  lg: "text-[length:var(--size-10)]",
 };
 
 export default function BubbleLoader({ size = "md", fullScreen = false, className = "text-primary" }) {

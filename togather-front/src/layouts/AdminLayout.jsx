@@ -57,8 +57,8 @@ function AdminSidebarContent({ onNavigate }) {
             </svg>
           </div>
           <div>
-            <p className="text-[var(--size-11)] font-semibold text-white/50 leading-none mb-1.5">ToGather</p>
-            <p className="text-[var(--size-13)] font-bold text-white leading-none">관리자 모드</p>
+            <p className="text-[length:var(--size-11)] font-semibold text-white/50 leading-none mb-1.5">ToGather</p>
+            <p className="text-[length:var(--size-13)] font-bold text-white leading-none">관리자 모드</p>
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ function AdminSidebarContent({ onNavigate }) {
             end={item.end}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--size-13)] font-medium transition-colors ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[length:var(--size-13)] font-medium transition-colors ${
                 isActive ? "bg-white/10 text-white" : "text-white/55 hover:text-white hover:bg-white/8"
               }`
             }

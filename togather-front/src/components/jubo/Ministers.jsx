@@ -69,7 +69,7 @@ export default function Ministers() {
                         </svg>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[var(--size-10)] text-grey-6 truncate mb-1">{role}</p>
+                        <p className="text-[length:var(--size-10)] text-grey-6 truncate mb-1">{role}</p>
                         <p className="text-caption font-semibold text-grey-10 group-hover:text-primary transition-colors truncate">
                           {name || role}
                         </p>

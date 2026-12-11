@@ -90,7 +90,7 @@ export default function BibleSidebar({
       <div className="mt-auto flex flex-col py-3 px-3 gap-2">
         <Link
           to="/"
-          className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-grey-2 text-grey-7 hover:bg-grey-3 hover:text-grey-10 transition-colors font-medium text-[var(--size-14)] whitespace-nowrap overflow-hidden"
+          className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-grey-2 text-grey-7 hover:bg-grey-3 hover:text-grey-10 transition-colors font-medium text-[length:var(--size-14)] whitespace-nowrap overflow-hidden"
         >
           <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -106,7 +106,7 @@ export default function BibleSidebar({
         {switchTo && (
           <Link
             to={switchTo.to}
-            className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-primary text-white hover:bg-blue-9 transition-colors font-medium text-[var(--size-14)] whitespace-nowrap overflow-hidden"
+            className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-primary text-white hover:bg-blue-9 transition-colors font-medium text-[length:var(--size-14)] whitespace-nowrap overflow-hidden"
           >
             <svg
               className="w-5 h-5 shrink-0"

@@ -31,7 +31,7 @@ export default function SearchInput({
           type="button"
           onClick={onClear}
           aria-label="검색어 지우기"
-          className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-bluegrey-7 text-white text-[var(--size-10)] leading-none flex items-center justify-center"
+          className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-bluegrey-7 text-white text-[length:var(--size-10)] leading-none flex items-center justify-center"
         >
           ✕
         </button>

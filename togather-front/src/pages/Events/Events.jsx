@@ -126,7 +126,7 @@ export default function Events() {
             {WEEKDAYS.map((w, i) => (
               <div
                 key={w}
-                className={`py-3 text-center text-[var(--size-10)] md:text-body-4 font-semibold ${
+                className={`py-3 text-center text-[length:var(--size-10)] md:text-body-4 font-semibold ${
                   i === 0 ? "text-red-400" : i === 6 ? "text-blue-6" : "text-bluegrey-7"
                 }`}
               >

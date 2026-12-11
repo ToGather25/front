@@ -477,7 +477,7 @@ export default function EventsManage() {
                       >
                         {ADMIN_STATUS_LABEL[regState.status] ?? "-"}
                       </span>
-                      <span className="text-[var(--size-9)] md:text-[var(--size-11)] text-grey-5 truncate max-w-full">
+                      <span className="text-[length:var(--size-9)] md:text-[length:var(--size-11)] text-grey-5 truncate max-w-full">
                         {e.registeredCount ?? 0}
                         {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
                       </span>

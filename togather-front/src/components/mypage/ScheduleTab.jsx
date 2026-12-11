@@ -323,10 +323,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                     </span>
                     <div className="flex flex-col gap-0.5 w-full">
                       {dayItems.slice(0, 2).map((item) => (
-                        <ScheduleChip key={item.id} item={item} className="px-1 text-[var(--size-8)] leading-[var(--size-13)]" />
+                        <ScheduleChip key={item.id} item={item} className="px-1 text-[length:var(--size-8)] leading-[var(--size-13)]" />
                       ))}
                       {dayItems.length > 2 && (
-                        <span className="text-[var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayItems.length - 2}</span>
+                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayItems.length - 2}</span>
                       )}
                     </div>
                   </button>

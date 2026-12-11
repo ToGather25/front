@@ -105,7 +105,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
         {/* 왼쪽: 프로필 카드 */}
         <div className="bg-white border border-bluegrey-3 rounded-2xl p-8 flex flex-col items-center text-center h-fit">
           <Avatar name={m.name} size="xl" />
-          <div className="mt-4 text-[var(--size-22)] font-bold text-grey-12 tracking-[var(--size-neg-0-5)]">{m.name}</div>
+          <div className="mt-4 text-[length:var(--size-22)] font-bold text-grey-12 tracking-[var(--size-neg-0-5)]">{m.name}</div>
           <div className="mt-3">
             <RoleChip role={m.role} />
           </div>

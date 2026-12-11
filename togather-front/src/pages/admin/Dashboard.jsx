@@ -212,8 +212,8 @@ export default function Dashboard() {
                   className="flex items-start gap-3 py-2.5 border-b border-grey-2 last:border-0"
                 >
                   <div className="shrink-0 text-center w-10">
-                    <div className="text-[var(--size-13)] font-bold text-primary">{shortDate(e.date)}</div>
-                    <div className="text-[var(--size-11)] text-grey-5">
+                    <div className="text-[length:var(--size-13)] font-bold text-primary">{shortDate(e.date)}</div>
+                    <div className="text-[length:var(--size-11)] text-grey-5">
                       {WEEKDAYS[new Date(e.date).getDay()]}요일
                     </div>
                   </div>

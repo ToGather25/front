@@ -32,7 +32,7 @@ export default function JuboV1Page4() {
           <p className="text-lg font-black">{church.slogan.title}</p>
         )}
         {church.slogan?.scripture && (
-          <p className="px-18 text-[var(--size-11)] opacity-90">{church.slogan.scripture}</p>
+          <p className="px-18 text-[length:var(--size-11)] opacity-90">{church.slogan.scripture}</p>
         )}
       </div>
 
@@ -44,7 +44,7 @@ export default function JuboV1Page4() {
           </p>
         ) : (
           <div className="flex-[2] min-h-0 flex flex-col border border-blue-3 overflow-hidden">
-            <div className="shrink-0 flex bg-blue-3 text-white text-[var(--size-10)] font-bold text-center">
+            <div className="shrink-0 flex bg-blue-3 text-white text-[length:var(--size-10)] font-bold text-center">
               <span className="w-28 shrink-0 py-1">구분</span>
               <span className="flex-1 py-1">시간</span>
               <span className="w-20 shrink-0 py-1">장소</span>
@@ -53,7 +53,7 @@ export default function JuboV1Page4() {
               {scheduleRows.map(({ name, time, location }) => (
                 <div
                   key={name}
-                  className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[var(--size-10)]"
+                  className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[length:var(--size-10)]"
                 >
                   <span className="w-28 h-full shrink-0 flex items-center bg-blue-1 text-blue-3 font-bold px-2 truncate">
                     {name}
@@ -86,7 +86,7 @@ export default function JuboV1Page4() {
           <div className="flex-1 flex flex-col gap-1.5 text-xs">
             <p className="font-bold text-sm text-grey-12">대중교통 이용 안내</p>
             {(church.publicTransit ?? []).map((t, i) => (
-              <p key={i} className="text-grey-8 text-[var(--size-10)]">
+              <p key={i} className="text-grey-8 text-[length:var(--size-10)]">
                 <span className="inline-block rounded-full bg-blue-5 text-white font-bold px-2 py-0.5 mr-1.5">
                   {t.subway}
                 </span>
@@ -97,8 +97,8 @@ export default function JuboV1Page4() {
         </div>
 
         {routes.length > 0 && (
-          <div className="shrink-0 border border-blue-3 bg-blue-1 px-3 py-1.5 text-[var(--size-9)] leading-snug flex flex-col gap-0.5">
-            <p className="font-bold text-[var(--size-12)] text-blue-5 pb-1">주일차량운행 노선안내</p>
+          <div className="shrink-0 border border-blue-3 bg-blue-1 px-3 py-1.5 text-[length:var(--size-9)] leading-snug flex flex-col gap-0.5">
+            <p className="font-bold text-[length:var(--size-12)] text-blue-5 pb-1">주일차량운행 노선안내</p>
             {routes.map((route) => (
               <p key={route.name} className="text-grey-9">
                 {summarizeRoute(route)}

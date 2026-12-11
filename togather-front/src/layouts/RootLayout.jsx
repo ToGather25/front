@@ -494,7 +494,7 @@ function MobileDrawer({ isOpen, onClose }) {
             className="px-5 py-4 border-b border-bluegrey-3 shrink-0"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[var(--size-15)] font-bold text-white shrink-0">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[length:var(--size-15)] font-bold text-white shrink-0">
                 {currentUser.name?.[0]}
               </div>
               <span className="text-body-2 font-semibold text-grey-10">
@@ -509,13 +509,13 @@ function MobileDrawer({ isOpen, onClose }) {
           {church.nav.map((item) =>
             item.children ? (
               <div key={item.label}>
-                <p className="p-4 text-[var(--size-12)] font-semibold text-grey-5 border-b border-bluegrey-3">{item.label}</p>
+                <p className="p-4 text-[length:var(--size-12)] font-semibold text-grey-5 border-b border-bluegrey-3">{item.label}</p>
                 {item.children.map((child) => (
                   <Link
                     key={child.label}
                     to={child.to}
                     onClick={onClose}
-                    className="block px-5 py-3 text-[var(--size-15)] font-medium text-grey-10"
+                    className="block px-5 py-3 text-[length:var(--size-15)] font-medium text-grey-10"
                   >
                     {child.label}
                   </Link>
@@ -526,7 +526,7 @@ function MobileDrawer({ isOpen, onClose }) {
                 key={item.label}
                 to={item.to}
                 onClick={onClose}
-                className="block px-5 py-3 text-[var(--size-15)] font-medium text-grey-10 border-b border-bluegrey-3"
+                className="block px-5 py-3 text-[length:var(--size-15)] font-medium text-grey-10 border-b border-bluegrey-3"
               >
                 {item.label}
               </Link>
@@ -554,14 +554,14 @@ function MobileDrawer({ isOpen, onClose }) {
               <Link
                 to="/register"
                 onClick={onClose}
-                className="flex-1 text-center py-2.5 rounded-full border border-bluegrey-3 text-[var(--size-14)] font-semibold text-grey-9"
+                className="flex-1 text-center py-2.5 rounded-full border border-bluegrey-3 text-[length:var(--size-14)] font-semibold text-grey-9"
               >
                 회원가입
               </Link>
               <Link
                 to="/login"
                 onClick={onClose}
-                className="flex-1 text-center py-2.5 rounded-full bg-primary text-white text-[var(--size-14)] font-semibold"
+                className="flex-1 text-center py-2.5 rounded-full bg-primary text-white text-[length:var(--size-14)] font-semibold"
               >
                 로그인
               </Link>
@@ -783,7 +783,7 @@ function BottomNav({ visible, onDark }) {
               >
                 {tab.icon(active)}
                 <span
-                  className={`text-[var(--size-10)] font-medium ${active ? "text-primary" : onDark ? "text-grey-8" : "text-grey-6"}`}
+                  className={`text-[length:var(--size-10)] font-medium ${active ? "text-primary" : onDark ? "text-grey-8" : "text-grey-6"}`}
                 >
                   {tab.label}
                 </span>

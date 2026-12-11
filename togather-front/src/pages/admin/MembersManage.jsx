@@ -181,7 +181,7 @@ export default function MembersManage() {
         <button className={tabCls("pending")} onClick={() => setActiveTab("pending")}>
           승인 대기
           {pendingList.length > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[var(--size-11)] font-bold">
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[length:var(--size-11)] font-bold">
               {pendingList.length}
             </span>
           )}

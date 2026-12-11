@@ -53,7 +53,7 @@ export default function Cover({ issue }) {
           className="flex flex-col sm:flex-row rounded-xl overflow-hidden border border-bluegrey-3 min-h-[var(--size-150)]"
         >
           <div className="flex flex-col justify-center gap-4 px-6 py-6 sm:w-[38%] sm:shrink-0">
-            <span className="self-start px-3 py-1 rounded-full bg-primary text-white text-[var(--size-11)] font-semibold">
+            <span className="self-start px-3 py-1 rounded-full bg-primary text-white text-[length:var(--size-11)] font-semibold">
               {sloganYear}년 표어
             </span>
             <h2 className="text-sub-tit-3 font-bold leading-[1.35] text-primary">

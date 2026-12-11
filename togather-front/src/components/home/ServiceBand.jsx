@@ -17,7 +17,7 @@ export default function ServiceBand() {
         </div>
         <Link
           to="/말씀/안내"
-          className="inline-flex items-center gap-1.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[length:var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
         >
           전체 안내
           <svg

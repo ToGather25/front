@@ -20,10 +20,10 @@ function formatKorean(n) {
 
 function TrendIcon({ trend }) {
   if (trend > 0)
-    return <span className="text-[var(--size-10)] text-blue-7 font-bold">▲{Math.abs(trend)}</span>;
+    return <span className="text-[length:var(--size-10)] text-blue-7 font-bold">▲{Math.abs(trend)}</span>;
   if (trend < 0)
-    return <span className="text-[var(--size-10)] text-red-400 font-bold">▼{Math.abs(trend)}</span>;
-  return <span className="text-[var(--size-10)] text-grey-4">—</span>;
+    return <span className="text-[length:var(--size-10)] text-red-400 font-bold">▼{Math.abs(trend)}</span>;
+  return <span className="text-[length:var(--size-10)] text-grey-4">—</span>;
 }
 
 function RankTable({ title, rows, unit }) {

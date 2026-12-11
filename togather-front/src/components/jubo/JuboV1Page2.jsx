@@ -26,14 +26,14 @@ export default function JuboV1Page2({ data }) {
       <div className="flex-1 min-h-0 flex flex-col px-5 pt-3 pb-4 gap-3">
         <JuboV1SectionBar title={`${church.name} 소식`} />
         {news.length === 0 && support.length === 0 ? (
-          <p className="flex-[3] min-h-0 flex items-center justify-center text-[var(--size-10)] text-grey-6 border border-blue-3">
+          <p className="flex-[3] min-h-0 flex items-center justify-center text-[length:var(--size-10)] text-grey-6 border border-blue-3">
             정보 없음
           </p>
         ) : (
           <div className="flex-[3] min-h-0 overflow-y-auto border border-blue-3 px-5 py-3">
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {news.map((group, i) => (
-                <div key={i} className="text-[var(--size-10)]">
+                <div key={i} className="text-[length:var(--size-10)]">
                   <p className="font-bold text-xs text-grey-12">
                     {i + 1}. {group.title}
                   </p>
@@ -45,7 +45,7 @@ export default function JuboV1Page2({ data }) {
                 </div>
               ))}
               {support.length > 0 && (
-                <div className="text-[var(--size-10)]">
+                <div className="text-[length:var(--size-10)]">
                   <p className="font-bold text-xs text-grey-12">
                     {news.length + 1}. 후원
                   </p>
@@ -63,14 +63,14 @@ export default function JuboV1Page2({ data }) {
 
         <JuboV1SectionBar title="조모임" />
         {districts.length === 0 ? (
-          <p className="flex-1 min-h-0 flex items-center justify-center text-[var(--size-10)] text-grey-6 border border-blue-3">
+          <p className="flex-1 min-h-0 flex items-center justify-center text-[length:var(--size-10)] text-grey-6 border border-blue-3">
             정보 없음
           </p>
         ) : (
           <div className="flex-1 min-h-0 flex gap-2">
             {districtColumns.map((col, i) => (
               <div key={i} className="flex-1 min-h-0 flex flex-col border border-blue-3 overflow-hidden">
-                <div className="shrink-0 flex bg-blue-3 text-white text-[var(--size-10)] font-bold text-center">
+                <div className="shrink-0 flex bg-blue-3 text-white text-[length:var(--size-10)] font-bold text-center">
                   <span className="flex-1 py-1.5">조이름</span>
                   <span className="flex-1 py-1.5">조장</span>
                   <span className="flex-1 py-1.5">장소</span>
@@ -79,7 +79,7 @@ export default function JuboV1Page2({ data }) {
                   {col.map(({ name, location, leader }) => (
                     <div
                       key={name}
-                      className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[var(--size-10)]"
+                      className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[length:var(--size-10)]"
                     >
                       <span className="flex-1 h-full flex items-center justify-center bg-blue-1 text-blue-5 font-bold text-center">
                         {name}
@@ -95,7 +95,7 @@ export default function JuboV1Page2({ data }) {
         )}
 
         <JuboV1SectionBar title="헌 금" />
-        <div className="flex-[2] min-h-0 overflow-y-auto border border-blue-3 px-5 py-3 flex flex-col gap-1 text-[var(--size-10)]">
+        <div className="flex-[2] min-h-0 overflow-y-auto border border-blue-3 px-5 py-3 flex flex-col gap-1 text-[length:var(--size-10)]">
           <div className="flex flex-col gap-0.5 text-grey-10 font-bold">
             <p>* {church.profile?.offeringNote || "헌금은 교회 입구에 있는 헌금함에 직접 넣어주세요"}</p>
             {church.profile?.offeringAccountNumber && (
