@@ -355,9 +355,10 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
 
 // 오늘(또는 오늘 아직 안 읽었다면 어제)부터 거슬러 올라가며 끊기지 않고 읽은
 // 날짜 수를 센다 — 표시 중인 달이 실제 이번 달이 아니면 "현재 연속" 자체를
-// 판단할 근거가 없으므로 0을 반환한다. readDates가 월 경계를 모르는 mock이라
-// 이전 달로 이어지는 연속은 계산하지 못한다 — 백엔드 연동 시 달 경계를 넘는
-// 날짜까지 받아오도록 교체해야 한다.
+// 판단할 근거가 없으므로 0을 반환한다. readDates(status.activeDates, 실API)는
+// 해당 월 범위로만 조회되므로(GET /bible/{mode}/status) 이전 달로 이어지는
+// 연속은 계산하지 못한다 — 달 경계를 넘는 연속을 보여주려면 백엔드가 월 경계를
+// 넘는 날짜까지 반환하도록 바뀌어야 한다.
 function computeStreakDays(readDates, yr, mo) {
   const today = new Date();
   if (yr !== today.getFullYear() || mo !== today.getMonth()) return 0;
@@ -776,12 +777,19 @@ export default function BibleStatusView({
 
   const totalPct = status?.totalPct ?? 0;
   const monthGoalPct = status?.monthGoalPct ?? 0;
+  const stats = status?.statistics;
 
   const statCards = [
-    { label: config.totalLabel ?? "읽은 구절 수 총합", value: config.totalValue ?? "-" },
-    { label: "방문한 횟수", value: config.visitCount ?? "-" },
-    { label: "완독 횟수", value: config.completeCount ?? "-" },
-    { label: config.monthVerseLabel ?? "이번달 읽은 구절수", value: config.monthVerse ?? "-" },
+    {
+      label: config.totalLabel ?? "읽은 구절 수 총합",
+      value: stats ? `${stats.completedVerses.toLocaleString()}절` : "-",
+    },
+    { label: "방문한 횟수", value: stats ? `${stats.activeDays}일` : "-" },
+    { label: "완독 횟수", value: stats ? `${stats.completionCount}번` : "-" },
+    {
+      label: config.monthVerseLabel ?? "이번달 읽은 구절수",
+      value: stats ? `${stats.monthCompletedVerses}절` : "-",
+    },
   ];
 
   return (

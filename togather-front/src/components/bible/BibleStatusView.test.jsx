@@ -15,9 +15,17 @@ vi.mock("react-router", async (importOriginal) => {
 });
 
 const COMPLETED = [{ book: "창", chapter: 1, verse: 0 }];
-const CONFIG = { totalValue: "128,450 절" };
+const CONFIG = {};
 // 예전 MOCK_READ_DATES와 같은 값 — 실제로는 status.activeDates(API 응답)로 받는다.
 const ACTIVE_DATES = [3, 4, 5, 6, 9, 10, 14, 15, 16, 17, 18, 22];
+// 통계 카드(읽은 구절 수 총합/방문 횟수/완독 횟수/이번달 읽은 구절수)는 status.statistics에서 온다.
+const STATISTICS = {
+  completedVerses: 128450,
+  monthCompletedVerses: 248,
+  activeDays: 215,
+  completionCount: 3,
+  bookProgress: {},
+};
 
 function renderStatus(props = {}) {
   return render(
@@ -33,10 +41,20 @@ describe("BibleStatusView", () => {
     navigateSpy.mockClear();
   });
 
-  it("전체 완독률과 통계 카드를 렌더한다", () => {
-    renderStatus();
+  it("전체 완독률과 통계 카드를 status.statistics 기준으로 렌더한다", () => {
+    renderStatus({
+      status: { totalPct: 10, monthGoalPct: 0, goal: null, activeDates: [], statistics: STATISTICS },
+    });
     expect(screen.getByText("전체 완독률")).toBeInTheDocument();
-    expect(screen.getByText("128,450 절")).toBeInTheDocument();
+    expect(screen.getByText("128,450절")).toBeInTheDocument();
+    expect(screen.getByText("215일")).toBeInTheDocument();
+    expect(screen.getByText("3번")).toBeInTheDocument();
+    expect(screen.getByText("248절")).toBeInTheDocument();
+  });
+
+  it("status가 없으면(조회 전) 통계 카드에 빈 값을 보여준다", () => {
+    renderStatus();
+    expect(screen.getAllByText("-").length).toBeGreaterThan(0);
   });
 
   it("목표 미설정 시 명세서 문구를 보여준다(신규)", () => {

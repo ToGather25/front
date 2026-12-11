@@ -6,8 +6,10 @@ import api from "./api";
  * @typedef {{id:string, mode:"READ"|"WRITE", book:string, chapter:number, verseFrom:number,
  *   verseTo:number|null, text:string}} SavedVerse
  * @typedef {{books:string[], totalVerses:number, achievedVerses:number}} BibleGoal
+ * @typedef {{completedVerses:number, monthCompletedVerses:number, activeDays:number,
+ *   completionCount:number, bookProgress:Object<string,number>}} BibleStatistics
  * @typedef {{totalPct:number, monthGoalPct:number, goal:BibleGoal|null,
- *   activeDates:number[]}} BibleStatus
+ *   activeDates:number[], statistics:BibleStatistics}} BibleStatus
  * @typedef {{rank:number, name:string, count:number, trend:number}} BibleRank
  * @typedef {{neighbors:BibleRank[], monthly:BibleRank[], total:BibleRank[]}} BibleRanking
  */
