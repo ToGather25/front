@@ -58,8 +58,8 @@ function BookModal({ current, onSelect, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-bluegrey-3">
-          <span className="text-sub-tit-4 font-semibold text-grey-11">성경 선택</span>
-          <button onClick={onClose} className="text-grey-6 hover:text-grey-11">
+          <span className="text-sub-tit-4 font-semibold text-grey-12">성경 선택</span>
+          <button onClick={onClose} className="text-grey-6 hover:text-grey-12">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
@@ -98,16 +98,8 @@ function BookModal({ current, onSelect, onClose }) {
 }
 
 const WRITE_STATUS_CONFIG = {
-  sectionTitle: "쓰기 전체 현황",
   totalLabel: "작성한 구절 수 총합",
-  totalValue: "240,021절",
-  visitCount: "320일",
-  completeCount: "1번",
-  monthCount: "8일",
-  monthCountLabel: "이번달 쓰기 횟수",
-  monthVerse: "360절",
   monthVerseLabel: "이번달 쓰기 구절수",
-  bookStatusTitle: "쓰기 현황",
 };
 
 // ── 사이드바 메뉴 아이콘 ────────────────────────────────
@@ -205,10 +197,15 @@ export default function BibleWrite() {
   // 복원한 위치가 그 리셋에 덮어써지지 않도록, "지금 이 값으로 가는 중"을 여기 적어두고
   // 각 리셋 효과가 이 목표와 일치하면 리셋을 건너뛰게 한다(목표에 다 도달하면 비운다).
   const pendingPositionRef = useRef(null);
+  // 서버의 마지막 위치를 받아오기 전까지는 위치 저장 effect가 기본값(창 1장 1절 등)으로
+  // 서버 값을 덮어쓰면 안 된다 — 계정이 바뀌면 이전 계정 기준의 "복원 완료"가 새 계정에
+  // 그대로 남지 않게 매번 false로 되돌린다.
+  const [positionRestored, setPositionRestored] = useState(false);
 
   // 서버 완료 기록·마지막 위치 복원 — book은 서버와 selectedBook 둘 다 약어를 쓴다.
   useEffect(() => {
     if (!currentUser) return;
+    setPositionRestored(false);
     let cancelled = false;
     getBibleProgress("WRITE")
       .then(({ completed, lastPosition }) => {
@@ -234,7 +231,11 @@ export default function BibleWrite() {
           setSelectedChapter(target.chapter);
           setSelectedVerse(target.verse);
         }
+        setPositionRestored(true);
       })
+      // 복원 실패 시 positionRestored를 true로 두지 않는다 — 안 그러면 아래 위치 저장
+      // effect가 "복원 끝났다"고 오인해 기본값으로 서버의 실제 마지막 위치를 덮어쓸 수
+      // 있다(네트워크 일시 오류일 뿐 실제 위치가 사라진 게 아님).
       .catch((err) => console.error("[BibleWrite] 진도 조회 실패:", err));
     return () => {
       cancelled = true;
@@ -243,13 +244,13 @@ export default function BibleWrite() {
   }, [currentUser]);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || !positionRestored) return;
     updateBiblePosition("WRITE", {
       book: selectedBook,
       chapter: selectedChapter,
       verse: selectedVerse,
     }).catch((err) => console.error("[BibleWrite] 위치 저장 실패:", err));
-  }, [currentUser, selectedBook, selectedChapter, selectedVerse]);
+  }, [currentUser, positionRestored, selectedBook, selectedChapter, selectedVerse]);
 
   const chapters = useMemo(() => getChapters(selectedBook), [selectedBook]);
   const verses = useMemo(
@@ -352,7 +353,11 @@ export default function BibleWrite() {
           completed: true,
         })
           .then(refreshStatus)
-          .catch((err) => console.error("[BibleWrite] 진도 저장 실패:", err));
+          .catch((err) => {
+            console.error("[BibleWrite] 진도 저장 실패:", err);
+            pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+            setCompletedVerses((prev) => prev.filter((v) => v.key !== key));
+          });
       }
     } else {
       setIsCorrect(null);
@@ -601,7 +606,7 @@ export default function BibleWrite() {
           (() => {
             const fontSizeClass =
               fontSize === "large"
-                ? "text-[26px]"
+                ? "text-sub-tit-2"
                 : fontSize === "small"
                   ? "text-body-1"
                   : "text-sub-tit-3";
@@ -729,7 +734,7 @@ export default function BibleWrite() {
                           return (
                             <span
                               key={i}
-                              className={typed[i] === char ? "text-grey-11" : "text-red-400"}
+                              className={typed[i] === char ? "text-grey-12" : "text-red-400"}
                             >
                               {typed[i]}
                             </span>
@@ -739,12 +744,12 @@ export default function BibleWrite() {
                           return (
                             <span key={i} className="relative">
                               <span className="absolute -left-px top-0 bottom-0 w-0.5 bg-primary animate-pulse" />
-                              <span className="text-grey-3">{char}</span>
+                              <span className="text-grey-4">{char}</span>
                             </span>
                           );
                         }
                         return (
-                          <span key={i} className={isDone ? "text-grey-11" : "text-grey-3"}>
+                          <span key={i} className={isDone ? "text-grey-12" : "text-grey-4"}>
                             {char}
                           </span>
                         );

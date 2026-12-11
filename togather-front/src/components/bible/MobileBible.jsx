@@ -13,14 +13,8 @@ import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import bibleData from "@/data/bible.json";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 
-const READ_STATUS_CONFIG = {
-  totalLabel: "읽은 구절 수 총합", totalValue: "128,450 절", visitCount: "215 일",
-  completeCount: "1번", monthVerse: "248절", monthVerseLabel: "이번달 읽은 구절수",
-};
-const WRITE_STATUS_CONFIG = {
-  totalLabel: "작성한 구절 수 총합", totalValue: "240,021절", visitCount: "320일",
-  completeCount: "1번", monthVerse: "360절", monthVerseLabel: "이번달 쓰기 구절수",
-};
+const READ_STATUS_CONFIG = { totalLabel: "읽은 구절 수 총합", monthVerseLabel: "이번달 읽은 구절수" };
+const WRITE_STATUS_CONFIG = { totalLabel: "작성한 구절 수 총합", monthVerseLabel: "이번달 쓰기 구절수" };
 
 const FONT_SIZE_CLASS = { s: "text-body-5", m: "text-body-3", l: "text-sub-tit-5" };
 
@@ -104,7 +98,7 @@ function TopBar({ title, onBack }) {
       ) : (
         <span />
       )}
-      <h2 className="text-center text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h2>
+      <h2 className="text-center text-sub-tit-3 font-bold text-grey-12 truncate">{title}</h2>
       <span />
     </header>
   );
@@ -153,11 +147,16 @@ function FloatingMenu({ mode, screen, visible = true, onNavigate }) {
     if (!visible) setOpen(false);
   }, [visible]);
 
+  // 랭킹/내 구절/내 현황 화면에서는 뒤로가기(헤더 ←) 없이도 바로 본문으로 돌아갈 수 있게
+  // 메뉴에도 같은 경로를 올려둔다 — main 화면에서는 이동할 곳이 자기 자신이라 숨긴다.
   const items = [
-    { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
     { label: "내 현황", target: "status" },
     { label: "내 구절", target: "verses" },
-    { label: "랭킹", target: "ranking" },
+    { label: "랭킹 보기", target: "ranking" },
+    { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
+    ...(screen !== "main"
+      ? [{ label: mode === "READ" ? "읽기로 돌아가기" : "쓰기로 돌아가기", target: "main" }]
+      : []),
     { label: "나가기", target: "exit" },
   ];
 
@@ -271,7 +270,7 @@ function PickerSheet({ title, tabs, onClose, children }) {
           onTouchCancel={handleTouchEnd}
         >
           <button type="button" onClick={handleClose} aria-label="닫기" className="block w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
-          <h3 className="text-body-3 font-bold text-grey-11 mb-3">{title}</h3>
+          <h3 className="text-body-3 font-bold text-grey-12 mb-3">{title}</h3>
           {tabs}
         </div>
         <div className="px-5 overflow-y-auto">{children}</div>
@@ -470,7 +469,7 @@ function ConfirmReadAllModal({ onConfirm, onCancel }) {
         className="w-full max-w-xs bg-white rounded-2xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="text-body-3 font-bold text-grey-11 text-center mb-1.5">
+        <p className="text-body-3 font-bold text-grey-12 text-center mb-1.5">
           모든 구절을 읽음 처리할까요?
         </p>
         <p className="text-body-5 text-grey-6 text-center mb-5">
@@ -533,6 +532,8 @@ function ReadMain({
   onToggleSave,
   completedChapters,
   setCompletedChapters,
+  completedVerses,
+  setCompletedVerses,
   onProgressSaved,
   onPrevChapter,
   onNextChapter,
@@ -557,17 +558,21 @@ function ReadMain({
 
   useEffect(() => {
     if (completedChapters === null) return;
-    if (!completedChapters.has(`${book}-${chapter}`)) {
-      setCheckedVerses({});
+    if (completedChapters.has(`${book}-${chapter}`)) {
+      const all = {};
+      verses.forEach((_, idx) => {
+        all[idx] = true;
+      });
+      setCheckedVerses(all);
       return;
     }
-    const all = {};
-    verses.forEach((_, idx) => {
-      all[idx] = true;
+    const restored = {};
+    verses.forEach((v, idx) => {
+      if (completedVerses.has(`${book}-${chapter}-${v.num}`)) restored[idx] = true;
     });
-    setCheckedVerses(all);
+    setCheckedVerses(restored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [completedChapters, book, chapter]);
+  }, [completedChapters, completedVerses, book, chapter]);
 
   useEffect(() => {
     if (!currentUser || completedChapters === null) return;
@@ -586,11 +591,36 @@ function ReadMain({
       .catch((err) => {
         console.error("[MobileBible] 진도 저장 실패:", err);
         pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+        toggleAll();
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allChecked]);
 
-  const toggleVerse = useCallback((idx) => setCheckedVerses((prev) => ({ ...prev, [idx]: !prev[idx] })), []);
+  const toggleVerse = useCallback(
+    (idx) => {
+      const num = verses[idx]?.num;
+      const next = !checkedVerses[idx];
+      setCheckedVerses((prev) => ({ ...prev, [idx]: next }));
+      if (!currentUser || num == null) return;
+      updateBibleProgress("READ", { book, chapter, verse: num, completed: next })
+        .then(() => {
+          setCompletedVerses((prev) => {
+            const key = `${book}-${chapter}-${num}`;
+            const set = new Set(prev);
+            if (next) set.add(key);
+            else set.delete(key);
+            return set;
+          });
+          onProgressSaved(book, chapter, num, next);
+        })
+        .catch((err) => {
+          console.error("[MobileBible] 구절 읽음 저장 실패:", err);
+          pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+          setCheckedVerses((prev) => ({ ...prev, [idx]: !next }));
+        });
+    },
+    [verses, checkedVerses, currentUser, book, chapter, setCompletedVerses, onProgressSaved, pushToast],
+  );
 
   // 본문을 한 번 탭하면 읽음 표시, 빠르게 두 번 탭하면 좋아요(저장) — 데스크톱(BibleRead.jsx)과
   // 같은 220ms 더블탭 판정. 체크박스·하트 버튼은 각자 바로 토글되고 이 타이머를 안 탄다.
@@ -652,7 +682,7 @@ function ReadMain({
   return (
     <div className="flex-1 overflow-y-auto flex flex-col" onScroll={onScroll}>
       <div className="flex items-center justify-between px-5 py-2.5">
-        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
+        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-12">
           {BOOK_MAP[book]} {chapter}
           {chapterLabel(book)}
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
@@ -785,6 +815,7 @@ function WriteMain({
         .catch((err) => {
           console.error("[MobileBible] 진도 저장 실패:", err);
           pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+          setTodayCount((c) => c - 1);
         });
     } else {
       setIsCorrect(null);
@@ -794,7 +825,7 @@ function WriteMain({
   return (
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
-        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-11">
+        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-12">
           {BOOK_MAP[book]} {chapter}
           {chapterLabel(book)} {verse}절
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
@@ -845,7 +876,7 @@ function WriteMain({
               {target.split("").map((char, i) => {
                 if (i < typed.length) {
                   return (
-                    <span key={i} className={typed[i] === char ? "text-grey-11" : "text-red-400"}>
+                    <span key={i} className={typed[i] === char ? "text-grey-12" : "text-red-400"}>
                       {typed[i]}
                     </span>
                   );
@@ -854,12 +885,12 @@ function WriteMain({
                   return (
                     <span key={i} className="relative">
                       <span className="absolute -left-px top-0 bottom-0 w-0.5 bg-primary animate-pulse" />
-                      <span className="text-grey-3">{char}</span>
+                      <span className="text-grey-4">{char}</span>
                     </span>
                   );
                 }
                 return (
-                  <span key={i} className={isDone ? "text-grey-11" : "text-grey-3"}>
+                  <span key={i} className={isDone ? "text-grey-12" : "text-grey-4"}>
                     {char}
                   </span>
                 );
@@ -930,6 +961,9 @@ export default function MobileBible({ mode }) {
   } = useBibleLibrary(mode, !!currentUser);
   const pushToast = useToast();
   const [completedChapters, setCompletedChapters] = useState(null);
+  // 장 전체 완료(verse=0)와 별개로 개별 구절 체크(READ)도 서버에 저장·복원해야 한다 —
+  // "book-chapter-verse" 키 Set.
+  const [completedVerses, setCompletedVerses] = useState(new Set());
   // "내 현황" 책별 진행률·상세 팝업에 그대로 넘길 원본 완료 기록(서버 응답 그대로, book은 약어).
   const [completedList, setCompletedList] = useState([]);
 
@@ -999,6 +1033,9 @@ export default function MobileBible({ mode }) {
         const list = completed ?? [];
         setCompletedList(list);
         setCompletedChapters(new Set(list.filter((c) => !c.verse).map((c) => `${c.book}-${c.chapter}`)));
+        setCompletedVerses(
+          new Set(list.filter((c) => c.verse).map((c) => `${c.book}-${c.chapter}-${c.verse}`)),
+        );
         if (!state?.book && lastPosition?.book) {
           setBook(lastPosition.book);
           setChapter(lastPosition.chapter || 1);
@@ -1168,6 +1205,8 @@ export default function MobileBible({ mode }) {
               onToggleSave={toggleSave}
               completedChapters={completedChapters}
               setCompletedChapters={setCompletedChapters}
+              completedVerses={completedVerses}
+              setCompletedVerses={setCompletedVerses}
               onProgressSaved={onProgressSaved}
               onPrevChapter={goPrevChapter}
               onNextChapter={goNextChapter}

@@ -78,16 +78,8 @@ function getChapters(bookFullName) {
 }
 
 const READ_STATUS_CONFIG = {
-  sectionTitle: "읽기 전체 현황",
   totalLabel: "읽은 구절 수 총합",
-  totalValue: "128,450 절",
-  visitCount: "215 일",
-  completeCount: "1번",
-  monthCount: "12일",
-  monthCountLabel: "이번달 읽기 횟수",
-  monthVerse: "248절",
   monthVerseLabel: "이번달 읽은 구절수",
-  bookStatusTitle: "읽기 현황",
 };
 
 // ── 사이드바 메뉴 아이콘 ────────────────────────────────
@@ -201,8 +193,14 @@ export default function BibleRead() {
     refreshStatus();
   }, [refreshStatus]);
 
+  // 서버의 마지막 위치를 받아오기 전까지는 위치 저장 effect가 기본값(창세기 1장 등)으로
+  // 서버 값을 덮어쓰면 안 된다 — 계정이 바뀌면(로그아웃 후 다른 계정 로그인) 이전 계정
+  // 기준의 "복원 완료"가 새 계정에 그대로 남지 않게 매번 false로 되돌린다.
+  const [positionRestored, setPositionRestored] = useState(false);
+
   useEffect(() => {
     if (!currentUser) return;
+    setPositionRestored(false);
     let cancelled = false;
     getBibleProgress("READ")
       .then(({ completed, lastPosition }) => {
@@ -228,9 +226,14 @@ export default function BibleRead() {
           setSelectedBook(BOOK_MAP[lastPosition.book] ?? lastPosition.book);
           setChapter(lastPosition.chapter || 1);
         }
+        setPositionRestored(true);
       })
       .catch(() => {
-        if (!cancelled) setCompletedChapters(new Set());
+        if (cancelled) return;
+        setCompletedChapters(new Set());
+        // 복원 실패 시 positionRestored를 true로 두지 않는다 — 안 그러면 아래 위치
+        // 저장 effect가 "복원 끝났다"고 오인해 기본값으로 서버의 실제 마지막 위치를
+        // 덮어쓸 수 있다(네트워크 일시 오류일 뿐 실제 위치가 사라진 게 아님).
       });
     return () => {
       cancelled = true;
@@ -239,12 +242,12 @@ export default function BibleRead() {
   }, [currentUser]);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || !positionRestored) return;
     saveLastPosition(selectedBook, chapter);
     updateBiblePosition("READ", { book: BOOK_ABBREV[selectedBook] ?? selectedBook, chapter }).catch(
       (err) => console.error("[BibleRead] 위치 저장 실패:", err),
     );
-  }, [currentUser, selectedBook, chapter]);
+  }, [currentUser, positionRestored, selectedBook, chapter]);
 
   const verses = getVerses(selectedBook, chapter);
   const chapters = useMemo(() => getChapters(selectedBook), [selectedBook]);
@@ -289,7 +292,11 @@ export default function BibleRead() {
         });
         applyCompletedEntry(BOOK_ABBREV[selectedBook] ?? selectedBook, chapter, 0, allChecked);
       })
-      .catch((err) => console.error("[BibleRead] 진도 저장 실패:", err));
+      .catch((err) => {
+        console.error("[BibleRead] 진도 저장 실패:", err);
+        pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+        toggleCheckAll();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allChecked]);
 
@@ -311,9 +318,13 @@ export default function BibleRead() {
           });
           applyCompletedEntry(book, chapter, num, next);
         })
-        .catch((err) => console.error("[BibleRead] 구절 읽음 저장 실패:", err));
+        .catch((err) => {
+          console.error("[BibleRead] 구절 읽음 저장 실패:", err);
+          pushToast("진도 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+          setCheckedVerses((prev) => ({ ...prev, [idx]: !next }));
+        });
     },
-    [verses, checkedVerses, currentUser, selectedBook, chapter, applyCompletedEntry],
+    [verses, checkedVerses, currentUser, selectedBook, chapter, applyCompletedEntry, pushToast],
   );
 
   const toggleCheckAll = () => {

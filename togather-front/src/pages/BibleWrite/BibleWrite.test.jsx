@@ -223,6 +223,20 @@ describe("BibleWrite — 쓰기 로직", () => {
     );
   });
 
+  it("완료 저장이 실패하면 토스트를 보여주고 오늘 쓴 절 수를 되돌린다", async () => {
+    const user = userEvent.setup();
+    api.put.mockImplementation((url) =>
+      url.endsWith("/progress") ? Promise.reject(new Error("network error")) : Promise.resolve({ data: null }),
+    );
+    const { container } = renderWrite();
+
+    const targetText = bibleData["창1:1"].trim();
+    await user.type(container.querySelector("textarea"), targetText);
+
+    expect(await screen.findByText("진도 저장에 실패했습니다. 다시 시도해 주세요.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("오늘 쓴 절 수 : 0절")).toBeInTheDocument());
+  });
+
   it("장·절을 옮기면 마지막 위치를 서버에 저장한다", async () => {
     const user = userEvent.setup();
     renderWrite();
@@ -275,5 +289,47 @@ describe("BibleWrite — 서버 진도 복원", () => {
     expect(await screen.findByRole("button", { name: "출애굽기" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "3장" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "5절" })).toBeInTheDocument();
+  });
+
+  it("서버 마지막 위치를 받아오기 전에는 기본 위치를 서버에 저장하지 않는다(복원 경쟁 방지)", async () => {
+    let resolveProgress;
+    api.get.mockImplementation((url) => {
+      if (url.startsWith("/my/bible/")) {
+        return new Promise((resolve) => {
+          resolveProgress = () =>
+            resolve({ data: { data: { completed: [], lastPosition: { book: "출", chapter: 3, verse: 5 } } } });
+        });
+      }
+      if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: [] } });
+      if (url.endsWith("/status")) {
+        return Promise.resolve({
+          data: { data: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: [] } },
+        });
+      }
+      if (url.endsWith("/ranking")) {
+        return Promise.resolve({ data: { data: { neighbors: [], monthly: [], total: [] } } });
+      }
+      return Promise.resolve({ data: { data: null } });
+    });
+    renderWithChurch(<BibleWrite />, { withAuth: true });
+
+    // 복원이 아직 끝나지 않았다 — 기본 위치(창 1장 1절)를 서버에 저장하면 안 된다.
+    expect(api.put).not.toHaveBeenCalledWith("/my/bible/WRITE/position", expect.anything());
+
+    resolveProgress();
+    await screen.findByRole("button", { name: "출애굽기" });
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith("/my/bible/WRITE/position", {
+        book: "출",
+        chapter: 3,
+        verse: 5,
+      }),
+    );
+    expect(api.put).not.toHaveBeenCalledWith("/my/bible/WRITE/position", {
+      book: "창",
+      chapter: 1,
+      verse: 1,
+    });
   });
 });

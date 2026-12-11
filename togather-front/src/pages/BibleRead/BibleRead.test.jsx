@@ -143,4 +143,79 @@ describe("BibleRead", () => {
     await waitFor(() => expect(screen.getAllByRole("checkbox")[1]).toBeChecked());
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
   });
+
+  it("전체 선택 저장이 실패하면 토스트를 보여주고 체크 상태를 되돌린다", async () => {
+    const user = userEvent.setup();
+    api.put.mockImplementation((url) =>
+      url.endsWith("/progress") ? Promise.reject(new Error("network error")) : Promise.resolve({ data: null }),
+    );
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    localStorage.setItem("bible-tutorial-seen", "true");
+    renderWithChurch(<BibleRead />, { withAuth: true });
+    await screen.findByText("창세기");
+
+    await user.click(screen.getByRole("button", { name: "전체 선택" }));
+
+    expect(await screen.findByText("진도 저장에 실패했습니다. 다시 시도해 주세요.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "전체 선택" })).toBeInTheDocument(),
+    );
+  });
+
+  it("구절 체크 저장이 실패하면 토스트를 보여주고 체크를 되돌린다", async () => {
+    const user = userEvent.setup();
+    api.put.mockImplementation((url) =>
+      url.endsWith("/progress") ? Promise.reject(new Error("network error")) : Promise.resolve({ data: null }),
+    );
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    localStorage.setItem("bible-tutorial-seen", "true");
+    renderWithChurch(<BibleRead />, { withAuth: true });
+    await screen.findByText("창세기");
+
+    await user.click(screen.getAllByRole("checkbox")[0]);
+
+    expect(await screen.findByText("진도 저장에 실패했습니다. 다시 시도해 주세요.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked());
+  });
+
+  it("서버 마지막 위치를 받아오기 전에는 기본 위치를 서버에 저장하지 않는다(복원 경쟁 방지)", async () => {
+    let resolveProgress;
+    api.get.mockImplementation((url) => {
+      if (url.startsWith("/my/bible/")) {
+        return new Promise((resolve) => {
+          resolveProgress = () =>
+            resolve({ data: { data: { completed: [], lastPosition: { book: "민", chapter: 5, verse: 0 } } } });
+        });
+      }
+      if (url === "/bible/saved-verses") return Promise.resolve({ data: { data: [] } });
+      if (url.endsWith("/status")) {
+        return Promise.resolve({
+          data: { data: { totalPct: 0, monthGoalPct: 0, goal: null, activeDates: [] } },
+        });
+      }
+      if (url.endsWith("/ranking")) {
+        return Promise.resolve({ data: { data: { neighbors: [], monthly: [], total: [] } } });
+      }
+      return Promise.resolve({ data: { data: null } });
+    });
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+    localStorage.setItem("bible-tutorial-seen", "true");
+    renderWithChurch(<BibleRead />, { withAuth: true });
+    await screen.findByText("창세기");
+
+    // 복원이 아직 끝나지 않았다 — 기본 위치(창 1장)를 서버에 저장하면 안 된다.
+    expect(api.put).not.toHaveBeenCalledWith("/my/bible/READ/position", expect.anything());
+
+    resolveProgress();
+    await screen.findByText("민수기");
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith("/my/bible/READ/position", {
+        book: "민",
+        chapter: 5,
+        verse: 0,
+      }),
+    );
+    expect(api.put).not.toHaveBeenCalledWith("/my/bible/READ/position", { book: "창", chapter: 1, verse: 0 });
+  });
 });
