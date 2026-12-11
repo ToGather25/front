@@ -6,106 +6,47 @@ vi.mock("@/services/api", () => ({
 }));
 
 import api from "@/services/api";
-import { searchAll } from "./searchService";
+import { searchSite } from "./searchService";
 
-describe("searchAll — 통합 검색", () => {
+describe("searchSite — 통합 검색", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("검색어가 비어 있으면 API를 호출하지 않고 빈 배열을 반환한다", async () => {
-    const result = await searchAll("1", "   ");
-    expect(result).toEqual([]);
-    expect(api.get).not.toHaveBeenCalled();
+  it("GET /church/search를 q/page/size와 함께 호출하고 content·pageInfo를 그대로 돌려준다", async () => {
+    const page = {
+      content: [{ id: "sermon:1", type: "SERMON", title: "믿음으로", snippet: "로마서 8장", url: "/말씀/설교/v1" }],
+      pageInfo: { page: 0, size: 20, totalElements: 1, totalPages: 1, hasNext: false, hasPrevious: false },
+    };
+    api.get.mockResolvedValue({ data: { data: page } });
+
+    const result = await searchSite("예배", { page: 0, size: 20 });
+
+    expect(api.get).toHaveBeenCalledWith("/church/search", {
+      params: { q: "예배", type: undefined, page: 0, size: 20 },
+    });
+    expect(result).toEqual(page);
   });
 
-  it("공지(3개 게시판)/설교/행사 검색을 병렬로 호출해 하나의 목록으로 합친다", async () => {
-    api.get.mockImplementation((url, config) => {
-      if (url === "/churches/1/notices") {
-        const { boardType } = config.params;
-        if (boardType === "ANNOUNCEMENT") {
-          return Promise.resolve({
-            data: { data: [{ title: "수련회 공지", body: "내용", date: "2026-08-01" }], total: 1 },
-          });
-        }
-        return Promise.resolve({ data: { data: [], total: 0 } });
-      }
-      if (url === "/church/sermons") {
-        return Promise.resolve({
-          data: {
-            data: {
-              content: [
-                {
-                  title: "수련회 설교",
-                  scripture: "로마서 8장",
-                  preacher: "김목사",
-                  sermonDate: "2026-08-02",
-                  videoId: "v1",
-                },
-              ],
-              pageInfo: {},
-            },
-          },
-        });
-      }
-      if (url === "/churches/1/events") {
-        return Promise.resolve({
-          data: {
-            data: [
-              {
-                id: 10,
-                title: "여름 수련회",
-                location: "본당",
-                date: "2026-08-03",
-                createdAt: "2026-07-01T00:00:00",
-              },
-            ],
-          },
-        });
-      }
-      return Promise.reject(new Error(`unexpected url: ${url}`));
-    });
+  it("검색어 앞뒤 공백을 제거해서 보낸다", async () => {
+    api.get.mockResolvedValue({ data: { data: { content: [], pageInfo: {} } } });
 
-    const result = await searchAll("1", "수련회");
+    await searchSite("  예배  ");
 
-    expect(result).toContainEqual({
-      type: "sermon",
-      title: "수련회 설교",
-      snippet: "로마서 8장 · 김목사",
-      date: "2026-08-02",
-      to: "/말씀/설교/v1",
-    });
-    expect(result).toContainEqual({
-      type: "event",
-      title: "여름 수련회",
-      snippet: "본당",
-      date: "2026-08-03",
-      to: "/교회행사/10",
-    });
-    expect(result).toContainEqual({
-      type: "notice",
-      title: "수련회 공지",
-      snippet: "내용",
-      date: "2026-08-01",
-      to: "/공지사항",
-    });
+    expect(api.get).toHaveBeenCalledWith(
+      "/church/search",
+      expect.objectContaining({ params: expect.objectContaining({ q: "예배" }) }),
+    );
   });
 
-  it("한 도메인 조회가 실패해도 나머지 결과는 반환한다", async () => {
-    api.get.mockImplementation((url) => {
-      if (url === "/church/sermons") return Promise.reject(new Error("network error"));
-      if (url === "/churches/1/events") {
-        return Promise.resolve({
-          data: { data: [{ id: 1, title: "행사", date: "2026-08-01", createdAt: "2026-07-01T00:00:00" }] },
-        });
-      }
-      return Promise.resolve({ data: { data: [], total: 0 } });
-    });
+  it("type을 넘기면 그대로 쿼리에 포함한다", async () => {
+    api.get.mockResolvedValue({ data: { data: { content: [], pageInfo: {} } } });
 
-    const result = await searchAll("1", "행사");
+    await searchSite("주보", { type: "JUBO" });
 
-    expect(result).toEqual([
-      { type: "event", title: "행사", snippet: null, date: "2026-08-01", to: "/교회행사/1" },
-    ]);
+    expect(api.get).toHaveBeenCalledWith(
+      "/church/search",
+      expect.objectContaining({ params: expect.objectContaining({ type: "JUBO" }) }),
+    );
   });
 });
