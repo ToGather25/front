@@ -21,7 +21,7 @@ const RULES = [
 
 export default function MobileFindPassword() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", name: "", phone: "" });
+  const [form, setForm] = useState({ email: "", phone: "" });
   const [verified, setVerified] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -206,17 +206,6 @@ export default function MobileFindPassword() {
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             placeholder="example@email.com"
-            className={inputCls}
-          />
-        </div>
-
-        <div>
-          <label className={labelCls}>이름</label>
-          <input
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            placeholder="이름을 입력해 주세요"
-            required
             className={inputCls}
           />
         </div>
