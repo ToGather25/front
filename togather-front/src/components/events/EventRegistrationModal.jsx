@@ -9,7 +9,7 @@ export default function EventRegistrationModal({ event, submitting, onConfirm, o
       onClick={submitting ? undefined : onCancel}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-[90vw] max-w-[380px] px-8 py-10 flex flex-col gap-6"
+        className="bg-white rounded-2xl shadow-2xl w-[90vw] max-w-[var(--size-380)] px-8 py-10 flex flex-col gap-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">

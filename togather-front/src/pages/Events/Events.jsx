@@ -62,7 +62,7 @@ export default function Events() {
       <div className="md:hidden">
         <MobileEvents church={church} />
       </div>
-      <div className="hidden md:block max-w-[1400px] mx-auto px-4 pt-6 pb-20 md:px-8 md:pt-10">
+      <div className="hidden md:block max-w-[var(--size-1400)] mx-auto px-4 pt-6 pb-20 md:px-8 md:pt-10">
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export default function Events() {
             {WEEKDAYS.map((w, i) => (
               <div
                 key={w}
-                className={`py-3 text-center text-[10px] md:text-body-4 font-semibold ${
+                className={`py-3 text-center text-[var(--size-10)] md:text-body-4 font-semibold ${
                   i === 0 ? "text-red-400" : i === 6 ? "text-blue-6" : "text-bluegrey-7"
                 }`}
               >
@@ -209,7 +209,7 @@ export default function Events() {
 
       {/* Events Drawer */}
       {selectedDate && (
-        <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[400px] bg-white border-l border-bluegrey-3 overflow-hidden flex flex-col z-[70] animate-slideInRight">
+        <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[var(--size-400)] bg-white border-l border-bluegrey-3 overflow-hidden flex flex-col z-[70] animate-slideInRight">
             <div className="flex items-center justify-between border-b border-bluegrey-3 bg-bluegrey-1 sticky top-0 z-10 h-18 px-4 md:px-6 shadow-sm">
               <span className="text-body-4 font-semibold text-bluegrey-10">
                 {formatKoreanDate(selectedDate)} 일정

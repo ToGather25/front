@@ -85,7 +85,7 @@ export default function ScrollDownButton() {
       <style>{`
         @keyframes scrollBounce {
           0%, 100% { transform: translateY(0); opacity: 0.6; }
-          50% { transform: translateY(6px); opacity: 1; }
+          50% { transform: translateY(var(--size-6)); opacity: 1; }
         }
       `}</style>
       <svg

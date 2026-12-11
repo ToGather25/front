@@ -16,7 +16,7 @@ import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 const READ_STATUS_CONFIG = { totalLabel: "읽은 구절 수 총합", monthVerseLabel: "이번달 읽은 구절수" };
 const WRITE_STATUS_CONFIG = { totalLabel: "작성한 구절 수 총합", monthVerseLabel: "이번달 쓰기 구절수" };
 
-const FONT_SIZE_CLASS = { s: "text-body-5", m: "text-body-3", l: "text-sub-tit-5" };
+const FONT_SIZE_CLASS = { s: "text-bible-mobile-sm", m: "text-bible-mobile-md", l: "text-bible-mobile-lg" };
 
 function getChapters(bookAbbr) {
   const re = new RegExp(`^${bookAbbr}(\\d+):\\d+$`);
@@ -90,7 +90,7 @@ function SaveVerseButton({ saved, onClick }) {
 
 function TopBar({ title, onBack }) {
   return (
-    <header className="h-14 grid grid-cols-[36px_1fr_36px] items-center px-2 border-b border-bluegrey-2 shrink-0">
+    <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 border-b border-bluegrey-2 shrink-0">
       {onBack ? (
         <button type="button" onClick={onBack} aria-label="뒤로" className="w-9 h-9 flex items-center justify-center text-grey-9">
           <Icon d="M15 18l-6-6 6-6" size={22} strokeWidth={2} />
@@ -257,7 +257,7 @@ function PickerSheet({ title, tabs, onClose, children }) {
         className={`absolute inset-0 bg-grey-12/45 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[22px] pt-2.5 pb-6 ${
+        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[var(--size-22)] pt-2.5 pb-6 ${
           dragY === 0 ? "transition-transform duration-200" : ""
         }`}
         style={{ transform: visible ? `translateY(${dragY}px)` : "translateY(100%)" }}
@@ -845,7 +845,7 @@ function WriteMain({
           />
           <div
             className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary transition-all duration-300"
-            style={{ left: `calc(${chapterProgress}% - 6px)` }}
+            style={{ left: `calc(${chapterProgress}% - var(--size-6))` }}
           />
         </div>
         <span className="text-caption text-grey-5 shrink-0">

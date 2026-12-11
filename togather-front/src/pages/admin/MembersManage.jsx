@@ -26,7 +26,7 @@ function MemberDetailModal({ detail, loading, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[420px] shadow-2xl"
+        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-420)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (
@@ -181,7 +181,7 @@ export default function MembersManage() {
         <button className={tabCls("pending")} onClick={() => setActiveTab("pending")}>
           승인 대기
           {pendingList.length > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-bold">
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[var(--size-11)] font-bold">
               {pendingList.length}
             </span>
           )}
@@ -201,7 +201,7 @@ export default function MembersManage() {
               />
               <img
                 src={IcoSearch}
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-[var(--size-14)] h-[var(--size-14)]"
                 alt=""
               />
             </div>
@@ -361,7 +361,7 @@ export default function MembersManage() {
               <div className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden">
                 <div
                   className="grid text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
-                  style={{ gridTemplateColumns: "48px 100px 120px 150px 120px 170px" }}
+                  style={{ gridTemplateColumns: "var(--grid-admin-members)" }}
                 >
                   <span className="text-center">No</span>
                   <span>이름</span>
@@ -374,7 +374,7 @@ export default function MembersManage() {
                   <div
                     key={p.requestId}
                     className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < pendingList.length - 1 ? "border-b border-grey-2" : ""}`}
-                    style={{ gridTemplateColumns: "48px 100px 120px 150px 120px 170px" }}
+                    style={{ gridTemplateColumns: "var(--grid-admin-members)" }}
                   >
                     <span className="text-body-5 text-grey-5 text-center">{i + 1}</span>
                     <span className="text-body-5 md:text-body-4 font-semibold text-grey-10">{p.name}</span>

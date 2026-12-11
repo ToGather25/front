@@ -6,7 +6,7 @@ export function JuboV1SectionBar({ title, right }) {
   return (
     <div className="flex items-center justify-between gap-2 bg-blue-5 text-white px-4 py-2 w-full shrink-0">
       <h3 className="text-body-4 font-bold">{title}</h3>
-      {right && <span className="text-[11px] font-light opacity-90">{right}</span>}
+      {right && <span className="text-[var(--size-11)] font-light opacity-90">{right}</span>}
     </div>
   );
 }
@@ -36,7 +36,7 @@ export function JuboV1Footer({ church }) {
       ) : (
         <span className="text-sm font-bold text-grey-9">{church.name}</span>
       )}
-      <div className="text-right text-[11px] leading-snug text-grey-9">
+      <div className="text-right text-[var(--size-11)] leading-snug text-grey-9">
         <p className="font-bold text-xs">담임목사 {church.pastor}</p>
         <p>{church.address}</p>
         <p>

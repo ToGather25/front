@@ -87,7 +87,7 @@ export default function Search() {
           버려 어색하므로, 검색창도 그냥 같이 스크롤되게 둔다(고정하지 않음). */}
       <form onSubmit={handleSearch} className="bg-white pb-2 mb-2">
         <label className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-bluegrey-2 border border-transparent transition-colors focus-within:border-bluegrey-7">
-          <img src={IcoSearch} className="w-[18px] h-[18px] shrink-0" alt="" />
+          <img src={IcoSearch} className="w-[var(--size-18)] h-[var(--size-18)] shrink-0" alt="" />
           <input
             type="text"
             value={inputValue}

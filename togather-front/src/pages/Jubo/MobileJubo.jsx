@@ -101,7 +101,7 @@ function TabBar({ active, onChange }) {
 
 function Box({ title, note, children }) {
   return (
-    <section className="rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)] overflow-hidden">
+    <section className="rounded-2xl bg-white shadow-[var(--shadow-card-sm)] overflow-hidden">
       {title && (
         <div className="px-4.5 pt-4.5 pb-3">
           <h3 className="text-sub-tit-5 font-bold text-grey-11">{title}</h3>
@@ -124,7 +124,7 @@ function OrderRows({ order, sermon, onOpenVerse }) {
         const isScripture = cleanRole(r.role).includes("봉독");
         const isSermon = cleanRole(r.role) === "설교" || cleanRole(r.role) === "말씀";
         return (
-          <div key={i} className="grid grid-cols-[84px_1fr] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
+          <div key={i} className="grid grid-cols-[var(--grid-jubo-mobile-row)] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
             <dt className="font-semibold text-grey-11">{r.role}</dt>
             <dd className="text-grey-8">
               {isScripture ? (
@@ -162,7 +162,7 @@ function OtherServiceCard({ service, order, sermon, onOpenVerse, open, onToggle 
   const preacher = findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-";
 
   return (
-    <section className="rounded-2xl overflow-hidden bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]">
+    <section className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]">
       <button
         type="button"
         onClick={onToggle}
@@ -301,7 +301,7 @@ function NewsPane({ news }) {
         return (
           <section
             key={group.title}
-            className="rounded-2xl overflow-hidden bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]"
+            className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]"
           >
             <button
               type="button"
@@ -486,7 +486,7 @@ function VerseScreen({ issue, override, onBack }) {
 
   return (
     <div className="fixed inset-0 bg-white z-[60] flex flex-col">
-      <header className="h-14 grid grid-cols-[36px_1fr_36px] items-center px-2 shadow-sm shrink-0">
+      <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 shadow-sm shrink-0">
         <BackButton onClick={onBack} />
         <h2 className="text-center text-body-3 font-bold text-grey-11">성경 본문</h2>
         <span />
@@ -553,7 +553,7 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
   return (
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 px-5 pb-6">
+      <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[var(--size-22)] pt-2.5 px-5 pb-6">
         <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
         <h3 className="text-body-3 font-bold text-grey-11 mb-3">지난 주보</h3>
 
@@ -639,7 +639,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
 
   if (!issue) {
     return (
-      <div className="relative w-full min-h-[calc(100dvh-72px-60px)]">
+      <div className="relative w-full min-h-[var(--h-dvh-minus-header-nav)]">
         <MobilePageHeader title="스마트 주보" />
         <div className="px-5 py-3.5">
           <EmptyState
@@ -652,7 +652,7 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
   }
 
   return (
-    <div className="relative w-full min-h-[calc(100dvh-72px-60px)]">
+    <div className="relative w-full min-h-[var(--h-dvh-minus-header-nav)]">
       <MobilePageHeader title="스마트 주보" />
       <WeekNav issue={issue} onOpenWeeks={() => setSubScreen("weeks")} onCopied={pushToast} />
       <TabBar active={tab} onChange={setTab} />

@@ -92,13 +92,13 @@ export default function History() {
             position: absolute;
             left: 50%;
             transform: translateX(-50%) translateY(-50%);
-            width: 8px;
-            height: 8px;
+            width: var(--size-8);
+            height: var(--size-8);
             background: rgba(59, 82, 128);
             border-radius: 50%;
             pointer-events: none;
             z-index: 11;
-            box-shadow: 0 0 0 12px rgba(59, 82, 128, 0.1);
+            box-shadow: 0 0 0 var(--size-12) rgba(59, 82, 128, 0.1);
           }
         `}</style>
 
@@ -107,7 +107,7 @@ export default function History() {
             className="history-timeline-fill"
             style={{
               height: `${scrollProgress * 100}%`,
-              boxShadow: `0 -20px 20px -10px rgba(59, 82, 128, 0.3)`
+              boxShadow: `0 var(--size-neg-20) var(--size-20) var(--size-neg-10) rgba(59, 82, 128, 0.3)`
             }}
           />
         </div>
@@ -128,7 +128,7 @@ export default function History() {
             <div className={`flex gap-50 ${index % 2 === 0 ? "flex-row" : "flex-row-reverse"}`}>
               {/* 이미지 영역 */}
               <div className="flex-1">
-                <div className="w-full h-80 bg-grey-2 rounded-2xl" style={{ boxShadow: '55px 40px 60px rgba(0, 0, 0, 0.1)' }} />
+                <div className="w-full h-80 bg-grey-2 rounded-2xl" style={{ boxShadow: 'var(--shadow-history-photo)' }} />
               </div>
 
               {/* 콘텐츠 */}

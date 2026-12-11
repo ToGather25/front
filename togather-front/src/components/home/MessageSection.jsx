@@ -40,8 +40,8 @@ export default function MessageSection() {
   const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
 
   return (
-    <div className="pb-[120px]">
-      <div className="max-w-[1400px] mx-auto px-8">
+    <div className="pb-[var(--size-120)]">
+      <div className="max-w-[var(--size-1400)] mx-auto px-8">
         {/* 타이틀 */}
         <div className="text-center mb-16">
           <p className="text-pale text-headline-5 font-semibold mb-4">Message</p>
@@ -54,17 +54,17 @@ export default function MessageSection() {
         {/* 배경 - 화면 전체 너비, 예배시간 약간 위부터 시작 */}
         <div className="absolute top-1/3 left-0 right-0 bg-bluegrey-1 py-45 -mt-12" />
 
-        <div className="max-w-[1400px] mx-auto px-8 relative z-10">
+        <div className="max-w-[var(--size-1400)] mx-auto px-8 relative z-10">
           <div className="flex gap-10 items-end">
             {/* 설교 카드 */}
             {loading ? (
-              <div className="flex-[1.5] h-[450px] bg-grey-2 rounded-3xl p-[60px] flex items-center justify-center shadow-xl">
+              <div className="flex-[1.5] h-[var(--size-450)] bg-grey-2 rounded-3xl p-[var(--size-60)] flex items-center justify-center shadow-xl">
                 <BubbleLoader size="lg" />
               </div>
             ) : sermon ? (
               <div
                 onClick={() => sermon.youtubeUrl && window.open(sermon.youtubeUrl, "_blank")}
-                className={`flex-[1.5] h-[450px] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
+                className={`flex-[1.5] h-[var(--size-450)] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
                   sermon.thumbnail ? "" : "bg-primary"
                 }`}
               >
@@ -112,14 +112,14 @@ export default function MessageSection() {
 
                 {/* LIVE 배지 */}
                 {sermon.isLive && (
-                  <span className="absolute top-6 left-6 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm z-20 shadow-[0_2px_6px_rgba(239,68,68,0.45)]">
+                  <span className="absolute top-6 left-6 flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-sm z-20 shadow-[var(--shadow-badge-danger)]">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                     LIVE
                   </span>
                 )}
               </div>
             ) : (
-              <div className="flex-[1.5] h-[548px] bg-grey-1 rounded-[32px] p-[60px] flex items-center justify-center border border-grey-3">
+              <div className="flex-[1.5] h-[var(--size-548)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
                 <p className="text-grey-6">설교 정보를 불러올 수 없습니다</p>
               </div>
             )}

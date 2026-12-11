@@ -44,7 +44,7 @@ function NoticeModal({ notice, onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[560px] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-560)] shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "공지 수정" : "공지 등록"}
         </h3>
@@ -261,7 +261,7 @@ export default function NoticesManage() {
           />
           <img
             src={IcoSearch}
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-[var(--size-14)] h-[var(--size-14)]"
             alt=""
           />
         </div>
@@ -271,7 +271,7 @@ export default function NoticesManage() {
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
           className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{ "--cols-mobile": "20px 38px 1fr 36px 52px 32px 52px", "--cols-desktop": "48px 80px 1fr 80px 100px 80px 120px" }}
+          style={{ "--cols-mobile": "var(--grid-admin-notices-mobile)", "--cols-desktop": "var(--grid-admin-notices-desktop)" }}
         >
           <span className="text-center">No</span>
           <span className="text-center">구분</span>
@@ -292,7 +292,7 @@ export default function NoticesManage() {
             <div
               key={n.id}
               className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < paged.length - 1 ? "border-b border-grey-2" : ""}`}
-              style={{ "--cols-mobile": "20px 38px 1fr 36px 52px 32px 52px", "--cols-desktop": "48px 80px 1fr 80px 100px 80px 120px" }}
+              style={{ "--cols-mobile": "var(--grid-admin-notices-mobile)", "--cols-desktop": "var(--grid-admin-notices-desktop)" }}
             >
               <span className="text-body-6 md:text-body-5 text-grey-5 text-center">
                 {(displayPage - 1) * PAGE_SIZE + i + 1}

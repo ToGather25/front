@@ -62,7 +62,7 @@ function ScheduleRow({ item, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex flex-col gap-1.5 bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left"
+      className="w-full flex flex-col gap-1.5 bg-white rounded-xl p-4 shadow-[var(--shadow-card-xs)] text-left"
     >
       <div className="flex items-center justify-between">
         {category ? (
@@ -323,10 +323,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                     </span>
                     <div className="flex flex-col gap-0.5 w-full">
                       {dayItems.slice(0, 2).map((item) => (
-                        <ScheduleChip key={item.id} item={item} className="px-1 text-[8px] leading-[13px]" />
+                        <ScheduleChip key={item.id} item={item} className="px-1 text-[var(--size-8)] leading-[var(--size-13)]" />
                       ))}
                       {dayItems.length > 2 && (
-                        <span className="text-[8px] leading-[13px] text-grey-5 px-1">+{dayItems.length - 2}</span>
+                        <span className="text-[var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayItems.length - 2}</span>
                       )}
                     </div>
                   </button>
@@ -340,7 +340,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       </div>
 
       {/* ── Desktop ── */}
-      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[750px]">
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-750)]">
         <div className="flex items-center justify-between mb-6 shrink-0">
           <div className="flex items-center gap-3">
             <span className="text-body-3 font-bold text-grey-9">
@@ -444,7 +444,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             className="fixed inset-0 bg-black/20 z-[60] animate-fadeIn"
             onClick={() => setSelectedDate(null)}
           />
-          <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[400px] bg-white border-l border-bluegrey-3 overflow-hidden flex flex-col z-[70] animate-slideInRight">
+          <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[var(--size-400)] bg-white border-l border-bluegrey-3 overflow-hidden flex flex-col z-[70] animate-slideInRight">
             <div className="flex items-center justify-between border-b border-bluegrey-3 bg-bluegrey-1 sticky top-0 z-10 h-18 px-4 md:px-6 shadow-sm">
               <span className="text-body-4 font-semibold text-bluegrey-10">
                 {formatKoreanDate(selectedDate)} 일정
@@ -491,7 +491,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
               </svg>
             </button>
             <h3 className="text-body-3 font-bold text-grey-11">{formatKoreanDate(dayDetailDate)}</h3>
-            <span className="w-[22px]" />
+            <span className="w-[var(--size-22)]" />
           </div>
           <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
             {dayDetailEvents.length > 0 ? (

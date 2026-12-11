@@ -7,7 +7,7 @@ export default function Direction() {
 
   return (
     <div
-      className="relative py-[150px] bg-primary-darker"
+      className="relative py-[var(--size-150)] bg-primary-darker"
       style={
         bgImage
           ? {
@@ -23,7 +23,7 @@ export default function Direction() {
       <div className="absolute inset-0" style={{ backgroundColor: "rgba(26, 36, 57, 0.8)" }} />
 
       {/* 콘텐츠 */}
-      <div className="relative max-w-[1400px] mx-auto px-8">
+      <div className="relative max-w-[var(--size-1400)] mx-auto px-8">
         <div className="flex flex-col gap-16">
           {/* 타이틀 */}
           <div className="text-center">
@@ -32,7 +32,7 @@ export default function Direction() {
           </div>
 
           {/* 지도 */}
-          <div className="w-full rounded-2xl overflow-hidden border-2 border-grey-10 h-[600px] bg-grey-1">
+          <div className="w-full rounded-2xl overflow-hidden border-2 border-grey-10 h-[var(--size-600)] bg-grey-1">
             <KakaoMap
               level={church.location?.level ?? 3}
               address={church.address}

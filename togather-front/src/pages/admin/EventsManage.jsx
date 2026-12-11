@@ -79,7 +79,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[640px] max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-640)] max-h-[90vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "행사 수정" : "새 행사 등록"}
         </h3>
@@ -241,7 +241,7 @@ function EventRegistrationsModal({ event, onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[480px] max-h-[80vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[80vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">{event.title} 신청자 명단</h3>
           <button onClick={onClose} className="text-grey-5 hover:text-grey-8" type="button">
@@ -276,7 +276,7 @@ function EventRegistrationsModal({ event, onClose }) {
   );
 }
 
-const GRID_COLS = "48px 90px 1fr 130px 120px 110px 200px";
+const GRID_COLS = "var(--grid-admin-events-desktop)";
 
 const STATUS_BADGE = {
   open: "bg-blue-1 text-blue-8",
@@ -409,7 +409,7 @@ export default function EventsManage() {
           />
           <img
             src={IcoSearch}
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-[var(--size-14)] h-[var(--size-14)]"
             alt=""
           />
         </div>
@@ -419,7 +419,7 @@ export default function EventsManage() {
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
           className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{ "--cols-mobile": "20px 38px 1fr 44px 54px 44px 78px", "--cols-desktop": GRID_COLS }}
+          style={{ "--cols-mobile": "var(--grid-admin-events-mobile)", "--cols-desktop": GRID_COLS }}
         >
           <span className="text-center">No</span>
           <span className="text-center">부서</span>
@@ -446,7 +446,7 @@ export default function EventsManage() {
                 className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${
                   i < filtered.length - 1 ? "border-b border-grey-2" : ""
                 }`}
-                style={{ "--cols-mobile": "20px 38px 1fr 44px 54px 44px 78px", "--cols-desktop": GRID_COLS }}
+                style={{ "--cols-mobile": "var(--grid-admin-events-mobile)", "--cols-desktop": GRID_COLS }}
               >
                 <span className="text-body-6 md:text-body-5 text-grey-5 text-center">{i + 1}</span>
                 <span className="min-w-0 flex justify-center">
@@ -477,7 +477,7 @@ export default function EventsManage() {
                       >
                         {ADMIN_STATUS_LABEL[regState.status] ?? "-"}
                       </span>
-                      <span className="text-[9px] md:text-[11px] text-grey-5 truncate max-w-full">
+                      <span className="text-[var(--size-9)] md:text-[var(--size-11)] text-grey-5 truncate max-w-full">
                         {e.registeredCount ?? 0}
                         {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
                       </span>

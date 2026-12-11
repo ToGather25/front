@@ -80,9 +80,9 @@ export default function JuboList({ hideHeader = false }) {
     <div>
       {!hideHeader && (
         <>
-      <div className="relative h-[150px] bg-blue-9 flex items-end overflow-hidden">
+      <div className="relative h-[var(--size-150)] bg-blue-9 flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function JuboList({ hideHeader = false }) {
         </>
       )}
 
-      <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-10 md:px-8">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:py-10 md:px-8">
         <div className="flex items-center gap-2 md:gap-3 mb-5 md:mb-10">
           <SearchInput
             className="max-w-md flex-1"
@@ -122,7 +122,7 @@ export default function JuboList({ hideHeader = false }) {
         {loading && (
           <div className="hidden md:block border-t border-b border-grey-3 mb-10 animate-pulse">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
-              <div key={i} className="h-[87px] border-b border-grey-3 last:border-b-0 px-6 flex items-center">
+              <div key={i} className="h-[var(--size-87)] border-b border-grey-3 last:border-b-0 px-6 flex items-center">
                 <div className="h-4 bg-grey-2 rounded w-2/5" />
               </div>
             ))}
@@ -193,7 +193,7 @@ export default function JuboList({ hideHeader = false }) {
             {/* 데스크톱: 테이블 */}
             <div className="hidden md:block border-t border-b border-grey-3 mb-8">
               {/* 테이블 헤더 */}
-              <div className="grid grid-cols-[72px_1fr_140px_140px] bg-grey-1 border-b border-grey-3 py-4 text-body-5 font-semibold text-grey-7">
+              <div className="grid grid-cols-[var(--grid-jubolist-row)] bg-grey-1 border-b border-grey-3 py-4 text-body-5 font-semibold text-grey-7">
                 <span className="text-center">번호</span>
                 <span className="text-center">제목</span>
                 <span className="text-center">다운로드</span>
@@ -203,7 +203,7 @@ export default function JuboList({ hideHeader = false }) {
               {pageItems.map((issue, i) => (
                 <div
                   key={issue.id}
-                  className="grid grid-cols-[72px_1fr_140px_140px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors"
+                  className="grid grid-cols-[var(--grid-jubolist-row)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors"
                 >
                   <span className="text-center text-body-4 text-grey-6">
                     {(page - 1) * PAGE_SIZE + i + 1}
@@ -295,7 +295,7 @@ function DateJumpPicker({ issues, onSelectWeek }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="h-[46px] flex items-center gap-2 px-5 rounded-xl border border-bluegrey-3 text-body-3 font-medium text-grey-8 hover:border-blue-5 hover:text-primary transition-colors"
+        className="h-[var(--size-46)] flex items-center gap-2 px-5 rounded-xl border border-bluegrey-3 text-body-3 font-medium text-grey-8 hover:border-blue-5 hover:text-primary transition-colors"
       >
         <svg
           className="w-4 h-4"
@@ -356,8 +356,8 @@ function DateJumpPicker({ issues, onSelectWeek }) {
                 <div
                   className="absolute inset-x-0 rounded-full bg-blue-2 z-0"
                   style={{
-                    top: `calc(${selectedRowIndex} * 40px + ${selectedRowIndex} * 5px)`,
-                    height: "36px"
+                    top: `calc(${selectedRowIndex} * var(--size-40) + ${selectedRowIndex} * var(--size-5))`,
+                    height: "var(--size-36)"
                   }}
                 />
               )}

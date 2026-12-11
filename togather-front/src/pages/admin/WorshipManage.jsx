@@ -164,7 +164,7 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId 
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[520px] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-520)] shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "설교 수정" : "설교 등록"}
         </h3>
@@ -264,7 +264,7 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-8 w-[420px] shadow-2xl"
+        className="bg-white rounded-2xl p-8 w-[var(--size-420)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">방송 관리</h3>
@@ -528,7 +528,7 @@ export default function WorshipManage() {
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
           className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{ "--cols-mobile": "48px 46px 1fr 40px 48px 72px", "--cols-desktop": "110px 110px 1fr 140px 100px 220px" }}
+          style={{ "--cols-mobile": "var(--grid-admin-worship-mobile)", "--cols-desktop": "var(--grid-admin-worship-desktop)" }}
         >
           <span>날짜</span>
           <span>구분</span>
@@ -552,7 +552,7 @@ export default function WorshipManage() {
             <div
               key={s.id}
               className={`grid items-center px-2 md:px-6 py-2.5 md:py-4 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
-              style={{ "--cols-mobile": "48px 46px 1fr 40px 48px 72px", "--cols-desktop": "110px 110px 1fr 140px 100px 220px" }}
+              style={{ "--cols-mobile": "var(--grid-admin-worship-mobile)", "--cols-desktop": "var(--grid-admin-worship-desktop)" }}
             >
               <span className="text-body-6 md:text-body-5 text-grey-6 truncate">{s.sermonDate}</span>
               <span className="min-w-0 w-fit max-w-full truncate text-body-6 md:text-body-5 font-medium text-primary bg-blue-1 px-1 md:px-2 py-0.5 rounded">

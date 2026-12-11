@@ -8,7 +8,7 @@ import { getEvents } from "@/services/eventsService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
 const iconCls = {
-  className: "w-5 h-5 md:w-[35px] md:h-[35px]",
+  className: "w-5 h-5 md:w-[var(--size-35)] md:h-[var(--size-35)]",
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.8,
@@ -160,7 +160,7 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_340px] gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-[var(--grid-admin-dashboard)] gap-5">
         <Panel
           title="최근 공지"
           action={
@@ -212,8 +212,8 @@ export default function Dashboard() {
                   className="flex items-start gap-3 py-2.5 border-b border-grey-2 last:border-0"
                 >
                   <div className="shrink-0 text-center w-10">
-                    <div className="text-[13px] font-bold text-primary">{shortDate(e.date)}</div>
-                    <div className="text-[11px] text-grey-5">
+                    <div className="text-[var(--size-13)] font-bold text-primary">{shortDate(e.date)}</div>
+                    <div className="text-[var(--size-11)] text-grey-5">
                       {WEEKDAYS[new Date(e.date).getDay()]}요일
                     </div>
                   </div>

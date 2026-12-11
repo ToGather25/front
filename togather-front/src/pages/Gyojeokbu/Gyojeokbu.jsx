@@ -43,7 +43,7 @@ function MemberCard({ m, searchQ, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[0_0_8px_rgba(0,0,0,0.08)] text-left transition-colors active:bg-bluegrey-1"
+      className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[var(--shadow-card-xs)] text-left transition-colors active:bg-bluegrey-1"
     >
       <Avatar name={m.name} />
       <div className="flex-1 min-w-0">
@@ -90,7 +90,7 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
   return (
     <tr
       onClick={onClick}
-      className={`h-[87px] cursor-pointer border-b border-bluegrey-3 transition-colors [&>td]:align-middle ${rowBg} hover:bg-blue-1`}
+      className={`h-[var(--size-87)] cursor-pointer border-b border-bluegrey-3 transition-colors [&>td]:align-middle ${rowBg} hover:bg-blue-1`}
     >
       <td className="pl-10 pr-4 text-center text-body-2 font-semibold whitespace-nowrap text-grey-12">
         {highlight(m.name)}
@@ -201,9 +201,9 @@ export default function Gyojeokbu({ onOpenMember }) {
   return (
     <div className="bg-white">
       <MobilePageHeader title="교적부" className="md:hidden" />
-      <div className="max-w-[1400px] mx-auto px-4 md:pt-14 md:px-8 md:pb-28">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 md:pt-14 md:px-8 md:pb-28">
         {/* Page title (desktop) */}
-        <h1 className="hidden md:block text-[36px] font-semibold tracking-[-0.72px] text-black mb-10">
+        <h1 className="hidden md:block text-[var(--size-36)] font-semibold tracking-[var(--size-neg-0-72)] text-black mb-10">
           교적부
         </h1>
 
@@ -263,7 +263,7 @@ export default function Gyojeokbu({ onOpenMember }) {
           </div>
 
           <div
-            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-bluegrey-2 border w-[300px] shrink-0 transition-colors ${
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-bluegrey-2 border w-[var(--size-300)] shrink-0 transition-colors ${
               searchFocused ? "border-blue-6" : "border-transparent"
             }`}
           >
@@ -302,14 +302,14 @@ export default function Gyojeokbu({ onOpenMember }) {
               <BubbleLoader size="sm" />
             </div>
           ) : error ? (
-            <EmptyState message="교적부를 불러오지 못했습니다." className="min-h-60 md:min-h-[260px]" />
+            <EmptyState message="교적부를 불러오지 못했습니다." className="min-h-60 md:min-h-[var(--size-260)]" />
           ) : matches.length === 0 ? (
             <>
               <div className="md:hidden">
                 <EmptyState message={emptyTitle} className="min-h-60" />
               </div>
               <div className="hidden md:block py-24 text-center border-y border-bluegrey-5">
-                <div className="text-body-3 text-grey-5 tracking-[-0.5px] mb-2">
+                <div className="text-body-3 text-grey-5 tracking-[var(--size-neg-0-5)] mb-2">
                   {emptyTitle}
                 </div>
                 {emptyDesc && <div className="text-body-3 text-grey-5">{emptyDesc}</div>}
@@ -342,7 +342,7 @@ export default function Gyojeokbu({ onOpenMember }) {
                       {["이름", "직분", "구역", "부서", "소그룹", "전화번호"].map((h, i, arr) => (
                         <th
                           key={h}
-                          className={`text-center text-body-2 font-semibold text-bluegrey-8 tracking-[-1px] py-5 whitespace-nowrap ${
+                          className={`text-center text-body-2 font-semibold text-bluegrey-8 tracking-[var(--size-neg-1)] py-5 whitespace-nowrap ${
                             i === 0 ? "pl-10 pr-4" : i === arr.length - 1 ? "pl-4 pr-10" : "px-4"
                           }`}
                         >

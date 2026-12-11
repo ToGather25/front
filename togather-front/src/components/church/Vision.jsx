@@ -45,7 +45,7 @@ export default function Vision() {
           padding: 2rem;
           text-align: center;
           border-radius: 1rem;
-          box-shadow: 16px 10px 50px rgba(35, 46, 78, 0.15);
+          box-shadow: var(--size-16) var(--size-10) 50px rgba(35, 46, 78, 0.15);
           background-color: white;
           width: 100%;
           height: 100%;
@@ -110,7 +110,7 @@ export default function Vision() {
                 src={Polygon}
                 alt="polygon"
                 className="w-6 h-6"
-                style={{ filter: 'drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12))' }}
+                style={{ filter: 'var(--shadow-drop-subtle)' }}
               />
             </div>
           )}

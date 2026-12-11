@@ -48,9 +48,9 @@ function GreetingTab({ church }) {
       <FallbackImage
         src={pastorImage}
         alt="담임목사 사진"
-        className="w-full h-80 rounded-xl object-cover border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)]"
+        className="w-full h-80 rounded-xl object-cover border border-bluegrey-2 shadow-[var(--shadow-card-sm)]"
         fallback={
-          <div className="w-full h-80 bg-grey-3 rounded-xl flex items-center justify-center border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)]">
+          <div className="w-full h-80 bg-grey-3 rounded-xl flex items-center justify-center border border-bluegrey-2 shadow-[var(--shadow-card-sm)]">
             <img src={AvatarIcon} alt="" className="w-14 h-14 opacity-60" />
           </div>
         }
@@ -91,7 +91,7 @@ function VisionTab({ church }) {
           return (
             <div
               key={item.title}
-              className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-xl p-4"
+              className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-xl p-4"
             >
               <button
                 type="button"
@@ -187,14 +187,14 @@ function HistoryTab({ church }) {
         <EmptyState message="등록된 교회 연혁이 없습니다." />
       ) : (
         <div ref={containerRef} className="relative pl-6">
-          <div className="absolute left-[3px] top-0.5 bottom-0.5 w-0.5 bg-bluegrey-2" />
+          <div className="absolute left-[var(--size-3)] top-0.5 bottom-0.5 w-0.5 bg-bluegrey-2" />
           <div
-            className="absolute left-[3px] top-0.5 w-0.5 bg-primary transition-[height] duration-150 ease-out"
-            style={{ height: `calc(${scrollProgress * 100}% - 4px)` }}
+            className="absolute left-[var(--size-3)] top-0.5 w-0.5 bg-primary transition-[height] duration-150 ease-out"
+            style={{ height: `calc(${scrollProgress * 100}% - var(--size-4))` }}
           />
           <div
-            className="absolute left-0 w-2 h-2 rounded-full bg-primary shadow-[0_0_0_6px_rgba(59,82,128,0.15)] transition-[top] duration-150 ease-out"
-            style={{ top: `calc(${scrollProgress * 100}% - 4px)` }}
+            className="absolute left-0 w-2 h-2 rounded-full bg-primary shadow-[var(--shadow-focus-ring-md)] transition-[top] duration-150 ease-out"
+            style={{ top: `calc(${scrollProgress * 100}% - var(--size-4))` }}
           />
           <div className="flex flex-col gap-6">
             {items.map((item, i) => (
@@ -225,7 +225,7 @@ function StaffCardMobile({ person, highlight = false }) {
   return (
     <div
       className={`p-4 rounded-xl flex gap-3.5 ${
-        highlight ? "shadow-[0_0_10px_rgba(0,0,0,0.08)]" : "border border-bluegrey-2"
+        highlight ? "shadow-[var(--shadow-card-sm)]" : "border border-bluegrey-2"
       }`}
     >
       <div
@@ -520,7 +520,7 @@ function DirectionTab({ church }) {
               return (
                 <div
                   key={i}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]"
+                  className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]"
                 >
                   <span
                     className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-body-5 font-bold text-white ${color}`}
@@ -618,7 +618,7 @@ function RouteCard({ route, index, open, onToggle }) {
 
   return (
     <div
-      className={`p-4 rounded-xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)]`}
+      className={`p-4 rounded-xl bg-white shadow-[var(--shadow-card-sm)]`}
     >
       <button type="button" onClick={onToggle} className="w-full flex items-center gap-3 text-left">
         <span className="shrink-0 w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">

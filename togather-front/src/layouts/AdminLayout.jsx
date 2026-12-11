@@ -57,8 +57,8 @@ function AdminSidebarContent({ onNavigate }) {
             </svg>
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-white/50 leading-none mb-1.5">ToGather</p>
-            <p className="text-[13px] font-bold text-white leading-none">관리자 모드</p>
+            <p className="text-[var(--size-11)] font-semibold text-white/50 leading-none mb-1.5">ToGather</p>
+            <p className="text-[var(--size-13)] font-bold text-white leading-none">관리자 모드</p>
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ function AdminSidebarContent({ onNavigate }) {
             end={item.end}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--size-13)] font-medium transition-colors ${
                 isActive ? "bg-white/10 text-white" : "text-white/55 hover:text-white hover:bg-white/8"
               }`
             }
@@ -81,7 +81,7 @@ function AdminSidebarContent({ onNavigate }) {
               <>
                 <img
                   src={item.icon}
-                  className={`w-[18px] h-[18px] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
+                  className={`w-[var(--size-18)] h-[var(--size-18)] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
                   alt=""
                 />
                 {item.label}
@@ -111,7 +111,7 @@ function AdminLayoutInner() {
       <div className="min-h-screen flex" style={{ background: "#f4f6fb" }}>
         {/* Sidebar — 데스크톱은 항상 보이고, 모바일은 햄버거로 여닫는 드로어 */}
         <aside
-          className="hidden md:flex w-[220px] shrink-0 flex-col min-h-screen"
+          className="hidden md:flex w-[var(--size-220)] shrink-0 flex-col min-h-screen"
           style={{ background: "#1a2540" }}
         >
           <AdminSidebarContent />
@@ -124,7 +124,7 @@ function AdminLayoutInner() {
           onClick={() => setDrawerOpen(false)}
         />
         <aside
-          className={`fixed top-0 left-0 bottom-0 z-[70] w-[260px] flex flex-col shadow-2xl transition-transform duration-300 md:hidden ${
+          className={`fixed top-0 left-0 bottom-0 z-[70] w-[var(--size-260)] flex flex-col shadow-2xl transition-transform duration-300 md:hidden ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
           style={{ background: "#1a2540" }}

@@ -89,7 +89,7 @@ export function useJuboPdfDownload(printRows) {
   }, [renderIssue, pushToast]);
 
   const PrintArea = renderIssue ? (
-    <div ref={wrapperRef} style={{ position: "absolute", left: "-9999px", top: 0 }}>
+    <div ref={wrapperRef} style={{ position: "absolute", left: "var(--size-neg-9999)", top: 0 }}>
       <JuboPrintModeContext.Provider value={true}>
         {printRows.map(([left, right]) => (
           <div

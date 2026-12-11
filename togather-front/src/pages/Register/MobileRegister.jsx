@@ -75,7 +75,7 @@ function WheelColumn({ name, options, value, onSettle }) {
       ref={scrollRef}
       onScroll={handleScroll}
       data-testid={`wheel-${name}`}
-      className="flex-1 h-[220px] overflow-y-scroll snap-y snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="flex-1 h-[var(--size-220)] overflow-y-scroll snap-y snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       style={{ paddingTop: WHEEL_PADDING, paddingBottom: WHEEL_PADDING }}
     >
       {options.map((opt) => (
@@ -247,7 +247,7 @@ export default function MobileRegister({
   // 약관 동의는 토스처럼 아래에 쌓이지 않고, 참고 디자인처럼 완전히 새로운 화면으로 전환된다.
   if (isLastStep) {
     return (
-      <form onSubmit={onSubmit} className="h-[calc(100dvh-72px)] flex flex-col">
+      <form onSubmit={onSubmit} className="h-[var(--h-dvh-minus-header)] flex flex-col">
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col">
           <BackButton onClick={() => setRevealedCount(STEP_COUNT - 1)} />
 
@@ -298,7 +298,7 @@ export default function MobileRegister({
           </div>
         </div>
 
-        <div className="shrink-0 bg-white border-t border-grey-2 px-6 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+        <div className="shrink-0 bg-white border-t border-grey-2 px-6 pt-4 pb-[var(--h-safe-bottom-16)]">
           <button
             type="submit"
             disabled={status === "submitting" || !form.agreePrivacy}
@@ -312,7 +312,7 @@ export default function MobileRegister({
   }
 
   return (
-    <div className="h-[calc(100dvh-72px)] flex flex-col" onKeyDown={handleFormKeyDown}>
+    <div className="h-[var(--h-dvh-minus-header)] flex flex-col" onKeyDown={handleFormKeyDown}>
       <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col">
         <BackButton onClick={() => navigate(-1)} />
 
@@ -391,7 +391,7 @@ export default function MobileRegister({
 
       {/* 확인 버튼 — fixed 대신 flex 흐름의 마지막 자식. 컨테이너가 100dvh 기준이라
           키보드가 올라와 dvh가 줄어들면 레이아웃 전체가 줄어들며 버튼도 자동으로 따라 올라간다. */}
-      <div className="shrink-0 bg-white border-t border-grey-2 px-6 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+      <div className="shrink-0 bg-white border-t border-grey-2 px-6 pt-4 pb-[var(--h-safe-bottom-16)]">
         <button
           type="button"
           onClick={handleNext}

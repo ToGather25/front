@@ -113,7 +113,7 @@ export default function SignupNext() {
 
   if (status === "invalid") {
     return (
-      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center bg-grey-1 px-6">
+      <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center bg-grey-1 px-6">
         <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-bluegrey-3 p-12 text-center">
           <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-6">
             <svg
@@ -148,7 +148,7 @@ export default function SignupNext() {
 
   return (
     <>
-      <div className="min-h-[calc(100vh-72px)] flex">
+      <div className="min-h-[var(--h-viewport-minus-header)] flex">
         {/* 왼쪽 브랜드 패널 */}
         <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
@@ -250,7 +250,7 @@ export default function SignupNext() {
                   placeholder="이메일 형식으로 입력해 주세요 (예: hong@example.com)"
                   className={inputCls("username")}
                 />
-                <p className="mt-1 h-[18px] text-body-5 text-red-500">{errors.username}</p>
+                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.username}</p>
               </div>
 
               {/* 비밀번호 */}
@@ -267,7 +267,7 @@ export default function SignupNext() {
                   placeholder="영문·숫자·특수문자 조합 8자 이상"
                   className={inputCls("password")}
                 />
-                <p className="mt-1 h-[18px] text-body-5 text-red-500">{errors.password}</p>
+                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.password}</p>
               </div>
 
               {/* 비밀번호 확인 */}
@@ -284,7 +284,7 @@ export default function SignupNext() {
                   placeholder="비밀번호를 한 번 더 입력하세요"
                   className={inputCls("confirm")}
                 />
-                <p className="mt-1 h-[18px] text-body-5 text-red-500">{errors.confirm}</p>
+                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.confirm}</p>
               </div>
 
               {errors.submit && (

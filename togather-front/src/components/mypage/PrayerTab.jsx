@@ -162,7 +162,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => e.key === "Enter" && setDetailItem(item)}
-                    className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] cursor-pointer"
+                    className="bg-white rounded-xl p-4 shadow-[var(--shadow-card-xs)] cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -227,7 +227,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
       </div>
 
       {/* ── Desktop ── */}
-      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[840px]">
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-840)]">
       {!prayerWriteMode ? (
         <>
           <div className="flex items-center justify-between mb-5 shrink-0">

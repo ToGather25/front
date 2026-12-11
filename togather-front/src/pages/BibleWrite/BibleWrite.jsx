@@ -54,7 +54,7 @@ function BookModal({ current, onSelect, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-xl w-[92vw] max-w-[480px] max-h-[70vh] flex flex-col"
+        className="bg-white rounded-2xl shadow-xl w-[92vw] max-w-[var(--size-480)] max-h-[70vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-bluegrey-3">
@@ -430,7 +430,7 @@ export default function BibleWrite() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar — 성경쓰기 메뉴에서만 표시 */}
         {activeMenu === "성경쓰기" && (
-          <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
+          <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[var(--size-60)] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
             {/* 글씨 크기 */}
             <div className="relative shrink-0">
               <button
@@ -440,10 +440,10 @@ export default function BibleWrite() {
                   setChapterOpen(false);
                   setVerseOpen(false);
                 }}
-                className="px-4 py-2 rounded-full bg-grey-2 hover:bg-grey-3 transition-colors"
+                className="h-9 px-4 rounded-full bg-grey-2 hover:bg-grey-3 transition-colors text-grey-8"
               >
-                <span className="text-[15px] font-medium text-grey-8">가</span>
-                <span className="text-[11px] font-medium text-grey-8">가</span>
+                <span className="text-body-5 font-bold mb-1.5 mr-0.5">가</span>
+                <span className="text-body-3 font-semibold mt-0.5">가</span>
               </button>
               {fontSizeOpen &&
                 createPortal(
@@ -507,7 +507,7 @@ export default function BibleWrite() {
                   setVerseOpen(false);
                   setFontSizeOpen(false);
                 }}
-                className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[52px] text-center whitespace-nowrap"
+                className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[var(--size-52)] text-center whitespace-nowrap"
               >
                 {selectedChapter}
                 {BOOK_MAP[selectedBook] === "시편" ? "편" : "장"}
@@ -549,7 +549,7 @@ export default function BibleWrite() {
                   setChapterOpen(false);
                   setFontSizeOpen(false);
                 }}
-                className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[52px] text-center whitespace-nowrap"
+                className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[var(--size-52)] text-center whitespace-nowrap"
               >
                 {selectedVerse}절
               </button>
@@ -606,10 +606,10 @@ export default function BibleWrite() {
           (() => {
             const fontSizeClass =
               fontSize === "large"
-                ? "text-sub-tit-2"
+                ? "text-bible-write-lg"
                 : fontSize === "small"
-                  ? "text-body-1"
-                  : "text-sub-tit-3";
+                  ? "text-bible-write-sm"
+                  : "text-bible-write-md";
             const chapterDone = completedVerses.filter(
               (v) => v.bookAbbr === selectedBook && v.chapter === selectedChapter,
             ).length;
@@ -617,7 +617,7 @@ export default function BibleWrite() {
             return (
               <div className="flex-1 flex flex-col overflow-hidden relative">
                 <style>{`
-                @keyframes verseSlideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+                @keyframes verseSlideUp { from { opacity:0; transform:translateY(var(--size-16)); } to { opacity:1; transform:translateY(0); } }
               `}</style>
 
                 {/* 장 전체 진행률 바 */}

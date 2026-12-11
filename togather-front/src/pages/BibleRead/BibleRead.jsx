@@ -470,7 +470,7 @@ export default function BibleRead() {
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Top Bar — 성경읽기 메뉴에서만 표시 */}
           {activeMenu === "성경읽기" && (
-            <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
+            <div className="shrink-0 flex items-center gap-3 px-6 pt-3 md:pt-0 md:h-[var(--size-60)] md:border-b md:border-bluegrey-3 bg-white overflow-x-auto">
               {/* 글씨 크기 */}
               <div className="relative shrink-0">
                 <button
@@ -587,7 +587,7 @@ export default function BibleRead() {
                     <>
                       <div className="fixed inset-0 z-10" onClick={() => setBookOpen(false)} />
                       <div
-                        className="z-20 bg-white rounded-2xl shadow-xl p-5 w-[92vw] max-w-[500px]"
+                        className="z-20 bg-white rounded-2xl shadow-xl p-5 w-[92vw] max-w-[var(--size-500)]"
                         style={dropdownPosition(bookBtnRef, "right")}
                       >
                         <div className="flex justify-start gap-2 mb-4">
@@ -625,7 +625,7 @@ export default function BibleRead() {
                                 }`}
                               >
                                 <span className="text-body-3 font-bold text-grey-10">{abbr}</span>
-                                <span className="text-[10px] text-grey-6 mt-0.5 truncate w-full text-center">
+                                <span className="text-[var(--size-10)] text-grey-6 mt-0.5 truncate w-full text-center">
                                   {fullName}
                                 </span>
                               </button>
@@ -647,7 +647,7 @@ export default function BibleRead() {
                     setBookOpen(false);
                     setFontSizeOpen(false);
                   }}
-                  className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[52px] text-center whitespace-nowrap"
+                  className="px-4 py-2 rounded-full border border-bluegrey-3 text-body-4 text-grey-8 hover:border-blue-5 transition-colors min-w-[var(--size-52)] text-center whitespace-nowrap"
                 >
                   {chapter}
                   {selectedBook === "시편" ? "편" : "장"}
@@ -772,10 +772,10 @@ export default function BibleRead() {
                       <span
                         className={`flex-1 ${
                           fontSize === "large"
-                            ? "text-body-1"
+                            ? "text-bible-read-lg"
                             : fontSize === "small"
-                              ? "text-body-3"
-                              : "text-body-2"
+                              ? "text-bible-read-sm"
+                              : "text-bible-read-md"
                         } ${checkedVerses[idx] ? "text-blue-7" : "text-grey-9"}`}
                       >
                         {num} {text}

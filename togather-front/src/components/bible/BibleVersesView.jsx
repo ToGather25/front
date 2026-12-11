@@ -33,7 +33,7 @@ export default function BibleVersesView({ mode = "read", items = [], onRemove, o
   return (
     <div className="flex-1 overflow-y-auto flex flex-col">
       {/* 상단 검색 바 */}
-      <div className="shrink-0 flex items-center gap-4 px-4 md:px-8 pt-3 md:pt-0 md:h-[60px] md:border-b md:border-bluegrey-3 bg-white">
+      <div className="shrink-0 flex items-center gap-4 px-4 md:px-8 pt-3 md:pt-0 md:h-[var(--size-60)] md:border-b md:border-bluegrey-3 bg-white">
         <SearchInput
           className="flex-1 min-w-0 max-w-sm"
           value={search}
@@ -102,7 +102,7 @@ export default function BibleVersesView({ mode = "read", items = [], onRemove, o
                   >
                     <button
                       onClick={() => onSelect?.(v)}
-                      className="flex-1 flex flex-col justify-between min-h-[140px] px-6 py-5 text-left"
+                      className="flex-1 flex flex-col justify-between min-h-[var(--size-140)] px-6 py-5 text-left"
                     >
                       <p className="text-body-3 text-grey-10 leading-relaxed pr-8">{v.text}</p>
                       <p className="text-body-4 text-grey-7 mt-4 text-right">

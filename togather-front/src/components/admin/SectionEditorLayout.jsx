@@ -18,7 +18,7 @@ export default function SectionEditorLayout({ title, description, actions, overr
       <div className="flex flex-col gap-5">{children}</div>
 
       {/* 액션 바 — 콘텐츠에 섞이지 않도록 화면 하단에 폭 전체를 차지하는 띠로 고정 */}
-      <div className="fixed bottom-0 left-0 md:left-[220px] right-0 z-40 bg-white border-t border-grey-2 shadow-[0_-2px_12px_rgba(0,0,0,0.06)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
+      <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-sm)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
         <button
           onClick={() => setPreviewOpen(true)}
           className="shrink-0 whitespace-nowrap px-3 md:px-4 py-2 md:py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 font-semibold text-grey-7 hover:border-primary hover:text-primary transition-colors"

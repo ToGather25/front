@@ -98,11 +98,11 @@ function MiniCalendar({ year, month, countByDay, detailByDay }) {
               {/* 일정이 없는 날짜도 점 자리를 invisible로 그대로 차지해서, 날짜
                   숫자 위치가 일정 유무와 무관하게 항상 같은 줄에 오게 한다. */}
               <span
-                className={`mt-0.5 flex items-center gap-[3px] ${count > 0 ? "" : "invisible"}`}
+                className={`mt-0.5 flex items-center gap-[var(--size-3)] ${count > 0 ? "" : "invisible"}`}
                 aria-hidden="true"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-6 shrink-0" />
-                <span className="text-[10px] leading-none text-blue-6 font-semibold">
+                <span className="text-[var(--size-10)] leading-none text-blue-6 font-semibold">
                   {count || 1}
                 </span>
               </span>
@@ -151,16 +151,16 @@ export default function NoticeSection() {
   const { countByDay, detailByDay } = buildEventCountByDay(events, year, month, sundayServices);
 
   return (
-    <Section className="py-[100px]">
+    <Section className="py-[var(--size-100)]">
       {/* 왼쪽 카드는 flex-1을 빼 placeholder로 채운 5행 높이 그대로 고정하고, 오른쪽
           미니 캘린더만 flex-1로 남겨둔다 — 그리드(items-stretch, 기본값)가 두 컬럼을
           같은 높이로 맞출 때, 캘린더 내부 행(1fr)들이 남는 높이를 고르게 나눠 가져서
           왼쪽 카드 높이에 자연스럽게 맞춰지고 빈 공간이 생기지 않는다. */}
-      <div className="grid gap-10 grid-cols-1 lg:grid-cols-[1fr_460px]">
+      <div className="grid gap-10 grid-cols-1 lg:grid-cols-[var(--grid-notice-detail)]">
         {/* Left: notices */}
         <div className="flex flex-col">
           <div className="mb-8">
-            <h3 className="text-section-title font-bold tracking-[-1.2px] text-grey-12 m-0">
+            <h3 className="text-section-title font-bold tracking-[var(--size-neg-1-2)] text-grey-12 m-0">
               공지 ∙ 소식
             </h3>
           </div>
@@ -172,7 +172,7 @@ export default function NoticeSection() {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`px-[18px] py-2.5 rounded-full text-[15px] font-semibold transition-all ${
+                  className={`px-[var(--size-18)] py-2.5 rounded-full text-[var(--size-15)] font-semibold transition-all ${
                     t === tab
                       ? "bg-blue-8 text-white"
                       : "bg-transparent text-grey-9 hover:bg-bluegrey-2"
@@ -184,7 +184,7 @@ export default function NoticeSection() {
             </div>
             <Link
               to="/공지사항"
-              className="inline-flex items-center gap-1.5 text-[15px] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
             >
               전체보기
               <svg
@@ -201,26 +201,26 @@ export default function NoticeSection() {
 
           {/* Notice list — 실제 항목이 MAX_NOTICE_ROWS보다 적어도(0건 포함) 빈 자리를
               투명 placeholder 행으로 채워 카드 높이가 항상 5행분으로 고정되게 한다. */}
-          <div className="relative bg-white rounded-[20px] overflow-hidden border border-bluegrey-3">
+          <div className="relative bg-white rounded-[var(--size-20)] overflow-hidden border border-bluegrey-3">
             {rows.map((n, i) => {
               const tagStyle = TAG_STYLES[n.type] ?? TAG_STYLES["공지"];
               return (
                 <Link
                   key={n.id ?? i}
                   to={`/공지사항?id=${n.id}`}
-                  className={`flex items-center gap-5 px-7 py-[22px] hover:bg-bluegrey-1 transition-colors border-b border-bluegrey-3 last:border-b-0`}
+                  className={`flex items-center gap-5 px-7 py-[var(--size-22)] hover:bg-bluegrey-1 transition-colors border-b border-bluegrey-3 last:border-b-0`}
                 >
                   <span
-                    className="text-body-3 font-bold px-2.5 py-1.5 rounded-[6px] min-w-[44px] text-center shrink-0"
+                    className="text-body-3 font-bold px-2.5 py-1.5 rounded-[var(--size-6)] min-w-[var(--size-44)] text-center shrink-0"
                     style={tagStyle}
                   >
                     {n.type}
                   </span>
                   <span
-                    className={`flex-1 text-sub-tit-4 leading-[1.4] text-grey-11 tracking-[-0.3px] truncate ${n.featured ? "font-semibold" : "font-medium"}`}
+                    className={`flex-1 text-sub-tit-4 leading-[1.4] text-grey-11 tracking-[var(--size-neg-0-3)] truncate ${n.featured ? "font-semibold" : "font-medium"}`}
                   >
                     {n.featured && (
-                      <span className="inline-flex items-center justify-center shrink-0 mr-3 align-middle rounded-[5px] w-[22px] h-[22px] bg-blue-7">
+                      <span className="inline-flex items-center justify-center shrink-0 mr-3 align-middle rounded-[var(--size-5)] w-[var(--size-22)] h-[var(--size-22)] bg-blue-7">
                         <svg
                           width="12"
                           height="12"
@@ -248,9 +248,9 @@ export default function NoticeSection() {
               <div
                 key={`notice-pad-${i}`}
                 aria-hidden="true"
-                className="invisible flex items-center gap-5 px-7 py-[22px] border-b border-bluegrey-3 last:border-b-0"
+                className="invisible flex items-center gap-5 px-7 py-[var(--size-22)] border-b border-bluegrey-3 last:border-b-0"
               >
-                <span className="text-body-3 font-bold px-2.5 py-1.5 rounded-[6px] min-w-[44px] text-center shrink-0">
+                <span className="text-body-3 font-bold px-2.5 py-1.5 rounded-[var(--size-6)] min-w-[var(--size-44)] text-center shrink-0">
                   -
                 </span>
                 <span className="flex-1 text-sub-tit-4">-</span>
@@ -258,7 +258,7 @@ export default function NoticeSection() {
               </div>
             ))}
             {rows.length === 0 && (
-              <div className="absolute inset-0 flex items-center justify-center text-center text-grey-5 text-[15px]">
+              <div className="absolute inset-0 flex items-center justify-center text-center text-grey-5 text-[var(--size-15)]">
                 공지사항이 없습니다.
               </div>
             )}
@@ -268,7 +268,7 @@ export default function NoticeSection() {
         {/* Right: upcoming events → 축소된 달력 미리보기 */}
         <aside className="flex flex-col">
           <div className="mb-8">
-            <h3 className="text-section-title font-bold tracking-[-1.2px] text-grey-12 m-0">
+            <h3 className="text-section-title font-bold tracking-[var(--size-neg-1-2)] text-grey-12 m-0">
               다가오는 일정
             </h3>
           </div>
@@ -296,7 +296,7 @@ export default function NoticeSection() {
                   />
                 </svg>
               </button>
-              <span className="text-[15px] font-semibold text-grey-9 tracking-[0.02em] w-20 text-center tabular-nums">
+              <span className="text-[var(--size-15)] font-semibold text-grey-9 tracking-[0.02em] w-20 text-center tabular-nums">
                 {year}년 {month + 1}월
               </span>
               <button
@@ -330,7 +330,7 @@ export default function NoticeSection() {
             </div>
             <Link
               to="/교회행사"
-              className="inline-flex items-center gap-1.5 py-2.5 text-[15px] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+              className="inline-flex items-center gap-1.5 py-2.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
             >
               전체보기
               <svg

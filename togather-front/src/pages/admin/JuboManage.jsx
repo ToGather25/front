@@ -387,7 +387,7 @@ export default function JuboManage() {
             </SectionCard>
           </div>
 
-          <div className="sticky bottom-0 z-10 -mx-8 -mb-8 border-t border-grey-2 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+          <div className="sticky bottom-0 z-10 -mx-8 -mb-8 border-t border-grey-2 bg-white shadow-[var(--shadow-sticky-top-md)]">
             <div className="flex items-center justify-end gap-3 px-8 py-3">
               <button
                 onClick={handleCancelDraft}

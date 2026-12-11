@@ -26,7 +26,7 @@ export default function Direction() {
 
   return (
     <div className="flex flex-col md:flex-row md:gap-12 md:items-stretch">
-      <div className="w-full md:w-[42%] md:max-w-[480px] md:shrink-0 flex flex-col">
+      <div className="w-full md:w-[42%] md:max-w-[var(--size-480)] md:shrink-0 flex flex-col">
         <KakaoMap
           level={church.location.level}
           address={church.address}

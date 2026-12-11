@@ -89,24 +89,24 @@ export default function SearchSection() {
   };
 
   return (
-    <section className="w-full py-[100px] pb-[100px] px-8 flex flex-col items-center">
-      <h2 className="text-[38px] font-bold tracking-[-1.2px] text-grey-12 mb-8 text-center leading-[1.3]">
+    <section className="w-full py-[var(--size-100)] pb-[var(--size-100)] px-8 flex flex-col items-center">
+      <h2 className="text-[var(--size-38)] font-bold tracking-[var(--size-neg-1-2)] text-grey-12 mb-8 text-center leading-[1.3]">
         원하는 기능을 빠르게 검색해보세요
       </h2>
 
       {/* Search bar */}
       <form
         onSubmit={handleSearch}
-        className={`flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full max-w-[760px] border-2 ${
+        className={`flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full max-w-[var(--size-760)] border-2 ${
           focused ? "border-primary" : "border-bluegrey-3 hover:border-primary"
         }`}
         style={{
-          height: "56px",
+          height: "var(--size-56)",
           background: "#fff",
         }}
       >
         <button type="submit" aria-label="검색">
-          <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0" alt="" />
+          <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] shrink-0" alt="" />
         </button>
         <input
           type="text"
@@ -142,7 +142,7 @@ export default function SearchSection() {
       </div>
 
       {/* Shortcut cards */}
-      <div className="grid grid-cols-4 gap-6 mt-20 w-full max-w-[950px]">
+      <div className="grid grid-cols-4 gap-6 mt-20 w-full max-w-[var(--size-950)]">
         {MENU_ITEMS.map((item) => (
           <Link
             key={item.id}
@@ -160,7 +160,7 @@ export default function SearchSection() {
               {item.icon}
             </div>
             <div className="min-w-0">
-              <p className={`text-body-2 font-bold tracking-[-0.4px] m-0 leading-tight transition-colors ${
+              <p className={`text-body-2 font-bold tracking-[var(--size-neg-0-4)] m-0 leading-tight transition-colors ${
                 activeMenu === item.id ? "text-white" : "text-grey-12 group-hover:text-white"
               }`}>
                 {item.label}

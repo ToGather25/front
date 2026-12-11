@@ -39,7 +39,7 @@ function Icon({ d, size = 18, strokeWidth = 1.8, className = "", fill = "none" }
 
 function InfoRow({ icon, label, children }) {
   return (
-    <div className="grid grid-cols-[22px_56px_1fr] gap-2.5 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
+    <div className="grid grid-cols-[var(--grid-event-detail-row)] gap-2.5 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
       <Icon d={icon} className="text-primary mt-0.5" />
       <dt className="text-grey-6">{label}</dt>
       <dd className="font-medium text-grey-11">{children}</dd>
@@ -105,7 +105,7 @@ function DetailView({ event, onGoToForm }) {
 
   return (
     <div className="pb-24">
-      <header className="h-14 grid grid-cols-[36px_1fr_36px] items-center px-2 border-b border-bluegrey-2">
+      <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 border-b border-bluegrey-2">
         <button type="button" onClick={() => navigate(-1)} aria-label="뒤로" className="w-9 h-9 flex items-center justify-center text-grey-9">
           <Icon d="M15 18l-6-6 6-6" size={22} strokeWidth={2} />
         </button>
@@ -210,7 +210,7 @@ function DetailView({ event, onGoToForm }) {
       {errorMessage && (
         <p
           className="fixed left-0 right-0 px-5 text-center text-caption text-red-500"
-          style={{ bottom: "calc(var(--bottom-nav-h) + 58px)" }}
+          style={{ bottom: "var(--h-bottom-nav-plus-58)" }}
         >
           {errorMessage}
         </p>

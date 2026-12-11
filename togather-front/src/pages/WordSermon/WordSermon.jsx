@@ -143,9 +143,9 @@ export default function WordSermon() {
   return (
     <div>
       {/* Hero — 모바일은 메인 화면이라 루트 헤더(로고 영역)가 제목을 보여준다 */}
-      <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
+      <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
         </div>
       </div>
@@ -153,10 +153,10 @@ export default function WordSermon() {
       <WordTabBar />
 
       {activeTab === "예배 목록" && (
-      <div className="max-w-[1400px] mx-auto px-4 py-5 md:px-8 md:py-10">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
         {/* 검색바 */}
         <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
-          <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
+          <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[var(--size-46)] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
             <img
               src={IcoSearch}
               className="ml-3 md:ml-4 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"
@@ -185,7 +185,7 @@ export default function WordSermon() {
                   setWorshipFilter(e.target.value);
                   setPage(1);
                 }}
-                className="shrink-0 w-[130px] md:w-[180px] h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none"
+                className="shrink-0 w-[var(--size-130)] md:w-[var(--size-180)] h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none"
               >
               <option value="전체">예배 선택</option>
               {worshipOptions.map((opt) => (
@@ -197,7 +197,7 @@ export default function WordSermon() {
           </div>
           <button
             type="submit"
-            className="hidden md:block h-[46px] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
+            className="hidden md:block h-[var(--size-46)] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
           >
             검색
           </button>
@@ -359,7 +359,7 @@ export default function WordSermon() {
           <div className="md:hidden">
             <MobileWorshipInfo />
           </div>
-          <div className="hidden md:block flex-1 max-w-[1400px] mx-auto px-6 py-10 md:px-12 md:py-12 w-full">
+          <div className="hidden md:block flex-1 max-w-[var(--size-1400)] mx-auto px-6 py-10 md:px-12 md:py-12 w-full">
             <WorshipInfo />
           </div>
         </>

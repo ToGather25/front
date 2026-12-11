@@ -24,14 +24,14 @@ export default function SearchInput({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full h-10 md:h-[46px] pl-9 md:pl-10 ${onClear ? "pr-9 md:pr-10" : "pr-4"} bg-white border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all ${inputClassName}`}
+        className={`w-full h-10 md:h-[var(--size-46)] pl-9 md:pl-10 ${onClear ? "pr-9 md:pr-10" : "pr-4"} bg-white border border-bluegrey-3 rounded-xl text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 focus:border-blue-6 outline-none transition-all ${inputClassName}`}
       />
       {onClear && value && (
         <button
           type="button"
           onClick={onClear}
           aria-label="검색어 지우기"
-          className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-bluegrey-7 text-white text-[10px] leading-none flex items-center justify-center"
+          className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-bluegrey-7 text-white text-[var(--size-10)] leading-none flex items-center justify-center"
         >
           ✕
         </button>

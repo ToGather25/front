@@ -16,7 +16,7 @@ export function IconClose() {
 }
 
 export function IconBack() {
-  return <img src={ArrowBack} className="w-[18px] h-[18px]" alt="" />;
+  return <img src={ArrowBack} className="w-[var(--size-18)] h-[var(--size-18)]" alt="" />;
 }
 
 export function ReadonlyField({ label, value, note }) {
@@ -316,7 +316,7 @@ export function MobileBottomSheet({ title, onClose, children }) {
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
       <div
-        className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[22px] pt-1 pb-6 flex flex-col"
+        className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[var(--size-22)] pt-1 pb-6 flex flex-col"
         style={{
           transform: dragY ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? "none" : "transform 0.2s ease-out",
@@ -482,7 +482,7 @@ export function FabButton({ onClick, ariaLabel }) {
       className="fixed right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40 transition-[bottom] duration-150"
       style={{
         bottom: navVisible
-          ? "calc(var(--bottom-nav-h) + 12px)"
+          ? "var(--h-bottom-nav-plus-12)"
           : "calc(1.5rem + env(safe-area-inset-bottom))",
       }}
     >

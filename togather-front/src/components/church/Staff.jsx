@@ -74,7 +74,7 @@ export default function Staff() {
   return (
     <div>
       {/* 검색 */}
-      <div className="relative max-w-[300px] mb-6 group">
+      <div className="relative max-w-[var(--size-300)] mb-6 group">
         <img src={IcoSearch} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" alt="" />
         <input
           type="text"
@@ -102,7 +102,7 @@ export default function Staff() {
             </button>
           ))}
         </div>
-        <div className="hidden md:flex md:flex-col md:w-[300px] shrink-0 bg-white border border-bluegrey-3 rounded-[20px] p-5">
+        <div className="hidden md:flex md:flex-col md:w-[var(--size-300)] shrink-0 bg-white border border-bluegrey-3 rounded-[var(--size-20)] p-5">
           {STAFF_CHIPS.map((chip, idx) => (
             <div key={chip}>
               <button
@@ -115,7 +115,7 @@ export default function Staff() {
               >
                 {chip}
               </button>
-              {idx !== STAFF_CHIPS.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: '0.5px' }} />}
+              {idx !== STAFF_CHIPS.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: 'var(--size-0-5)' }} />}
             </div>
           ))}
         </div>

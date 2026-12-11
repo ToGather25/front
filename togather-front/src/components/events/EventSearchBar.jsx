@@ -44,7 +44,7 @@ export default function EventSearchBar({
           : "bg-bluegrey-1 border-transparent focus-within:border-blue-6 focus-within:bg-white"
       } ${className}`}
     >
-      <img src={IcoSearch} className="w-[18px] h-[18px] shrink-0" alt="" />
+      <img src={IcoSearch} className="w-[var(--size-18)] h-[var(--size-18)] shrink-0" alt="" />
       <input
         type="text"
         value={q}

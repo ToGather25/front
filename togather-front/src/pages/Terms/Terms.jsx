@@ -58,14 +58,14 @@ export default function Terms() {
     <div>
       {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더, 데스크톱은 Hero를 쓴다 */}
       <MobilePageHeader title="이용 약관" className="md:hidden" />
-      <div className="hidden md:flex relative h-[160px] bg-blue-9 items-end overflow-hidden">
+      <div className="hidden md:flex relative h-[var(--size-160)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">이용 약관</h1>
         </div>
       </div>
 
-      <div className="max-w-[860px] mx-auto px-8 py-16">
+      <div className="max-w-[var(--size-860)] mx-auto px-8 py-16">
         <p className="text-body-2 text-grey-7 mb-12 leading-relaxed">
           본 약관은 교회 웹사이트에서 제공하는 서비스 이용과 관련하여 교회와 이용자 간의 권리·의무
           및 책임 사항, 기타 필요한 사항을 규정합니다.

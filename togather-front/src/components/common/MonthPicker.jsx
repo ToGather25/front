@@ -27,7 +27,7 @@ export function MonthPicker({ year, month, onApply, onClose }) {
   return (
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[22px] pt-2.5 px-5 pb-6">
+      <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[var(--size-22)] pt-2.5 px-5 pb-6">
         <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
         <h3 className="text-body-3 font-bold text-grey-11 mb-3">연월 선택</h3>
         <div className="flex items-center justify-center gap-6 pb-4">

@@ -24,7 +24,7 @@ export default function FloorGuide() {
   return (
     <div className="flex flex-col gap-6">
       {/* 검색 */}
-      <div className="relative max-w-[300px] group">
+      <div className="relative max-w-[var(--size-300)] group">
         <img src={IcoSearch} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" alt="" />
         <input
           type="text"
@@ -36,9 +36,9 @@ export default function FloorGuide() {
       </div>
 
       {/* 층별 버튼과 사진 */}
-      <div className="grid gap-12 items-start" style={{ gridTemplateColumns: "300px 1fr" }}>
+      <div className="grid gap-12 items-start" style={{ gridTemplateColumns: "var(--grid-floor-guide)" }}>
         {/* 층별 버튼 그룹 */}
-        <div className="flex flex-col w-[300px] shrink-0 bg-white border border-bluegrey-3 rounded-[20px] p-5">
+        <div className="flex flex-col w-[var(--size-300)] shrink-0 bg-white border border-bluegrey-3 rounded-[var(--size-20)] p-5">
           {church.floorGuide.map(({ floor, rooms }, idx) => {
             const matchesFloor = matchesQuery(floor) || matchesQuery(rooms);
             return (
@@ -62,7 +62,7 @@ export default function FloorGuide() {
                     </div>
                   </div>
                 )}
-                {idx !== church.floorGuide.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: '0.5px' }} />}
+                {idx !== church.floorGuide.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: 'var(--size-0-5)' }} />}
               </div>
             );
           })}

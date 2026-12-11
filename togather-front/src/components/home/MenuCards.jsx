@@ -46,7 +46,7 @@ export default function MenuCards() {
 
   return (
     <div className="py-30 w-full">
-      <div className="max-w-[1120px] mx-auto px-8 flex gap-6">
+      <div className="max-w-[var(--size-1120)] mx-auto px-8 flex gap-6">
         {menus.map((menu) => {
           const isHovered = hoveredId === menu.id;
           return (
@@ -55,15 +55,15 @@ export default function MenuCards() {
               onClick={() => navigate(menu.href)}
               onMouseEnter={() => setHoveredId(menu.id)}
               onMouseLeave={() => setHoveredId(null)}
-              className={`flex-1 h-[190px] rounded-3xl p-5 flex flex-col gap-5 items-center justify-center transition-all ${
+              className={`flex-1 h-[var(--size-190)] rounded-3xl p-5 flex flex-col gap-5 items-center justify-center transition-all ${
                 isHovered
                   ? "bg-primary text-white"
                   : "bg-white text-grey-11"
               }`}
               style={{
                 boxShadow: isHovered
-                  ? "20px 15px 45px rgba(41, 49, 66, 0.15)"
-                  : "15px 10px 40px rgba(41, 49, 66, 0.08)"
+                  ? "var(--shadow-menu-card-hover)"
+                  : "var(--shadow-menu-card)"
               }}
             >
               <div
@@ -74,7 +74,7 @@ export default function MenuCards() {
                 <img
                   src={isHovered ? menu.iconHover : menu.iconDefault}
                   alt={menu.title}
-                  className="w-[34px] h-[34px]"
+                  className="w-[var(--size-34)] h-[var(--size-34)]"
                 />
               </div>
               <h3

@@ -92,7 +92,7 @@ export default function MainBanner() {
       <div
         className="absolute inset-x-0 top-0 pointer-events-none"
         style={{
-          height: "var(--header-height, 88px)",
+          height: "var(--header-height, var(--size-88))",
           background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.15) 75%, rgba(0,0,0,0) 100%)",
         }}
       />
@@ -102,24 +102,24 @@ export default function MainBanner() {
           duration을 따로 둬서 전환 방향마다 다른 속도를 쓴다(전환은 "도착할" 상태의
           duration을 따른다). */}
       <div
-        className={`relative h-full max-w-[1400px] mx-auto px-10 flex flex-col justify-center transition-[padding-top] ease-out ${
-          searchActive ? "pt-0 duration-500" : "pt-[240px] duration-[1000ms]"
+        className={`relative h-full max-w-[var(--size-1400)] mx-auto px-10 flex flex-col justify-center transition-[padding-top] ease-out ${
+          searchActive ? "pt-0 duration-500" : "pt-[var(--size-240)] duration-[1000ms]"
         }`}
       >
         <div
           className={`overflow-hidden transition-all ease-out ${
-            searchActive ? "max-h-0 opacity-0 duration-500" : "max-h-[420px] opacity-100 duration-[3000ms]"
+            searchActive ? "max-h-0 opacity-0 duration-500" : "max-h-[var(--size-420)] opacity-100 duration-[3000ms]"
           }`}
         >
           {/* Verse */}
           <p
-            className="m-0 text-white leading-[1.12] tracking-[-2px]"
+            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)]"
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
-              fontSize: "55px",
+              fontSize: "var(--size-55)",
               whiteSpace: honorBreaks ? "pre-line" : "normal",
-              textShadow: "0 4px 30px rgba(0,0,0,.35)",
+              textShadow: "var(--shadow-banner-text)",
             }}
           >
             {honorBreaks ? title : title.replace(/\n/g, " ")}
@@ -128,18 +128,18 @@ export default function MainBanner() {
           {/* Citation */}
           <div
             className="mt-5 ml-2 text-sub-tit-5 leading-[1.7]"
-            style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "720px" }}
+            style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "var(--size-720)" }}
           >
             {subtitle}
           </div>
         </div>
 
         {/* Search bar */}
-        <form onSubmit={handleSearch} className="relative mt-15 w-full max-w-[460px]">
+        <form onSubmit={handleSearch} className="relative mt-15 w-full max-w-[var(--size-460)]">
           <div
             className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full"
             style={{
-              height: "56px",
+              height: "var(--size-56)",
               background: searchActive ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
             }}
           >
@@ -168,7 +168,7 @@ export default function MainBanner() {
               </button>
             )}
             <button type="submit" aria-label="검색">
-              <img src={IcoSearch} className="w-[22px] h-[22px] shrink-0 opacity-70" alt="" />
+              <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] shrink-0 opacity-70" alt="" />
             </button>
           </div>
 

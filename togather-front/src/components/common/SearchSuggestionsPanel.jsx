@@ -28,10 +28,10 @@ export default function SearchSuggestionsPanel({ query, onNavigate, className = 
           {recent.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2 px-1">
-                <span className="text-[13px] font-bold text-grey-7">최근 검색어</span>
+                <span className="text-[var(--size-13)] font-bold text-grey-7">최근 검색어</span>
                 <button
                   onClick={clearRecent}
-                  className="text-[12px] text-grey-5 hover:text-grey-8 transition-colors"
+                  className="text-[var(--size-12)] text-grey-5 hover:text-grey-8 transition-colors"
                 >
                   전체 삭제
                 </button>
@@ -41,7 +41,7 @@ export default function SearchSuggestionsPanel({ query, onNavigate, className = 
                   <button
                     key={r.label}
                     onClick={() => select(r.label, r.to)}
-                    className="group flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-bluegrey-3 bg-white text-[14px] text-grey-9 hover:border-blue-5 hover:text-primary hover:bg-blue-1 transition-all"
+                    className="group flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-bluegrey-3 bg-white text-[var(--size-14)] text-grey-9 hover:border-blue-5 hover:text-primary hover:bg-blue-1 transition-all"
                   >
                     <svg
                       className="w-3.5 h-3.5 text-grey-5 group-hover:text-primary transition-colors shrink-0"
@@ -69,13 +69,13 @@ export default function SearchSuggestionsPanel({ query, onNavigate, className = 
           )}
 
           <div>
-            <p className="text-[13px] font-bold text-grey-7 mb-2 px-1">추천 검색어</p>
+            <p className="text-[var(--size-13)] font-bold text-grey-7 mb-2 px-1">추천 검색어</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_SUGGESTIONS.map((s) => (
                 <button
                   key={s.label}
                   onClick={() => select(s.label, s.to)}
-                  className="px-3.5 py-1.5 rounded-full border border-bluegrey-3 bg-bluegrey-1 text-[14px] font-medium text-grey-8 hover:border-blue-5 hover:text-primary hover:bg-blue-1 transition-all"
+                  className="px-3.5 py-1.5 rounded-full border border-bluegrey-3 bg-bluegrey-1 text-[var(--size-14)] font-medium text-grey-8 hover:border-blue-5 hover:text-primary hover:bg-blue-1 transition-all"
                 >
                   # {s.label}
                 </button>
@@ -84,7 +84,7 @@ export default function SearchSuggestionsPanel({ query, onNavigate, className = 
           </div>
         </div>
       ) : filtered.length > 0 ? (
-        <ul className="divide-y divide-bluegrey-1 max-h-[360px] overflow-y-auto">
+        <ul className="divide-y divide-bluegrey-1 max-h-[var(--size-360)] overflow-y-auto">
           {filtered.map((item) => (
             <li key={item.label}>
               <button
@@ -92,16 +92,16 @@ export default function SearchSuggestionsPanel({ query, onNavigate, className = 
                 className="w-full flex items-center gap-3 px-5 py-3.5 bg-white hover:bg-blue-1 transition-colors text-left"
               >
                 <img src={IcoSearch} className="w-4 h-4 shrink-0 opacity-40" alt="" />
-                <span className="flex-1 text-[15px] text-grey-10">
+                <span className="flex-1 text-[var(--size-15)] text-grey-10">
                   <HighlightText text={item.label} query={query} />
                 </span>
-                <span className="text-[12px] text-grey-5 shrink-0">{item.category}</span>
+                <span className="text-[var(--size-12)] text-grey-5 shrink-0">{item.category}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="py-8 text-center text-[14px] text-grey-5">
+        <div className="py-8 text-center text-[var(--size-14)] text-grey-5">
           <span className="font-semibold text-grey-8">"{query}"</span>에 대한 검색 결과가 없습니다.
         </div>
       )}

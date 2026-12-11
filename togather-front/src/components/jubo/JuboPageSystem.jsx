@@ -66,7 +66,7 @@ export default function JuboPageSystem({
       <div>
         {/* 첫 번째 줄: 목록으로, 주보 제목 */}
         <div className="border-b border-bluegrey-3">
-          <div className="max-w-[1400px] mx-auto px-8 py-4 flex items-center justify-between">
+          <div className="max-w-[var(--size-1400)] mx-auto px-8 py-4 flex items-center justify-between">
             <button
               onClick={() => {}} // 목록으로 이동 로직 (아직 미구현)
               className="flex items-center gap-2 text-body-4 font-medium text-primary hover:opacity-70"
@@ -79,7 +79,7 @@ export default function JuboPageSystem({
         </div>
 
         {/* 두 번째 줄: 날짜와 PDF 다운로드 (양쪽 정렬) */}
-        <div className="max-w-[1400px] mx-auto px-8 pt-8 pb-5 flex items-center justify-between">
+        <div className="max-w-[var(--size-1400)] mx-auto px-8 pt-8 pb-5 flex items-center justify-between">
           <div className="flex items-center gap-4 mb-1">
             <div className="w-1.5 h-6 bg-primary rounded" />
             <span className="text-headline-5 font-semibold">{issue?.dateLabel || ""} 주보</span>
@@ -127,8 +127,8 @@ export default function JuboPageSystem({
           <div className="relative">
             <div
               key={currentPage.id}
-              className="bg-grey-1 rounded-5 overflow-hidden animate-fadeInSlide h-[892px] w-[630px]"
-              style={{ boxShadow: '10px 20px 24px rgba(0, 0, 0, 0.15)' }}
+              className="bg-grey-1 rounded-5 overflow-hidden animate-fadeInSlide h-[var(--size-892)] w-[var(--size-630)]"
+              style={{ boxShadow: 'var(--shadow-jubo-page)' }}
             >
               <div className="h-full overflow-y-auto">
                 {CurrentComponent ? (
@@ -139,7 +139,7 @@ export default function JuboPageSystem({
           </div>
 
           {/* 오른쪽 썸네일 사이드바 (스크롤) */}
-          <div className="relative rounded-3 bg-grey-2 h-[892px] w-[250px] p-10">
+          <div className="relative rounded-3 bg-grey-2 h-[var(--size-892)] w-[var(--size-250)] p-10">
             <div
               ref={thumbScrollRef}
               className="jubo-thumb-scroll flex flex-col gap-6 overflow-y-auto h-full"
@@ -157,8 +157,8 @@ export default function JuboPageSystem({
                           : 'shadow-xl opacity-80'
                       }`}
                       style={{
-                        width: '160px',
-                        height: '225px',
+                        width: 'var(--size-160)',
+                        height: 'var(--size-225)',
                         backgroundColor: '#f5f5f5',
                       }}
                     >
@@ -166,8 +166,8 @@ export default function JuboPageSystem({
                       <div
                         style={{
                           position: 'relative',
-                          width: '630px',
-                          height: '892px',
+                          width: 'var(--size-630)',
+                          height: 'var(--size-892)',
                           transformOrigin: 'top left',
                           transform: `scale(${scale})`,
                           pointerEvents: 'none',

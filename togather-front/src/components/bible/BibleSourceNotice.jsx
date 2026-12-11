@@ -2,7 +2,7 @@
  * 성경 본문이 보이는 화면 하단에 둔다. */
 export default function BibleSourceNotice({ className = "" }) {
   return (
-    <p className={`text-caption-smaller text-grey-2 leading-relaxed ${className}`}>
+    <p className={`text-field-desc text-grey-3 leading-relaxed ${className}`}>
       성경 본문 출처: 『성경전서 개역한글판』(1961), 대한성서공회.
       <br />
       본 사이트에서 제공하는 성경 본문은 개역한글판을 사용합니다.

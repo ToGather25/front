@@ -7,7 +7,7 @@ export default function LoginRequiredModal({ message, onCancel }) {
       onClick={onCancel}
     >
       <div
-        className="w-full h-full md:h-auto md:w-[90vw] md:max-w-[450px] bg-white md:rounded-2xl md:shadow-2xl px-8 py-10 md:py-12 flex flex-col items-center justify-center gap-6"
+        className="w-full h-full md:h-auto md:w-[90vw] md:max-w-[var(--size-450)] bg-white md:rounded-2xl md:shadow-2xl px-8 py-10 md:py-12 flex flex-col items-center justify-center gap-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-blue-1 flex items-center justify-center">

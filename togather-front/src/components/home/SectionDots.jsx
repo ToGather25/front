@@ -152,13 +152,13 @@ export default function SectionDots() {
           src={floatingDefault}
           alt="위로"
           className="w-16 h-16 group-hover:hidden transition-all"
-          style={{ filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.3))" }}
+          style={{ filter: "var(--shadow-drop-icon)" }}
         />
         <img
           src={floatingHover}
           alt="위로"
           className="w-16 h-16 hidden group-hover:block transition-all"
-          style={{ filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.3))" }}
+          style={{ filter: "var(--shadow-drop-icon)" }}
         />
       </button>
     </>

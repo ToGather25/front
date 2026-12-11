@@ -73,19 +73,19 @@ function SectionHeader({ title, badge, live, to }) {
       <div className="flex items-center gap-2">
         <span className="text-body-2 font-bold text-grey-11">{title}</span>
         {badge && (
-          <span className="px-2 py-1 rounded-full bg-blue-1 text-[12px] font-semibold text-blue-5">
+          <span className="px-2 py-1 rounded-full bg-blue-1 text-[var(--size-12)] font-semibold text-blue-5">
             {badge}
           </span>
         )}
         {live && (
-          <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold shadow-[0_2px_6px_rgba(239,68,68,0.45)]">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500 text-white text-[var(--size-11)] font-bold shadow-[var(--shadow-badge-danger)]">
             <span className="w-1.5 h-1.5 rounded-full bg-white" />
             LIVE
           </span>
         )}
       </div>
       {to && (
-        <Link to={to} className="flex items-center gap-0.5 text-[13px] text-grey-6">
+        <Link to={to} className="flex items-center gap-0.5 text-[var(--size-13)] text-grey-6">
           더보기
           <svg
             className="w-3.5 h-3.5"
@@ -169,7 +169,7 @@ function ThisWeekMessageSection({ sermon }) {
             <p className="text-body-5 text-bluegrey-7 text-right">—  {sermon.scripture}</p>
           </>
         ) : (
-          <p className="text-[13px] text-bluegrey-7 text-center py-4">아직 준비된 말씀이 없습니다</p>
+          <p className="text-[var(--size-13)] text-bluegrey-7 text-center py-4">아직 준비된 말씀이 없습니다</p>
         )}
       </div>
     </section>
@@ -187,16 +187,16 @@ function NoticeAlertSection({ notices }) {
           className="flex items-center gap-2 rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3"
         >
           <img src={IcoPin} className="w-4 h-4 shrink-0" alt="" />
-          <span className="flex-1 min-w-0 text-[14px] font-medium text-grey-9 truncate">
+          <span className="flex-1 min-w-0 text-[var(--size-14)] font-medium text-grey-9 truncate">
             {top.title}
           </span>
-          <span className="text-[12px] text-grey-6 shrink-0">{top.date}</span>
+          <span className="text-[var(--size-12)] text-grey-6 shrink-0">{top.date}</span>
         </Link>
       )}
       {notices.length === 0 ? (
         <EmptyState message="등록된 공지가 없습니다." />
       ) : rest.length === 0 ? null : (
-        <div className="flex flex-col rounded-xl bg-white px-4 shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+        <div className="flex flex-col rounded-xl bg-white px-4 shadow-[var(--shadow-card-md)]">
           {rest.slice(0, 3).map((n, i) => (
             <Link
               key={n.id}
@@ -207,10 +207,10 @@ function NoticeAlertSection({ notices }) {
             >
               <span className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`} />
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-bold text-grey-11 leading-snug truncate">
+                <p className="text-[var(--size-13)] font-bold text-grey-11 leading-snug truncate">
                   {n.title}
                 </p>
-                <p className="text-[12px] text-grey-6 mt-0.5">{n.date}</p>
+                <p className="text-[var(--size-12)] text-grey-6 mt-0.5">{n.date}</p>
               </div>
             </Link>
           ))}
@@ -237,9 +237,9 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
-            <p className="text-white text-[16px] font-bold leading-snug line-clamp-2">{title}</p>
+            <p className="text-white text-[var(--size-16)] font-bold leading-snug line-clamp-2">{title}</p>
             {subtitle && (
-              <span className="self-start py-1 rounded text-white text-[12px] font-medium line-clamp-1">
+              <span className="self-start py-1 rounded text-white text-[var(--size-12)] font-medium line-clamp-1">
                 {subtitle}
               </span>
             )}
@@ -262,7 +262,7 @@ function GallerySection({ photos }) {
           <Link
             key={p.id}
             to="/갤러리"
-            className="relative shrink-0 w-[298px] h-[186px] rounded-[10px] overflow-hidden bg-grey-3"
+            className="relative shrink-0 w-[var(--size-298)] h-[var(--size-186)] rounded-[var(--size-10)] overflow-hidden bg-grey-3"
           >
             {p.imageUrl && (
               <img

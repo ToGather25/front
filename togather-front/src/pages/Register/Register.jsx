@@ -95,7 +95,7 @@ export default function Register() {
 
   if (status === "done") {
     return (
-      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center bg-grey-1 px-6">
+      <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center bg-grey-1 px-6">
         <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-bluegrey-3 p-12 text-center">
           <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
             <svg
@@ -136,7 +136,7 @@ export default function Register() {
         {showDuplicateModal ? (
           <div
             data-testid="mobile-duplicate-screen"
-            className="min-h-[calc(100vh-72px)] flex flex-col items-center justify-center px-6 text-center"
+            className="min-h-[var(--h-viewport-minus-header)] flex flex-col items-center justify-center px-6 text-center"
           >
             <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mb-5">
               <svg
@@ -189,7 +189,7 @@ export default function Register() {
         )}
       </div>
 
-      <div data-testid="desktop-register" className="hidden md:flex min-h-[calc(100vh-72px)]">
+      <div data-testid="desktop-register" className="hidden md:flex min-h-[var(--h-viewport-minus-header)]">
         {/* 왼쪽 브랜드 패널 */}
         <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />

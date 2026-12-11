@@ -7,17 +7,17 @@ export default function ServiceBand() {
   const services = church.worshipSchedule?.regular ?? [];
 
   return (
-    <Section className="pb-[120px] bg-white">
+    <Section className="pb-[var(--size-120)] bg-white">
       {/* Header */}
       <div className="flex items-end justify-between mb-12">
         <div>
-          <h3 className="text-section-title font-bold tracking-[-1.2px] text-grey-12 m-0">
+          <h3 className="text-section-title font-bold tracking-[var(--size-neg-1-2)] text-grey-12 m-0">
             예배 안내
           </h3>
         </div>
         <Link
           to="/말씀/안내"
-          className="inline-flex items-center gap-1.5 text-[15px] font-medium text-grey-7 hover:text-blue-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[var(--size-15)] font-medium text-grey-7 hover:text-blue-6 transition-colors"
         >
           전체 안내
           <svg
@@ -43,7 +43,7 @@ export default function ServiceBand() {
             className={`pt-7 pb-4 pr-10 ${i > 0 ? "pl-6 border-l border-grey-4" : ""}`}
           >
             <p className="text-caption text-grey-6 mb-4 tracking-[0.04em]">{s.name}</p>
-            <p className="text-sub-tit-2 font-bold text-primary tracking-[-0.5px] leading-none mb-2">
+            <p className="text-sub-tit-2 font-bold text-primary tracking-[var(--size-neg-0-5)] leading-none mb-2">
               {s.time}
             </p>
             {s.location && <p className="text-body-5 text-grey-5">{s.location}</p>}

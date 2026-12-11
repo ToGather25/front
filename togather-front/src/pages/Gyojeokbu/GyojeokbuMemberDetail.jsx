@@ -59,7 +59,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
       {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다(이전/다음 이동은 데스크톱
           전용 Top bar에만 남긴다) */}
       <MobilePageHeader title={m.name} onBack={onBack} className="md:hidden" />
-    <div className="max-w-[1200px] mx-auto px-4 py-8 md:px-8 md:py-12">
+    <div className="max-w-[var(--size-1200)] mx-auto px-4 py-8 md:px-8 md:py-12">
       {/* Top bar */}
       <div className="hidden md:flex items-center gap-2 mb-8">
         <button
@@ -101,11 +101,11 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
         </span>
       </div>
 
-      <div className="grid md:grid-cols-[320px_1fr] gap-8">
+      <div className="grid md:grid-cols-[var(--grid-sidebar-320)] gap-8">
         {/* 왼쪽: 프로필 카드 */}
         <div className="bg-white border border-bluegrey-3 rounded-2xl p-8 flex flex-col items-center text-center h-fit">
           <Avatar name={m.name} size="xl" />
-          <div className="mt-4 text-[22px] font-bold text-grey-12 tracking-[-0.5px]">{m.name}</div>
+          <div className="mt-4 text-[var(--size-22)] font-bold text-grey-12 tracking-[var(--size-neg-0-5)]">{m.name}</div>
           <div className="mt-3">
             <RoleChip role={m.role} />
           </div>

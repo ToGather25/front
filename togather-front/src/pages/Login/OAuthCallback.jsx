@@ -44,7 +44,7 @@ export default function OAuthCallback() {
   }, [searchParams, oauthLogin, navigate]);
 
   return (
-    <div className="min-h-[calc(100vh-72px)] flex items-center justify-center px-6">
+    <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center px-6">
       {error ? (
         <div className="w-full max-w-sm text-center">
           <p className="text-body-3 text-grey-8 mb-6">{error}</p>

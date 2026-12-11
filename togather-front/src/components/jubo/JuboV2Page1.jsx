@@ -13,14 +13,14 @@ export default function JuboV2Page1({ data }) {
     <div className="w-full h-full bg-white flex flex-col overflow-hidden">
       {/* 상단: 이미지 (360px 고정, Figma 493/1372 비율) — 대비를 낮춘 흑백 예배 사진, 없으면 배경색 */}
       <div
-        className="h-[360px] rounded-3 flex-shrink-0 bg-cover bg-center bg-primary-darker"
+        className="h-[var(--size-360)] rounded-3 flex-shrink-0 bg-cover bg-center bg-primary-darker"
         style={bgImage ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" } : undefined}
       />
 
       {/* 하단: 콘텐츠 영역 (235px = 595 - 360) */}
       <div className="flex-1 flex overflow-hidden">
         {/* 왼쪽: 정보 박스들 (235px) */}
-        <div className="w-[235px] flex flex-col flex-shrink-0">
+        <div className="w-[var(--size-235)] flex flex-col flex-shrink-0">
           {/* 미션 섹션 (bg-[#eceef3] - 밝은 회색 블루) */}
           <div className="bg-blue-1 rounded-3 p-4 flex-1 flex flex-col items-center justify-center">
             <div className="text-caption text-grey-6 text-xs mb-4 font-semibold">MISSION</div>
@@ -34,7 +34,7 @@ export default function JuboV2Page1({ data }) {
           {/* 교회 정보 섹션 (bg-[#7d8daf] - 회색 블루) */}
           <div className="bg-blue-4 text-white rounded-3 p-3 flex-1 overflow-y-auto flex flex-col items-center justify-center">
             <div className="font-semibold text-lg mb-3 text-center">{church.website}</div>
-            <div className="space-y-3 text-field-desc text-center max-w-[150px]">
+            <div className="space-y-3 text-field-desc text-center max-w-[var(--size-150)]">
               <div className="flex gap-1.5 items-center justify-center">
                 <img src={locationIcon} alt="위치" className="w-4 h-4 flex-shrink-0" style={{ filter: 'brightness(0) invert(1)' }} />
                 <span className="line-clamp-2 text-xs">{church.address}</span>
@@ -60,7 +60,7 @@ export default function JuboV2Page1({ data }) {
           <div className="self-end pr-3">
             <div
               className="text-xs text-primary font-semibold px-3 py-2 bg-bluegrey-2"
-              style={{ borderBottomLeftRadius: '8px', borderBottomRightRadius: '8px' }}
+              style={{ borderBottomLeftRadius: 'var(--size-8)', borderBottomRightRadius: 'var(--size-8)' }}
             >
               {data?.dateLabel || "연/월/일"}
             </div>
@@ -76,13 +76,13 @@ export default function JuboV2Page1({ data }) {
             {/* 큰 제목 - quote 아이콘 포함 */}
             <div
               className="relative flex items-center justify-center bg-bluegrey-1 py-20 px-3 mt-2"
-              style={{ borderTopRightRadius: '40px', borderBottomLeftRadius: '40px' }}
+              style={{ borderTopRightRadius: 'var(--size-40)', borderBottomLeftRadius: 'var(--size-40)' }}
             >
-              <img src={quoteLeft} alt="" className="absolute w-6 h-6 flex-shrink-0" style={{ top: '30px', left: '30px' }} />
-              <div className="text-headline-3 font-semibold text-grey-12 text-center leading-snug max-w-[250px] break-words whitespace-pre-wrap" style={{ fontFamily: '"Gowun Batang", serif' }}>
+              <img src={quoteLeft} alt="" className="absolute w-6 h-6 flex-shrink-0" style={{ top: 'var(--size-30)', left: 'var(--size-30)' }} />
+              <div className="text-headline-3 font-semibold text-grey-12 text-center leading-snug max-w-[var(--size-250)] break-words whitespace-pre-wrap" style={{ fontFamily: '"Gowun Batang", serif' }}>
                 {church.slogan?.title}
               </div>
-              <img src={quoteRight} alt="" className="absolute w-6 h-6 flex-shrink-0" style={{ bottom: '30px', right: '30px' }} />
+              <img src={quoteRight} alt="" className="absolute w-6 h-6 flex-shrink-0" style={{ bottom: 'var(--size-30)', right: 'var(--size-30)' }} />
             </div>
           </div>
 

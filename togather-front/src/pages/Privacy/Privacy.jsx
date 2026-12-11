@@ -67,14 +67,14 @@ export default function Privacy() {
     <div>
       {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더, 데스크톱은 Hero를 쓴다 */}
       <MobilePageHeader title="개인정보취급방침" className="md:hidden" />
-      <div className="hidden md:flex relative h-[160px] bg-blue-9 items-end overflow-hidden">
+      <div className="hidden md:flex relative h-[var(--size-160)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">개인정보취급방침</h1>
         </div>
       </div>
 
-      <div className="max-w-[860px] mx-auto px-8 py-16">
+      <div className="max-w-[var(--size-860)] mx-auto px-8 py-16">
         <p className="text-body-2 text-grey-7 mb-12 leading-relaxed">
           본 교회는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」을 준수합니다. 본 방침을
           통해 수집하는 개인정보의 항목, 이용 목적, 보유 기간 등을 안내합니다.

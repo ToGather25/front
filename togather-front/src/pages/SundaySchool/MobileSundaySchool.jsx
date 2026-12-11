@@ -24,7 +24,7 @@ function Icon({ d, size = 16, strokeWidth = 1.8, className = "" }) {
 
 function SectionCard({ title, children }) {
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)]">
+    <div className="bg-white rounded-2xl p-4 shadow-[var(--shadow-card-xs)]">
       <h3 className="flex items-center gap-2 text-body-3 font-bold text-grey-11 mb-3">
         <span className="w-1 h-4 rounded-full bg-primary inline-block" />
         {title}
@@ -87,7 +87,7 @@ export default function MobileSundaySchool({ departments, dept, onSelect, galler
           )}
         </div>
 
-        <div className="bg-white rounded-2xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] flex flex-col gap-3">
+        <div className="bg-white rounded-2xl p-4 shadow-[var(--shadow-card-xs)] flex flex-col gap-3">
           {dept.vision && <p className="text-body-3 text-blue-7 font-bold">"{dept.vision}"</p>}
           <Link
             to={`/갤러리?community=${encodeURIComponent(galleryName)}`}

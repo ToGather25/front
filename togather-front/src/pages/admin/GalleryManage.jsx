@@ -39,7 +39,7 @@ function CommunityModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[480px] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
         <div className="flex flex-col gap-4">
           <div>
@@ -147,7 +147,7 @@ function PhotoModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[480px] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-1">사진 등록</h3>
         <p className="text-body-5 text-grey-5 mb-5">
           여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.

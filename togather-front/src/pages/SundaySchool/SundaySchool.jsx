@@ -117,7 +117,7 @@ export default function SundaySchool() {
 
   if (!dept) {
     return (
-      <div className="px-4 py-10 md:max-w-[1400px] md:mx-auto md:px-8">
+      <div className="px-4 py-10 md:max-w-[var(--size-1400)] md:mx-auto md:px-8">
         <EmptyState message="등록된 주일학교 부서가 없습니다." />
       </div>
     );
@@ -136,7 +136,7 @@ export default function SundaySchool() {
 
       <div className="hidden md:block">
       <div
-        className="relative h-[150px] bg-blue-9 flex flex-col justify-end overflow-hidden"
+        className="relative h-[var(--size-150)] bg-blue-9 flex flex-col justify-end overflow-hidden"
         style={
           dept.bgImage
             ? {
@@ -149,7 +149,7 @@ export default function SundaySchool() {
         }
       >
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-4 md:px-8 pb-6 md:pb-8 w-full flex items-end justify-between gap-4">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 md:px-8 pb-6 md:pb-8 w-full flex items-end justify-between gap-4">
           <div>
             <h1 className="text-headline-4 font-bold text-white">{dept.key}</h1>
           </div>
@@ -181,7 +181,7 @@ export default function SundaySchool() {
         className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
-        <div className="max-w-[1400px] mx-auto px-4 md:px-8">
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8">
           <div className="flex overflow-x-auto">
             {DEPARTMENTS.map((d) => (
               <button
@@ -201,7 +201,7 @@ export default function SundaySchool() {
       </div>
 
       {/* Content */}
-      <div className="max-w-[1400px] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40">
         <DeptContent dept={dept} />
       </div>
       </div>

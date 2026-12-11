@@ -41,8 +41,8 @@ export default function NotificationSection() {
   }, [photos.length]);
 
   return (
-    <div className="pb-[140px] w-full">
-      <div className="max-w-[1520px] mx-auto px-8">
+    <div className="pb-[var(--size-140)] w-full">
+      <div className="max-w-[var(--size-1520)] mx-auto px-8">
         {/* 타이틀 */}
         <div className="text-center mb-14">
           <p className="text-pale text-headline-5 font-semibold mb-4">Notice</p>
@@ -52,7 +52,7 @@ export default function NotificationSection() {
         {/* 공지 + 주보 */}
         <div className="grid grid-cols-2 gap-10">
           {/* 공지 알림 */}
-          <div className="bg-bluegrey-1 rounded-2xl p-12 flex flex-col min-h-[330px] shadow-xl">
+          <div className="bg-bluegrey-1 rounded-2xl p-12 flex flex-col min-h-[var(--size-330)] shadow-xl">
             <div className="flex items-center justify-between mb-9">
               <h3 className="text-grey-12 text-headline-4 font-bold">공지사항</h3>
               <button
@@ -67,7 +67,7 @@ export default function NotificationSection() {
             </div>
 
             {notices.length === 0 ? (
-              <div className="flex-1 min-h-[200px] flex items-center justify-center">
+              <div className="flex-1 min-h-[var(--size-200)] flex items-center justify-center">
                 <p className="text-grey-6 text-body-2">등록된 공지사항이 없습니다.</p>
               </div>
             ) : (
@@ -104,7 +104,7 @@ export default function NotificationSection() {
           </div>
 
           {/* OK 갤러리 */}
-          <div className="bg-primary rounded-2xl p-12 flex flex-col min-h-[330px] shadow-xl">
+          <div className="bg-primary rounded-2xl p-12 flex flex-col min-h-[var(--size-330)] shadow-xl">
             <div className="flex items-center justify-between mb-9">
               <h3 className="text-white text-headline-4 font-bold">{church.shortName} 갤러리</h3>
               <button
@@ -132,10 +132,10 @@ export default function NotificationSection() {
                     <img
                       src={photos[activePhotoIndex].imageUrl}
                       alt={photos[activePhotoIndex].title}
-                      className="w-full h-full min-h-[220px] object-cover"
+                      className="w-full h-full min-h-[var(--size-220)] object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full min-h-[220px] bg-white/10" />
+                    <div className="w-full h-full min-h-[var(--size-220)] bg-white/10" />
                   )}
                 </button>
 

@@ -54,7 +54,7 @@ export default function JuboV2Page8({ data }) {
         <div className="flex-1 min-h-0 flex flex-col">
           <JuboSectionTitle title="오시는 길" />
           <JuboGreyBox className="flex-1 min-h-0 flex flex-col gap-6 pr-8 pt-6">
-            <div className="flex-1 min-h-[140px] border border-bluegrey-6 rounded-xl overflow-hidden">
+            <div className="flex-1 min-h-[var(--size-140)] border border-bluegrey-6 rounded-xl overflow-hidden">
               <KakaoMap
                 address={church.address}
                 churchId={church.id}

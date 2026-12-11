@@ -53,14 +53,14 @@ function ScheduleGroup({ title, items, onSelect }) {
       <ul className="relative flex flex-col gap-3">
         {/* 카드들을 잇는 연속된 선 — 각 점은 카드 세로 중앙에 오므로, 선이 리스트의
          * 첫/마지막 카드 범위를 살짝 벗어나는 것은 의도된 모양이다. */}
-        {items.length > 1 && <div className="absolute left-[2.5px] top-0 bottom-0 w-px bg-bluegrey-2" />}
+        {items.length > 1 && <div className="absolute left-[var(--size-2-5)] top-0 bottom-0 w-px bg-bluegrey-2" />}
         {items.map((w) => (
           <li key={w.name} className="relative flex items-center gap-3">
             <span className="w-1.5 h-1.5 rounded-full bg-grey-5 shrink-0" />
             <button
               type="button"
               onClick={() => onSelect(w.name)}
-              className="flex-1 flex items-center justify-between p-4 rounded-xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] text-left"
+              className="flex-1 flex items-center justify-between p-4 rounded-xl border border-bluegrey-2 shadow-[var(--shadow-card-sm)] text-left"
             >
               <p className="text-body-5 text-grey-8">
                 <span className="text-body-4 font-bold text-grey-11 mr-2">{w.name}</span> 

@@ -46,7 +46,7 @@ export default function FindId() {
       <div className="md:hidden">
         <MobileFindId />
       </div>
-      <div className="hidden md:flex min-h-[calc(100vh-72px)]">
+      <div className="hidden md:flex min-h-[var(--h-viewport-minus-header)]">
       {/* 왼쪽 브랜드 패널 */}
       <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />

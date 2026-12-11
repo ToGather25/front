@@ -18,7 +18,7 @@ export default function PrevNextPagination({ page, hasNext, onChange }) {
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
-      <span className="text-body-4 font-medium text-grey-8 min-w-[24px] text-center">{page}</span>
+      <span className="text-body-4 font-medium text-grey-8 min-w-[var(--size-24)] text-center">{page}</span>
       <button
         onClick={() => onChange(page + 1)}
         disabled={!hasNext}

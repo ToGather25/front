@@ -232,11 +232,11 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
         >
           <div
             ref={rowRef}
-            className="max-w-[1440px] mx-auto px-8 h-[72px] flex items-center justify-between gap-16"
+            className="max-w-[var(--size-1440)] mx-auto px-8 h-[var(--size-72)] flex items-center justify-between gap-16"
           >
             <Link
               to="/"
-              className="flex items-center gap-2.5 shrink-0 w-[180px]"
+              className="flex items-center gap-2.5 shrink-0 w-[var(--size-180)]"
               onMouseEnter={() => setOpenMenu(null)}
             >
               <ChurchLogo
@@ -348,7 +348,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
         >
           <div
             ref={panelContentRef}
-            className="max-w-[1440px] mx-auto py-5"
+            className="max-w-[var(--size-1440)] mx-auto py-5"
             style={{ paddingRight: "2rem" }}
           >
             {/* 각 열은 position:absolute + translateX(-50%)로 열의 "중심"을 상위 메뉴
@@ -484,7 +484,7 @@ function MobileDrawer({ isOpen, onClose }) {
         onClick={onClose}
       />
       <div
-        className={`fixed top-0 right-0 bottom-0 z-[70] w-[280px] bg-white shadow-2xl flex flex-col transition-transform duration-300 md:hidden ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 bottom-0 z-[70] w-[var(--size-280)] bg-white shadow-2xl flex flex-col transition-transform duration-300 md:hidden ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         {/* 프로필 (로그인 상태일 때만) */}
         {currentUser && (
@@ -494,7 +494,7 @@ function MobileDrawer({ isOpen, onClose }) {
             className="px-5 py-4 border-b border-bluegrey-3 shrink-0"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[15px] font-bold text-white shrink-0">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[var(--size-15)] font-bold text-white shrink-0">
                 {currentUser.name?.[0]}
               </div>
               <span className="text-body-2 font-semibold text-grey-10">
@@ -509,13 +509,13 @@ function MobileDrawer({ isOpen, onClose }) {
           {church.nav.map((item) =>
             item.children ? (
               <div key={item.label}>
-                <p className="p-4 text-[12px] font-semibold text-grey-5 border-b border-bluegrey-3">{item.label}</p>
+                <p className="p-4 text-[var(--size-12)] font-semibold text-grey-5 border-b border-bluegrey-3">{item.label}</p>
                 {item.children.map((child) => (
                   <Link
                     key={child.label}
                     to={child.to}
                     onClick={onClose}
-                    className="block px-5 py-3 text-[15px] font-medium text-grey-10"
+                    className="block px-5 py-3 text-[var(--size-15)] font-medium text-grey-10"
                   >
                     {child.label}
                   </Link>
@@ -526,7 +526,7 @@ function MobileDrawer({ isOpen, onClose }) {
                 key={item.label}
                 to={item.to}
                 onClick={onClose}
-                className="block px-5 py-3 text-[15px] font-medium text-grey-10 border-b border-bluegrey-3"
+                className="block px-5 py-3 text-[var(--size-15)] font-medium text-grey-10 border-b border-bluegrey-3"
               >
                 {item.label}
               </Link>
@@ -554,14 +554,14 @@ function MobileDrawer({ isOpen, onClose }) {
               <Link
                 to="/register"
                 onClick={onClose}
-                className="flex-1 text-center py-2.5 rounded-full border border-bluegrey-3 text-[14px] font-semibold text-grey-9"
+                className="flex-1 text-center py-2.5 rounded-full border border-bluegrey-3 text-[var(--size-14)] font-semibold text-grey-9"
               >
                 회원가입
               </Link>
               <Link
                 to="/login"
                 onClick={onClose}
-                className="flex-1 text-center py-2.5 rounded-full bg-primary text-white text-[14px] font-semibold"
+                className="flex-1 text-center py-2.5 rounded-full bg-primary text-white text-[var(--size-14)] font-semibold"
               >
                 로그인
               </Link>
@@ -579,7 +579,7 @@ function MobileDrawer({ isOpen, onClose }) {
 function IconBible({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
+      className={`w-[var(--size-22)] h-[var(--size-22)] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -597,7 +597,7 @@ function IconBible({ active, dark }) {
 function IconWorship({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
+      className={`w-[var(--size-22)] h-[var(--size-22)] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -615,7 +615,7 @@ function IconWorship({ active, dark }) {
 function IconHome({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
+      className={`w-[var(--size-22)] h-[var(--size-22)] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -633,7 +633,7 @@ function IconHome({ active, dark }) {
 function IconCalendar({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
+      className={`w-[var(--size-22)] h-[var(--size-22)] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -651,7 +651,7 @@ function IconCalendar({ active, dark }) {
 function IconMyPage({ active, dark }) {
   return (
     <svg
-      className={`w-[22px] h-[22px] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
+      className={`w-[var(--size-22)] h-[var(--size-22)] ${active ? "text-primary" : dark ? "text-grey-8" : "text-grey-6"}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -747,7 +747,7 @@ function BottomNav({ visible, onDark }) {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-gradient-to-b from-bluegrey-1/0 to-bluegrey-1 pt-[10px] pb-[calc(21px+env(safe-area-inset-bottom))] pointer-events-none md:hidden transition-transform duration-300 ease-in-out"
+      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-gradient-to-b from-bluegrey-1/0 to-bluegrey-1 pt-[var(--size-10)] pb-[var(--h-safe-bottom-21)] pointer-events-none md:hidden transition-transform duration-300 ease-in-out"
       style={{ transform: visible ? "translateY(0)" : "translateY(100%)" }}
     >
       <nav
@@ -756,14 +756,14 @@ function BottomNav({ visible, onDark }) {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
-        className={`relative w-[400px] max-w-[calc(100%-38px)] h-[60px] rounded-full ${onDark ? "bg-white/70" : "bg-white/40"} backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.7),0px_3px_40px_0px_rgba(36,42,57,0.1)] touch-none pointer-events-auto`}
+        className={`relative w-[var(--size-400)] max-w-[var(--w-full-minus-38)] h-[var(--size-60)] rounded-full ${onDark ? "bg-white/70" : "bg-white/40"} backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[var(--shadow-fab-outer)] touch-none pointer-events-auto`}
       >
         {/* 활성 탭 배경 — 탭이 바뀔 때 슬라이드로 따라 이동한다(overshoot로 살짝 통통 튀는 느낌).
             드래그 중에는 손가락을 1:1로 따라가야 하니 transition을 끄고, 손을 떼는 순간 다시 스프링 애니메이션을 켠다.
             어떤 탭과도 매치되지 않는 화면(예: 교회소개)에서는 보여줄 위치가 없으니 숨긴다. */}
         {indicatorIndex !== -1 && (
           <div
-            className={`absolute top-1 bottom-1 rounded-full bg-white/60 backdrop-blur-md border border-white/80 shadow-[inset_0_1px_2px_0_rgba(255,255,255,0.9),0_2px_10px_0_rgba(59,82,128,0.18)] ${isDragging ? "" : "transition-[left] duration-[350ms]"}`}
+            className={`absolute top-1 bottom-1 rounded-full bg-white/60 backdrop-blur-md border border-white/80 shadow-[var(--shadow-fab-inner)] ${isDragging ? "" : "transition-[left] duration-[350ms]"}`}
             style={{
               left: `calc(${indicatorIndex} * ${100 / tabs.length}% + 4px)`,
               width: `calc(${100 / tabs.length}% - 8px)`,
@@ -783,7 +783,7 @@ function BottomNav({ visible, onDark }) {
               >
                 {tab.icon(active)}
                 <span
-                  className={`text-[10px] font-medium ${active ? "text-primary" : onDark ? "text-grey-8" : "text-grey-6"}`}
+                  className={`text-[var(--size-10)] font-medium ${active ? "text-primary" : onDark ? "text-grey-8" : "text-grey-6"}`}
                 >
                   {tab.label}
                 </span>
@@ -857,7 +857,7 @@ function Layout() {
         // 바텀탭 pill이 실제로 차지하는 총 높이(위 패딩 10px + pill 60px + 아래
         // 패딩 21px) + safe-area. main의 하단 패딩, 모바일 Footer, 상세 페이지의
         // sticky CTA가 전부 이 값 하나를 참조해야 겹침 없이 일관된다.
-        "--bottom-nav-h": "calc(91px + env(safe-area-inset-bottom))",
+        "--bottom-nav-h": "var(--h-safe-bottom-91)",
       }}
     >
       {/* 데스크탑 헤더 (bible 전체화면 페이지 제외) */}

@@ -73,7 +73,7 @@ function MenuNode({ node, path, onUpdate, onRemove, onMove, onAddChild, depth })
           onChange={(e) => onUpdate(path, "label", e.target.value)}
         />
         <input
-          className={`${inputCls} flex-1 min-w-[140px]`}
+          className={`${inputCls} flex-1 min-w-[var(--size-140)]`}
           placeholder="경로 (예: /교회소개)"
           aria-label="메뉴 경로"
           value={node.to}

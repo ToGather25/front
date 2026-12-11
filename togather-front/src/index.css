@@ -237,7 +237,7 @@
   @keyframes fadeInUp {
     from {
       opacity: 0;
-      transform: translateY(24px);
+      transform: translateY(var(--size-24));
     }
     to {
       opacity: 1;
@@ -250,7 +250,7 @@
       transform: translateX(0);
     }
     50% {
-      transform: translateX(15px);
+      transform: translateX(var(--size-15));
     }
     100% {
       transform: translateX(0);
@@ -269,7 +269,7 @@
   @keyframes fadeInSlide {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(var(--size-10));
     }
     to {
       opacity: 1;
@@ -345,7 +345,7 @@
 
   .hover-underline {
     position: relative;
-    padding-bottom: 6px;
+    padding-bottom: var(--size-6);
     display: fit-content;
     max-width: 100%;
   }
@@ -356,7 +356,7 @@
     bottom: 0;
     left: 0;
     width: 0;
-    height: 2px;
+    height: var(--size-2);
     background-color: white;
   }
 

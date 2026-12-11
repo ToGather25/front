@@ -34,7 +34,7 @@ export default function BibleSidebar({
           전체를 차지할 이유가 없다 — md 이상에서만 표시하고, 모바일에서는
           그 공간만큼 메뉴 아이콘들이 위로 당겨진다. */}
       <div
-        className={`hidden md:flex items-center h-[60px] shrink-0 border-b border-bluegrey-3 justify-center ${
+        className={`hidden md:flex items-center h-[var(--size-60)] shrink-0 border-b border-bluegrey-3 justify-center ${
           sidebarOpen ? "md:justify-between md:pl-3 md:pr-3" : ""
         }`}
       >
@@ -45,21 +45,21 @@ export default function BibleSidebar({
             없다 — 눌러도 아무 일도 안 일어나는 버튼을 보이지 않게 한다. */}
         <button
           onClick={onToggle}
-          className="hidden md:flex w-8 h-8 flex-col items-center justify-center gap-[5px] shrink-0 text-grey-6 hover:text-grey-9"
+          className="hidden md:flex w-8 h-8 flex-col items-center justify-center gap-[var(--size-5)] shrink-0 text-grey-6 hover:text-grey-9"
         >
           <span
-            className={`block h-[2px] bg-current rounded-full transition-all duration-300 origin-center ${
-              sidebarOpen ? "w-5 rotate-45 translate-y-[7px]" : "w-5"
+            className={`block h-[var(--size-2)] bg-current rounded-full transition-all duration-300 origin-center ${
+              sidebarOpen ? "w-5 rotate-45 translate-y-[var(--size-7)]" : "w-5"
             }`}
           />
           <span
-            className={`block h-[2px] bg-current rounded-full transition-all duration-300 ${
+            className={`block h-[var(--size-2)] bg-current rounded-full transition-all duration-300 ${
               sidebarOpen ? "w-5 opacity-0" : "w-5 opacity-100"
             }`}
           />
           <span
-            className={`block h-[2px] bg-current rounded-full transition-all duration-300 origin-center ${
-              sidebarOpen ? "w-5 -rotate-45 -translate-y-[7px]" : "w-5"
+            className={`block h-[var(--size-2)] bg-current rounded-full transition-all duration-300 origin-center ${
+              sidebarOpen ? "w-5 -rotate-45 -translate-y-[var(--size-7)]" : "w-5"
             }`}
           />
         </button>
@@ -90,7 +90,7 @@ export default function BibleSidebar({
       <div className="mt-auto flex flex-col py-3 px-3 gap-2">
         <Link
           to="/"
-          className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-grey-2 text-grey-7 hover:bg-grey-3 hover:text-grey-10 transition-colors font-medium text-[14px] whitespace-nowrap overflow-hidden"
+          className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-grey-2 text-grey-7 hover:bg-grey-3 hover:text-grey-10 transition-colors font-medium text-[var(--size-14)] whitespace-nowrap overflow-hidden"
         >
           <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -106,7 +106,7 @@ export default function BibleSidebar({
         {switchTo && (
           <Link
             to={switchTo.to}
-            className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-primary text-white hover:bg-blue-9 transition-colors font-medium text-[14px] whitespace-nowrap overflow-hidden"
+            className="w-full flex items-center justify-center md:gap-2 py-3 rounded-lg bg-primary text-white hover:bg-blue-9 transition-colors font-medium text-[var(--size-14)] whitespace-nowrap overflow-hidden"
           >
             <svg
               className="w-5 h-5 shrink-0"

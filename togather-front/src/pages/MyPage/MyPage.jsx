@@ -209,7 +209,7 @@ export default function MyPage() {
         <div className="flex flex-col md:flex-row md:gap-6 md:items-start">
           {/* ── Sidebar ── */}
           <aside className="hidden md:block md:w-60 md:shrink-0 space-y-6">
-            <div className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.1)] rounded-2xl p-5">
+            <div className="bg-white shadow-[var(--shadow-card-md)] rounded-2xl p-5">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-grey-2 flex items-center justify-center text-body-3 font-bold text-white shrink-0">
                   {(currentUser.name ?? "성도")[0]}

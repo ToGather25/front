@@ -47,7 +47,7 @@ function FilterChips({ categories, enabled, onToggle, communities }) {
             type="button"
             onClick={() => onToggle(cat)}
             aria-pressed={on}
-            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[10px] ${
+            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[var(--size-10)] ${
               on ? ds.chip : "text-grey-5"
             }`}
           >
@@ -198,7 +198,7 @@ export default function MobileEvents({ church }) {
             type="button"
             onClick={() => changeMonth(-1)}
             aria-label="이전 달"
-            className="w-[30px] h-[30px] rounded-full border border-bluegrey-3 flex items-center justify-center"
+            className="w-[var(--size-30)] h-[var(--size-30)] rounded-full border border-bluegrey-3 flex items-center justify-center"
           >
             <Icon d="M15 6l-6 6 6 6" size={16} />
           </button>
@@ -206,7 +206,7 @@ export default function MobileEvents({ church }) {
             type="button"
             onClick={() => changeMonth(1)}
             aria-label="다음 달"
-            className="w-[30px] h-[30px] rounded-full border border-bluegrey-3 flex items-center justify-center"
+            className="w-[var(--size-30)] h-[var(--size-30)] rounded-full border border-bluegrey-3 flex items-center justify-center"
           >
             <Icon d="M9 6l6 6-6 6" size={16} />
           </button>
@@ -272,13 +272,13 @@ export default function MobileEvents({ church }) {
                       {dayEvents.slice(0, 2).map((e) => (
                         <span
                           key={e.id}
-                          className={`block w-full truncate rounded-xs px-1 text-[8px] leading-[13px] ${getDepartmentStyle(e.department, communities).chip}`}
+                          className={`block w-full truncate rounded-xs px-1 text-[var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department, communities).chip}`}
                         >
                           {e.title}
                         </span>
                       ))}
                       {dayEvents.length > 2 && (
-                        <span className="text-[8px] leading-[13px] text-grey-5 px-1">+{dayEvents.length - 2}</span>
+                        <span className="text-[var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayEvents.length - 2}</span>
                       )}
                     </div>
                   </button>

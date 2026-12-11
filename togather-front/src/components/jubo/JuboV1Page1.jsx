@@ -11,13 +11,13 @@ function OrderColumn({ label, order }) {
   const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex-1 min-h-0 flex flex-col border border-blue-3 min-w-0">
-      <div className="shrink-0 bg-blue-3 text-white text-[10px] font-bold text-center py-1.5">{label}</div>
+      <div className="shrink-0 bg-blue-3 text-white text-[var(--size-10)] font-bold text-center py-1.5">{label}</div>
       <div className="flex-1 flex flex-col">
         {(order ?? []).map(({ role, name }, i) => {
           const isScripture = role?.replace(/\s/g, "") === "성경봉독";
           const scripture = isScripture ? parseScriptureRef(name) : null;
           return (
-            <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[10px]">
+            <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[var(--size-10)]">
               <div className="w-16 h-full shrink-0 bg-blue-1 text-grey-8 font-bold flex items-center justify-center text-center">
                 {role}
               </div>
@@ -57,17 +57,17 @@ export default function JuboV1Page1({ data }) {
   return (
     <div className="w-full h-full bg-white flex flex-col overflow-hidden">
       {/* 표지 배너 — 대비를 낮춘 흑백 예배 사진 위에 표어/말씀, 없으면 배경색 */}
-      <div className="relative h-[190px] shrink-0 overflow-hidden flex flex-col items-center justify-center text-center text-white px-6 py-4 gap-1.5 bg-primary-darker">
+      <div className="relative h-[var(--size-190)] shrink-0 overflow-hidden flex flex-col items-center justify-center text-center text-white px-6 py-4 gap-1.5 bg-primary-darker">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={bgImage ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" } : undefined}
         />
         <div className="absolute inset-0 bg-blue-10/50" />
-        <div className="absolute top-0 inset-x-0 flex items-center justify-between px-4 py-2 text-[10px] opacity-90">
+        <div className="absolute top-0 inset-x-0 flex items-center justify-between px-4 py-2 text-[var(--size-10)] opacity-90">
           <span>{founded ? `SINCE ${founded}` : ""}</span>
           <span>{data?.dateLabel ? `주후 ${data.dateLabel}` : ""}</span>
         </div>
-        <p className="relative text-[11px] tracking-widest opacity-80">
+        <p className="relative text-[var(--size-11)] tracking-widest opacity-80">
           {church.denomination} · {church.name}
         </p>
         <p
@@ -76,16 +76,16 @@ export default function JuboV1Page1({ data }) {
         >
           {sermon?.title || "설교 제목"}
         </p>
-        <p className="relative -mt-2 text-[10px] leading-relaxed opacity-90 whitespace-pre-line">
+        <p className="relative -mt-2 text-[var(--size-10)] leading-relaxed opacity-90 whitespace-pre-line">
           {sermon?.scripture || ""}
         </p>
         {church.slogan?.title && (
-          <p className="relative text-[15px] font-semibold mt-1.5">
+          <p className="relative text-[var(--size-15)] font-semibold mt-1.5">
             {church.slogan.title}
           </p>
         )}
         {church.slogan?.scripture && (
-          <p className="px-18 relative text-[11px] leading-relaxed opacity-90">
+          <p className="px-18 relative text-[var(--size-11)] leading-relaxed opacity-90">
             {church.slogan.scripture}
           </p>
         )}
@@ -101,13 +101,13 @@ export default function JuboV1Page1({ data }) {
             정보 없음
           </p>
         ) : (
-          <div className="flex-[9] min-h-0 flex gap-2 overflow-hidden text-[10px]">
+          <div className="flex-[9] min-h-0 flex gap-2 overflow-hidden text-[var(--size-10)]">
             {mainServices.map((s) => (
               <OrderColumn key={s.label} label={s.label} order={orderMap[s.label]} />
             ))}
           </div>
         )}
-        <p className="shrink-0 text-[9px] text-grey-6">* 표는 일어서서</p>
+        <p className="shrink-0 text-[var(--size-9)] text-grey-6">* 표는 일어서서</p>
 
         <JuboV1SectionBar title="다음주 예배위원" />
         {volunteer.length === 0 ? (
@@ -115,7 +115,7 @@ export default function JuboV1Page1({ data }) {
             정보 없음
           </p>
         ) : (
-          <div className="flex-[1] min-h-0 overflow-hidden flex border border-blue-3 text-[10px]">
+          <div className="flex-[1] min-h-0 overflow-hidden flex border border-blue-3 text-[var(--size-10)]">
             {volunteer.map(({ role, part2 }) => (
               <div key={role} className="flex-1 flex flex-col border-r border-blue-2 last:border-r-0">
                 <div className="shrink-0 bg-blue-1 text-grey-8 font-bold text-center py-1">{role}</div>

@@ -130,7 +130,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => e.key === "Enter" && setDetailItem(item)}
-                  className="bg-white rounded-xl p-4 shadow-[0_0_8px_rgba(0,0,0,0.08)] cursor-pointer"
+                  className="bg-white rounded-xl p-4 shadow-[var(--shadow-card-xs)] cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-body-4 font-semibold text-grey-10 truncate">{item.title}</p>
@@ -204,7 +204,7 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
       </div>
 
       {/* ── Desktop ── */}
-      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[600px]">
+      <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-600)]">
       {!inquiryWriteMode ? (
         <>
           <div className="flex items-center justify-between mb-6">

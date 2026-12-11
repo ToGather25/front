@@ -19,9 +19,9 @@ export default function Footer({ isHome = false }) {
     <>
       {/* Desktop Footer (md 이상에서만 표시) */}
       <footer className={`${bgClass} hidden md:block`}>
-        <div className="relative max-w-[1440px] mx-auto px-8 pt-10 pb-16">
+        <div className="relative max-w-[var(--size-1440)] mx-auto px-8 pt-10 pb-16">
           <div className="flex gap-16 items-start">
-            <div className="flex items-center gap-2.5 h-[52px]">
+            <div className="flex items-center gap-2.5 h-[var(--size-52)]">
               <ChurchLogo
                 variant={isHome ? "horizontalDark" : "horizontal"}
                 className="h-30 w-30 object-contain"
@@ -121,7 +121,7 @@ export default function Footer({ isHome = false }) {
           </Link>
 
           {/* 약관 */}
-          <div className="flex items-center gap-5 text-[13px] font-medium text-grey-7">
+          <div className="flex items-center gap-5 text-[var(--size-13)] font-medium text-grey-7">
             <Link
               to="/privacy"
               className="font-bold text-grey-9 hover:text-primary transition-colors"
@@ -136,7 +136,7 @@ export default function Footer({ isHome = false }) {
 
           {/* 교회 정보 + SNS 아이콘 (2열) */}
           <div className="w-full flex items-start justify-between gap-4">
-            <div className="flex flex-col items-start gap-1.5 text-[12px] text-grey-6 text-left">
+            <div className="flex flex-col items-start gap-1.5 text-[var(--size-12)] text-grey-6 text-left">
               <span>{church.address}</span>
               <span>
                 TEL {church.tel}

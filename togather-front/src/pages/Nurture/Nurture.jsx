@@ -91,9 +91,9 @@ export default function Nurture() {
     <div>
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
       <MobilePageHeader title="양육·훈련" className="md:hidden" />
-      <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
+      <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">양육·훈련</h1>
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function Nurture() {
         className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
-        <div className="max-w-[1400px] mx-auto px-5 md:px-8">
+        <div className="max-w-[var(--size-1400)] mx-auto px-5 md:px-8">
           <div className="flex overflow-x-auto touch-pan-x">
             {enabledTabs.map((tab) => (
               <button
@@ -123,7 +123,7 @@ export default function Nurture() {
       </div>
 
       {/* Content */}
-      <div className="max-w-[1400px] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 구역모임 */}
         {activeTab === "구역모임" && (
           <div>
@@ -136,7 +136,7 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {ZONES.map((zone) => (
-                <div key={zone.name} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
+                <div key={zone.name} className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white">
                   <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{zone.name}</h3>
                   <dl className="space-y-2 md:space-y-3 text-body-5 md:text-body-4">
                     {zone.leader && (
@@ -190,7 +190,7 @@ export default function Nurture() {
             </div>
             <div
               className="relative w-full rounded-2xl overflow-hidden border border-bluegrey-3"
-              style={{ height: "calc(100vh - 260px)", minHeight: "600px" }}
+              style={{ height: "var(--h-viewport-minus-260)", minHeight: "var(--size-600)" }}
             >
               <iframe
                 src={QT_URL}
@@ -239,7 +239,7 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
               {/* 안내 배너 */}
-              <div className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10 h-full flex flex-col gap-5 md:gap-8">
+              <div className="rounded-2xl border border-bluegrey-2 shadow-[var(--shadow-card-sm)] bg-white px-5 py-6 md:px-8 md:py-10 h-full flex flex-col gap-5 md:gap-8">
                 <div>
                   <h3 className="text-sub-tit-4 md:text-sub-tit-2 font-bold text-grey-11 mb-5 md:mb-10">
                     {church.name} 제자훈련학교
@@ -266,12 +266,12 @@ export default function Nurture() {
 
               {/* 단계별 과정 — 타임라인 */}
               {DISCIPLE_TRAINING.length > 0 ? (
-                <ol className="rounded-2xl border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] bg-white px-5 py-6 md:px-8 md:py-10">
+                <ol className="rounded-2xl border border-bluegrey-2 shadow-[var(--shadow-card-sm)] bg-white px-5 py-6 md:px-8 md:py-10">
                   {DISCIPLE_TRAINING.map(({ name, schedule, location, desc }, idx) => (
                     <li key={name} className="group relative flex gap-4">
                       {/* rail: 점 + 세로선 */}
                       <div className="flex flex-col items-center w-3 shrink-0">
-                        <span className="w-3 h-3 rounded-full bg-bluegrey-4 mt-1.5 shrink-0 transition-all group-hover:bg-primary group-hover:shadow-[0_0_0_4px_rgba(59,82,128,0.15)]" />
+                        <span className="w-3 h-3 rounded-full bg-bluegrey-4 mt-1.5 shrink-0 transition-all group-hover:bg-primary group-hover:shadow-[var(--shadow-focus-ring-sm)]" />
                         {idx < DISCIPLE_TRAINING.length - 1 && (
                           <span className="flex-1 w-0.5 bg-bluegrey-3" />
                         )}
@@ -313,7 +313,7 @@ export default function Nurture() {
             {NURTURE_PROGRAMS.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
                 {NURTURE_PROGRAMS.map((prog) => (
-                  <div key={prog.title} className="border border-bluegrey-2 shadow-[0_0_10px_rgba(0,0,0,0.08)] rounded-2xl p-4 md:p-6 bg-white">
+                  <div key={prog.title} className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white">
                     <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
                     <dl className="space-y-2 text-body-5 md:text-body-4">
                       {prog.level && (
@@ -381,7 +381,7 @@ export default function Nurture() {
                     </div>
                   </div>
                   {/* 본문 */}
-                  <div className="px-8 py-8 min-h-[150px]">
+                  <div className="px-8 py-8 min-h-[var(--size-150)]">
                     <p className="text-body-3 text-grey-9 whitespace-pre-wrap">
                       {selectedPost.body}
                     </p>
@@ -409,7 +409,7 @@ export default function Nurture() {
                 ) : (
                   <>
                     <div className="border border-grey-3 rounded-2xl overflow-hidden mb-5 md:mb-8 md:rounded-none md:border-x-0">
-                      <div className="grid grid-cols-[56px_1fr_72px_64px] md:grid-cols-[100px_1fr_140px_120px] bg-grey-1 border-b border-grey-3 py-2.5 px-2 md:py-4 md:px-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
+                      <div className="grid grid-cols-[var(--grid-nurture-mobile)] md:grid-cols-[var(--grid-nurture-desktop)] bg-grey-1 border-b border-grey-3 py-2.5 px-2 md:py-4 md:px-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">분류</span>
                         <span className="text-left px-2 md:px-3">제목</span>
                         <span className="text-center">작성자</span>
@@ -419,7 +419,7 @@ export default function Nurture() {
                         <button
                           key={post.id}
                           onClick={() => setSelectedPost(post)}
-                          className="w-full grid grid-cols-[56px_1fr_72px_64px] md:grid-cols-[100px_1fr_140px_120px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors px-2 py-2.5 md:px-4 md:py-4 text-left"
+                          className="w-full grid grid-cols-[var(--grid-nurture-mobile)] md:grid-cols-[var(--grid-nurture-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors px-2 py-2.5 md:px-4 md:py-4 text-left"
                         >
                           <div className="flex justify-center">
                             <span

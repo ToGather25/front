@@ -25,7 +25,7 @@ const FILTER_FETCH_LIMIT = 1000;
 
 function IconPin() {
   return (
-    <span className="inline-flex items-center justify-center shrink-0 rounded-[5px] w-[22px] h-[22px] bg-blue-7">
+    <span className="inline-flex items-center justify-center shrink-0 rounded-[var(--size-5)] w-[var(--size-22)] h-[var(--size-22)] bg-blue-7">
       <svg
         width="12"
         height="12"
@@ -103,9 +103,9 @@ export default function Notice() {
     <>
       {/* 헤더 — 모바일은 교회소식 타이틀 + 형제 탭(공지사항/교회행사/갤러리) */}
       <ChurchNewsTabs active="공지사항" />
-      <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden mb-8">
+      <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden mb-8">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">공지사항</h1>
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function Notice() {
         {/* 메인 레이아웃 - (검색+필터) 왼쪽 | 콘텐츠 오른쪽 */}
         <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
           {/* 왼쪽: 검색 + 필터 */}
-          <div className="w-full md:w-[300px] flex flex-col gap-6">
+          <div className="w-full md:w-[var(--size-300)] flex flex-col gap-6">
             {/* 검색 */}
             <SearchInput
               value={query}
@@ -141,7 +141,7 @@ export default function Notice() {
             </div>
 
             {/* 데스크톱 필터 */}
-            <div className="hidden md:flex md:flex-col bg-white border border-bluegrey-3 rounded-[20px] p-5">
+            <div className="hidden md:flex md:flex-col bg-white border border-bluegrey-3 rounded-[var(--size-20)] p-5">
               {TABS.map((t, idx) => (
                 <div key={t}>
                   <button
@@ -152,7 +152,7 @@ export default function Notice() {
                   >
                     {t}
                   </button>
-                  {idx !== TABS.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: '0.5px' }} />}
+                  {idx !== TABS.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: 'var(--size-0-5)' }} />}
                 </div>
               ))}
             </div>
@@ -196,7 +196,7 @@ export default function Notice() {
                       </div>
                     </div>
                     {/* 본문 */}
-                    <div className="px-4 py-5 md:px-8 md:py-8 min-h-[150px]">
+                    <div className="px-4 py-5 md:px-8 md:py-8 min-h-[var(--size-150)]">
                       <p className="text-body-4 md:text-body-3 text-grey-9 leading-relaxed whitespace-pre-wrap">
                         {selected.body}
                       </p>
@@ -209,7 +209,7 @@ export default function Notice() {
                   <div className="flex flex-col">
                     <div className="border border-grey-3 rounded-2xl overflow-hidden flex flex-col md:rounded-none md:border-x-0">
                       {/* 테이블 헤더 */}
-                      <div className="grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
+                      <div className="grid grid-cols-[var(--grid-notice-mobile)] md:grid-cols-[var(--grid-notice-desktop)] bg-grey-1 border-b border-grey-3 px-2 py-2.5 md:px-3 md:py-3 text-body-6 md:text-body-5 font-semibold text-grey-7">
                         <span className="text-center">구분</span>
                         <span className="text-center">제목</span>
                         <span className="hidden md:block text-center">작성자</span>
@@ -229,7 +229,7 @@ export default function Notice() {
                                   setSelected(n);
                                   setSearchParams({ boardTab: tab, id: n.id });
                                 }}
-                                className={`w-full grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
+                                className={`w-full grid grid-cols-[var(--grid-notice-mobile)] md:grid-cols-[var(--grid-notice-desktop)] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
                                   i < paged.length - 1 ? "border-b border-grey-3" : ""
                                 } ${n.featured ? "bg-blue-1/30" : ""}`}
                               >

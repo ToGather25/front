@@ -85,7 +85,7 @@ export default function KakaoMap({ address, churchId, level = 4, draggable = tru
           // 인포윈도우 (주소 표시)
           if (showInfoWindow) {
             const infowindow = new window.kakao.maps.InfoWindow({
-              content: `<div style="padding:6px 12px;font-size:13px;font-family:Pretendard,sans-serif;white-space:nowrap;">${address}</div>`,
+              content: `<div style="padding:var(--size-6) var(--size-12);font-size:var(--size-13);font-family:Pretendard,sans-serif;white-space:nowrap;">${address}</div>`,
             });
             infowindow.open(map, marker);
           }

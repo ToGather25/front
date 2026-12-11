@@ -174,4 +174,203 @@
 
   --text-field-desc: 0.6rem; /* 12px */
   --text-field-desc--line-height: 1rem; /* 16px */
+
+  /* ----------------------------------------------------------
+     BIBLE READ/WRITE — 성경 읽기·쓰기 글씨 크기 조절 전용
+     작게는 기존 공용 타이포 토큰과 동일한 값을 유지하고,
+     보통은 1~2px, 크게는 약 2px씩 키운 값으로 별도 관리한다
+     (공용 text-body, text-sub-tit 계열 토큰 값 자체는 건드리지 않음).
+  ---------------------------------------------------------- */
+  --text-bible-read-sm: 0.95rem; /* 15.2px — 기존 text-body-3와 동일 */
+  --text-bible-read-sm--line-height: 1.375rem;
+
+  --text-bible-read-md: 1.125rem; /* 18px (기존 16.8px에서 +1.2px) */
+  --text-bible-read-md--line-height: 1.625rem;
+
+  --text-bible-read-lg: 1.25rem; /* 20px (기존 18.4px에서 +1.6px) */
+  --text-bible-read-lg--line-height: 1.75rem;
+
+  --text-bible-write-sm: 1.15rem; /* 18.4px — 기존 text-body-1와 동일 */
+  --text-bible-write-sm--line-height: 1.75rem;
+
+  --text-bible-write-md: 1.375rem; /* 22px (기존 20px에서 +2px) */
+  --text-bible-write-md--line-height: 2rem;
+
+  --text-bible-write-lg: 1.625rem; /* 26px (기존 24px에서 +2px) */
+  --text-bible-write-lg--line-height: 2.25rem;
+
+  --text-bible-mobile-sm: 0.75rem; /* 12px — 기존 text-body-5와 동일 */
+  --text-bible-mobile-sm--line-height: 1.125rem;
+
+  --text-bible-mobile-md: 1.0625rem; /* 17px (기존 15.2px에서 +1.8px) */
+  --text-bible-mobile-md--line-height: 1.5rem;
+
+  --text-bible-mobile-lg: 1.25rem; /* 20px (기존 16px에서 +4px) */
+  --text-bible-mobile-lg--line-height: 1.875rem;
+
+  /* ----------------------------------------------------------
+     SIZES — 프로젝트 전역 하드코딩 px 값 통합 (자동 추출)
+     Tailwind 임의값 [Npx]와 inline style의 리터럴 px를 전부
+     var(--size-*)로 치환하고 그 원본 값을 여기 모았다.
+     네이밍: 음수는 neg, 소수점은 "-"로 치환 (예: -0.5px → size-neg-0-5)
+  ---------------------------------------------------------- */
+  --size-neg-9999: -9999px;
+  --size-neg-20: -20px;
+  --size-neg-10: -10px;
+  --size-neg-2: -2px;
+  --size-neg-1-2: -1.2px;
+  --size-neg-1: -1px;
+  --size-neg-0-72: -0.72px;
+  --size-neg-0-5: -0.5px;
+  --size-neg-0-4: -0.4px;
+  --size-neg-0-3: -0.3px;
+  --size-0-5: 0.5px;
+  --size-2: 2px;
+  --size-2-5: 2.5px;
+  --size-3: 3px;
+  --size-4: 4px;
+  --size-5: 5px;
+  --size-6: 6px;
+  --size-7: 7px;
+  --size-8: 8px;
+  --size-9: 9px;
+  --size-10: 10px;
+  --size-11: 11px;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-16: 16px;
+  --size-18: 18px;
+  --size-20: 20px;
+  --size-21: 21px;
+  --size-22: 22px;
+  --size-24: 24px;
+  --size-30: 30px;
+  --size-32: 32px;
+  --size-34: 34px;
+  --size-35: 35px;
+  --size-36: 36px;
+  --size-38: 38px;
+  --size-40: 40px;
+  --size-44: 44px;
+  --size-46: 46px;
+  --size-52: 52px;
+  --size-55: 55px;
+  --size-56: 56px;
+  --size-58: 58px;
+  --size-60: 60px;
+  --size-72: 72px;
+  --size-87: 87px;
+  --size-88: 88px;
+  --size-91: 91px;
+  --size-100: 100px;
+  --size-120: 120px;
+  --size-130: 130px;
+  --size-140: 140px;
+  --size-150: 150px;
+  --size-160: 160px;
+  --size-180: 180px;
+  --size-186: 186px;
+  --size-190: 190px;
+  --size-200: 200px;
+  --size-220: 220px;
+  --size-225: 225px;
+  --size-235: 235px;
+  --size-240: 240px;
+  --size-250: 250px;
+  --size-260: 260px;
+  --size-280: 280px;
+  --size-298: 298px;
+  --size-300: 300px;
+  --size-330: 330px;
+  --size-360: 360px;
+  --size-380: 380px;
+  --size-400: 400px;
+  --size-420: 420px;
+  --size-450: 450px;
+  --size-460: 460px;
+  --size-480: 480px;
+  --size-500: 500px;
+  --size-520: 520px;
+  --size-548: 548px;
+  --size-560: 560px;
+  --size-600: 600px;
+  --size-630: 630px;
+  --size-640: 640px;
+  --size-720: 720px;
+  --size-750: 750px;
+  --size-760: 760px;
+  --size-840: 840px;
+  --size-860: 860px;
+  --size-892: 892px;
+  --size-950: 950px;
+  --size-1120: 1120px;
+  --size-1200: 1200px;
+  --size-1400: 1400px; /* 데스크톱 컨텐츠 컨테이너 최대폭 (가장 많이 반복됨) */
+  --size-1440: 1440px;
+  --size-1520: 1520px;
+
+  /* ----------------------------------------------------------
+     GRID TEMPLATES — 반복/고정 grid-template-columns 값 통합
+  ---------------------------------------------------------- */
+  --grid-mobile-header: 36px 1fr 36px; /* 모바일 뒤로가기-제목-여백 헤더 */
+  --grid-notice-detail: 1fr 460px;
+  --grid-contact: 1fr 400px;
+  --grid-sidebar-320: 320px 1fr;
+  --grid-admin-dashboard: 1fr 340px;
+  --grid-mission-mobile: 40px 1fr 96px;
+  --grid-mission-desktop: 72px 1fr 160px;
+  --grid-event-detail-row: 22px 56px 1fr;
+  --grid-notice-mobile: 44px 1fr;
+  --grid-notice-desktop: 80px 1fr 80px 100px;
+  --grid-jubo-mobile-row: 84px 1fr;
+  --grid-nurture-mobile: 56px 1fr 72px 64px;
+  --grid-nurture-desktop: 100px 1fr 140px 120px;
+  --grid-jubolist-row: 72px 1fr 140px 140px;
+  --grid-floor-guide: 300px 1fr;
+  --grid-admin-members: 48px 100px 120px 150px 120px 170px;
+  --grid-admin-notices-mobile: 20px 38px 1fr 36px 52px 32px 52px;
+  --grid-admin-notices-desktop: 48px 80px 1fr 80px 100px 80px 120px;
+  --grid-admin-worship-mobile: 48px 46px 1fr 40px 48px 72px;
+  --grid-admin-worship-desktop: 110px 110px 1fr 140px 100px 220px;
+  --grid-admin-events-mobile: 20px 38px 1fr 44px 54px 44px 78px;
+  --grid-admin-events-desktop: 48px 90px 1fr 130px 120px 110px 200px;
+
+  /* ----------------------------------------------------------
+     SHADOWS / FILTERS — 반복/고정 box-shadow·drop-shadow 값 통합
+  ---------------------------------------------------------- */
+  --shadow-sticky-top-sm: 0 -2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-sticky-top-md: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-focus-ring-sm: 0 0 0 4px rgba(59, 82, 128, 0.15);
+  --shadow-focus-ring-md: 0 0 0 6px rgba(59, 82, 128, 0.15);
+  --shadow-card-xs: 0 0 8px rgba(0, 0, 0, 0.08);
+  --shadow-card-sm: 0 0 10px rgba(0, 0, 0, 0.08); /* 가장 많이 반복되는 모바일 카드 그림자 */
+  --shadow-card-md: 0 0 20px rgba(0, 0, 0, 0.1);
+  --shadow-badge-danger: 0 2px 6px rgba(239, 68, 68, 0.45);
+  --shadow-fab-outer: inset 0 1px 1px 0 rgba(255, 255, 255, 0.7), 0px 3px 40px 0px rgba(36, 42, 57, 0.1);
+  --shadow-fab-inner: inset 0 1px 2px 0 rgba(255, 255, 255, 0.9), 0 2px 10px 0 rgba(59, 82, 128, 0.18);
+  --shadow-banner-text: 0 4px 30px rgba(0, 0, 0, 0.35);
+  --shadow-menu-card: 15px 10px 40px rgba(41, 49, 66, 0.08);
+  --shadow-menu-card-hover: 20px 15px 45px rgba(41, 49, 66, 0.15);
+  --shadow-drop-icon: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+  --shadow-drop-subtle: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+  --shadow-jubo-page: 10px 20px 24px rgba(0, 0, 0, 0.15);
+  --shadow-history-photo: 55px 40px 60px rgba(0, 0, 0, 0.1);
+
+  /* ----------------------------------------------------------
+     LAYOUT HEIGHTS/WIDTHS — calc() 안의 고정 px 통합
+     (--header-height, --bottom-nav-h는 JS로 측정되는 동적 변수라
+      계속 그대로 두고, calc 안의 리터럴 px만 var(--size-*)로 치환)
+  ---------------------------------------------------------- */
+  --h-viewport-minus-header: calc(100vh - var(--size-72));
+  --h-dvh-minus-header: calc(100dvh - var(--size-72));
+  --h-dvh-minus-header-nav: calc(100dvh - var(--size-72) - var(--size-60));
+  --w-full-minus-38: calc(100% - var(--size-38));
+  --h-safe-bottom-21: calc(var(--size-21) + env(safe-area-inset-bottom));
+  --h-safe-bottom-16: calc(var(--size-16) + env(safe-area-inset-bottom));
+  --h-safe-bottom-91: calc(var(--size-91) + env(safe-area-inset-bottom));
+  --h-bottom-nav-plus-12: calc(var(--bottom-nav-h) + var(--size-12));
+  --h-bottom-nav-plus-58: calc(var(--bottom-nav-h) + var(--size-58));
+  --h-viewport-minus-260: calc(100vh - var(--size-260));
 }

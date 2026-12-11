@@ -152,7 +152,7 @@ export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
 // 주보 컨텐츠 래퍼 — 화면: 반응형 / 인쇄: A4
 export function JuboPage({ children, noPadding = false }) {
   return (
-    <div className="jubo-page w-[90%] mx-auto bg-white border border-bluegrey-3 shadow-md overflow-hidden min-h-[750px]">
+    <div className="jubo-page w-[90%] mx-auto bg-white border border-bluegrey-3 shadow-md overflow-hidden min-h-[var(--size-750)]">
       <div className={noPadding ? "" : "p-4 md:p-8 lg:p-10"}>{children}</div>
     </div>
   );

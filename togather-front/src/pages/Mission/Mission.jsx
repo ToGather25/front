@@ -129,9 +129,9 @@ export default function Mission() {
 
       {/* Hero Banner — 모바일은 흰 배경 + 제목만 */}
       <MobilePageHeader title="전도·선교" className="md:hidden" />
-      <div className="hidden md:flex relative h-[150px] bg-blue-9 items-end overflow-hidden">
+      <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[1400px] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">전도·선교</h1>
         </div>
       </div>
@@ -141,7 +141,7 @@ export default function Mission() {
         className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
         style={{ top: "var(--header-offset)" }}
       >
-        <div className="max-w-[1400px] mx-auto px-5 md:px-8">
+        <div className="max-w-[var(--size-1400)] mx-auto px-5 md:px-8">
           <div className="flex overflow-x-auto touch-pan-x">
             {TABS.map((tab) => (
               <button
@@ -161,7 +161,7 @@ export default function Mission() {
       </div>
 
       {/* Content */}
-      <div className="max-w-[1400px] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 전도회 소개 */}
         {activeTab === "전도회 소개" && (
           <div>
@@ -394,7 +394,7 @@ export default function Mission() {
                       <span>{formatKoreanDate(selectedNews.date)}</span>
                     </div>
                   </div>
-                  <div className="px-8 py-8 min-h-[150px] flex flex-col gap-5">
+                  <div className="px-8 py-8 min-h-[var(--size-150)] flex flex-col gap-5">
                     <ReportMedia news={selectedNews} className="max-h-96" />
                     <p className="text-body-3 text-grey-9 leading-relaxed whitespace-pre-wrap">
                       {selectedNews.body}
@@ -419,7 +419,7 @@ export default function Mission() {
 
                 {/* 공지사항/스마트주보 목록과 같은 "양옆 뚫린" 표 디자인 */}
                 <div className="border border-grey-3 rounded-2xl overflow-hidden mb-8 md:rounded-none md:border-x-0">
-                  <div className="grid grid-cols-[40px_1fr_96px] md:grid-cols-[72px_1fr_160px] bg-grey-1 border-b border-grey-3 py-2.5 md:py-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
+                  <div className="grid grid-cols-[var(--grid-mission-mobile)] md:grid-cols-[var(--grid-mission-desktop)] bg-grey-1 border-b border-grey-3 py-2.5 md:py-4 text-body-6 md:text-body-5 font-semibold text-grey-7">
                     <span className="text-center">번호</span>
                     <span className="text-center">제목</span>
                     <span className="text-center">보고일</span>
@@ -429,7 +429,7 @@ export default function Mission() {
                       key={news.id}
                       type="button"
                       onClick={() => setSelectedNews(news)}
-                      className="w-full grid grid-cols-[40px_1fr_96px] md:grid-cols-[72px_1fr_160px] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
+                      className="w-full grid grid-cols-[var(--grid-mission-mobile)] md:grid-cols-[var(--grid-mission-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
                     >
                       <span className="text-center text-body-6 md:text-body-4 text-grey-6">
                         {activeMissionaryGroup.reports.length - ((reportPage - 1) * REPORT_PAGE_SIZE + i)}

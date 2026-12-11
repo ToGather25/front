@@ -87,7 +87,7 @@ function CommunityListScreen({ church, communities, photos, loading, onSelectCom
                     <button
                       type="button"
                       onClick={() => onSelectCommunity(c)}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.08)] text-left"
+                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-white shadow-[var(--shadow-card-sm)] text-left"
                     >
                       <div className="w-12 h-12 rounded-xl bg-bluegrey-2 shrink-0" />
                       <div className="min-w-0 flex-1">
@@ -174,7 +174,7 @@ function DetailScreen({ post, community, onBack }) {
 
   return (
     <div className="fixed inset-0 bg-white z-[60] flex flex-col">
-      <header className="h-14 grid grid-cols-[36px_1fr_36px] items-center px-2 shrink-0">
+      <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 shrink-0">
         <BackButton onClick={onBack} />
         <span />
         <button type="button" onClick={handleShare} aria-label="공유" className="w-9 h-9 flex items-center justify-center text-grey-8">
