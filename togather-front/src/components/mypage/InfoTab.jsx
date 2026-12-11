@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import {
   withdrawAccount,
@@ -25,9 +26,9 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
   const fileInputRef = useRef(null);
   const { logout } = useAuth();
   const { church } = useChurch();
+  const pushToast = useToast();
   const [withdrawError, setWithdrawError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [photoError, setPhotoError] = useState("");
@@ -51,11 +52,13 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
     try {
       await updateMyProfile({
         name: userForm.name,
-        phone: userForm.phone,
+        // 백엔드는 빈 문자열("")을 유효성 오류로 보고, null/필드 생략만 "변경 없음"으로
+        // 받아들인다 — 전화번호를 아직 등록하지 않은 사용자가 이름만 바꿔도 항상
+        // 400으로 저장이 막히던 원인이 이것이었다.
+        phone: userForm.phone.trim() || undefined,
         address: userForm.address,
       });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      pushToast("저장되었습니다");
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 내 정보 저장 실패:", err);
@@ -106,7 +109,7 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
               {profile?.profileImageUrl ? (
                 <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
               ) : (
-                userForm.name[0]
+                (profile?.name ?? userForm.name)[0]
               )}
             </div>
             <button
@@ -120,7 +123,7 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
           </div>
           <div className="min-w-0">
             <p className="text-body-3 font-bold text-grey-11 truncate">
-              {userForm.name}
+              {profile?.name ?? userForm.name}
               <span className="font-normal text-body-5 text-grey-7 ml-0.5">님</span>
             </p>
             <p className="text-body-6 text-grey-6 mt-0.5 truncate">
@@ -205,7 +208,6 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
         </section>
 
         {saveError && <p className="text-body-6 text-red-500 text-center">저장 실패, 다시 시도해 주세요.</p>}
-        {saved && <p className="text-body-6 text-blue-7 text-center">저장되었습니다.</p>}
         <button
           onClick={handleSave}
           disabled={saving}
@@ -239,11 +241,11 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             {profile?.profileImageUrl ? (
               <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
             ) : (
-              userForm.name[0]
+              (profile?.name ?? userForm.name)[0]
             )}
           </div>
           <div>
-            <p className="text-body-3 font-bold text-grey-10 mb-1">{userForm.name}</p>
+            <p className="text-body-3 font-bold text-grey-10 mb-1">{profile?.name ?? userForm.name}</p>
             <p className="text-body-5 text-grey-6 mb-3">
               JPG · PNG · 5MB 이하의 정사각형 이미지를 권장합니다.
             </p>
@@ -333,7 +335,6 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
 
       <div className="flex items-center justify-end gap-3">
         {saveError && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-        {saved && <span className="text-body-5 text-blue-7">저장됨</span>}
         <button
           onClick={resetInfo}
           className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"

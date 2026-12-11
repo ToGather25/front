@@ -88,3 +88,49 @@ describe("InfoTab — 프로필 사진 업로드", () => {
     await waitFor(() => expect(onProfileSaved).toHaveBeenCalled());
   });
 });
+
+describe("InfoTab — 내 정보 저장", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.setItem("user", JSON.stringify({ email: "hong@example.com" }));
+  });
+
+  it("전화번호가 비어있어도 이름만 바꿔서 저장할 수 있다", async () => {
+    api.patch.mockResolvedValue({ data: { data: { name: "김철수" } } });
+    const onProfileSaved = vi.fn();
+    const user = userEvent.setup();
+    renderWithChurch(
+      <InfoTab
+        profile={{ name: "홍길동", phone: "", address: "" }}
+        userForm={{ name: "김철수", phone: "", address: "" }}
+        setUserForm={() => {}}
+        onNavigateDept={() => {}}
+        onProfileSaved={onProfileSaved}
+      />,
+      { withAuth: true },
+    );
+
+    await user.click(screen.getAllByRole("button", { name: "저장하기" })[0]);
+
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith("/my/profile", { name: "김철수", address: "" }),
+    );
+    expect(onProfileSaved).toHaveBeenCalled();
+    expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
+  });
+
+  it("저장 전에는 입력 중인 이름이 아니라 저장된 프로필 이름을 보여준다", () => {
+    renderWithChurch(
+      <InfoTab
+        profile={{ name: "홍길동" }}
+        userForm={{ name: "김철수", phone: "", address: "" }}
+        setUserForm={() => {}}
+        onNavigateDept={() => {}}
+      />,
+      { withAuth: true },
+    );
+
+    expect(screen.getAllByText(/홍길동/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/김철수/)).not.toBeInTheDocument();
+  });
+});
