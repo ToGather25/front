@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vite-plus/test";
 import { render, fireEvent, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Routes, Route, useNavigate, useLocation } from "react-router";
 import { ChurchProvider } from "@/contexts/ChurchContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 import churchConfig from "@/config/church.config";
 import Church from "./Church";
 
@@ -48,5 +49,71 @@ describe("Church 셸", () => {
       expect(desktop.getByRole("button", { name: tab })).toBeInTheDocument();
     });
     expect(desktop.queryByRole("button", { name: "예배 안내" })).not.toBeInTheDocument();
+  });
+});
+
+function PrevPage() {
+  return <p>이전 페이지</p>;
+}
+
+function BackButton() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      뒤로
+    </button>
+  );
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return <p data-testid="location">{location.pathname + location.search}</p>;
+}
+
+function renderWithHistory() {
+  const result = render(
+    <MemoryRouter initialEntries={["/말씀?tab=예배%20안내", "/교회소개"]} initialIndex={1}>
+      <LocationProbe />
+      <BackButton />
+      <Routes>
+        <Route path="/말씀" element={<PrevPage />} />
+        <Route
+          path="/교회소개"
+          element={
+            <ToastProvider>
+              <ChurchProvider>
+                <Church />
+              </ChurchProvider>
+            </ToastProvider>
+          }
+        />
+      </Routes>
+    </MemoryRouter>,
+  );
+  const mobile = within(result.container.querySelector(".md\\:hidden"));
+  return { ...result, mobile };
+}
+
+describe("Church — 모바일 탭은 URL(tab 쿼리)과 동기화되고 뒤로가기는 한 번에 빠져나간다", () => {
+  it("모바일 탭을 누르면 URL의 tab 쿼리가 바뀐다", () => {
+    const { mobile, getByTestId } = renderWithHistory();
+
+    fireEvent.click(mobile.getByRole("button", { name: "교회 연혁" }));
+
+    const location = getByTestId("location").textContent;
+    expect(location.startsWith("/교회소개?")).toBe(true);
+    expect(new URLSearchParams(location.split("?")[1]).get("tab")).toBe("교회 연혁");
+  });
+
+  it("탭을 여러 번 바꿔도 뒤로가기 한 번이면 교회소개 진입 전 화면으로 돌아간다", () => {
+    const { mobile, getByText, getByRole } = renderWithHistory();
+
+    fireEvent.click(mobile.getByRole("button", { name: "교회 연혁" }));
+    fireEvent.click(mobile.getByRole("button", { name: "오시는 길" }));
+    fireEvent.click(mobile.getByRole("button", { name: "인사말" }));
+
+    fireEvent.click(getByRole("button", { name: "뒤로" }));
+
+    expect(getByText("이전 페이지")).toBeInTheDocument();
   });
 });

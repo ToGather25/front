@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Routes, Route, useNavigate } from "react-router";
+import { ChurchProvider } from "@/contexts/ChurchContext";
+import { ToastProvider } from "@/contexts/ToastContext";
+import churchConfig from "@/config/church.config";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import Notice from "./Notice";
 
@@ -122,5 +126,51 @@ describe("Notice — 공개 목록", () => {
     expect(api.get).not.toHaveBeenCalledWith(expect.stringContaining("/notices"), {
       params: { limit: 10, page: 0 },
     });
+  });
+
+  it("탭을 바꿔도 히스토리가 쌓이지 않아 뒤로가기 한 번이면 공지사항 진입 전 화면으로 돌아간다", async () => {
+    api.get.mockResolvedValue({ data: { data: MIXED } });
+    const user = userEvent.setup();
+
+    function PrevPage() {
+      return <p>이전 페이지</p>;
+    }
+    function BackButton() {
+      const navigate = useNavigate();
+      return (
+        <button type="button" onClick={() => navigate(-1)}>
+          뒤로
+        </button>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={["/이전", "/공지사항"]} initialIndex={1}>
+        <BackButton />
+        <Routes>
+          <Route path="/이전" element={<PrevPage />} />
+          <Route
+            path="/공지사항"
+            element={
+              <ToastProvider>
+                <ChurchProvider initialChurch={churchConfig}>
+                  <Notice />
+                </ChurchProvider>
+              </ToastProvider>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByText("공지 1");
+
+    await user.click(screen.getAllByRole("button", { name: "행사" })[0]);
+    await screen.findByText("행사 공지");
+    await user.click(screen.getAllByRole("button", { name: "전체" })[0]);
+    await screen.findByText("공지 1");
+
+    await user.click(screen.getByRole("button", { name: "뒤로" }));
+
+    expect(screen.getByText("이전 페이지")).toBeInTheDocument();
   });
 });

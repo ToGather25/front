@@ -108,7 +108,7 @@ export default function Nurture() {
             {enabledTabs.map((tab) => (
               <button
                 key={tab}
-                onClick={() => setSearchParams({ tab })}
+                onClick={() => setSearchParams({ tab }, { replace: true })}
                 className={`px-3.5 py-2 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
                   activeTab === tab
                     ? "border-blue-8 text-blue-8 font-semibold"

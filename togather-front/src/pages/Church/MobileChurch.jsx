@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
-import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
@@ -17,7 +16,6 @@ import Vision4 from "@/assets/web-icon/vision-4.png";
 
 const VISION_ICONS = [Vision1, Vision2, Vision3, Vision4];
 
-const ALL_TABS = ["인사말", "교회 비전", "교회 연혁", "섬기는 사람들", "층별 안내", "오시는 길", "차량운행 안내"];
 // 탭 식별자(라우팅 쿼리 값)는 기존대로 유지하고, 디자인에 맞춘 짧은 표시 라벨만 따로 둔다.
 const TAB_LABELS = { "차량운행 안내": "차량 운행" };
 
@@ -735,21 +733,9 @@ const TAB_CONTENT = {
   "차량운행 안내": TransportTab,
 };
 
-export default function MobileChurch({ initialTab }) {
+export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
   const { church } = useChurch();
-  const TABS = useEnabledTabs("교회소개", ALL_TABS);
-  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : TABS[0]);
-
-  // 사이드 메뉴(드로어)에서 같은 /교회소개 경로의 다른 tab 쿼리로 이동하면 컴포넌트가
-  // 리마운트되지 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
-  // TABS는 useEnabledTabs가 매 렌더 새 배열을 반환해 deps에 넣으면 setTab → 재렌더 →
-  // 새 TABS → 다시 effect 실행으로 무한 루프가 돈다(탭이 응답 안 하는 것처럼 보였던 원인).
-  useEffect(() => {
-    if (TABS.includes(initialTab)) setTab(initialTab);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTab]);
-
-  const ActiveContent = TAB_CONTENT[tab];
+  const ActiveContent = TAB_CONTENT[activeTab];
 
   return (
     <div className="w-full">
@@ -762,9 +748,9 @@ export default function MobileChurch({ initialTab }) {
           <button
             key={t}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => onSelectTab(t)}
             className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              t === tab ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
+              t === activeTab ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {TAB_LABELS[t] ?? t}

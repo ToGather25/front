@@ -34,10 +34,17 @@ export default function Church() {
   const TABS = useEnabledTabs("교회소개", ALL_TABS);
   const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : TABS[0];
 
+  // replace: true — 탭 전환은 히스토리에 쌓지 않는다. 쌓으면 뒤로가기를 탭 전환
+  // 횟수만큼 눌러야 /교회소개에서 빠져나갈 수 있게 돼, 어떤 탭에 있었든 뒤로가기
+  // 한 번이면 교회소개 진입 전 화면으로 바로 돌아가게 하기 위함.
+  function selectTab(tab) {
+    setSearchParams({ tab }, { replace: true });
+  }
+
   return (
     <>
       <div className="md:hidden">
-        <MobileChurch initialTab={activeTab} />
+        <MobileChurch activeTab={activeTab} onSelectTab={selectTab} TABS={TABS} />
       </div>
 
       <div className="hidden md:block">
@@ -57,7 +64,7 @@ export default function Church() {
               {TABS.map((tab) => (
                 <button
                   key={tab}
-                  onClick={() => setSearchParams({ tab })}
+                  onClick={() => selectTab(tab)}
                   className={`px-5 py-5 text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
                     activeTab === tab
                       ? "border-blue-8 text-blue-8 font-semibold"

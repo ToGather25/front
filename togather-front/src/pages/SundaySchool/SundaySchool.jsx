@@ -129,7 +129,7 @@ export default function SundaySchool() {
         <MobileSundaySchool
           departments={DEPARTMENTS}
           dept={dept}
-          onSelect={(key) => setSearchParams({ tab: key })}
+          onSelect={(key) => setSearchParams({ tab: key }, { replace: true })}
           galleryName={GALLERY_COMMUNITY_MAP[dept.key] ?? dept.key}
         />
       </div>
@@ -186,7 +186,7 @@ export default function SundaySchool() {
             {DEPARTMENTS.map((d) => (
               <button
                 key={d.key}
-                onClick={() => setSearchParams({ tab: d.key })}
+                onClick={() => setSearchParams({ tab: d.key }, { replace: true })}
                 className={`px-3.5 py-3 text-body-5 md:px-6 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
                   activeTab === d.key
                     ? "border-blue-8 text-blue-8"

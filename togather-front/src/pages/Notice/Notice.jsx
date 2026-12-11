@@ -46,7 +46,7 @@ function IconPin() {
 export default function Notice() {
   const { church } = useChurch();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [tab, setTab] = useState("전체");
+  const tab = TABS.includes(searchParams.get("boardTab")) ? searchParams.get("boardTab") : TABS[0];
   const [query, setQuery] = useState("");
   const [serverPage, setServerPage] = useState(1);
   const [clientPage, setClientPage] = useState(1);
@@ -87,11 +87,12 @@ export default function Notice() {
     ? filtered.slice((clientPage - 1) * PAGE_SIZE, clientPage * PAGE_SIZE)
     : filtered;
   function handleTabChange(t) {
-    setTab(t);
     setServerPage(1);
     setClientPage(1);
     setSelected(null);
-    setSearchParams({});
+    // replace: true — 탭 전환은 히스토리에 안 쌓는다(여러 탭을 눌러도 뒤로가기 한 번이면
+    // 공지사항 진입 전 화면으로 돌아가게 하기 위함, Church.jsx와 동일한 규칙).
+    setSearchParams({ boardTab: t }, { replace: true });
   }
 
   function formatDate(dateStr) {
@@ -167,7 +168,7 @@ export default function Notice() {
                   <button
                     onClick={() => {
                       setSelected(null);
-                      setSearchParams({});
+                      setSearchParams({ boardTab: tab });
                     }}
                     className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-5 md:text-body-4 mb-4 group"
                   >
@@ -226,7 +227,7 @@ export default function Notice() {
                                 key={n.id}
                                 onClick={() => {
                                   setSelected(n);
-                                  setSearchParams({ id: n.id });
+                                  setSearchParams({ boardTab: tab, id: n.id });
                                 }}
                                 className={`w-full grid grid-cols-[44px_1fr] md:grid-cols-[80px_1fr_80px_100px] items-center px-2 py-3 md:px-3 md:py-4 text-left transition-colors hover:bg-grey-1 ${
                                   i < paged.length - 1 ? "border-b border-grey-3" : ""
