@@ -91,7 +91,7 @@ export default function JuboList({ hideHeader = false }) {
         </>
       )}
 
-      <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-10 md:px-8 md:py-12">
+      <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-10 md:px-8">
         <div className="flex items-center gap-2 md:gap-3 mb-5 md:mb-10">
           <SearchInput
             className="max-w-md flex-1"
@@ -166,7 +166,7 @@ export default function JuboList({ hideHeader = false }) {
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-body-5 font-bold text-grey-11 truncate">
-                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보`}
+                      {`${issue.dateLabel} 주보` || issue.sermonTitle?.trim()}
                     </p>
                     <p className="text-caption text-grey-6 mt-0.5">{issue.dateLabel}</p>
                   </div>

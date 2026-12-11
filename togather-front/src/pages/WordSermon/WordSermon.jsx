@@ -153,7 +153,7 @@ export default function WordSermon() {
       <WordTabBar />
 
       {activeTab === "예배 목록" && (
-      <div className="max-w-[1400px] mx-auto px-4 py-8 md:px-8 md:py-12">
+      <div className="max-w-[1400px] mx-auto px-4 py-5 md:px-8 md:py-10">
         {/* 검색바 */}
         <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
           <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[46px] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
