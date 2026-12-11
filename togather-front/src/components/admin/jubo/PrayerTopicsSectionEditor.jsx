@@ -1,16 +1,20 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import BubbleLoader from "@/components/common/BubbleLoader";import { useFetch } from "@/hooks/useFetch";
+import BubbleLoader from "@/components/common/BubbleLoader";
+import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getPrayerTopics } from "@/services/juboService";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 
-const PrayerTopicsSectionEditor = forwardRef(function PrayerTopicsSectionEditor({ churchId, onPrefillError }, ref) {
+const PrayerTopicsSectionEditor = forwardRef(function PrayerTopicsSectionEditor(
+  { churchId, onPrefillError, initialSections },
+  ref,
+) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-  } = useFetch(() => getPrayerTopics(churchId), [churchId], null);
+  } = useSectionPrefill(() => getPrayerTopics(churchId), initialSections?.PRAYER_TOPICS, [churchId]);
   const [rows, setRows] = useState([]);
 
   useEffect(() => {

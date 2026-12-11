@@ -1,16 +1,20 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import BubbleLoader from "@/components/common/BubbleLoader";import { useFetch } from "@/hooks/useFetch";
+import BubbleLoader from "@/components/common/BubbleLoader";
+import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getMinisters } from "@/services/juboService";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 
-const MinistersSectionEditor = forwardRef(function MinistersSectionEditor({ churchId, onPrefillError }, ref) {
+const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
+  { churchId, onPrefillError, initialSections },
+  ref,
+) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-  } = useFetch(() => getMinisters(churchId), [churchId], null);
+  } = useSectionPrefill(() => getMinisters(churchId), initialSections?.MINISTERS, [churchId]);
   const [groups, setGroups] = useState([]);
 
   useEffect(() => {

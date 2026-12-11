@@ -180,6 +180,102 @@ describe("JuboManage — 주보 관리", () => {
     expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
   });
 
+  it("초안에 저장된 섹션 본문이 있으면 공개 발행본 조회 없이 그 내용으로 복원한다(발행본이 아예 없어 404여도)", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("/draft")) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 99,
+              issueNo: "제10-9",
+              juboDate: "2026-07-01",
+              published: false,
+              juboTemplateVersion: "v2",
+              sections: {
+                WORSHIP_SERVICES: [{ label: "새벽예배", time: "오전 5:00" }],
+                WORSHIP_ORDER: { 새벽예배: [{ role: "기도", name: "김집사" }] },
+                DISTRICTS: [{ name: "3구역", location: "경로당", time: "저녁 7시", leader: "박집사" }],
+                VOLUNTEER: [],
+                OFFERING: [],
+                SUPPORT: [],
+                MINISTERS: [],
+                COVER: { photos: {} },
+                NEWS: [],
+                PRAYER_TOPICS: [],
+                SERMON_NOTE: { title: "", scripture: "", outline: [] },
+              },
+            },
+          },
+        });
+      }
+      if (url.includes("/settings")) {
+        return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
+      }
+      if (url.includes("/current")) return Promise.resolve({ data: { data: null } });
+      // 운영에 발행본이 아예 없는 상황 — 공개 섹션 조회는 전부 404.
+      if (SECTION_URL_FRAGMENTS.some((frag) => url.includes(frag))) {
+        return Promise.reject({ response: { status: 404 } });
+      }
+      return Promise.reject(new Error(`unexpected GET url: ${url}`));
+    });
+    renderWithChurch(<JuboManage />);
+
+    expect(await screen.findByDisplayValue("새벽예배")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("오전 5:00")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("기도")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("3구역")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("박집사")).toBeInTheDocument();
+    // 섹션 공개 조회가 전부 404였지만, 초안 복원이라 그 실패 안내는 뜨지 않는다.
+    expect(
+      screen.queryByText("직전 발행본을 불러오지 못했습니다. 다시 시도해 주세요."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("교회 기본 버전 조회가 늦게 와도 이미 복원된 초안의 버전을 바꾸지 않는다", async () => {
+    let resolveSettings;
+    api.get.mockImplementation((url) => {
+      if (url.includes("/draft")) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 99,
+              issueNo: "제10-9",
+              juboDate: "2026-07-01",
+              published: false,
+              juboTemplateVersion: "v2",
+              sections: {},
+            },
+          },
+        });
+      }
+      if (url.includes("/settings")) {
+        return new Promise((resolve) => {
+          resolveSettings = () => resolve({ data: { data: { juboTemplateVersion: "v1" } } });
+        });
+      }
+      if (url.includes("/current")) return Promise.resolve({ data: { data: null } });
+      return Promise.reject({ response: { status: 404 } });
+    });
+    api.put.mockResolvedValue({ data: null });
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("예배");
+
+    // 교회 기본 버전(v1) 응답이 초안 복원보다 늦게 도착한다 — 그래도 이 호의 버전(v2)을
+    // 덮어쓰면 안 된다.
+    resolveSettings();
+    await new Promise((r) => setTimeout(r, 0));
+
+    await user.click(screen.getByRole("button", { name: "임시저장" }));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/jubo/99/draft",
+        expect.objectContaining({ juboTemplateVersion: "v2" }),
+      ),
+    );
+  });
+
   it("주보 생성이 실패하면 에러 메시지를 보여준다", async () => {
     api.post.mockRejectedValueOnce(new Error("network error"));
     const user = userEvent.setup();

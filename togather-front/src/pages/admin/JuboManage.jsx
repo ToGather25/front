@@ -85,9 +85,16 @@ export default function JuboManage() {
     }
   }, [draft, juboId]);
 
+  // 지금 편집 중인 호가 그 초안 조회 응답과 같을 때만 섹션 본문을 각 에디터에 넘긴다 —
+  // "새 주보 작성"으로 만든 호(juboId가 draft.id와 다름)는 아직 저장한 섹션이 없으니
+  // 각 에디터가 기존처럼 직전 발행본에서 시작 템플릿을 가져오게 둔다.
+  const initialSections = draft && draft.id === juboId ? draft.sections : null;
+
+  // 교회 기본 버전은 "새 호 작성" 폼의 초깃값으로만 쓴다 — juboId가 이미 정해졌다면
+  // (초안 복원 또는 생성 완료) 그 호의 버전이 우선이므로, 이 응답이 늦게 와도 덮어쓰지 않는다.
   useEffect(() => {
-    if (defaultVersion) setVersion(defaultVersion);
-  }, [defaultVersion]);
+    if (defaultVersion && juboId === null) setVersion(defaultVersion);
+  }, [defaultVersion, juboId]);
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -273,6 +280,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.cover = el;
                 }}
@@ -283,6 +291,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.worship = el;
                 }}
@@ -293,6 +302,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.news = el;
                 }}
@@ -303,6 +313,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.volunteer = el;
                 }}
@@ -313,6 +324,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.offering = el;
                 }}
@@ -323,6 +335,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.support = el;
                 }}
@@ -333,6 +346,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.district = el;
                 }}
@@ -343,6 +357,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.ministers = el;
                 }}
@@ -353,6 +368,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.sermonNote = el;
                 }}
@@ -363,6 +379,7 @@ export default function JuboManage() {
                 churchId={church.id}
                 juboId={juboId}
                 onPrefillError={handlePrefillError}
+                initialSections={initialSections}
                 ref={(el) => {
                   sectionRefs.current.prayerTopics = el;
                 }}

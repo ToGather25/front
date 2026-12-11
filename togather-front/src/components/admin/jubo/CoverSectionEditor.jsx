@@ -1,17 +1,20 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
-import { useFetch } from "@/hooks/useFetch";
+import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getCover } from "@/services/juboService";
 
 const EMPTY_PHOTOS = { church: "", panorama: "", group: "" };
 
-const CoverSectionEditor = forwardRef(function CoverSectionEditor({ churchId, onPrefillError }, ref) {
+const CoverSectionEditor = forwardRef(function CoverSectionEditor(
+  { churchId, onPrefillError, initialSections },
+  ref,
+) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-  } = useFetch(() => getCover(churchId), [churchId], null);
+  } = useSectionPrefill(() => getCover(churchId), initialSections?.COVER, [churchId]);
   const [photos, setPhotos] = useState(EMPTY_PHOTOS);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import BubbleLoader from "@/components/common/BubbleLoader";import { useFetch } from "@/hooks/useFetch";
+import BubbleLoader from "@/components/common/BubbleLoader";
+import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getSermonNote } from "@/services/juboService";
 
 const inputCls =
@@ -7,12 +8,15 @@ const inputCls =
 
 const EMPTY = { title: "", scripture: "", outline: [] };
 
-const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor({ churchId, onPrefillError }, ref) {
+const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor(
+  { churchId, onPrefillError, initialSections },
+  ref,
+) {
   const {
     data: initial,
     loading: prefillLoading,
     error: prefillError,
-  } = useFetch(() => getSermonNote(churchId), [churchId], null);
+  } = useSectionPrefill(() => getSermonNote(churchId), initialSections?.SERMON_NOTE, [churchId]);
   const [note, setNote] = useState(EMPTY);
 
   useEffect(() => {
