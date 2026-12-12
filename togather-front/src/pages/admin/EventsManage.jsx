@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import {
@@ -20,6 +20,123 @@ import { useToast } from "@/contexts/ToastContext";
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** 날짜 입력 — 텍스트로 직접 타이핑도 되고(ISO YYYY-MM-DD, 네이티브 picker가 타이핑
+ * 중간에 값을 가로채 입력이 막히는 문제를 피한다), 옆 달력 아이콘을 누르면 네이티브
+ * 날짜 피커가 열려 고른 값이 같은 입력란에 채워진다. HistoryEditor.jsx의 날짜 입력과
+ * 동일한 패턴. */
+function EventDateField({ label, value, onChange, ariaLabel }) {
+  const pickerRef = useRef(null);
+
+  function handlePick(e) {
+    if (!ISO_DATE_RE.test(e.target.value)) return;
+    onChange(e.target.value);
+  }
+
+  return (
+    <div>
+      <label className={labelCls}>{label}</label>
+      <div className="relative">
+        <input
+          type="text"
+          inputMode="numeric"
+          className={`${inputCls} pr-9`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="YYYY-MM-DD"
+          aria-label={ariaLabel}
+        />
+        <button
+          type="button"
+          onClick={() => pickerRef.current?.showPicker?.()}
+          aria-label={`${ariaLabel} 선택`}
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M3 9h18M8 2v4M16 2v4" />
+          </svg>
+        </button>
+        <input
+          ref={pickerRef}
+          type="date"
+          value={ISO_DATE_RE.test(value) ? value : ""}
+          onChange={handlePick}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+        />
+      </div>
+    </div>
+  );
+}
+
+/** 시간 입력 — 텍스트 직접 입력(HH:MM) + 네이티브 시간 피커 + "미정" 중 하나를 고른다.
+ * 아직 시간이 정해지지 않은 행사가 많다는 요청에 따라, "미정"을 누르면 값을 비우고
+ * (저장 시 null) 버튼이 활성 표시된다 — 다시 시간을 입력/선택하면 자동으로 해제된다. */
+function EventTimeField({ label, value, onChange, ariaLabel }) {
+  const pickerRef = useRef(null);
+  const isUndecided = value === "";
+
+  function handlePick(e) {
+    if (!e.target.value) return;
+    onChange(e.target.value);
+  }
+
+  return (
+    <div>
+      <label className={labelCls}>{label}</label>
+      <div className="flex items-center gap-1.5">
+        <div className="relative flex-1">
+          <input
+            type="text"
+            inputMode="numeric"
+            className={`${inputCls} pr-9`}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="HH:MM"
+            aria-label={ariaLabel}
+          />
+          <button
+            type="button"
+            onClick={() => pickerRef.current?.showPicker?.()}
+            aria-label={`${ariaLabel} 선택`}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+          >
+            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path strokeLinecap="round" d="M12 7v5l3 3" />
+            </svg>
+          </button>
+          <input
+            ref={pickerRef}
+            type="time"
+            value={HHMM_RE.test(value) ? value : ""}
+            onChange={handlePick}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-pressed={isUndecided}
+          aria-label={`${ariaLabel} 미정`}
+          className={`shrink-0 px-3 py-2.5 rounded-xl text-body-5 font-semibold border transition-colors ${
+            isUndecided
+              ? "bg-primary text-white border-primary"
+              : "border-grey-3 text-grey-7 hover:border-primary hover:text-primary"
+          }`}
+        >
+          미정
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function emptyForm(categories) {
   return {
@@ -54,6 +171,7 @@ function toFormState(event, categories) {
 function EventFormModal({ event, categories, onClose, onSave, saving }) {
   const isEdit = !!event;
   const [form, setForm] = useState(toFormState(event, categories));
+  const [fieldError, setFieldError] = useState("");
 
   const set = (key) => (e) =>
     setForm((prev) => ({
@@ -63,6 +181,19 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
 
   const handleSubmit = () => {
     if (!form.title.trim() || !form.date) return;
+    if (!ISO_DATE_RE.test(form.date)) {
+      setFieldError("일정 날짜는 YYYY-MM-DD 형식으로 입력해 주세요.");
+      return;
+    }
+    if (form.startTime && !HHMM_RE.test(form.startTime)) {
+      setFieldError("시작 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.");
+      return;
+    }
+    if (form.endTime && !HHMM_RE.test(form.endTime)) {
+      setFieldError("종료 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.");
+      return;
+    }
+    setFieldError("");
     onSave({
       ...form,
       startTime: form.startTime || null,
@@ -119,29 +250,26 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
           </div>
 
           <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className={labelCls}>일정 날짜</label>
-              <input type="date" className={inputCls} value={form.date} onChange={set("date")} />
-            </div>
-            <div>
-              <label className={labelCls}>시작 시간</label>
-              <input
-                type="time"
-                className={inputCls}
-                value={form.startTime}
-                onChange={set("startTime")}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>종료 시간</label>
-              <input
-                type="time"
-                className={inputCls}
-                value={form.endTime}
-                onChange={set("endTime")}
-              />
-            </div>
+            <EventDateField
+              label="일정 날짜"
+              ariaLabel="일정 날짜"
+              value={form.date}
+              onChange={(v) => setForm((prev) => ({ ...prev, date: v }))}
+            />
+            <EventTimeField
+              label="시작 시간"
+              ariaLabel="시작 시간"
+              value={form.startTime}
+              onChange={(v) => setForm((prev) => ({ ...prev, startTime: v }))}
+            />
+            <EventTimeField
+              label="종료 시간"
+              ariaLabel="종료 시간"
+              value={form.endTime}
+              onChange={(v) => setForm((prev) => ({ ...prev, endTime: v }))}
+            />
           </div>
+          {fieldError && <p className="text-body-5 text-red-500 -mt-2">{fieldError}</p>}
 
           <div>
             <label className={labelCls}>상세 내용</label>

@@ -73,6 +73,63 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(screen.getByText("신청 마감일")).toBeInTheDocument();
   });
 
+  it("일정 날짜/시작 시간/종료 시간을 텍스트로 직접 입력해 등록할 수 있다", async () => {
+    api.post.mockResolvedValue({ data: { data: { id: 2 } } });
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
+    await user.type(screen.getByPlaceholderText("일정명"), "가을 축제");
+    await user.type(screen.getByLabelText("일정 날짜"), "2026-10-05");
+    await user.type(screen.getByLabelText("시작 시간"), "14:00");
+    await user.type(screen.getByLabelText("종료 시간"), "16:00");
+    await user.click(screen.getByRole("button", { name: "등록" }));
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/church/admin/events",
+      expect.objectContaining({ date: "2026-10-05", startTime: "14:00", endTime: "16:00" }),
+    );
+  });
+
+  it("시작 시간에서 미정을 누르면 시간이 비워지고, 저장 시 null로 전송된다", async () => {
+    api.post.mockResolvedValue({ data: { data: { id: 2 } } });
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
+    await user.type(screen.getByPlaceholderText("일정명"), "번개 모임");
+    await user.type(screen.getByLabelText("일정 날짜"), "2026-10-05");
+    await user.type(screen.getByLabelText("시작 시간"), "14:00");
+    await user.click(screen.getByRole("button", { name: "시작 시간 미정" }));
+
+    expect(screen.getByLabelText("시작 시간")).toHaveValue("");
+
+    await user.click(screen.getByRole("button", { name: "등록" }));
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/church/admin/events",
+      expect.objectContaining({ startTime: null }),
+    );
+  });
+
+  it("일정 날짜 형식이 틀리면 저장되지 않고 에러 문구를 보여준다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
+    await user.type(screen.getByPlaceholderText("일정명"), "잘못된 날짜 테스트");
+    await user.type(screen.getByLabelText("일정 날짜"), "2026/10/05");
+    await user.click(screen.getByRole("button", { name: "등록" }));
+
+    expect(
+      await screen.findByText("일정 날짜는 YYYY-MM-DD 형식으로 입력해 주세요."),
+    ).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
   it("신청 이력이 있는 일정을 삭제하면(409/EV003) 구체적인 에러 안내를 보여주고 목록은 유지된다", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     api.delete.mockRejectedValue({ response: { status: 409, data: { code: "EV003" } } });
