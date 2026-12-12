@@ -682,8 +682,10 @@ const MOBILE_MAIN_TITLES = {
   "/교회행사": "교회 소식",
   "/mypage": "마이페이지",
 };
-// 로그인/회원가입은 자체 뒤로가기+제목 헤더가 없어 기존 로고 헤더를 그대로 유지한다.
-const AUTH_LOGO_PAGES = ["/login", "/register"];
+// 로그인은 자체 뒤로가기+제목 헤더가 없어 기존 로고 헤더를 그대로 유지한다. 회원가입(MobileRegister)은
+// 자체 BackButton이 있어 로고 헤더가 필요 없고, 오히려 헤더 높이만큼 디바이스 화면을 덜 쓰게 돼
+// "뒤로가기/입력칸/다음 버튼이 한 화면에 다 안 들어오는" 문제의 원인이 되므로 숨긴다.
+const AUTH_LOGO_PAGES = ["/login"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
 
 function BottomNav({ visible, onDark }) {
