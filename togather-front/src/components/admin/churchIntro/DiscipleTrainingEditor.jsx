@@ -95,7 +95,7 @@ export default function DiscipleTrainingEditor() {
         />
       </Card>
 
-      <Card title="안내 문구">
+      <Card title="안내 문구 (여러 줄 가능)">
         <textarea
           rows={3}
           className={inputCls}
@@ -111,6 +111,7 @@ export default function DiscipleTrainingEditor() {
           fields={COURSE_FIELDS}
           addLabel="과정"
           emptyRow={{ name: "", schedule: "", location: "", desc: "" }}
+          reorderable
         />
       </Card>
     </SectionEditorLayout>

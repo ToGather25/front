@@ -8,27 +8,66 @@ const inputCls =
  * 삭제(X) 버튼은 다른 반복 입력 UI와 통일되도록 카드 오른쪽 위에 고정한다.
  *
  * @param {{key:string, placeholder:string, type?:string}[]} fields - type 생략 시 "text"(예: type:"number"로 숫자만 입력)
+ * @param {boolean} [reorderable] - true면 각 행에 ↑/↓ 버튼을 붙여 순서를 바꿀 수 있게 한다(기본 false)
  */
-export default function RepeatableFieldRows({ rows, onChange, fields, addLabel, emptyRow }) {
+export default function RepeatableFieldRows({
+  rows,
+  onChange,
+  fields,
+  addLabel,
+  emptyRow,
+  reorderable = false,
+}) {
   const update = (i, key, val) => onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
   const add = () => onChange([...rows, emptyRow]);
+  const move = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
 
   return (
     <div className="flex flex-col gap-3">
       {rows.map((row, i) => (
         <div key={i} className="relative border border-grey-2 rounded-xl p-3 pt-9">
-          <button
-            type="button"
-            onClick={() => remove(i)}
-            aria-label={`${addLabel} ${i + 1} 삭제`}
-            className="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
-          >
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+            {reorderable && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  aria-label={`${addLabel} ${i + 1} 위로 이동`}
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === rows.length - 1}
+                  aria-label={`${addLabel} ${i + 1} 아래로 이동`}
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  ↓
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => remove(i)}
+              aria-label={`${addLabel} ${i + 1} 삭제`}
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+            >
+              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
           <div
             className="grid grid-cols-1 md:[grid-template-columns:var(--row-cols)] gap-3"
             style={{ "--row-cols": fields.map(() => "1fr").join(" ") }}
