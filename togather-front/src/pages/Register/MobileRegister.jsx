@@ -212,7 +212,10 @@ export default function MobileRegister({
     setAgreements({ age: next, tos: next, location: next, privacy: next, marketing: next });
   }
 
+  // 첫 화면(revealedCount===1)은 이미 맨 위라 스크롤할 필요가 없다 — 여기서도 scrollIntoView를
+  // 부르면 "이름" 입력칸을 맨 위로 끌어올리면서 그 위의 BackButton이 화면 밖으로 밀려난다.
   useEffect(() => {
+    if (revealedCount === 1) return;
     latestBlockRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   }, [revealedCount]);
 

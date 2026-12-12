@@ -75,6 +75,26 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
     expect(screen.getByText("생년월일")).toBeInTheDocument();
   });
 
+  it("첫 화면(이름)에서는 자동 스크롤을 하지 않는다 — 뒤로가기 버튼이 화면 밖으로 밀려나는 버그 방지", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderMobileRegister();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("다음 질문으로 넘어가면 그 질문으로 스크롤한다", async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const user = userEvent.setup();
+    renderMobileRegister();
+
+    await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
+    await user.click(screen.getByRole("button", { name: "다음" }));
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+  });
+
   it("생년월일은 네이티브 날짜 입력이 아니라 직접 만든 휠 피커로 받는다", async () => {
     const user = userEvent.setup();
     const { container } = renderMobileRegister();
