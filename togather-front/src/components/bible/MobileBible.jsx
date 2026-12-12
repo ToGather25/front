@@ -257,7 +257,7 @@ function PickerSheet({ title, tabs, onClose, children }) {
         className={`absolute inset-0 bg-grey-12/45 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`absolute left-0 right-0 bottom-0 max-h-[80vh] flex flex-col bg-white rounded-t-[var(--size-22)] pt-2.5 pb-6 ${
+        className={`absolute left-0 right-0 bottom-0 max-h-[70vh] flex flex-col bg-white rounded-t-[var(--size-22)] pt-2.5 pb-6 ${
           dragY === 0 ? "transition-transform duration-200" : ""
         }`}
         style={{ transform: visible ? `translateY(${dragY}px)` : "translateY(100%)" }}

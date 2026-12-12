@@ -31,9 +31,9 @@ export default function JuboV1Page2({ data }) {
           </p>
         ) : (
           <div className="flex-[3] min-h-0 overflow-y-auto border border-blue-3 px-5 py-3">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <div className="columns-2 gap-x-4 h-full [column-fill:auto]">
               {news.map((group, i) => (
-                <div key={i} className="text-[length:var(--size-10)]">
+                <div key={i} className="break-inside-avoid mb-2.5 text-[length:var(--size-10)]">
                   <p className="font-bold text-xs text-grey-12">
                     {i + 1}. {group.title}
                   </p>
@@ -45,7 +45,7 @@ export default function JuboV1Page2({ data }) {
                 </div>
               ))}
               {support.length > 0 && (
-                <div className="text-[length:var(--size-10)]">
+                <div className="break-inside-avoid mb-2.5 text-[length:var(--size-10)]">
                   <p className="font-bold text-xs text-grey-12">
                     {news.length + 1}. 후원
                   </p>

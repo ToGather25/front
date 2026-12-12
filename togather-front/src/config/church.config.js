@@ -64,7 +64,7 @@ const churchConfig = {
       label: "예배·방송",
       children: [
         { label: "예배 안내", to: "/말씀?tab=예배 안내" },
-        { label: "예배 목록", to: "/말씀?tab=예배 목록" },
+        { label: "예배 영상", to: "/말씀?tab=예배 영상" },
         { label: "스마트 주보", to: "/말씀?tab=스마트 주보" },
       ],
     },
@@ -81,7 +81,7 @@ const churchConfig = {
       label: "전도·선교",
       children: [
         { label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
-        { label: "국내외 선교", to: "/전도선교?tab=국내외 선교" },
+        { label: "국내외 사역", to: "/전도선교?tab=국내외 사역" },
         { label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
       ],
     },

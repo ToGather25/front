@@ -1,4 +1,5 @@
 import { useChurch } from "@/contexts/ChurchContext";
+import { splitWorshipByDay } from "@/utils/worshipSchedule";
 
 function Card({ name, time, location }) {
   return (
@@ -30,11 +31,7 @@ export default function WorshipGuide() {
   const { church } = useChurch();
   const { regular, departments } = church.worshipSchedule;
 
-  // 주일 예배 (1부, 2부, 3부)
-  const sundayWorship = regular.slice(0, 3);
-
-  // 평일 예배 (수요, 금요, 새벽)
-  const weekdayWorship = regular.slice(3);
+  const { sundayWorship, weekdayWorship } = splitWorshipByDay(regular);
 
   return (
     <div className="space-y-8">

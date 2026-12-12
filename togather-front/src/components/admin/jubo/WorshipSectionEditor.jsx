@@ -105,7 +105,7 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-body-3 font-bold text-grey-10">예배 목록</h3>
+        <h3 className="text-body-3 font-bold text-grey-10">예배 영상</h3>
         <button onClick={addService} className="text-caption text-primary font-semibold" type="button">
           + 예배 추가
         </button>

@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getWorshipSchedule, updateWorshipSchedule } from "@/services/worshipScheduleService";
 import { getChurchProfile, updateChurchProfile } from "@/services/churchProfileService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import TimePicker from "@/components/admin/TimePicker";
+import { formatTimeKorean } from "@/utils/date";
 import { useToast } from "@/contexts/ToastContext";
 
 const inputCls =
@@ -29,14 +31,6 @@ function Card({ title, children, description }) {
 const DAY_SHORT = ["주일", "월", "화", "수", "목", "금", "토"];
 const DAY_FULL = ["주일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 
-function formatTimeKorean(hhmm) {
-  if (!hhmm) return "";
-  const [h, m] = hhmm.split(":").map(Number);
-  const period = h < 12 ? "오전" : "오후";
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return m > 0 ? `${period} ${hour12}시 ${m}분` : `${period} ${hour12}시`;
-}
-
 function formatDaysKorean(days) {
   if (days.length === 0) return "";
   if (days.length === 7) return "매일";
@@ -46,84 +40,6 @@ function formatDaysKorean(days) {
 
 function composeSchedule(days, hhmm) {
   return [formatDaysKorean(days), formatTimeKorean(hhmm)].filter(Boolean).join(" ");
-}
-
-const HOURS = Array.from({ length: 24 }, (_, i) => i);
-const MINUTES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-
-/** 시/분을 직접 고르는 패널 — <input type="time">은 브라우저 기본 UI라 accent-color를
- * 줘도 실제로 색이 반영되는 부분이 거의 없어서, 선택 패널을 직접 그려 primary 색을 쓴다. */
-function TimePicker({ value, onChange, ariaLabel }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const [h, m] = value ? value.split(":").map(Number) : [null, null];
-
-  useEffect(() => {
-    if (!open) return;
-    function onClickOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [open]);
-
-  function pick(nextH, nextM) {
-    const hh = String(nextH ?? h ?? 0).padStart(2, "0");
-    const mm = String(nextM ?? m ?? 0).padStart(2, "0");
-    onChange(`${hh}:${mm}`);
-  }
-
-  return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={ariaLabel}
-        aria-expanded={open}
-        className={`${rowInputCls} w-48 flex items-center justify-between gap-2 ${open ? "border-primary" : ""}`}
-      >
-        <span className={value ? "text-grey-10" : "text-grey-5"}>
-          {value ? formatTimeKorean(value) : "시간 선택"}
-        </span>
-        <svg className="w-4 h-4 text-grey-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path strokeLinecap="round" d="M12 7v5l3 3" />
-        </svg>
-      </button>
-      {open && (
-        <div className="absolute z-20 mt-1 flex bg-white border border-grey-3 rounded-xl shadow-lg overflow-hidden">
-          <div className="max-h-48 overflow-y-auto py-1">
-            {HOURS.map((hh) => (
-              <button
-                key={hh}
-                type="button"
-                onClick={() => pick(hh, null)}
-                className={`block w-16 px-3 py-1.5 text-body-5 text-center transition-colors ${
-                  h === hh ? "bg-primary text-white font-semibold" : "text-grey-8 hover:bg-grey-1"
-                }`}
-              >
-                {String(hh).padStart(2, "0")}시
-              </button>
-            ))}
-          </div>
-          <div className="max-h-48 overflow-y-auto py-1 border-l border-grey-2">
-            {MINUTES.map((mm) => (
-              <button
-                key={mm}
-                type="button"
-                onClick={() => pick(null, mm)}
-                className={`block w-16 px-3 py-1.5 text-body-5 text-center transition-colors ${
-                  m === mm ? "bg-primary text-white font-semibold" : "text-grey-8 hover:bg-grey-1"
-                }`}
-              >
-                {String(mm).padStart(2, "0")}분
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** 예배 시간표 한 줄 — 백엔드 필드는 name/time/location이다(화면 라벨은 "장소").
@@ -386,44 +302,21 @@ export default function MainManage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="pb-20">
+      <div className="mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메인 페이지 관리</h1>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleSave}
-            disabled={saving || scheduleLoading}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
-          >
-            {saving ? "저장 중..." : "변경사항 저장"}
-          </button>
-        </div>
       </div>
 
       <div className="grid gap-5">
         <Card title="홈 배너" description="홈 화면 히어로 영역의 대표 이미지와 슬로건입니다.">
-          <div className="grid grid-cols-2 gap-4">
-            <ImageUploadField
-              id="banner-image"
-              label="배너 이미지"
-              value={banner.representativeImageUrl}
-              onChange={(url) => setBanner((p) => ({ ...p, representativeImageUrl: url }))}
-              hint="* 비워두면 기본 배너 이미지가 표시됩니다"
-              aspect={21 / 9}
-            />
-            <div>
-              <label className={labelCls} htmlFor="banner-instagram">
-                인스타그램 URL
-              </label>
-              <input
-                id="banner-instagram"
-                className={inputCls}
-                value={banner.instagramUrl}
-                onChange={(e) => setBanner((p) => ({ ...p, instagramUrl: e.target.value }))}
-                placeholder="https://www.instagram.com/..."
-              />
-            </div>
-          </div>
+          <ImageUploadField
+            id="banner-image"
+            label="배너 이미지"
+            value={banner.representativeImageUrl}
+            onChange={(url) => setBanner((p) => ({ ...p, representativeImageUrl: url }))}
+            hint="* 비워두면 기본 배너 이미지가 표시됩니다"
+            aspect={21 / 9}
+          />
         </Card>
 
         <Card title="앱 아이콘" description="홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면 기본 아이콘이 표시됩니다.">
@@ -432,6 +325,7 @@ export default function MainManage() {
             value={appIconUrl}
             onChange={setAppIconUrl}
             aspect={1}
+            maxWidthClass="max-w-[15rem]"
           />
         </Card>
 
@@ -518,9 +412,39 @@ export default function MainManage() {
           )}
         </Card>
 
-        <Card title="유튜브 채널" description="교회 기본 설정 값입니다(변경은 ToGather 운영팀에 요청).">
-          <p className="text-body-5 md:text-body-3 text-grey-10">{church.social?.youtube || "-"}</p>
+        <Card title="푸터" description="화면 하단 푸터에 노출되는 SNS 링크입니다.">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls} htmlFor="banner-instagram">
+                인스타그램 URL
+              </label>
+              <input
+                id="banner-instagram"
+                className={inputCls}
+                value={banner.instagramUrl}
+                onChange={(e) => setBanner((p) => ({ ...p, instagramUrl: e.target.value }))}
+                placeholder="https://www.instagram.com/..."
+              />
+            </div>
+            <div>
+              <label className={labelCls}>유튜브 채널</label>
+              <p className="text-body-5 md:text-body-3 text-grey-10 py-3">{church.social?.youtube || "-"}</p>
+              <p className="text-body-5 text-grey-5">* 수정은 사이트 기본 설정에서 합니다.</p>
+            </div>
+          </div>
         </Card>
+      </div>
+
+      {/* 액션 바 — 콘텐츠에 섞이지 않도록 화면 하단에 폭 전체를 차지하는 띠로 고정
+          (교회소개 관리의 SectionEditorLayout과 동일한 패턴) */}
+      <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-sm)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
+        <button
+          onClick={handleSave}
+          disabled={saving || scheduleLoading}
+          className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
+        >
+          {saving ? "저장 중..." : "변경사항 저장"}
+        </button>
       </div>
     </div>
   );

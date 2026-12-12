@@ -61,6 +61,7 @@ export default function ImageUploadField({
   compact = false,
   ariaLabel,
   wide = false,
+  maxWidthClass = "max-w-[30rem]",
 }) {
   const fileInputRef = useRef(null);
   const boxRef = useRef(null);
@@ -154,7 +155,7 @@ export default function ImageUploadField({
           팝업 메뉴를 보여준다 — 즉시 파일 선택을 열지 않는다. */}
       <div
         ref={boxRef}
-        className={`group relative w-full ${wide ? "" : "max-w-sm"} rounded-xl border border-grey-3 bg-grey-1 overflow-hidden`}
+        className={`group relative w-full ${wide ? "" : maxWidthClass} rounded-xl border border-grey-3 bg-grey-1 overflow-hidden`}
         style={{ aspectRatio: aspect }}
       >
         {displayUrl && <img src={displayUrl} alt="" className="w-full h-full object-cover" />}

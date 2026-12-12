@@ -43,7 +43,7 @@ describe("Worship — 예배", () => {
     expect(screen.queryByText("예배 부름")).not.toBeInTheDocument();
   });
 
-  it("예배 및 모임 안내 패널에 전체 예배 목록을 렌더한다", async () => {
+  it("예배 및 모임 안내 패널에 전체 예배 영상을 렌더한다", async () => {
     renderWithChurch(<Worship />);
     await screen.findByText("예배 부름");
     const panel = screen.getByText("예배 및 모임 안내").closest("div");

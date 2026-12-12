@@ -241,7 +241,7 @@ function EventRegistrationsModal({ event, onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[80vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[70vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">{event.title} 신청자 명단</h3>
           <button onClick={onClose} className="text-grey-5 hover:text-grey-8" type="button">

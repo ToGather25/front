@@ -1,36 +1,19 @@
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useFetch } from "@/hooks/useFetch";
 import { getAdminMenus, updateAdminMenus } from "@/services/menuService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useToast } from "@/contexts/ToastContext";
 
-const MAX_DEPTH = 3;
-
 const inputCls =
-  "border border-grey-3 rounded-lg px-3 py-1.5 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "border border-grey-3 rounded-lg px-3 py-1.5 text-body-5 text-grey-10 disabled:bg-grey-1 disabled:text-grey-6 transition-colors";
 
-function emptyNode() {
-  return { code: "", label: "", to: "", visible: true, children: [] };
-}
-
-// path(인덱스 배열)로 트리의 특정 노드가 담긴 배열과 그 안의 인덱스를 찾는다 —
-// 추가/삭제/이동/수정이 전부 "부모 배열 하나를 통째로 바꾼다"로 환원된다.
+// path(인덱스 배열)로 트리의 특정 노드가 담긴 배열과 그 안의 인덱스를 찾는다.
 function withNodeList(tree, path, fn) {
   if (path.length === 1) return fn(tree, path[0]);
   const [head, ...rest] = path;
   return tree.map((node, i) =>
     i === head ? { ...node, children: withNodeList(node.children, rest, fn) } : node,
   );
-}
-
-function updateAt(tree, path, field, value) {
-  return withNodeList(tree, path, (list, i) =>
-    list.map((n, idx) => (idx === i ? { ...n, [field]: value } : n)),
-  );
-}
-
-function removeAt(tree, path) {
-  return withNodeList(tree, path, (list, i) => list.filter((_, idx) => idx !== i));
 }
 
 function moveAt(tree, path, dir) {
@@ -43,102 +26,95 @@ function moveAt(tree, path, dir) {
   });
 }
 
-function addChildAt(tree, path) {
+/** 노출을 끄면 하위 메뉴 전부를 같이 끈다(공개 화면에서 어차피 함께 숨겨지므로, 저장되는
+ * 값 자체도 일관되게 맞춘다) — 켤 때는 하위 각자의 상태를 건드리지 않는다. */
+function applyVisible(node, value) {
+  return {
+    ...node,
+    visible: value,
+    children: value ? node.children : (node.children ?? []).map((c) => applyVisible(c, false)),
+  };
+}
+
+function setVisibleAt(tree, path, value) {
   return withNodeList(tree, path, (list, i) =>
-    list.map((n, idx) => (idx === i ? { ...n, children: [...n.children, emptyNode()] } : n)),
+    list.map((n, idx) => (idx === i ? applyVisible(n, value) : n)),
   );
 }
 
-/** 저장 직전에만 orderNo를 배열 순서로 매긴다 — 편집 중에는 사용자에게 숫자를 안 보여준다. */
+/** 저장 직전에만 orderNo를 배열 순서로 매긴다. */
 function withOrderNo(nodes) {
   return nodes.map((n, i) => ({ ...n, orderNo: i, children: withOrderNo(n.children ?? []) }));
 }
 
-function MenuNode({ node, path, onUpdate, onRemove, onMove, onAddChild, depth }) {
+// 트리를 화면에 보일 순서대로 평평하게 편다 — 모든 뎁스의 행을 하나의 grid에 직접 담아야
+// code/이름/경로/노출 칸이 뎁스와 무관하게 항상 같은 x 위치에 정렬된다(중첩 div에 각자
+// marginLeft만 주면 뎁스가 깊어질수록 박스 자체가 좁아져 줄바꿈이 들쭉날쭉해진다).
+function flattenNode(node, path, depth) {
+  const children = node.children ?? [];
+  return [
+    { node, path, depth },
+    ...children.flatMap((child, i) => flattenNode(child, [...path, i], depth + 1)),
+  ];
+}
+
+// 메뉴 이름/경로는 코드 변경이 필요한 영역이라 관리자 화면에서는 건드릴 수 없게 막는다
+// (텍스트 입력 disabled, 추가/하위 추가/삭제 버튼 없음). 바꿀 수 있는 건 순서(이동)와
+// 노출 여부뿐이다.
+function MenuSection({ node, path, onMove, onToggleVisible }) {
+  const rows = flattenNode(node, path, 0);
   return (
-    <div className="border border-grey-2 rounded-xl p-3" style={{ marginLeft: depth * 24 }}>
-      <div className="flex items-center gap-2 flex-wrap">
-        <input
-          className={`${inputCls} w-32`}
-          placeholder="코드 (예: INTRO)"
-          aria-label="메뉴 코드"
-          value={node.code}
-          onChange={(e) => onUpdate(path, "code", e.target.value.toUpperCase())}
-        />
-        <input
-          className={`${inputCls} w-28`}
-          placeholder="이름"
-          aria-label="메뉴 이름"
-          value={node.label}
-          onChange={(e) => onUpdate(path, "label", e.target.value)}
-        />
-        <input
-          className={`${inputCls} flex-1 min-w-[var(--size-140)]`}
-          placeholder="경로 (예: /교회소개)"
-          aria-label="메뉴 경로"
-          value={node.to}
-          onChange={(e) => onUpdate(path, "to", e.target.value)}
-        />
-        <label className="flex items-center gap-1.5 text-body-5 text-grey-7 shrink-0">
-          <input
-            type="checkbox"
-            checked={node.visible}
-            onChange={(e) => onUpdate(path, "visible", e.target.checked)}
-            className="accent-primary"
-          />
-          노출
-        </label>
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => onMove(path, -1)}
-            aria-label="위로 이동"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            onClick={() => onMove(path, 1)}
-            aria-label="아래로 이동"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
-          >
-            ↓
-          </button>
-          {depth + 1 < MAX_DEPTH && (
-            <button
-              type="button"
-              onClick={() => onAddChild(path)}
-              className="text-caption text-primary font-semibold px-2"
-            >
-              + 하위
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onRemove(path)}
-            className="text-caption text-grey-5 hover:text-red-500 px-2"
-          >
-            삭제
-          </button>
-        </div>
+    <div className="border border-grey-2 rounded-xl p-3">
+      <div
+        className="grid items-center gap-x-2 gap-y-2"
+        style={{ gridTemplateColumns: "13rem 8rem 1fr auto auto" }}
+      >
+        {rows.map(({ node: n, path: p, depth }) => (
+          <Fragment key={p.join("-")}>
+            {/* 코드 칸 안에서만 뎁스만큼 들여써서 하위 항목임을 보여준다 — 그 뒤 이름/경로/
+                이동/노출 칸은 폭이 고정이라 뎁스와 무관하게 항상 같은 x 위치에 정렬된다. */}
+            <div className="flex items-center gap-1 min-w-0">
+              <span className="shrink-0" style={{ width: depth * 16 }} />
+              {depth > 0 && <span className="shrink-0 text-grey-4">└</span>}
+              <input
+                className={`${inputCls} flex-1 min-w-0`}
+                aria-label="메뉴 코드"
+                value={n.code}
+                disabled
+              />
+            </div>
+            <input className={inputCls} aria-label="메뉴 이름" value={n.label} disabled />
+            <input className={inputCls} aria-label="메뉴 경로" value={n.to ?? ""} disabled />
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => onMove(p, -1)}
+                aria-label="위로 이동"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                onClick={() => onMove(p, 1)}
+                aria-label="아래로 이동"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
+              >
+                ↓
+              </button>
+            </div>
+            <label className="flex items-center gap-1.5 text-body-5 text-grey-7 shrink-0 justify-self-end">
+              <input
+                type="checkbox"
+                checked={n.visible}
+                onChange={(e) => onToggleVisible(p, e.target.checked)}
+                className="w-5 h-5 accent-primary"
+              />
+              노출
+            </label>
+          </Fragment>
+        ))}
       </div>
-      {node.children.length > 0 && (
-        <div className="flex flex-col gap-2 mt-2">
-          {node.children.map((child, i) => (
-            <MenuNode
-              key={i}
-              node={child}
-              path={[...path, i]}
-              onUpdate={onUpdate}
-              onRemove={onRemove}
-              onMove={onMove}
-              onAddChild={onAddChild}
-              depth={depth + 1}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -153,20 +129,11 @@ export default function MenusManage() {
     if (initial) setTree(initial);
   }, [initial]);
 
-  function update(path, field, value) {
-    setTree((t) => updateAt(t, path, field, value));
-  }
-  function remove(path) {
-    setTree((t) => removeAt(t, path));
-  }
   function move(path, dir) {
     setTree((t) => moveAt(t, path, dir));
   }
-  function addChild(path) {
-    setTree((t) => addChildAt(t, path));
-  }
-  function addTopLevel() {
-    setTree((t) => [...t, emptyNode()]);
+  function toggleVisible(path, value) {
+    setTree((t) => setVisibleAt(t, path, value));
   }
 
   async function handleSave() {
@@ -183,24 +150,15 @@ export default function MenusManage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="pb-20">
+      <div className="mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메뉴 관리</h1>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleSave}
-            disabled={saving || loading}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
-          >
-            {saving ? "저장 중..." : "변경사항 저장"}
-          </button>
-        </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-grey-2 p-6">
         <p className="text-body-5 text-grey-5 mb-4">
-          노출 해제한 메뉴는 그 하위 메뉴까지 공개 화면에서 함께 숨겨집니다. 최대 3단계까지
-          만들 수 있습니다.
+          메뉴 구조(이름/경로/하위 메뉴 추가·삭제)는 여기서 바꿀 수 없습니다. 순서와 노출
+          여부만 바꿀 수 있고, 상위 메뉴의 노출을 끄면 하위 메뉴도 함께 꺼집니다.
         </p>
         {loading ? (
           <div className="flex justify-center py-8">
@@ -216,28 +174,31 @@ export default function MenusManage() {
         ) : (
           <div className="flex flex-col gap-3">
             {tree.map((node, i) => (
-              <MenuNode
+              <MenuSection
                 key={i}
                 node={node}
                 path={[i]}
-                onUpdate={update}
-                onRemove={remove}
                 onMove={move}
-                onAddChild={addChild}
-                depth={0}
+                onToggleVisible={toggleVisible}
               />
             ))}
             {tree.length === 0 && (
               <p className="text-body-5 text-grey-5 py-4">등록된 메뉴가 없습니다.</p>
             )}
-            <button
-              onClick={addTopLevel}
-              className="mt-1 flex items-center gap-2 text-body-5 md:text-body-4 text-primary font-medium hover:underline w-fit"
-            >
-              + 메뉴 추가
-            </button>
           </div>
         )}
+      </div>
+
+      {/* 액션 바 — 다른 관리자 화면(MainManage, JuboManage, SectionEditorLayout)과 같은
+          패턴으로 화면 하단에 고정한다. */}
+      <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-sm)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
+        <button
+          onClick={handleSave}
+          disabled={saving || loading}
+          className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
+        >
+          {saving ? "저장 중..." : "변경사항 저장"}
+        </button>
       </div>
     </div>
   );

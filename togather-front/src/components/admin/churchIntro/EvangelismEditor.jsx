@@ -21,7 +21,7 @@ function Card({ title, children }) {
 }
 
 const ACTIVITY_FIELDS = [
-  { key: "name", placeholder: "사역명 (예: 노방전도)" },
+  { key: "name", placeholder: "사역명" },
   { key: "schedule", placeholder: "일정 (예: 매주 토요일 오전 10:00)" },
   { key: "location", placeholder: "장소" },
 ];

@@ -132,7 +132,7 @@ export default function MessageSection() {
                 className="absolute top-14 right-0 w-24 h-24 opacity-80"
               />
               <p className="text-headline-5 pt-24 font-bold text-primary">
-                이번 주말씀
+                이번 주 말씀
               </p>
               <p className="text-body-2 text-grey-9 mt-10 max-w-xs line-clamp-4">
                 {verseText || sermon?.scripture || "아직 준비된 말씀이 없습니다."}

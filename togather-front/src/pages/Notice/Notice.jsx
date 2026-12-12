@@ -54,12 +54,16 @@ export default function Notice() {
 
   const isFiltered = tab !== "전체";
   const hasDeepLinkId = !!searchParams.get("id");
+  // 검색어가 있으면(탭과 무관하게 전체에서 찾아야 하므로) 탭 필터와 같은 방식으로
+  // 서버 페이지네이션 대신 전체를 받아온다. 글자 하나하나 바뀔 때마다 다시 받아오지
+  // 않도록 "검색 중이냐"만 의존성으로 쓴다(검색어 값 자체는 쓰지 않는다).
+  const needsFullFetch = isFiltered || hasDeepLinkId || !!query;
   const { data: responseData = { data: [], total: 0 } } = useFetch(
     () =>
-      isFiltered || hasDeepLinkId
+      needsFullFetch
         ? getNotices(church.id, { limit: FILTER_FETCH_LIMIT })
         : getNotices(church.id, { page: serverPage, limit: PAGE_SIZE }),
-    [church.id, isFiltered, hasDeepLinkId, serverPage],
+    [church.id, needsFullFetch, serverPage],
     { data: [], total: 0 },
   );
   const { data: notices = [], total: noticesTotal = 0 } = responseData;
@@ -119,8 +123,16 @@ export default function Notice() {
             <SearchInput
               value={query}
               onChange={(e) => {
-                setQuery(e.target.value);
+                const value = e.target.value;
+                setQuery(value);
                 setClientPage(1);
+                // 검색은 탭과 무관하게 전체에서 찾으므로, 메뉴(탭) 쪽도 "전체"로
+                // 따라 옮겨서 지금 보이는 목록이 어디서 온 결과인지 알 수 있게 한다.
+                if (value && isFiltered) {
+                  setSelected(null);
+                  setServerPage(1);
+                  setSearchParams({ boardTab: "전체" }, { replace: true });
+                }
               }}
               placeholder="제목 검색"
             />

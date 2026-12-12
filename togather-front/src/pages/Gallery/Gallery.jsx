@@ -4,6 +4,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { useFetch } from "@/hooks/useFetch";
 import { getCommunities, getPhotos, groupIntoPosts } from "@/services/galleryService";
+import { formatKoreanDate } from "@/utils/date";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import EmptyState from "@/components/common/EmptyState";
 import MobileGallery from "./MobileGallery";
@@ -178,7 +179,7 @@ function PhotoModal({ post, community, onClose }) {
             <CommunityAvatar community={community} />
             <div className="min-w-0">
               <p className="text-body-3 font-semibold text-grey-11 truncate">{community.name}</p>
-              <p className="text-body-5 text-grey-6">{post.date}</p>
+              <p className="text-body-5 text-grey-6">{formatKoreanDate(post.date) || post.date}</p>
             </div>
           </div>
           <div className="overflow-y-auto px-5 py-4">
@@ -293,12 +294,19 @@ export default function Gallery() {
   const [showLoginRequired, setShowLoginRequired] = useState(false);
   const [searchParams] = useSearchParams();
 
+  // ?community= 딥링크(주일학교 "부서 사진 보러가기" 등)로 바로 들어와도 로그인 없이는
+  // 사진을 볼 수 없어야 한다 — handleCommunitySelect와 같은 로그인 체크를 거친다.
   useEffect(() => {
     const communityName = searchParams.get("community");
     if (!communityName || communities.length === 0) return;
     const matched = communities.find((c) => c.name === communityName);
-    if (matched) setSelected(matched);
-  }, [searchParams, communities]);
+    if (!matched) return;
+    if (!currentUser) {
+      setShowLoginRequired(true);
+      return;
+    }
+    setSelected(matched);
+  }, [searchParams, communities, currentUser]);
 
   const handleCommunitySelect = (community) => {
     if (!currentUser) {

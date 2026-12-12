@@ -274,7 +274,7 @@ export default function JuboManage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-5 pb-5">
+          <div className="grid gap-5 pb-20">
             <SectionCard title="표지">
               <CoverSectionEditor
                 churchId={church.id}
@@ -387,8 +387,13 @@ export default function JuboManage() {
             </SectionCard>
           </div>
 
-          <div className="sticky bottom-0 z-10 -mx-8 -mb-8 border-t border-grey-2 bg-white shadow-[var(--shadow-sticky-top-md)]">
-            <div className="flex items-center justify-end gap-3 px-8 py-3">
+          {/* 액션 바 — AdminLayout의 <main>이 overflow-x-hidden 때문에 자체 스크롤
+              컨테이너로 계산되어(overflow-y가 auto로 같이 바뀜) 그 안에서는
+              position:sticky가 뷰포트가 아니라 <main> 기준으로 묶여 사실상 안 붙는다.
+              화면 하단에 고정되는 다른 관리자 화면들(SectionEditorLayout, MainManage)과
+              같은 fixed 패턴을 쓴다. */}
+          <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-md)]">
+            <div className="flex items-center justify-end gap-3 px-4 md:px-8 py-3">
               <button
                 onClick={handleCancelDraft}
                 className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"

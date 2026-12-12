@@ -202,9 +202,13 @@ export function ChurchProvider({ children, initialChurch }) {
       const profileData = valueOf(profile, "교회 프로필");
       if (profileData) church = { ...church, profile: profileData };
 
-      // 인스타그램은 교회 프로필(관리자 설정)에서 온다 — 미설정이면 기본값(보통 null)을 유지한다.
-      const instagram = profileData?.instagramUrl;
-      if (instagram) church = { ...church, social: { ...church.social, instagram } };
+      // 인스타그램은 교회 프로필(관리자 설정)에서 온다 — 프로필 조회가 성공했으면 그 값을
+      // (비운 경우 null까지) 그대로 반영한다. profileData 자체가 없으면(조회 실패) 기존
+      // 기본값을 유지한다 — instagram 값의 참/거짓으로 분기하면 관리자가 URL을 지운 것도
+      // "미설정"과 구분하지 못해 기존 값이 계속 남는다.
+      if (profileData) {
+        church = { ...church, social: { ...church.social, instagram: profileData.instagramUrl ?? null } };
+      }
 
       const menuData = valueOf(menus, "메뉴");
       const nav = menuData?.length ? menuData : defaultConfig.nav;

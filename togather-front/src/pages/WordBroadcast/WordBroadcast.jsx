@@ -212,7 +212,7 @@ export default function WordBroadcast() {
           onClick={() => setJuboOpen(false)}
         >
           <div
-            className="bg-white shadow-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto"
+            className="bg-white shadow-2xl w-full max-w-lg max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-bluegrey-3">

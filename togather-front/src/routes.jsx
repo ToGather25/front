@@ -20,6 +20,7 @@ import Register from "@/pages/Register/Register";
 import SignupNext from "@/pages/Register/SignupNext";
 import MyPage from "@/pages/MyPage/MyPage";
 import Mission from "@/pages/Mission/Mission";
+import MissionReportSubmit from "@/pages/MissionReportSubmit/MissionReportSubmit";
 import Nurture from "@/pages/Nurture/Nurture";
 import SundaySchool from "@/pages/SundaySchool/SundaySchool";
 import Gyojeokbu from "@/pages/Gyojeokbu/Gyojeokbu";
@@ -77,6 +78,7 @@ export const routes = [
       { path: "주일학교", element: <SundaySchool /> },
       // 전도·선교
       { path: "전도선교", element: <Mission /> },
+      { path: "선교보고제출", element: <MissionReportSubmit /> },
       // 양육·훈련
       { path: "양육훈련", element: <Nurture /> },
       // 기타

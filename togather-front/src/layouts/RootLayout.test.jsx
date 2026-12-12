@@ -85,6 +85,27 @@ describe("RootLayout — DesktopHeader 메가메뉴", () => {
     );
   });
 
+  it("상위 탭이 아니라 패널(하위 메뉴) 영역 안에서 커서를 옮겨도 하이라이트가 따라온다", () => {
+    const { header } = renderRootLayout();
+    const firstTab = NAV_WITH_CHILDREN[0];
+    const secondTab = NAV_WITH_CHILDREN[1];
+    fireEvent.mouseEnter(within(header).getByRole("button", { name: firstTab.label }));
+
+    const container = within(header).getByTestId("mega-menu-columns");
+    const columns = Array.from(container.children).filter(
+      (el) => el.getAttribute("aria-hidden") !== "true",
+    );
+    // 상위 탭으로 다시 올라가지 않고, 패널 안의 두 번째 컬럼으로 바로 마우스를 옮긴다.
+    fireEvent.mouseEnter(columns[1]);
+
+    expect(within(header).getByRole("button", { name: secondTab.label })).toHaveClass(
+      "font-bold",
+    );
+    expect(within(header).getByRole("button", { name: firstTab.label })).not.toHaveClass(
+      "font-bold",
+    );
+  });
+
   it("헤더 밖으로 마우스가 나가면 패널이 닫힌다", async () => {
     const { header } = renderRootLayout();
     const firstTab = NAV_WITH_CHILDREN[0];

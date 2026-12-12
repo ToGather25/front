@@ -128,7 +128,16 @@ export default function History() {
             <div className={`flex gap-50 ${index % 2 === 0 ? "flex-row" : "flex-row-reverse"}`}>
               {/* 이미지 영역 */}
               <div className="flex-1">
-                <div className="w-full h-80 bg-grey-2 rounded-2xl" style={{ boxShadow: 'var(--shadow-history-photo)' }} />
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.era}
+                    className="w-full h-80 object-cover rounded-2xl"
+                    style={{ boxShadow: 'var(--shadow-history-photo)' }}
+                  />
+                ) : (
+                  <div className="w-full h-80 bg-grey-2 rounded-2xl" style={{ boxShadow: 'var(--shadow-history-photo)' }} />
+                )}
               </div>
 
               {/* 콘텐츠 */}

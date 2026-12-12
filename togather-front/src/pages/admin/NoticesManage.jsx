@@ -44,7 +44,7 @@ function NoticeModal({ notice, onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-560)] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-560)] max-h-[85vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "공지 수정" : "공지 등록"}
         </h3>

@@ -26,7 +26,7 @@ function MemberDetailModal({ detail, loading, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-420)] shadow-2xl"
+        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-420)] max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (

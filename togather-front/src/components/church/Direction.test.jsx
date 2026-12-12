@@ -52,13 +52,33 @@ describe("Direction", () => {
     expect(screen.getByText("카카오맵 SDK를 불러올 수 없습니다.")).toBeInTheDocument();
   });
 
-  it("대중교통 경로를 모두 렌더한다", () => {
-    renderWithChurch(<Direction />);
-    churchConfig.publicTransit.forEach((route) => {
-      expect(screen.getByText(route.subway)).toBeInTheDocument();
-      expect(screen.getByText(route.bus)).toBeInTheDocument();
-      expect(screen.getByText(route.dropoff)).toBeInTheDocument();
-    });
+  it("대중교통 경로(구간)를 모두 렌더한다 — 구간 수가 교회마다 달라도 된다", () => {
+    const church = {
+      ...churchConfig,
+      publicTransit: [
+        { legs: [{ label: "1호선 역곡역" }, { label: "19번 버스" }, { label: "LH 8단지 하차" }] },
+        { legs: [{ label: "150번 버스" }, { label: "본당 앞 하차" }] }, // 구간 2개뿐인 노선도 있다
+      ],
+    };
+    renderWithChurch(<Direction />, { church });
+
+    expect(screen.getByText("1호선 역곡역")).toBeInTheDocument();
+    expect(screen.getByText("19번 버스")).toBeInTheDocument();
+    expect(screen.getByText("LH 8단지 하차")).toBeInTheDocument();
+    expect(screen.getByText("150번 버스")).toBeInTheDocument();
+    expect(screen.getByText("본당 앞 하차")).toBeInTheDocument();
+  });
+
+  it("과거 고정 3칸(subway/bus/dropoff) 데이터도 재저장 없이 그대로 렌더한다", () => {
+    const church = {
+      ...churchConfig,
+      publicTransit: [{ subway: "1호선 역곡역", bus: "19번 버스", dropoff: "LH 8단지 하차" }],
+    };
+    renderWithChurch(<Direction />, { church });
+
+    expect(screen.getByText("1호선 역곡역")).toBeInTheDocument();
+    expect(screen.getByText("19번 버스")).toBeInTheDocument();
+    expect(screen.getByText("LH 8단지 하차")).toBeInTheDocument();
   });
 
   it("복사 버튼을 누르면 주소가 클립보드에 복사된다", async () => {
@@ -70,6 +90,30 @@ describe("Direction", () => {
     await userEvent.click(screen.getByRole("button", { name: "주소 복사" }));
     expect(writeText).toHaveBeenCalledWith(churchConfig.address);
     expect(await screen.findByText("주소가 복사되었습니다")).toBeInTheDocument();
+  });
+
+  it("대중교통 구간을 누르면 좌표가 있으면 좌표로, 없으면 지명 검색으로 카카오맵이 열린다", () => {
+    const church = {
+      ...churchConfig,
+      publicTransit: [
+        {
+          legs: [
+            { label: "LH 8단지", lat: 37.1, lng: 126.1 },
+            { label: "옥길단독2블록", lat: null, lng: null },
+          ],
+        },
+      ],
+    };
+    renderWithChurch(<Direction />, { church });
+
+    expect(screen.getByRole("link", { name: /LH 8단지/ })).toHaveAttribute(
+      "href",
+      `https://map.kakao.com/link/map/${encodeURIComponent("LH 8단지")},37.1,126.1`,
+    );
+    expect(screen.getByRole("link", { name: /옥길단독2블록/ })).toHaveAttribute(
+      "href",
+      `https://map.kakao.com/link/search/${encodeURIComponent("옥길단독2블록")}`,
+    );
   });
 
   it("카카오맵 링크는 교회 이름+주소로 검색하는 외부 URL을 새 탭으로 연다", () => {

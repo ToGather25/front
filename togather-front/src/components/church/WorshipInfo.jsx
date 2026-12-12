@@ -1,4 +1,5 @@
 import { useChurch } from "@/contexts/ChurchContext";
+import { splitWorshipByDay } from "@/utils/worshipSchedule";
 
 function Section({ title, items }) {
   // 1-4개: 1개 표, 5개 이상: 3개씩 그룹화
@@ -45,11 +46,7 @@ export default function WorshipInfo() {
   const { church } = useChurch();
   const { regular, departments } = church.worshipSchedule;
 
-  // 주일 예배 (1부, 2부, 오후, 주일 학교 예배)
-  const sundayWorship = regular.slice(0, 4);
-
-  // 평일 예배 (수요, 금요, 새벽)
-  const weekdayWorship = regular.slice(4);
+  const { sundayWorship, weekdayWorship } = splitWorshipByDay(regular);
 
   return (
     <div className="space-y-8">

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
@@ -9,39 +9,38 @@ import MobilePageHeader from "@/components/common/MobilePageHeader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import EmptyState from "@/components/common/EmptyState";
 
-const ALL_TABS = ["전도회 소개", "국내외 선교", "선교지 소식"];
+const ALL_TABS = ["전도회 소개", "국내외 사역", "선교지 소식"];
 const REPORT_PAGE_SIZE = 10;
 
-/** 보고 작성자(author) 이름으로 교회소개 "섬기는 사람들 > 파송 선교사" 목록에서 사역지를
- * 찾는다. 사역지는 선교사 1명에 고정된 값인데 지금 공지(notice/MISSION_NEWS) 도메인에는
- * 그 필드가 없어서, 이미 있는 STAFF 데이터와 이름으로 매칭하는 임시방편이다 — 이름이 완전히
- * 일치하지 않으면 못 찾을 수 있다(docs/backend-requests.md에 전용 필드 추가 요청해둠). */
-function findMissionField(missionaries, authorName) {
-  if (!authorName) return null;
-  const match = missionaries.find(
-    (m) => m.name === authorName || m.name?.includes(authorName) || authorName.includes(m.name ?? "\0"),
+/** 보고 작성자(author) 이름이 이 선교사 이름과 같은 사람을 가리키는지 느슨하게 비교한다 —
+ * 지금 공지(notice/MISSION_NEWS) 도메인에는 선교사 ID로 연결하는 전용 필드가 없어서,
+ * 이미 있는 STAFF 데이터와 이름으로 매칭하는 임시방편이다(docs/backend-requests.md에
+ * 전용 필드 추가 요청해둠) — 이름 표기가 완전히 같지 않으면 못 찾을 수 있다. */
+function isSameMissionary(missionaryName, authorName) {
+  if (!authorName || !missionaryName) return false;
+  return (
+    missionaryName === authorName ||
+    missionaryName.includes(authorName) ||
+    authorName.includes(missionaryName)
   );
-  return match?.location ?? null;
 }
 
-/** 선교사 상세(보고 목록) 화면의 이름 옆에 사역지를 괄호로 덧붙인다 — 목록 첫 화면은
- * 이름만 보여주고(카드가 많아 정보가 과밀해지는 걸 피함), 선교사 하나를 골라 들어간
- * 상세에서만 "이름(사역지)"로 보여준다. 못 찾으면 그냥 이름만 보여준다(자리표시자 없음). */
-function missionaryLabel(group) {
-  return group.missionField ? `${group.author}(${group.missionField})` : group.author;
-}
-
-/** 선교보고에 사진/영상이 있으면 보여준다 — 아직 notice/MISSION_NEWS 도메인에 전용
- * 필드가 없어 백엔드 추가 전까지는 항상 비어 있지만(docs/backend-requests.md §8),
- * 추가되는 즉시 프론트 수정 없이 바로 떠야 해서 미리 읽어둔다. */
+/** 선교 보고에 첨부된 사진(여러 장 가능)을 가로 스크롤 썸네일로 보여준다. */
 function ReportMedia({ news, className = "" }) {
-  if (news.imageUrl) {
-    return <img src={news.imageUrl} alt="" className={`w-full rounded-xl object-cover ${className}`} />;
-  }
-  if (news.videoUrl) {
-    return <video src={news.videoUrl} controls className={`w-full rounded-xl ${className}`} />;
-  }
-  return null;
+  const images = news.imageUrls ?? [];
+  if (images.length === 0) return null;
+  return (
+    <div className={`flex gap-2 overflow-x-auto ${className}`}>
+      {images.map((url) => (
+        <img
+          key={url}
+          src={url}
+          alt=""
+          className="w-28 h-28 shrink-0 rounded-xl object-cover"
+        />
+      ))}
+    </div>
+  );
 }
 
 function NewsThumbIcon({ className = "w-8 h-8 md:w-14 md:h-14 text-bluegrey-4" }) {
@@ -71,20 +70,19 @@ export default function Mission() {
 
   const missionaries = useMemo(() => church.staff?.missionaries ?? [], [church.staff]);
 
-  // 선교사 한 명이 보통 1년에 한 번씩 여러 번 사역보고를 올리므로, author(선교사)별로
-  // 묶어서 보여준다 — 묶음(선교사) 목록 → 그 선교사의 보고 목록 → 보고 상세, 3단계.
+  // 카드 목록은 선교지 소식(notice)이 아니라 "섬기는 사람들 > 파송 선교사" 목록을
+  // 기준으로 만든다 — 그래야 선교사 수와 카드 수가 항상 같다. 보고가 아직 없는
+  // 선교사도 카드는 뜨고(총 0건), 매칭되는 보고가 있으면 그 선교사 카드에 붙는다.
   const missionaryGroups = useMemo(() => {
-    const map = new Map();
-    for (const news of missionNewsResponse.data ?? []) {
-      const key = news.author || "선교사 미상";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(news);
-    }
-    return [...map.entries()]
-      .map(([author, reports]) => ({
-        author,
-        missionField: findMissionField(missionaries, author),
-        reports: [...reports].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
+    const allNews = missionNewsResponse.data ?? [];
+    return missionaries
+      .map((m) => ({
+        author: m.name,
+        missionField: m.location ?? null,
+        reportImage: m.reportImage ?? null,
+        reports: allNews
+          .filter((news) => isSameMissionary(m.name, news.author))
+          .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
       }))
       .sort((a, b) => (b.reports[0]?.date ?? "").localeCompare(a.reports[0]?.date ?? ""));
   }, [missionNewsResponse, missionaries]);
@@ -131,8 +129,30 @@ export default function Mission() {
       <MobilePageHeader title="전도·선교" className="md:hidden" />
       <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full flex items-end justify-between gap-4">
           <h1 className="text-headline-4 font-bold text-white">전도·선교</h1>
+          {activeTab === "전도회 소개" && (
+            <Link
+              to="/갤러리?community=전도회"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-body-4 font-medium transition-colors border border-white/30 backdrop-blur-sm"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              전도회 사진 보러가기
+            </Link>
+          )}
         </div>
       </div>
 
@@ -165,11 +185,13 @@ export default function Mission() {
         {/* 전도회 소개 */}
         {activeTab === "전도회 소개" && (
           <div>
-            <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
             {EVANGELISM_INFO?.description && (
-              <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
-                {EVANGELISM_INFO.description}
-              </p>
+              <>
+                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
+                <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
+                  {EVANGELISM_INFO.description}
+                </p>
+              </>
             )}
 
             {(EVANGELISM_INFO?.leader?.name || EVANGELISM_INFO?.schedule) && (
@@ -214,45 +236,47 @@ export default function Mission() {
               </div>
             )}
 
-            <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">주요 사역</h3>
             {EVANGELISM_INFO?.activities?.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
-                {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
-                  <div
-                    key={name}
-                    className="border border-bluegrey-3 rounded-2xl p-4 flex flex-col items-center text-center gap-2 md:p-6 md:flex-row md:items-start md:text-left md:gap-6"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                      <svg
-                        className="w-5 h-5 text-blue-7"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
-                        />
-                      </svg>
+              <>
+                <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">주요 사역</h3>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
+                  {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
+                    <div
+                      key={name}
+                      className="border border-bluegrey-3 rounded-2xl p-4 flex flex-col items-center text-center gap-2 md:p-6 md:flex-row md:items-start md:text-left md:gap-6"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
+                        <svg
+                          className="w-5 h-5 text-blue-7"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+                          />
+                        </svg>
+                      </div>
+                      <div className="w-full min-w-0 md:flex-1">
+                        <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                        {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
+                        {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
+                      </div>
                     </div>
-                    <div className="w-full min-w-0 md:flex-1">
-                      <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
-                      {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
-                      {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </>
             ) : (
               <EmptyState message="등록된 사역 정보가 없습니다." />
             )}
           </div>
         )}
 
-        {/* 국내외 선교 */}
-        {activeTab === "국내외 선교" && (
+        {/* 국내외 사역 */}
+        {activeTab === "국내외 사역" && (
           <div>
             <div className="md:hidden grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-6">
               {["국내", "해외"].map((type) => (
@@ -272,8 +296,18 @@ export default function Mission() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               {["국내", "해외"].map((type) => {
                 const content = MISSION_CONTENT?.[type];
+                const isEmptyType = !(content?.items?.length > 0);
+                // 모바일은 토글로 한쪽만 보여주는 구조라 비워도 숨길 자리가 없다(선택하면
+                // 빈 상태 문구라도 보여줘야 함) — 그래서 웹(md 이상)에서만 완전히 숨긴다.
+                const visibilityClass = isEmptyType
+                  ? type === missionType
+                    ? "md:hidden"
+                    : "hidden"
+                  : type === missionType
+                    ? ""
+                    : "hidden md:block";
                 return (
-                  <div key={type} className={type === missionType ? "" : "hidden md:block"}>
+                  <div key={type} className={visibilityClass}>
                     {content?.title && (
                       <div className="hidden md:flex items-center gap-3 mb-6">
                         <div className="w-1 h-6 bg-primary rounded-sm" />
@@ -352,13 +386,28 @@ export default function Mission() {
                         onClick={() => openMissionary(group.author)}
                         className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                       >
-                        <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center">
-                          <NewsThumbIcon />
+                        <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center overflow-hidden">
+                          {group.reportImage ? (
+                            <img
+                              src={group.reportImage}
+                              alt={group.author}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <NewsThumbIcon />
+                          )}
                         </div>
                         <div className="p-3 md:p-5">
-                          <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
-                            {group.author}
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
+                              {group.author}
+                            </p>
+                            {group.missionField && (
+                              <span className="shrink-0 inline-block px-2.5 py-0.5 bg-blue-1 text-blue-7 text-body-6 font-semibold rounded-full">
+                                {group.missionField}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center justify-between gap-2 mt-2">
                             <span className="text-body-5 text-grey-6 truncate">{group.reports[0]?.title}</span>
                             <span className="shrink-0 text-body-5 text-grey-5">총 {group.reports.length}건</span>
@@ -368,7 +417,7 @@ export default function Mission() {
                     ))}
                   </div>
                 ) : (
-                  <EmptyState message="등록된 선교지 소식이 없습니다." />
+                  <EmptyState message="등록된 파송 선교사가 없습니다." />
                 )}
               </>
             ) : selectedNews ? (
@@ -413,9 +462,16 @@ export default function Mission() {
                   </svg>
                   목록으로
                 </button>
-                <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
-                  {activeMissionaryGroup && missionaryLabel(activeMissionaryGroup)}
-                </h2>
+                <div className="flex items-center gap-2 mb-3">
+                  <h2 className="text-sub-tit-3 font-bold text-grey-11">
+                    {activeMissionaryGroup?.author}
+                  </h2>
+                  {activeMissionaryGroup?.missionField && (
+                    <span className="inline-block px-2 py-0.5 bg-blue-1 text-blue-7 text-body-5 font-semibold rounded-full">
+                      {activeMissionaryGroup.missionField}
+                    </span>
+                  )}
+                </div>
 
                 {/* 공지사항/스마트주보 목록과 같은 "양옆 뚫린" 표 디자인 */}
                 <div className="border border-grey-3 rounded-2xl overflow-hidden mb-8 md:rounded-none md:border-x-0">
@@ -424,24 +480,28 @@ export default function Mission() {
                     <span className="text-center">제목</span>
                     <span className="text-center">보고일</span>
                   </div>
-                  {pagedReports.map((news, i) => (
-                    <button
-                      key={news.id}
-                      type="button"
-                      onClick={() => setSelectedNews(news)}
-                      className="w-full grid grid-cols-[var(--grid-mission-mobile)] md:grid-cols-[var(--grid-mission-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
-                    >
-                      <span className="text-center text-body-6 md:text-body-4 text-grey-6">
-                        {activeMissionaryGroup.reports.length - ((reportPage - 1) * REPORT_PAGE_SIZE + i)}
-                      </span>
-                      <span className="px-2 py-3 md:px-4 md:py-5 min-w-0 truncate text-center text-body-5 md:text-body-3 font-medium text-grey-10">
-                        {news.title}
-                      </span>
-                      <span className="text-center text-body-6 md:text-body-5 leading-tight text-grey-6">
-                        {formatKoreanDate(news.date)}
-                      </span>
-                    </button>
-                  ))}
+                  {pagedReports.length === 0 ? (
+                    <div className="py-12 text-center text-body-5 text-grey-5">등록된 선교 보고가 없습니다.</div>
+                  ) : (
+                    pagedReports.map((news, i) => (
+                      <button
+                        key={news.id}
+                        type="button"
+                        onClick={() => setSelectedNews(news)}
+                        className="w-full grid grid-cols-[var(--grid-mission-mobile)] md:grid-cols-[var(--grid-mission-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
+                      >
+                        <span className="text-center text-body-6 md:text-body-4 text-grey-6">
+                          {activeMissionaryGroup.reports.length - ((reportPage - 1) * REPORT_PAGE_SIZE + i)}
+                        </span>
+                        <span className="px-2 py-3 md:px-4 md:py-5 min-w-0 truncate text-center text-body-5 md:text-body-3 font-medium text-grey-10">
+                          {news.title}
+                        </span>
+                        <span className="text-center text-body-6 md:text-body-5 leading-tight text-grey-6">
+                          {formatKoreanDate(news.date)}
+                        </span>
+                      </button>
+                    ))
+                  )}
                 </div>
 
                 <NumberedPagination

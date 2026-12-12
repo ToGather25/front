@@ -31,6 +31,12 @@ describe("StaffEditor", () => {
     expect(screen.getByDisplayValue("오범석 선교사")).toBeInTheDocument();
   });
 
+  it("파송 선교사에 인물 사진과 선교지 소식 카드 배경 사진, 두 개의 이미지 필드를 보여준다", () => {
+    renderWithChurch(<StaffEditor />, { church: CHURCH });
+    expect(screen.getByLabelText("파송 선교사 1 인물 사진")).toBeInTheDocument();
+    expect(screen.getByLabelText("파송 선교사 1 선교지 소식 카드 배경 사진")).toBeInTheDocument();
+  });
+
   it("저장하면 빈 행은 제외하고 PUT /church/admin/intro/STAFF를 호출한다", async () => {
     api.put.mockResolvedValue({});
     const user = userEvent.setup();

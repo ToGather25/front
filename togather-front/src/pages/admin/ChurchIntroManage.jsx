@@ -9,6 +9,7 @@ import ShuttleEditor from "@/components/admin/churchIntro/ShuttleEditor";
 import SundaySchoolEditor from "@/components/admin/churchIntro/SundaySchoolEditor";
 import EvangelismEditor from "@/components/admin/churchIntro/EvangelismEditor";
 import MissionsEditor from "@/components/admin/churchIntro/MissionsEditor";
+import MissionNewsManage from "@/components/admin/churchIntro/MissionNewsManage";
 import DistrictMeetingsEditor from "@/components/admin/churchIntro/DistrictMeetingsEditor";
 import DiscipleTrainingEditor from "@/components/admin/churchIntro/DiscipleTrainingEditor";
 import NurtureProgramsEditor from "@/components/admin/churchIntro/NurtureProgramsEditor";
@@ -16,14 +17,15 @@ import NurtureProgramsEditor from "@/components/admin/churchIntro/NurtureProgram
 const TABS = [
   "인사말",
   "교회 비전",
-  "섬기는 사람들",
   "교회 연혁",
+  "섬기는 사람들",
   "층별 안내",
   "오시는 길",
   "차량운행 안내",
   "주일학교",
   "전도회 소개",
-  "국내외 선교",
+  "국내외 사역",
+  "선교지 소식",
   "구역모임",
   "제자훈련",
   "양육프로그램",
@@ -32,14 +34,15 @@ const TABS = [
 const TAB_CONTENT = {
   인사말: <GreetingEditor />,
   "교회 비전": <VisionEditor />,
-  "섬기는 사람들": <StaffEditor />,
   "교회 연혁": <HistoryEditor />,
+  "섬기는 사람들": <StaffEditor />,
   "층별 안내": <FloorGuideEditor />,
   "오시는 길": <DirectionEditor />,
   "차량운행 안내": <ShuttleEditor />,
   주일학교: <SundaySchoolEditor />,
   "전도회 소개": <EvangelismEditor />,
-  "국내외 선교": <MissionsEditor />,
+  "국내외 사역": <MissionsEditor />,
+  "선교지 소식": <MissionNewsManage />,
   구역모임: <DistrictMeetingsEditor />,
   제자훈련: <DiscipleTrainingEditor />,
   양육프로그램: <NurtureProgramsEditor />,

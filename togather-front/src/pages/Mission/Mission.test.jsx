@@ -18,6 +18,7 @@ const MISSION_NEWS = [
     author: "김선교 선교사",
     date: "2026-04-20",
     body: "현지 교회 개척을 위한 연합 예배를 드렸습니다.",
+    imageUrls: ["https://cdn.test/report-1.jpg", "https://cdn.test/report-2.jpg"],
   },
   {
     id: 2,
@@ -35,14 +36,26 @@ const MISSION_NEWS = [
   },
 ];
 
+// 카드는 이제 선교지 소식(notice)이 아니라 "섬기는 사람들 > 파송 선교사" 목록을 기준으로
+// 만들어진다 — church.config.js 기본값은 missionaries: []라 테스트마다 필요한 선교사를
+// 명시적으로 채워줘야 한다(그래야 개수가 맞는지까지 검증할 수 있다).
+function churchWithMissionaries(missionaries) {
+  return { ...defaultConfig, staff: { ...defaultConfig.staff, missionaries } };
+}
+
 describe("Mission — 선교지 소식(선교사별 묶음)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.get.mockResolvedValue({ data: { data: MISSION_NEWS, total: MISSION_NEWS.length } });
   });
 
-  it("개별 보고가 아니라 선교사별로 묶어서 보여주고, 보고 건수를 표시한다", async () => {
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+  it("카드는 파송 선교사 수만큼 뜨고, 매칭되는 보고가 건수로 붙는다", async () => {
+    const church = churchWithMissionaries([{ name: "김선교 선교사" }, { name: "이복음 선교사" }]);
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
 
     // 목록 첫 화면(앞면)에는 사역지 없이 이름만 보인다.
     expect(await screen.findByText("김선교 선교사")).toBeInTheDocument();
@@ -55,9 +68,65 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.queryByText("태국 치앙마이 선교 보고 (2025년)")).not.toBeInTheDocument();
   });
 
+  it("파송 선교사에 사역지(location)가 있으면 목록 카드에도 이름 아래 배지로 보여준다", async () => {
+    const church = churchWithMissionaries([
+      { name: "김선교 선교사", location: "태국" },
+      { name: "이복음 선교사" },
+    ]);
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
+
+    const card = (await screen.findByText("김선교 선교사")).closest("div.border");
+    expect(within(card).getByText("태국")).toBeInTheDocument();
+    const otherCard = screen.getByText("이복음 선교사").closest("div.border");
+    expect(within(otherCard).queryByText("태국")).not.toBeInTheDocument();
+  });
+
+  it("선교사에 선교지 소식 카드 배경 사진(reportImage)이 있으면 카드에 보여준다", async () => {
+    const church = churchWithMissionaries([
+      { name: "김선교 선교사", reportImage: "https://cdn.test/card.jpg" },
+      { name: "이복음 선교사" }, // 배경 사진 미등록 — 기본 아이콘 그대로
+    ]);
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
+
+    const card = (await screen.findByText("김선교 선교사")).closest("div.border");
+    expect(within(card).getByRole("img", { name: "김선교 선교사" })).toHaveAttribute(
+      "src",
+      "https://cdn.test/card.jpg",
+    );
+
+    const otherCard = screen.getByText("이복음 선교사").closest("div.border");
+    expect(within(otherCard).queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("파송 선교사로 등록돼 있으면 아직 보고가 없어도 카드는 뜬다(총 0건)", async () => {
+    const church = churchWithMissionaries([{ name: "박선교 선교사" }]);
+    api.get.mockResolvedValue({ data: { data: [], total: 0 } });
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
+
+    expect(await screen.findByText("박선교 선교사")).toBeInTheDocument();
+    expect(screen.getByText("총 0건")).toBeInTheDocument();
+  });
+
   it("선교사를 누르면 그 선교사의 보고 목록(날짜순)이 나온다", async () => {
+    const church = churchWithMissionaries([{ name: "김선교 선교사" }, { name: "이복음 선교사" }]);
     const user = userEvent.setup();
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
 
     await user.click(await screen.findByText("김선교 선교사"));
 
@@ -66,9 +135,34 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.queryByText("캄보디아 어린이 사역 보고")).not.toBeInTheDocument();
   });
 
-  it("보고를 누르면 모바일에서는 팝업이 아니라 전체화면으로 상세가 뜬다", async () => {
+  it("보고에 첨부 사진(imageUrls)이 여러 장 있으면 상세 화면에 모두 보여준다", async () => {
+    const church = churchWithMissionaries([{ name: "김선교 선교사" }]);
     const user = userEvent.setup();
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+    const { container } = renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
+
+    await user.click(await screen.findByText("김선교 선교사"));
+    await user.click(screen.getByText("태국 치앙마이 선교 보고 (2026년)"));
+
+    // alt=""(장식용) 이미지는 role="presentation"이라 role 조회로 못 찾으므로
+    // querySelector로 직접 확인한다. 데스크톱 팝업/모바일 전체화면이 동시에 렌더되므로
+    // (jsdom은 미디어쿼리를 평가하지 않음) 각 사진이 두 벌씩 나타난다.
+    const srcs = Array.from(container.querySelectorAll("img")).map((img) => img.getAttribute("src"));
+    expect(srcs).toContain("https://cdn.test/report-1.jpg");
+    expect(srcs).toContain("https://cdn.test/report-2.jpg");
+  });
+
+  it("보고를 누르면 모바일에서는 팝업이 아니라 전체화면으로 상세가 뜬다", async () => {
+    const church = churchWithMissionaries([{ name: "김선교 선교사" }]);
+    const user = userEvent.setup();
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
 
     await user.click(await screen.findByText("김선교 선교사"));
     await user.click(screen.getByText("태국 치앙마이 선교 보고 (2026년)"));
@@ -78,11 +172,11 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(within(mobileDetail).getByText("현지 교회 개척을 위한 연합 예배를 드렸습니다.")).toBeInTheDocument();
   });
 
-  it("교회소개 섬기는사람들의 파송 선교사 이름과 일치하면, 상세 화면 이름 옆에 (사역지)로 보여준다", async () => {
-    const church = {
-      ...defaultConfig,
-      staff: { ...defaultConfig.staff, missionaries: [{ name: "김선교 선교사", location: "태국" }] },
-    };
+  it("파송 선교사에 사역지(location)가 있으면 상세 화면 이름 옆에 배지로 보여준다", async () => {
+    const church = churchWithMissionaries([
+      { name: "김선교 선교사", location: "태국" },
+      { name: "이복음 선교사" }, // 사역지 미등록 — 배지 없이 이름만
+    ]);
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
       initialEntries: ["/전도선교?tab=선교지 소식"],
@@ -90,19 +184,34 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
       church,
     });
 
-    // 앞면은 매칭 여부와 무관하게 이름만 보인다.
+    // 앞면은 사역지 유무와 무관하게 이름만 보인다.
     expect(await screen.findByText("김선교 선교사")).toBeInTheDocument();
     await user.click(screen.getByText("김선교 선교사"));
-    expect(screen.getByText("김선교 선교사(태국)")).toBeInTheDocument();
+    expect(screen.getByText("김선교 선교사")).toBeInTheDocument();
+    expect(screen.getByText("태국")).toBeInTheDocument();
 
-    // 매칭되는 선교사가 없는 "이복음 선교사"는 괄호 없이 이름만 보인다.
     await user.click(screen.getByRole("button", { name: "목록으로" }));
     await user.click(screen.getByText("이복음 선교사"));
     expect(screen.getByText("이복음 선교사")).toBeInTheDocument();
-    expect(screen.queryByText(/이복음 선교사\(/)).not.toBeInTheDocument();
+    expect(screen.queryByText("태국")).not.toBeInTheDocument();
+  });
+
+  it("선교사에게 등록된 보고가 없으면 표 안에 중앙 정렬로 안내 문구를 보여준다", async () => {
+    const church = churchWithMissionaries([{ name: "박선교 선교사" }]);
+    api.get.mockResolvedValue({ data: { data: [], total: 0 } });
+    const user = userEvent.setup();
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
+
+    await user.click(await screen.findByText("박선교 선교사"));
+    expect(screen.getByText("등록된 선교 보고가 없습니다.")).toBeInTheDocument();
   });
 
   it("선교사의 보고가 10건을 넘으면 표 아래 페이지네이션이 생긴다", async () => {
+    const church = churchWithMissionaries([{ name: "박선교 선교사" }]);
     const manyReports = Array.from({ length: 12 }, (_, i) => ({
       id: 100 + i,
       title: `연례 사역보고 ${i + 1}`,
@@ -112,7 +221,11 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     }));
     api.get.mockResolvedValue({ data: { data: manyReports, total: manyReports.length } });
     const user = userEvent.setup();
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
 
     await user.click(await screen.findByText("박선교 선교사"));
 
@@ -122,11 +235,15 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.getAllByRole("button", { name: /^\d+$/ }).length).toBeGreaterThan(1);
   });
 
-  it("선교지 소식이 하나도 없으면 빈 상태 문구를 보여준다", async () => {
-    api.get.mockResolvedValue({ data: { data: [], total: 0 } });
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=선교지 소식"], withRouter: true });
+  it("등록된 파송 선교사가 하나도 없으면 빈 상태 문구를 보여준다", async () => {
+    const church = churchWithMissionaries([]);
+    renderWithChurch(<Mission />, {
+      initialEntries: ["/전도선교?tab=선교지 소식"],
+      withRouter: true,
+      church,
+    });
 
-    expect(await screen.findByText("등록된 선교지 소식이 없습니다.")).toBeInTheDocument();
+    expect(await screen.findByText("등록된 파송 선교사가 없습니다.")).toBeInTheDocument();
   });
 
   it("전도회 정보가 비어 있으면 카드/사역 목록을 숨기고 빈 상태 문구만 보여준다", async () => {
@@ -141,7 +258,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.getByText("등록된 사역 정보가 없습니다.")).toBeInTheDocument();
   });
 
-  it("국내 선교 정보가 비어 있으면 그쪽만 빈 상태로, 해외는 정상 표시된다", () => {
+  it("국내 선교 정보가 비어 있으면 웹에서는 그 영역이 통째로 숨겨지고, 해외는 정상 표시된다", () => {
     const church = {
       ...defaultConfig,
       missions: {
@@ -149,9 +266,28 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
         해외: defaultConfig.missions.해외,
       },
     };
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 선교"], withRouter: true, church });
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 사역"], withRouter: true, church });
 
-    expect(screen.getByText("등록된 국내 선교 정보가 없습니다.")).toBeInTheDocument();
+    // jsdom은 실제 뷰포트가 없어 "md:hidden"을 시각적으로 평가하지 못하므로(항상 DOM엔
+    // 남아 있음), 웹(md 이상)에서 실제로 꺼지는지는 그 영역의 컨테이너가 md:hidden
+    // 클래스를 들고 있는지로 검증한다 — 모바일 전용 빈 상태 문구 자체는 여전히 존재한다.
+    const emptyNotice = screen.getByText("등록된 국내 선교 정보가 없습니다.");
+    expect(emptyNotice.closest(".md\\:hidden")).not.toBeNull();
     expect(screen.getByText(defaultConfig.missions.해외.title)).toBeInTheDocument();
+  });
+
+  it("모바일에서 비어 있는 쪽으로 토글하면(국내) 빈 상태 문구가 그대로 보인다", async () => {
+    const church = {
+      ...defaultConfig,
+      missions: {
+        국내: { title: "", description: "", items: [] },
+        해외: defaultConfig.missions.해외,
+      },
+    };
+    const user = userEvent.setup();
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 사역"], withRouter: true, church });
+
+    await user.click(screen.getByRole("button", { name: "국내선교" }));
+    expect(screen.getByText("등록된 국내 선교 정보가 없습니다.")).toBeInTheDocument();
   });
 });

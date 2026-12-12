@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import FallbackImage from "./FallbackImage";
 import EmptyState from "@/components/common/EmptyState";
@@ -20,7 +20,7 @@ function StaffAvatar({ image, name, className }) {
   );
 }
 
-function StaffCard({ name, role, image, titleLabel, highlight }) {
+function StaffCard({ name, role, image, titleLabel, highlight, education, career }) {
   return (
     <div className="border border-bluegrey-3 rounded-2xl p-5 md:p-6 flex gap-5 md:gap-6">
       <StaffAvatar
@@ -38,6 +38,22 @@ function StaffCard({ name, role, image, titleLabel, highlight }) {
           <p className="text-sub-tit-3 font-bold text-grey-12 truncate">{name}</p>
         </div>
         {role && <p className="text-body-4 text-grey-7 leading-relaxed">{role}</p>}
+        {education?.length > 0 && (
+          <div>
+            <p className="text-body-5 font-semibold text-grey-9">[학력]</p>
+            {education.map((e, i) => (
+              <p key={i} className="text-body-5 text-grey-6">{e}</p>
+            ))}
+          </div>
+        )}
+        {career?.length > 0 && (
+          <div>
+            <p className="text-body-5 font-semibold text-grey-9">[약력]</p>
+            {career.map((c, i) => (
+              <p key={i} className="text-body-5 text-grey-6">{c}</p>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -65,11 +81,46 @@ export default function Staff() {
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
-  const matchesQuery = (name) => !q || name.toLowerCase().includes(q);
+  const isSearching = q.length > 0;
 
-  const filteredGroup = (GROUPS[activeChip] ?? []).filter((p) => matchesQuery(p.name));
-  const showHeadPastor = activeChip === "교역자" && matchesQuery(headPastor?.name ?? "");
-  const isEmpty = filteredGroup.length === 0 && !showHeadPastor;
+  function matchesQuery(person) {
+    return (
+      person?.name?.toLowerCase().includes(q) ||
+      person?.role?.toLowerCase().includes(q) ||
+      person?.titleLabel?.toLowerCase().includes(q)
+    );
+  }
+
+  // 검색어가 있으면 직분 탭과 무관하게 전체 인원(담임목사 포함)에서 찾는다 — 탭은
+  // 검색어가 없을 때만 목록을 좁히는 용도로 쓴다.
+  const allStaff = [
+    ...(headPastor?.name ? [{ ...headPastor, titleLabel: "담임목사", highlight: true }] : []),
+    ...Object.entries(GROUPS).flatMap(([label, members]) =>
+      members.map((p) => ({ ...p, titleLabel: label })),
+    ),
+  ];
+
+  const chipItems = [
+    ...(activeChip === "교역자" && headPastor?.name
+      ? [{ ...headPastor, titleLabel: "담임목사", highlight: true }]
+      : []),
+    ...(GROUPS[activeChip] ?? []).map((p) => ({ ...p, titleLabel: activeChip })),
+  ];
+
+  const displayedItems = isSearching ? allStaff.filter(matchesQuery) : chipItems;
+  const isEmpty = displayedItems.length === 0;
+
+  // 검색 결과가 현재 선택된 탭과 다른 직분에 있으면, 탭(메뉴) 쪽도 그 결과가 있는
+  // 직분으로 따라 움직인다 — FloorGuide가 검색어에 맞는 층으로 자동 이동하는 것과
+  // 같은 패턴. 담임목사는 전용 칩이 없으니 "교역자" 칩으로 옮긴다.
+  useEffect(() => {
+    if (!isSearching) return;
+    const firstMatch = allStaff.find(matchesQuery);
+    if (!firstMatch) return;
+    const chip = firstMatch.titleLabel === "담임목사" ? "교역자" : firstMatch.titleLabel;
+    if (STAFF_CHIPS.includes(chip)) setActiveChip(chip);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
   return (
     <div>
@@ -123,19 +174,14 @@ export default function Staff() {
         {/* 콘텐츠 */}
         <div className="flex-1 w-full min-w-0">
           {isEmpty ? (
-            <EmptyState message={`해당하는 ${activeChip}가 없습니다.`} className="border-none" />
+            <EmptyState
+              message={isSearching ? "검색 결과가 없습니다." : `해당하는 ${activeChip}가 없습니다.`}
+              className="border-none"
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
-              {showHeadPastor && (
-                <StaffCard
-                  key={headPastor.name}
-                  {...headPastor}
-                  titleLabel="담임목사"
-                  highlight
-                />
-              )}
-              {filteredGroup.map((p) => (
-                <StaffCard key={p.name} {...p} titleLabel={activeChip} />
+              {displayedItems.map((p) => (
+                <StaffCard key={`${p.titleLabel}-${p.name}`} {...p} />
               ))}
             </div>
           )}

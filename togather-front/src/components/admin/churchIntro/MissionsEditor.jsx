@@ -77,8 +77,8 @@ export default function MissionsEditor() {
 
   return (
     <SectionEditorLayout
-      title="국내외 선교"
-      description="전도·선교 > 국내외 선교 탭에 노출됩니다."
+      title="국내외 사역"
+      description="전도·선교 > 국내외 사역 탭에 노출됩니다."
       overrides={{ missions: content }}
       preview={<Mission />}
       actions={

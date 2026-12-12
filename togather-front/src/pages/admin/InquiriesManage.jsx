@@ -7,12 +7,15 @@ import {
   answerMemberInquiry,
 } from "@/services/adminInquiryService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import PrevNextPagination from "@/components/common/PrevNextPagination";
 import { useToast } from "@/contexts/ToastContext";
 
 const TABS = [
   { key: "prayer", label: "기도 / 상담 답변" },
   { key: "inquiry", label: "문의 답변" },
 ];
+
+const PAGE_SIZE = 5;
 
 function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
   const [editing, setEditing] = useState(!initialValue);
@@ -98,6 +101,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
 
 function PrayerList() {
   const { data: prayers, loading, error, refetch } = useFetch(() => getAdminPrayers(), [], []);
+  const [page, setPage] = useState(1);
 
   if (loading) {
     return (
@@ -120,9 +124,11 @@ function PrayerList() {
     return <p className="text-body-5 text-grey-5 py-4">등록된 기도/상담이 없습니다.</p>;
   }
 
+  const pagedPrayers = prayers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <div className="flex flex-col gap-3">
-      {prayers.map((item) => (
+      {pagedPrayers.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
           <div className="flex items-center gap-2">
             <span className="text-caption font-bold text-primary bg-primary/10 rounded-lg px-2 py-0.5">
@@ -147,6 +153,7 @@ function PrayerList() {
           />
         </div>
       ))}
+      <PrevNextPagination page={page} hasNext={page * PAGE_SIZE < prayers.length} onChange={setPage} />
     </div>
   );
 }
@@ -158,6 +165,7 @@ function MemberInquiryList() {
     error,
     refetch,
   } = useFetch(() => getAdminMemberInquiries(), [], []);
+  const [page, setPage] = useState(1);
 
   if (loading) {
     return (
@@ -180,9 +188,11 @@ function MemberInquiryList() {
     return <p className="text-body-5 text-grey-5 py-4">등록된 문의가 없습니다.</p>;
   }
 
+  const pagedInquiries = inquiries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <div className="flex flex-col gap-3">
-      {inquiries.map((item) => (
+      {pagedInquiries.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
           <div className="flex items-center justify-between">
             <p className="text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
@@ -204,6 +214,7 @@ function MemberInquiryList() {
           />
         </div>
       ))}
+      <PrevNextPagination page={page} hasNext={page * PAGE_SIZE < inquiries.length} onChange={setPage} />
     </div>
   );
 }

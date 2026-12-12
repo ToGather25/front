@@ -36,14 +36,30 @@ describe("MenusManage", () => {
     expect(screen.getByDisplayValue("GREETING")).toBeInTheDocument();
   });
 
-  it("메뉴를 추가하고 저장하면 orderNo가 배열 순서로 매겨져 전체 트리가 PUT된다", async () => {
+  it("메뉴 구조(코드/이름/경로)는 읽기 전용이고, 추가·하위 추가·삭제 버튼이 없지만 순서 이동은 가능하다", async () => {
+    renderWithChurch(<MenusManage />);
+    await screen.findByDisplayValue("INTRO");
+
+    expect(screen.getByDisplayValue("INTRO")).toBeDisabled();
+    expect(screen.getByDisplayValue("교회소개")).toBeDisabled();
+    expect(screen.getByDisplayValue("/교회소개")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "+ 메뉴 추가" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+ 하위" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "삭제" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "위로 이동" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "아래로 이동" }).length).toBeGreaterThan(0);
+  });
+
+  it("상위 메뉴의 노출을 끄면 하위 메뉴도 함께 꺼진 채로 저장된다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<MenusManage />);
     await screen.findByDisplayValue("INTRO");
 
-    await user.click(screen.getByRole("button", { name: "+ 메뉴 추가" }));
-    const codeInputs = screen.getAllByLabelText("메뉴 코드");
-    await user.type(codeInputs[codeInputs.length - 1], "GALLERY");
+    const checkboxes = screen.getAllByRole("checkbox", { name: "노출" });
+    expect(checkboxes[1]).toBeChecked(); // GREETING(하위)은 시작은 켜져 있다
+    await user.click(checkboxes[0]); // INTRO(상위) 끄기
+    expect(checkboxes[0]).not.toBeChecked();
+    expect(checkboxes[1]).not.toBeChecked(); // 하위도 같이 꺼진다
 
     await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
 
@@ -53,34 +69,21 @@ describe("MenusManage", () => {
           code: "INTRO",
           label: "교회소개",
           to: "/교회소개",
-          visible: true,
+          visible: false,
           orderNo: 0,
           children: [
             {
               code: "GREETING",
               label: "인사말",
               to: "/교회소개?tab=인사말",
-              visible: true,
+              visible: false,
               orderNo: 0,
               children: [],
             },
           ],
         },
-        { code: "GALLERY", label: "", to: "", visible: true, orderNo: 1, children: [] },
       ]),
     );
-  });
-
-  it("메뉴를 삭제할 수 있다", async () => {
-    const user = userEvent.setup();
-    renderWithChurch(<MenusManage />);
-    await screen.findByDisplayValue("INTRO");
-
-    const deleteButtons = screen.getAllByRole("button", { name: "삭제" });
-    await user.click(deleteButtons[deleteButtons.length - 1]); // GREETING(하위) 삭제
-
-    expect(screen.queryByDisplayValue("GREETING")).not.toBeInTheDocument();
-    expect(screen.getByDisplayValue("INTRO")).toBeInTheDocument();
   });
 
   it("노출 체크를 해제할 수 있다", async () => {
@@ -92,5 +95,28 @@ describe("MenusManage", () => {
     expect(checkboxes[0]).toBeChecked();
     await user.click(checkboxes[0]);
     expect(checkboxes[0]).not.toBeChecked();
+  });
+
+  it("위/아래 이동 버튼으로 최상위 메뉴 순서를 바꿀 수 있다", async () => {
+    const twoTopLevel = [
+      TREE[0],
+      { code: "WORSHIP", label: "예배·방송", to: null, visible: true, orderNo: 1, children: [] },
+    ];
+    api.get.mockResolvedValue({ data: { data: twoTopLevel } });
+    const user = userEvent.setup();
+    renderWithChurch(<MenusManage />);
+    await screen.findByDisplayValue("INTRO");
+
+    await user.click(screen.getAllByRole("button", { name: "아래로 이동" })[0]);
+    await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/menus",
+        expect.arrayContaining([expect.objectContaining({ code: "WORSHIP", orderNo: 0 })]),
+      ),
+    );
+    const [, payload] = api.put.mock.calls[api.put.mock.calls.length - 1];
+    expect(payload.map((n) => n.code)).toEqual(["WORSHIP", "INTRO"]);
   });
 });

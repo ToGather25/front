@@ -1,20 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection, patchChurchIntroSection } from "@/services/churchIntroService";
 import History from "@/components/church/History";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
-import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
-import { filterBlankRows } from "@/components/admin/repeatableRows";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
-const EVENT_FIELDS = [
-  { key: "date", placeholder: "날짜 (YYYY.MM.DD)" },
-  { key: "content", placeholder: "내용" },
-];
+const EVENT_CONTENT_MAX = 50;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function Card({ title, children }) {
   return (
@@ -25,21 +22,174 @@ function Card({ title, children }) {
   );
 }
 
-/** 입력한 날짜를 10년 단위 era로 묶는다 — 요청서가 약속한 "10년 단위 자동 구성"을 그대로 구현. */
-function groupByDecade(events) {
-  const buckets = new Map();
-  for (const ev of events) {
-    const year = parseInt(ev.date, 10);
-    const decade = Number.isFinite(year) ? `${Math.floor(year / 10) * 10}~` : "기타";
-    if (!buckets.has(decade)) buckets.set(decade, []);
-    buckets.get(decade).push(ev);
+function emptyBox() {
+  return { era: "", image: "", events: [{ date: "", content: "" }] };
+}
+
+/** 연혁 한 줄의 날짜 — 텍스트 입력은 항상 가능하고(기존 "2026.01.01" 같은 자유 형식도
+ * 그대로 유지), 옆 달력 아이콘을 누르면 네이티브 날짜 피커가 열려 고르는 대로 텍스트
+ * 입력란에 채워진다. 두 방식이 모드 전환 없이 같은 입력란에서 동시에 된다. */
+function HistoryEventRow({ event, onUpdate, onRemove }) {
+  const dateInputRef = useRef(null);
+  const contentLen = event.content.length;
+
+  function openDatePicker() {
+    dateInputRef.current?.showPicker?.();
   }
-  return [...buckets.entries()]
-    .sort(([a], [b]) => (a === "기타" ? 1 : b === "기타" ? -1 : b.localeCompare(a)))
-    .map(([era, events]) => ({
-      era,
-      events: [...events].sort((a, b) => b.date.localeCompare(a.date)),
-    }));
+
+  function handlePickDate(e) {
+    const iso = e.target.value;
+    if (!ISO_DATE_RE.test(iso)) return;
+    onUpdate("date", iso.replaceAll("-", "."));
+  }
+
+  return (
+    <div className="flex items-start gap-2">
+      <div className="w-40 shrink-0 relative">
+        <input
+          type="text"
+          className={`${inputCls} pr-9`}
+          aria-label="연혁 날짜"
+          placeholder="예) 2026.01.01"
+          value={event.date}
+          onChange={(e) => onUpdate("date", e.target.value)}
+        />
+        <button
+          type="button"
+          onClick={openDatePicker}
+          aria-label="날짜 선택"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M3 9h18M8 2v4M16 2v4" />
+          </svg>
+        </button>
+        {/* 화면에는 안 보이지만 showPicker()로 여는 실제 네이티브 달력 — 선택하면 위
+            텍스트 입력란에 "YYYY.MM.DD" 형식으로 채워준다. */}
+        <input
+          ref={dateInputRef}
+          type="date"
+          onChange={handlePickDate}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+        />
+      </div>
+      <div className="flex-1 min-w-0">
+        <input
+          className={inputCls}
+          aria-label="연혁 내용"
+          placeholder="내용"
+          maxLength={EVENT_CONTENT_MAX}
+          value={event.content}
+          onChange={(e) => onUpdate("content", e.target.value)}
+        />
+        <p className={`mt-1 text-caption ${contentLen >= EVENT_CONTENT_MAX ? "text-red-500" : "text-grey-5"}`}>
+          {contentLen}/{EVENT_CONTENT_MAX}자
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label="연혁 항목 삭제"
+        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+      >
+        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** 연혁 박스 하나 — 공개 화면(History.jsx)의 타임라인 한 칸(대표 이미지 + 시대 구분 +
+ * 그 아래 여러 연혁 항목)과 그대로 대응한다. 박스 자체를 위/아래로 옮길 수 있고, 삭제하면
+ * 그 안의 항목도 함께 사라진다. */
+function HistoryBoxEditor({ box, index, isFirst, isLast, onUpdate, onMove, onRemove }) {
+  function updateEvent(eventIndex, field, value) {
+    onUpdate({
+      ...box,
+      events: box.events.map((ev, i) => (i === eventIndex ? { ...ev, [field]: value } : ev)),
+    });
+  }
+  function addEvent() {
+    onUpdate({ ...box, events: [...box.events, { date: "", content: "" }] });
+  }
+  function removeEvent(eventIndex) {
+    onUpdate({ ...box, events: box.events.filter((_, i) => i !== eventIndex) });
+  }
+
+  return (
+    <div className="border border-grey-2 rounded-xl p-4">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <input
+          className={`${inputCls} max-w-[var(--size-160)]`}
+          aria-label={`연혁 박스 ${index + 1} 시대 구분`}
+          placeholder="시대 구분 (예: 2020~)"
+          value={box.era}
+          onChange={(e) => onUpdate({ ...box, era: e.target.value })}
+        />
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onMove(-1)}
+            disabled={isFirst}
+            aria-label="박스 위로 이동"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            onClick={() => onMove(1)}
+            disabled={isLast}
+            aria-label="박스 아래로 이동"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            onClick={onRemove}
+            className="text-caption text-grey-5 hover:text-red-500 px-2"
+          >
+            박스 삭제
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="w-full md:w-48 shrink-0">
+          <ImageUploadField
+            id={`history-box-image-${index}`}
+            label="대표 이미지"
+            value={box.image}
+            onChange={(url) => onUpdate({ ...box, image: url })}
+            aspect={4 / 3}
+          />
+        </div>
+        <div className="flex-1 min-w-0 flex flex-col gap-3">
+          {box.events.map((ev, i) => (
+            <HistoryEventRow
+              key={i}
+              event={ev}
+              onUpdate={(field, value) => updateEvent(i, field, value)}
+              onRemove={() => removeEvent(i)}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={addEvent}
+            className="flex items-center gap-2 text-body-5 text-primary font-medium hover:underline w-fit"
+          >
+            + 연혁 항목 추가
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function HistoryEditor() {
@@ -48,7 +198,7 @@ export default function HistoryEditor() {
   const [description, setDescription] = useState("");
   const [foundedYear, setFoundedYear] = useState("");
   const [foundedDate, setFoundedDate] = useState("");
-  const [events, setEvents] = useState([]);
+  const [boxes, setBoxes] = useState([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -57,7 +207,13 @@ export default function HistoryEditor() {
     setDescription(h.description ?? "");
     setFoundedYear(h.foundedYear ?? "");
     setFoundedDate(h.foundedDate ?? "");
-    setEvents((h.items ?? []).flatMap((group) => group.events ?? []));
+    setBoxes(
+      (h.items ?? []).map((item) => ({
+        era: item.era ?? "",
+        image: item.image ?? "",
+        events: item.events?.length ? item.events : [{ date: "", content: "" }],
+      })),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church.history]);
 
@@ -67,8 +223,33 @@ export default function HistoryEditor() {
     if (value) setFoundedYear(String(new Date(value).getFullYear()));
   }
 
-  const cleanEvents = filterBlankRows(events, EVENT_FIELDS);
-  const groupedItems = groupByDecade(cleanEvents);
+  function updateBox(index, nextBox) {
+    setBoxes((prev) => prev.map((b, i) => (i === index ? nextBox : b)));
+  }
+  function moveBox(index, dir) {
+    setBoxes((prev) => {
+      const j = index + dir;
+      if (j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[j]] = [next[j], next[index]];
+      return next;
+    });
+  }
+  function removeBox(index) {
+    setBoxes((prev) => prev.filter((_, i) => i !== index));
+  }
+  function addBox() {
+    setBoxes((prev) => [...prev, emptyBox()]);
+  }
+
+  // 빈 항목/빈 박스는 저장 전에 걸러낸다 — era도 내용도 전부 비어 있으면 통째로 뺀다.
+  const cleanItems = boxes
+    .map((box) => ({
+      era: box.era,
+      image: box.image || null,
+      events: box.events.filter((ev) => ev.date.trim() || ev.content.trim()),
+    }))
+    .filter((box) => box.era.trim() || box.image || box.events.length > 0);
 
   async function handleSave() {
     setSaving(true);
@@ -79,7 +260,7 @@ export default function HistoryEditor() {
       await updateChurchIntroSection("HISTORY", {
         description,
         foundedYear: foundedYear ? Number(foundedYear) : null,
-        items: groupedItems,
+        items: cleanItems,
       });
       pushToast("저장되었습니다");
     } catch (err) {
@@ -93,8 +274,8 @@ export default function HistoryEditor() {
   return (
     <SectionEditorLayout
       title="교회 연혁"
-      description="교회소개 > 교회 연혁 탭에 노출됩니다. 연도는 저장 시 자동으로 10년 단위로 묶입니다."
-      overrides={{ history: { description, foundedYear: Number(foundedYear) || null, items: groupedItems } }}
+      description="교회소개 > 교회 연혁 탭에 노출됩니다."
+      overrides={{ history: { description, foundedYear: Number(foundedYear) || null, items: cleanItems } }}
       preview={<History />}
       actions={
         <>
@@ -147,17 +328,32 @@ export default function HistoryEditor() {
         </div>
       </Card>
 
-      <Card title="연혁 목록">
+      <Card title="연혁 박스">
         <p className="text-body-5 text-grey-5 mb-3">
-          오래된 순서든 최신 순서든 상관없이 입력해도 저장 시 자동으로 정리됩니다.
+          박스 하나가 공개 화면의 타임라인 한 칸(대표 이미지 + 시대 구분 + 연혁 항목들)이
+          됩니다. 위/아래 버튼으로 노출 순서를 바꿀 수 있습니다.
         </p>
-        <RepeatableFieldRows
-          rows={events}
-          onChange={setEvents}
-          fields={EVENT_FIELDS}
-          addLabel="연혁"
-          emptyRow={{ date: "", content: "" }}
-        />
+        <div className="flex flex-col gap-4">
+          {boxes.map((box, i) => (
+            <HistoryBoxEditor
+              key={i}
+              box={box}
+              index={i}
+              isFirst={i === 0}
+              isLast={i === boxes.length - 1}
+              onUpdate={(next) => updateBox(i, next)}
+              onMove={(dir) => moveBox(i, dir)}
+              onRemove={() => removeBox(i)}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={addBox}
+            className="flex items-center gap-2 text-body-4 text-primary font-medium hover:underline w-fit"
+          >
+            + 연혁 박스 추가
+          </button>
+        </div>
       </Card>
     </SectionEditorLayout>
   );

@@ -3,6 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { useFetch } from "@/hooks/useFetch";
 import { getCommunities, getPhotos, groupIntoPosts } from "@/services/galleryService";
+import { formatKoreanDate } from "@/utils/date";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -220,7 +221,7 @@ function DetailScreen({ post, community, onBack }) {
         <div className="px-5 pt-1 pb-6 flex flex-col gap-2">
           <h2 className="text-body-3 font-bold text-grey-11">{post.title}</h2>
           <p className="text-caption text-grey-5">
-            {post.date} · {community.name}
+            {formatKoreanDate(post.date) || post.date} · {community.name}
           </p>
           <p className="text-body-5 text-grey-8 leading-relaxed whitespace-pre-line">{post.desc}</p>
         </div>

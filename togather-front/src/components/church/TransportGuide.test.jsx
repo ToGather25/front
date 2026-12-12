@@ -28,6 +28,19 @@ describe("TransportGuide", () => {
     });
   });
 
+  it("경유지를 누르면 좌표로 카카오맵이 바로 열린다", () => {
+    renderWithChurch(<TransportGuide />, {
+      church: { ...churchConfig, transportGuide: { ...churchConfig.transportGuide, routes: [ROUTE_FIXTURE] } },
+    });
+
+    const link = screen.getByRole("link", { name: "교회 출발" });
+    expect(link).toHaveAttribute(
+      "href",
+      `https://map.kakao.com/link/map/${encodeURIComponent("교회 출발")},0,0`,
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("운행 코스가 없으면 표 대신 빈 상태 문구를 보여준다", () => {
     renderWithChurch(<TransportGuide />, {
       church: { ...churchConfig, transportGuide: { ...churchConfig.transportGuide, routes: [] } },

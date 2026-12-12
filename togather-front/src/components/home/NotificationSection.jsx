@@ -103,8 +103,8 @@ export default function NotificationSection() {
             )}
           </div>
 
-          {/* OK 갤러리 */}
-          <div className="bg-primary rounded-2xl p-12 flex flex-col min-h-[var(--size-330)] shadow-xl">
+          {/* 갤러리 */}
+          <div className="bg-primary rounded-2xl p-12 flex flex-col h-[var(--size-500)] overflow-hidden shadow-xl">
             <div className="flex items-center justify-between mb-9">
               <h3 className="text-white text-headline-4 font-bold">{church.shortName} 갤러리</h3>
               <button
@@ -123,19 +123,19 @@ export default function NotificationSection() {
                 <p className="text-white/70 text-body-2">등록된 사진이 없습니다.</p>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col">
+              <div className="flex-1 min-h-0 flex flex-col">
                 <button
                   onClick={() => navigate("/갤러리")}
-                  className="w-full flex-1 rounded-xl overflow-hidden"
+                  className="w-full flex-1 min-h-0 rounded-xl overflow-hidden"
                 >
                   {photos[activePhotoIndex].imageUrl ? (
                     <img
                       src={photos[activePhotoIndex].imageUrl}
                       alt={photos[activePhotoIndex].title}
-                      className="w-full h-full min-h-[var(--size-220)] object-cover"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full min-h-[var(--size-220)] bg-white/10" />
+                    <div className="w-full h-full bg-white/10" />
                   )}
                 </button>
 

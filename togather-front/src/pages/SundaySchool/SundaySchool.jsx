@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import FallbackImage from "@/components/church/FallbackImage";
 import EmptyState from "@/components/common/EmptyState";
 import MobileSundaySchool from "./MobileSundaySchool";
@@ -107,7 +108,15 @@ function DeptContent({ dept }) {
 
 export default function SundaySchool() {
   const { church } = useChurch();
-  const DEPARTMENTS = church.sundaySchool ?? [];
+  const allDepartments = church.sundaySchool ?? [];
+  // 메뉴 관리에서 숨긴 주일학교 하위 메뉴는 공개 화면 탭에서도 함께 숨긴다 — 콘텐츠
+  // 자체는 관리자 화면에서 보존되지만(SundaySchoolEditor 참고), 메뉴에서 빠진/숨긴
+  // 부서는 이 페이지에 노출되지 않아야 한다.
+  const enabledKeys = useEnabledTabs(
+    "주일학교",
+    allDepartments.map((d) => d.key),
+  );
+  const DEPARTMENTS = allDepartments.filter((d) => enabledKeys.includes(d.key));
   const [searchParams, setSearchParams] = useSearchParams();
   const deptNames = DEPARTMENTS.map((d) => d.key);
   const activeTab = deptNames.includes(searchParams.get("tab"))
@@ -136,7 +145,7 @@ export default function SundaySchool() {
 
       <div className="hidden md:block">
       <div
-        className="relative h-[var(--size-150)] bg-blue-9 flex flex-col justify-end overflow-hidden"
+        className="relative h-[var(--size-250)] bg-blue-9 flex flex-col justify-end overflow-hidden"
         style={
           dept.bgImage
             ? {

@@ -164,7 +164,7 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId 
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-520)] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-520)] max-h-[70vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "설교 수정" : "설교 등록"}
         </h3>
@@ -264,7 +264,7 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-8 w-[var(--size-420)] shadow-2xl"
+        className="bg-white rounded-2xl p-8 w-[var(--size-420)] max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">방송 관리</h3>

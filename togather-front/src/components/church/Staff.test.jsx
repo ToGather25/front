@@ -77,7 +77,36 @@ describe("Staff", () => {
       screen.getByPlaceholderText("이름 또는 직책으로 검색하세요."),
       "존재하지않는이름",
     );
-    expect(screen.getByText("해당하는 교역자가 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("검색 결과가 없습니다.")).toBeInTheDocument();
+  });
+
+  it("교역자 칩이 선택된 상태에서도 다른 직분(시무장로)을 검색하면 바로 찾아지고, 칩도 그 직분으로 이동한다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<Staff />, { withRouter: true, church: { staff: STAFF_FIXTURE } });
+    // 기본 선택된 칩은 "교역자"다 — 클릭해서 탭을 옮기지 않아도 검색은 전체 범위여야 한다.
+    await user.type(
+      screen.getByPlaceholderText("이름 또는 직책으로 검색하세요."),
+      STAFF_FIXTURE.elders[0].name,
+    );
+    expect(screen.getByText(STAFF_FIXTURE.elders[0].name)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "시무장로" })[0]).toHaveClass("bg-primary");
+  });
+
+  it("부서/직분명(예: 담임목사)으로도 검색할 수 있다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<Staff />, { withRouter: true, church: { staff: STAFF_FIXTURE } });
+    await user.type(screen.getByPlaceholderText("이름 또는 직책으로 검색하세요."), "담임목사");
+    expect(screen.getByText(STAFF_FIXTURE.headPastor.name)).toBeInTheDocument();
+  });
+
+  it("직책으로도 검색할 수 있다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<Staff />, { withRouter: true, church: { staff: STAFF_FIXTURE } });
+    await user.type(
+      screen.getByPlaceholderText("이름 또는 직책으로 검색하세요."),
+      STAFF_FIXTURE.missionaries[0].role,
+    );
+    expect(screen.getByText(STAFF_FIXTURE.missionaries[0].name)).toBeInTheDocument();
   });
 
   it("담임목사 카드에 전화번호·이메일 링크를 노출하지 않는다", () => {

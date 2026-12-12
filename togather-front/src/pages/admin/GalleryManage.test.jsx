@@ -192,6 +192,34 @@ describe("GalleryManage", () => {
     expect(screen.getByText("여름 수련회")).toBeInTheDocument();
   });
 
+  it("같은 제목/날짜 사진 여러 장은 그리드에서 캐러셀 한 장으로 묶인다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/churches/1/communities") {
+        return Promise.resolve({ data: { data: COMMUNITIES } });
+      }
+      return Promise.resolve({
+        data: {
+          data: [
+            { id: 20, communityId: 1, title: "가을 야유회", date: "2026년 9월 1일", desc: "", imageUrl: "a.jpg" },
+            { id: 21, communityId: 1, title: "가을 야유회", date: "2026년 9월 1일", desc: "", imageUrl: "b.jpg" },
+          ],
+        },
+      });
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<GalleryManage />);
+    await screen.findByText("청년부");
+    await user.click(screen.getByText("청년부"));
+
+    expect(await screen.findByText("가을 야유회")).toBeInTheDocument();
+    expect(screen.getAllByText("가을 야유회")).toHaveLength(1);
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다음 사진" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "다음 사진" }));
+    expect(screen.getByText("2/2")).toBeInTheDocument();
+  });
+
   it("공동체 조회 실패 시 안내 문구를 보여준다(재시도 버튼 없음)", async () => {
     api.get.mockRejectedValueOnce(new Error("network error"));
     renderWithChurch(<GalleryManage />);

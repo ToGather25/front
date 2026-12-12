@@ -1,14 +1,14 @@
 import { useSearchParams } from "react-router";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 
-const ALL_TABS = ["예배 안내", "예배 목록", "스마트 주보"];
+const ALL_TABS = ["예배 안내", "예배 영상", "스마트 주보"];
 
 export default function WordTabBar() {
   const [searchParams, setSearchParams] = useSearchParams();
   const TABS = useEnabledTabs("예배·방송", ALL_TABS);
   const activeTab = TABS.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (TABS.includes("예배 목록") ? "예배 목록" : TABS[0]);
+    : (TABS.includes("예배 영상") ? "예배 영상" : TABS[0]);
 
   return (
     <div

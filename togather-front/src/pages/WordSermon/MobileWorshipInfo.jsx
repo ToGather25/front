@@ -1,5 +1,6 @@
 import { useChurch } from "@/contexts/ChurchContext";
 import { useNavigate } from "react-router";
+import { splitWorshipByDay } from "@/utils/worshipSchedule";
 import EmptyState from "@/components/common/EmptyState";
 
 function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
@@ -81,21 +82,20 @@ export default function MobileWorshipInfo() {
   const navigate = useNavigate();
   const { regular, departments } = church.worshipSchedule;
 
-  // WorshipInfo.jsx(데스크톱)와 동일한 그룹 기준 — 주일 1~3부·주일학교(0~4) / 평일(4~).
-  const sundayWorship = regular.slice(0, 4);
-  const weekdayWorship = regular.slice(4);
+  // WorshipInfo.jsx(데스크톱)와 같은 분류 기준(splitWorshipByDay) 공유.
+  const { sundayWorship, weekdayWorship } = splitWorshipByDay(regular);
 
-  // 예배 카드를 누르면 새 화면을 띄우는 대신, 실제 "예배 목록" 탭으로 이동해 해당
+  // 예배 카드를 누르면 새 화면을 띄우는 대신, 실제 "예배 영상" 탭으로 이동해 해당
   // 예배가 위로 정렬되어 보이게 한다(같은 라우트라 WordSermon이 state 변화를 감지해 반영).
   function handleSelect(worshipType) {
-    void navigate("/말씀?tab=예배 목록", { state: { worshipType } });
+    void navigate("/말씀?tab=예배 영상", { state: { worshipType } });
   }
 
   // worshipSchedule.departments와 sundaySchool은 부서명을 다르게 쓰는 경우가 있다
   // (예: "중등부" vs "중·고등부") — SundaySchool.jsx의 GALLERY_COMMUNITY_MAP과 같은 자리.
   const SUNDAY_SCHOOL_KEY_MAP = { 중등부: "중·고등부" };
 
-  // 주일학교 카드는 예배 목록이 아니라 각 부서 소개 페이지로 보낸다.
+  // 주일학교 카드는 예배 영상이 아니라 각 부서 소개 페이지로 보낸다.
   function handleSelectDepartment(name) {
     void navigate(`/주일학교?tab=${encodeURIComponent(SUNDAY_SCHOOL_KEY_MAP[name] ?? name)}`);
   }

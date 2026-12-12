@@ -28,84 +28,98 @@ export function buildCalendarCells(year, month) {
   return cells;
 }
 
-/** 정기 예배들(주일, 수요, 금요, 새벽)은 실제 행사(DB)로 등록돼 있지 않지만
- * 캘린더엔 항상 기본으로 잡혀야 하므로, 교회 예배 시간표를 참고해 합성해서 끼워 넣는다.
- * synthetic: true로 표시해 상세보기/신청 같은 실제 행사 전용 액션은 붙이지 않는다. */
+// MainManage.jsx의 ScheduleRow(요일 체크박스 + 시간 선택)가 만드는 time 문자열 형식과
+// 맞춘다 — DAY_FULL[0]="주일"만 "요일" 접미사가 없다("주일 오전 9시" vs "화요일 오후 2시").
+const DAY_SHORT = ["주일", "월", "화", "수", "목", "금", "토"];
+const DAY_FULL = ["주일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
+/** time 문자열에서 요일(0=주일~6=토)을 읽어낸다. 과거엔 "주일"/"수요일"/"금요일"
+ * 접두사와 이름("새벽")만 보고 딱 4개 정기 예배만 캘린더에 반영했는데, 그래서 관리자가
+ * 새로 추가한 예배나 요일을 바꾼 예배는 캘린더에서 빠지거나 그대로 남는 문제가 있었다.
+ * 요일 표기가 전혀 없는 자유 입력(예: 새벽기도회 기본값 "오전 5시 30분")만 예외로
+ * 월~토(주일 제외)로 간주한다(기존 기본 동작 유지). */
+function parseWorshipDays({ time, name }) {
+  if (!time) return [];
+  if (time.startsWith("매일")) return [0, 1, 2, 3, 4, 5, 6];
+  if (time.startsWith("매주 ")) {
+    const dayToken = time.slice(3).split(" ")[0];
+    return dayToken.split("·").map((d) => DAY_SHORT.indexOf(d)).filter((i) => i !== -1);
+  }
+  for (let i = 0; i < DAY_FULL.length; i++) {
+    if (time.startsWith(`${DAY_FULL[i]} `)) return [i];
+  }
+  if (name?.includes("새벽") || time.includes("새벽") || time.includes("오전 5시")) {
+    return [1, 2, 3, 4, 5, 6];
+  }
+  return [];
+}
+
+/** time 문자열 맨 앞의 요일 표기를 떼고 시간만 남긴다. 인식되는 요일 표기가 없으면
+ * (자유 입력 등) 그대로 둔다. */
+function stripDayPrefix(time) {
+  if (time.startsWith("매일 ")) return time.slice(3);
+  if (time.startsWith("매주 ")) {
+    const rest = time.slice(3);
+    const spaceIdx = rest.indexOf(" ");
+    return spaceIdx === -1 ? rest : rest.slice(spaceIdx + 1);
+  }
+  for (const full of DAY_FULL) {
+    if (time.startsWith(`${full} `)) return time.slice(full.length + 1);
+  }
+  return time;
+}
+
+/** 정기 예배들은 실제 행사(DB)로 등록돼 있지 않지만 캘린더엔 항상 기본으로 잡혀야
+ * 하므로, 교회 예배 시간표를 참고해 합성해서 끼워 넣는다. synthetic: true로 표시해
+ * 상세보기/신청 같은 실제 행사 전용 액션은 붙이지 않는다.
+ * 주일에만 열리는 예배(1부/2부/오후 등)는 보기 좋게 "주일예배" 하나로 합치고, 그 외
+ * 요일의 예배(수요/금요/새벽기도회 및 관리자가 새로 추가한 모든 예배)는 각자 이름
+ * 그대로 캘린더에 올린다. */
 export function buildRegularWorshipEvents(year, month, worshipSchedule) {
   if (!worshipSchedule?.regular) return [];
   const daysInMonth = getDaysInMonth(year, month);
   const events = [];
 
-  // 주일 예배
-  const sundayServices = worshipSchedule.regular.filter((s) => s.time?.startsWith("주일"));
-  const sundayTimeLabel = sundayServices.map((s) => s.time.replace("주일 ", "")).join(" · ");
-  for (let day = 1; day <= daysInMonth; day++) {
-    if (new Date(year, month, day).getDay() !== 0) continue;
-    events.push({
-      id: `sunday-worship-${toDateKey(year, month, day)}`,
-      date: toDateKey(year, month, day),
-      department: "예배",
-      title: "주일예배",
-      startTime: sundayTimeLabel,
-      location: sundayServices[0]?.location,
-      synthetic: true,
-    });
+  const sundayOnlyServices = [];
+  const otherServices = [];
+  for (const service of worshipSchedule.regular) {
+    const activeDays = parseWorshipDays(service);
+    if (activeDays.length === 0) continue;
+    if (activeDays.length === 1 && activeDays[0] === 0) sundayOnlyServices.push(service);
+    else otherServices.push({ service, activeDays });
   }
 
-  // 수요 예배
-  const wednesdayService = worshipSchedule.regular.find((s) => s.time?.startsWith("수요일"));
-  if (wednesdayService) {
+  if (sundayOnlyServices.length > 0) {
+    const timeLabel = sundayOnlyServices.map((s) => stripDayPrefix(s.time)).join(" · ");
     for (let day = 1; day <= daysInMonth; day++) {
-      if (new Date(year, month, day).getDay() !== 3) continue;
+      if (new Date(year, month, day).getDay() !== 0) continue;
       events.push({
-        id: `wednesday-worship-${toDateKey(year, month, day)}`,
+        id: `sunday-worship-${toDateKey(year, month, day)}`,
         date: toDateKey(year, month, day),
         department: "예배",
-        title: "수요예배",
-        startTime: wednesdayService.time.replace("수요일 ", ""),
-        location: wednesdayService.location,
+        title: "주일예배",
+        startTime: timeLabel,
+        location: sundayOnlyServices[0]?.location,
         synthetic: true,
       });
     }
   }
 
-  // 금요기도회
-  const fridayService = worshipSchedule.regular.find((s) => s.time?.startsWith("금요일"));
-  if (fridayService) {
+  otherServices.forEach(({ service, activeDays }, idx) => {
+    const timeLabel = stripDayPrefix(service.time);
     for (let day = 1; day <= daysInMonth; day++) {
-      if (new Date(year, month, day).getDay() !== 5) continue;
+      if (!activeDays.includes(new Date(year, month, day).getDay())) continue;
       events.push({
-        id: `friday-prayer-${toDateKey(year, month, day)}`,
+        id: `regular-${idx}-${toDateKey(year, month, day)}`,
         date: toDateKey(year, month, day),
         department: "예배",
-        title: "금요기도회",
-        startTime: fridayService.time.replace("금요일 ", ""),
-        location: fridayService.location,
+        title: service.name,
+        startTime: timeLabel,
+        location: service.location,
         synthetic: true,
       });
     }
-  }
-
-  // 새벽기도회 (월~토)
-  const morningService = worshipSchedule.regular.find(
-    (s) => s.time?.includes("오전 5시") || s.time?.includes("새벽"),
-  );
-  if (morningService) {
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dayOfWeek = new Date(year, month, day).getDay();
-      // 일요일(0) 제외, 월~토(1~6)만
-      if (dayOfWeek === 0) continue;
-      events.push({
-        id: `morning-prayer-${toDateKey(year, month, day)}`,
-        date: toDateKey(year, month, day),
-        department: "예배",
-        title: "새벽기도회",
-        startTime: morningService.time,
-        location: morningService.location,
-        synthetic: true,
-      });
-    }
-  }
+  });
 
   return events;
 }

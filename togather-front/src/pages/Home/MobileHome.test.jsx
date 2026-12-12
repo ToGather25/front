@@ -53,7 +53,7 @@ describe("MobileHome — 모바일 홈", () => {
     });
   });
 
-  it("이번 주말씀 섹션에서 유튜브 최신 영상(백엔드가 내려주는 값)의 설명 첫 줄을 성구로 보여준다", async () => {
+  it("이번 주 말씀 섹션에서 유튜브 최신 영상(백엔드가 내려주는 값)의 설명 첫 줄을 성구로 보여준다", async () => {
     // getBroadcastRecentSermons/getBroadcastLive는 백엔드가 서버에서 유튜브를 조회해
     // 내려주는 값이라(ChurchBroadcastController), 프론트 테스트는 그냥 api.get만 모킹하면
     // 된다 — 채널ID/VITE_YOUTUBE_API_KEY/window.fetch 모킹이 전혀 필요 없다.
@@ -79,7 +79,7 @@ describe("MobileHome — 모바일 홈", () => {
       return Promise.resolve({ data: { data: [] } });
     });
     renderWithChurch(<MobileHome />, { withRouter: true });
-    expect(await screen.findByText("이번 주말씀")).toBeInTheDocument();
+    expect(await screen.findByText("이번 주 말씀")).toBeInTheDocument();
     expect(await screen.findByText(/로마서 9:15/)).toBeInTheDocument();
   });
 

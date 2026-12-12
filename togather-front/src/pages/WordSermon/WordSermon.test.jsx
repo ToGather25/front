@@ -31,7 +31,7 @@ function mockApiGet({ recentSermons = [], sermonsSearch = { content: [], pageInf
 
 const SERMONS = [recentSermon("v1", "부활의 능력"), recentSermon("v2", "성령으로 충만하라")];
 
-describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
+describe("WordSermon — 예배 영상(유튜브 최근 업로드)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

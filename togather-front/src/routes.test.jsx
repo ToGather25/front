@@ -75,8 +75,8 @@ describe("routes — 말씀 읽기/쓰기 라우트의 AuthProvider 존재 확�
  * (위쪽 "말씀/읽기·쓰기" 테스트들은 AuthOnlyLayout만 거쳐 RootLayout을 타지 않으므로
  * 이 문제가 드러나지 않았다.) 그래서 여기서만 provider로 감싸 렌더한다.
  */
-describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
-  it("/말씀 진입 시 /말씀/설교(예배 목록 기본 탭)으로 리다이렉트된다", () => {
+describe("routes — /말씀 리다이렉트 + 예배 영상 라우트", () => {
+  it("/말씀 진입 시 /말씀/설교(예배 영상 기본 탭)으로 리다이렉트된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/말씀"] });
     render(
       <ToastProvider>
@@ -89,7 +89,7 @@ describe("routes — /말씀 리다이렉트 + 예배 목록 라우트", () => {
     // 헤더 드롭다운(예배·방송 메뉴)에도 동일 라벨의 링크가 있어 getByRole은 모호해진다.
     // WordTabBar의 활성 탭(class="border-blue-8")을 명시적으로 찾아 검증한다.
     const activeTabButtons = screen
-      .getAllByRole("button", { name: "예배 목록" })
+      .getAllByRole("button", { name: "예배 영상" })
       .filter((btn) => btn.className.includes("border-blue-8"));
     expect(activeTabButtons).toHaveLength(1);
   });

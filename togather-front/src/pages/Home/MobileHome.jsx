@@ -156,7 +156,7 @@ function ThisWeekMessageSection({ sermon }) {
 
   return (
     <section className="px-5 py-6">
-      <SectionHeader title="이번 주말씀" />
+      <SectionHeader title="이번 주 말씀" />
       <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 my-5 px-4">
         {sermon ? (
           <>

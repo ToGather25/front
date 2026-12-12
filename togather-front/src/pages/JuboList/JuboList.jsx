@@ -146,7 +146,7 @@ export default function JuboList({ hideHeader = false }) {
 
         {!loading && !error && filtered.length > 0 && (
           <>
-            {/* 모바일: 한 줄짜리 리스트 — 예배 목록과 같은 톤 */}
+            {/* 모바일: 한 줄짜리 리스트 — 예배 영상과 같은 톤 */}
             <div className="md:hidden flex flex-col mb-6">
               {pageItems.map((issue, idx) => (
                 <div
@@ -166,7 +166,7 @@ export default function JuboList({ hideHeader = false }) {
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-body-5 font-bold text-grey-11 truncate">
-                      {`${issue.dateLabel} 주보` || issue.sermonTitle?.trim()}
+                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보` }
                     </p>
                     <p className="text-caption text-grey-6 mt-0.5">{issue.dateLabel}</p>
                   </div>

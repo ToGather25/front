@@ -3,7 +3,61 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import KakaoMap from "@/components/common/KakaoMap";
 import EmptyState from "@/components/common/EmptyState";
+import { kakaoMapLink } from "@/utils/kakaoMapLink";
+import { toTransitLegs } from "@/utils/transitLegs";
 import IcoLocation from "@/assets/web-icon/main-location.svg";
+
+function TrainIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="14" rx="4" />
+      <path strokeLinecap="round" d="M4 11h16M8 17l-2 3M16 17l2 3" />
+      <circle cx="8" cy="14" r="0.5" fill="currentColor" />
+      <circle cx="16" cy="14" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function BusIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="12" rx="2" />
+      <path strokeLinecap="round" d="M4 10h16M7 20l1-2M17 20l-1-2" />
+      <circle cx="8" cy="13" r="0.5" fill="currentColor" />
+      <circle cx="16" cy="13" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PinIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg className="w-4 h-4 text-grey-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+// 교통편 구간은 교회마다 개수가 다르다(지하철만/버스만/환승 여러 번 등) — 몇 개든 첫
+// 구간은 강조된 배지, 마지막 구간은 도착지 배지, 그 사이는 보통 배지로 보여준다.
+function legBadgeClass(idx, total) {
+  if (idx === 0) return "bg-blue-1 text-blue-8 hover:bg-blue-2";
+  if (idx === total - 1) return "bg-grey-2 text-grey-8 hover:bg-grey-3";
+  return "bg-white text-grey-9 border border-bluegrey-3";
+}
+function LegIcon({ idx, total, className }) {
+  if (idx === 0) return <TrainIcon className={className} />;
+  if (idx === total - 1) return <PinIcon className={className} />;
+  return <BusIcon className={className} />;
+}
 
 export default function Direction() {
   const { church } = useChurch();
@@ -57,74 +111,27 @@ export default function Direction() {
           <h3 className="text-sub-tit-3 font-bold text-grey-11 mb-4">대중교통</h3>
           {church.publicTransit?.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {church.publicTransit.map((route, i) => (
-                <div
-                  key={i}
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-1 px-3 py-1.5 text-body-5 font-semibold text-blue-8">
-                    <svg
-                      className="w-3.5 h-3.5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <rect x="4" y="3" width="16" height="14" rx="4" />
-                      <path strokeLinecap="round" d="M4 11h16M8 17l-2 3M16 17l2 3" />
-                      <circle cx="8" cy="14" r="0.5" fill="currentColor" />
-                      <circle cx="16" cy="14" r="0.5" fill="currentColor" />
-                    </svg>
-                    {route.subway}
-                  </span>
-                  <svg
-                    className="w-4 h-4 text-grey-4 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-body-5 font-semibold text-grey-9 border border-bluegrey-3">
-                    <svg
-                      className="w-3.5 h-3.5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <rect x="4" y="4" width="16" height="12" rx="2" />
-                      <path strokeLinecap="round" d="M4 10h16M7 20l1-2M17 20l-1-2" />
-                      <circle cx="8" cy="13" r="0.5" fill="currentColor" />
-                      <circle cx="16" cy="13" r="0.5" fill="currentColor" />
-                    </svg>
-                    {route.bus}
-                  </span>
-                  <svg
-                    className="w-4 h-4 text-grey-4 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-grey-2 px-3 py-1.5 text-body-5 font-semibold text-grey-8">
-                    <svg
-                      className="w-3.5 h-3.5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    {route.dropoff}
-                  </span>
-                </div>
-              ))}
+              {church.publicTransit.map((route, i) => {
+                const legs = toTransitLegs(route);
+                return (
+                  <div key={i} className="flex flex-wrap items-center gap-2">
+                    {legs.map((leg, legIdx) => (
+                      <div key={legIdx} className="flex items-center gap-2">
+                        <a
+                          href={kakaoMapLink({ label: leg.label, lat: leg.lat, lng: leg.lng })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-body-5 font-semibold transition-colors ${legBadgeClass(legIdx, legs.length)}`}
+                        >
+                          <LegIcon idx={legIdx} total={legs.length} className="w-3.5 h-3.5 shrink-0" />
+                          {leg.label}
+                        </a>
+                        {legIdx < legs.length - 1 && <ChevronIcon />}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <EmptyState message="정보가 없습니다." />

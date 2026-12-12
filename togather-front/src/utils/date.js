@@ -68,6 +68,15 @@ export function formatTimeRange(startTime, endTime) {
   return "";
 }
 
+/** "HH:MM"(24시간) → "오전 6시 20분" 같은 한국어 표기. */
+export function formatTimeKorean(hhmm) {
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  const period = h < 12 ? "오전" : "오후";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return m > 0 ? `${period} ${hour12}시 ${m}분` : `${period} ${hour12}시`;
+}
+
 export function getWeekdayLabel(idx) {
   return WEEKDAY_KO[idx] ?? "";
 }

@@ -402,6 +402,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
                     left: colCenters[item.label] ?? 0,
                     transform: "translateX(-50%)",
                   }}
+                  onMouseEnter={() => setOpenMenu(item.label)}
                 >
                   {item.children.map((child) => (
                     <Link

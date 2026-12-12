@@ -7,10 +7,11 @@ const inputCls =
  * 사진 + 텍스트 필드 여러 개로 이루어진 반복 입력 행 — 섬기는 사람들(교역자/장로/선교사),
  * 층별안내(도면 이미지)처럼 "사진이 핵심인 목록"에서 공통으로 쓴다.
  * 사진을 왼쪽에 크게(비압축 ImageUploadField), 나머지 텍스트 필드를 오른쪽 2열 그리드로 배치하고
- * 삭제(X) 버튼은 카드 오른쪽 위에 고정한다.
+ * 삭제(X) 버튼은 카드 오른쪽 위에 고정한다. 이미지 필드가 여러 개면(예: 선교사의 인물
+ * 사진 + 선교 카드 배경 사진) 나란히 보여주고 각각에 라벨을 붙인다.
  */
 export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyRow }) {
-  const imageField = fields.find((f) => f.type === "image");
+  const imageFields = fields.filter((f) => f.type === "image");
   const textFields = fields.filter((f) => f.type !== "image");
   const update = (i, key, val) => onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
@@ -32,14 +33,19 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
             </svg>
           </button>
           <div className="flex flex-col sm:flex-row gap-4">
-            {imageField && (
-              <div className="w-full sm:w-40 shrink-0">
-                <ImageUploadField
-                  aspect={imageField.aspect ?? 1}
-                  value={row[imageField.key] ?? ""}
-                  onChange={(url) => update(i, imageField.key, url)}
-                  ariaLabel={`${addLabel} ${i + 1} ${imageField.placeholder}`}
-                />
+            {imageFields.length > 0 && (
+              <div className="flex flex-col xs:flex-row gap-3 shrink-0">
+                {imageFields.map((imgField) => (
+                  <div key={imgField.key} className="w-full sm:w-40 shrink-0">
+                    <ImageUploadField
+                      label={imageFields.length > 1 ? imgField.placeholder : undefined}
+                      aspect={imgField.aspect ?? 1}
+                      value={row[imgField.key] ?? ""}
+                      onChange={(url) => update(i, imgField.key, url)}
+                      ariaLabel={`${addLabel} ${i + 1} ${imgField.placeholder}`}
+                    />
+                  </div>
+                ))}
               </div>
             )}
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">

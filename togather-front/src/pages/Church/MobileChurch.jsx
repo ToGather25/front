@@ -4,6 +4,8 @@ import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
 import { useToast } from "@/contexts/ToastContext";
+import { kakaoMapLink } from "@/utils/kakaoMapLink";
+import { toTransitLegs } from "@/utils/transitLegs";
 import SearchInput from "@/components/common/SearchInput";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -79,7 +81,7 @@ function VisionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      {/* 홈 "이번 주말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
+      {/* 홈 "이번 주 말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
       <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-4">
         <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">{mainTitle}</h2>
         <p className="text-body-5 text-grey-7 whitespace-pre-line">{mainVerse}</p>
@@ -338,20 +340,41 @@ function floorButtonLabel(floor) {
   return floor.startsWith("B") ? floor.replace("층", "") : floor.replace("층", "F");
 }
 
+/** "전체"를 골랐을 때 보여줄 층별 시설 한눈에 보기 표 — 사진 없이 "몇 층에 뭐가 있는지"만. */
+function FloorOverviewTable({ floors }) {
+  return (
+    <div className="border border-bluegrey-2 rounded-lg overflow-hidden">
+      <div className="grid grid-cols-[4.5rem_1fr] bg-bluegrey-1 text-body-5 font-semibold text-grey-8">
+        <div className="px-4 py-2 text-center">층</div>
+        <div className="px-4 py-2">시설</div>
+      </div>
+      <div className="divide-y divide-bluegrey-2">
+        {floors.map(({ floor, rooms }) => (
+          <div key={floor} className="grid grid-cols-[4.5rem_1fr]">
+            <div className="px-4 py-2.5 text-body-5 font-semibold text-grey-10 text-center">{floor}</div>
+            <div className="px-4 py-2.5 text-body-5 text-grey-9">{rooms || "-"}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** ────────── 층별 안내 ────────── */
 function FloorTab({ church }) {
   const floorGuide = church.floorGuide ?? [];
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState(0); // -1 = 전체
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
   const matches = (text) => !q || text.toLowerCase().includes(q);
 
-  let displayIdx = selectedIdx;
-  if (q) {
-    const matchedIdx = floorGuide.findIndex(({ floor, rooms }) => matches(floor) || matches(rooms));
-    displayIdx = matchedIdx !== -1 ? matchedIdx : selectedIdx;
-  }
+  const matchedIdx = q
+    ? floorGuide.findIndex(({ floor, rooms }) => matches(floor) || matches(rooms))
+    : -1;
+  // 검색어가 있으면 "전체"가 선택돼 있어도 전체에서 찾지 않고 매칭된 층 하나로 좁힌다.
+  const displayIdx = q && matchedIdx !== -1 ? matchedIdx : selectedIdx;
+  const isAllMode = displayIdx === -1;
 
   if (floorGuide.length === 0) {
     return (
@@ -362,10 +385,12 @@ function FloorTab({ church }) {
   }
 
   const currentFloor = floorGuide[displayIdx];
-  const rooms = (currentFloor.rooms ?? "")
-    .split(",")
-    .map((r) => r.trim())
-    .filter(Boolean);
+  const rooms = isAllMode
+    ? []
+    : (currentFloor.rooms ?? "")
+        .split(",")
+        .map((r) => r.trim())
+        .filter(Boolean);
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
@@ -376,6 +401,15 @@ function FloorTab({ church }) {
       />
 
       <div className="flex gap-2 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setSelectedIdx(-1)}
+          className={`shrink-0 h-8 px-5 rounded-lg text-body-5 font-bold transition-colors ${
+            displayIdx === -1 ? "bg-primary border-primary text-white" : "bg-bluegrey-1 text-grey-7"
+          }`}
+        >
+          전체
+        </button>
         {floorGuide.map(({ floor }, idx) => (
           <button
             key={floor}
@@ -390,42 +424,48 @@ function FloorTab({ church }) {
         ))}
       </div>
 
-      <div className="rounded-xl border border-bluegrey-3 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-body-4 font-bold text-grey-11">{currentFloor.floor} 안내도</h3>
-          {currentFloor.image && (
-            <button
-              type="button"
-              onClick={() => window.open(currentFloor.image, "_blank", "noopener,noreferrer")}
-              className="text-body-5 text-grey-5"
+      {isAllMode ? (
+        <FloorOverviewTable floors={floorGuide} />
+      ) : (
+        <>
+          <div className="rounded-xl border border-bluegrey-3 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-body-4 font-bold text-grey-11">{currentFloor.floor} 안내도</h3>
+              {currentFloor.image && (
+                <button
+                  type="button"
+                  onClick={() => window.open(currentFloor.image, "_blank", "noopener,noreferrer")}
+                  className="text-body-5 text-grey-5"
+                >
+                  확대 +
+                </button>
+              )}
+            </div>
+            <div
+              className="w-full rounded-lg bg-bluegrey-2 flex items-center justify-center"
+              style={{ aspectRatio: "4/3" }}
             >
-              확대 +
-            </button>
-          )}
-        </div>
-        <div
-          className="w-full rounded-lg bg-bluegrey-2 flex items-center justify-center"
-          style={{ aspectRatio: "4/3" }}
-        >
-          {currentFloor.image ? (
-            <img
-              src={currentFloor.image}
-              alt={currentFloor.floor}
-              className="w-full h-full object-cover rounded-lg"
-            />
-          ) : (
-            <span className="text-body-5 text-grey-5">도면 준비중</span>
-          )}
-        </div>
-      </div>
+              {currentFloor.image ? (
+                <img
+                  src={currentFloor.image}
+                  alt={currentFloor.floor}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              ) : (
+                <span className="text-body-5 text-grey-5">도면 준비중</span>
+              )}
+            </div>
+          </div>
 
-      {rooms.length > 0 && (
-        <div>
-          <h3 className="text-body-4 font-bold text-grey-11 mb-2">{currentFloor.floor} 시설</h3>
-          <p className="py-3 px-4 border border-bluegrey-2 rounded-lg text-body-5 text-grey-10">
-            {rooms.join(", ")}
-          </p>
-        </div>
+          {rooms.length > 0 && (
+            <div>
+              <h3 className="text-body-4 font-bold text-grey-11 mb-2">{currentFloor.floor} 시설</h3>
+              <p className="py-3 px-4 border border-bluegrey-2 rounded-lg text-body-5 text-grey-10">
+                {rooms.join(", ")}
+              </p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -516,10 +556,16 @@ function DirectionTab({ church }) {
         {church.publicTransit?.length > 0 ? (
           <div className="flex flex-col gap-2">
             {church.publicTransit.map((route, i) => {
-              const { number, label, color } = parseSubway(route.subway);
+              const legs = toTransitLegs(route);
+              const [firstLeg, ...restLegs] = legs;
+              const lastLeg = legs[legs.length - 1];
+              const { number, label, color } = parseSubway(firstLeg?.label);
               return (
-                <div
+                <a
                   key={i}
+                  href={kakaoMapLink({ label: lastLeg?.label, lat: lastLeg?.lat, lng: lastLeg?.lng })}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]"
                 >
                   <span
@@ -529,13 +575,13 @@ function DirectionTab({ church }) {
                   </span>
                   <div className="min-w-0">
                     <p className="text-body-4 font-bold text-grey-11 truncate">{label}</p>
-                    <p className="text-caption text-grey-6">
-                      {route.bus}
-                      {route.bus && route.dropoff && " → "}
-                      {route.dropoff}
-                    </p>
+                    {restLegs.length > 0 && (
+                      <p className="text-caption text-grey-6">
+                        {restLegs.map((leg) => leg.label).join(" → ")}
+                      </p>
+                    )}
                   </div>
-                </div>
+                </a>
               );
             })}
           </div>
@@ -640,12 +686,19 @@ function RouteCard({ route, index, open, onToggle }) {
           {waypoints.map((wp, i) => {
             const isEndpoint = i === 0 || i === waypoints.length - 1;
             return (
-              <li key={i} className="flex items-center gap-2.5">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${isEndpoint ? "border-2 border-primary" : "border-2 border-grey-4 bg-white"}`}
-                />
-                <span className="flex-1 min-w-0 text-body-5 text-grey-9">{wp.label}</span>
-                <span className="text-body-5 font-semibold text-primary">{wp.time}</span>
+              <li key={i}>
+                <a
+                  href={kakaoMapLink({ label: wp.label, lat: wp.lat, lng: wp.lng })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5"
+                >
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${isEndpoint ? "border-2 border-primary" : "border-2 border-grey-4 bg-white"}`}
+                  />
+                  <span className="flex-1 min-w-0 text-body-5 text-grey-9 hover:underline">{wp.label}</span>
+                  <span className="text-body-5 font-semibold text-primary">{wp.time}</span>
+                </a>
               </li>
             );
           })}

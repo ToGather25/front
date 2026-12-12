@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import {
   getCommunities,
@@ -6,6 +6,7 @@ import {
   createCommunity,
   createPhoto,
   deletePhoto,
+  groupIntoPosts,
 } from "@/services/galleryService";
 import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -39,7 +40,7 @@ function CommunityModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
         <div className="flex flex-col gap-4">
           <div>
@@ -147,7 +148,7 @@ function PhotoModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-1">사진 등록</h3>
         <p className="text-body-5 text-grey-5 mb-5">
           여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
@@ -165,8 +166,8 @@ function PhotoModal({ onClose, onSave }) {
           <div>
             <label className={labelCls}>날짜</label>
             <input
+              type="date"
               className={inputCls}
-              placeholder="예) 2026년 8월 1일"
               value={form.date}
               onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
             />
@@ -248,6 +249,60 @@ function PhotoModal({ onClose, onSave }) {
                 : `등록${uploadedImages.length > 1 ? ` (${uploadedImages.length}장)` : ""}`}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** 같은 제목+날짜로 묶인 게시물 한 장 — 일반 사이트와 같은 방식(공개 화면 캐러셀)으로
+ * 여러 장을 좌우로 넘겨보고, 현재 보이는 사진 한 장만 삭제한다. */
+function PostCard({ post, deletingId, onDeletePhoto }) {
+  const [idx, setIdx] = useState(0);
+  const photo = post.photos[Math.min(idx, post.photos.length - 1)];
+  const hasPrev = idx > 0;
+  const hasNext = idx < post.photos.length - 1;
+
+  return (
+    <div className="rounded-xl border border-grey-2 overflow-hidden">
+      <div className="group relative aspect-square bg-grey-2 flex items-center justify-center">
+        {photo.imageUrl && (
+          <img src={photo.imageUrl} alt={post.title} className="w-full h-full object-cover" />
+        )}
+        {hasPrev && (
+          <button
+            type="button"
+            onClick={() => setIdx((i) => i - 1)}
+            aria-label="이전 사진"
+            className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 rounded-full flex items-center justify-center hover:bg-white opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            ‹
+          </button>
+        )}
+        {hasNext && (
+          <button
+            type="button"
+            onClick={() => setIdx((i) => i + 1)}
+            aria-label="다음 사진"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 rounded-full flex items-center justify-center hover:bg-white opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            ›
+          </button>
+        )}
+        {post.photos.length > 1 && (
+          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/40 text-white text-caption">
+            {idx + 1}/{post.photos.length}
+          </span>
+        )}
+      </div>
+      <div className="p-3">
+        <p className="text-body-5 font-semibold text-grey-10 truncate">{post.title}</p>
+        <button
+          onClick={() => onDeletePhoto(photo.id)}
+          disabled={deletingId === photo.id}
+          className="mt-2 text-body-5 text-grey-5 hover:text-red-500 disabled:opacity-50 transition-colors"
+        >
+          {deletingId === photo.id ? "삭제 중..." : "삭제"}
+        </button>
       </div>
     </div>
   );
@@ -343,6 +398,7 @@ export default function GalleryManage() {
   }
 
   const selectedCommunity = communities.find((c) => c.id === selectedId);
+  const posts = useMemo(() => groupIntoPosts(photos), [photos]);
 
   return (
     <div>
@@ -418,28 +474,17 @@ export default function GalleryManage() {
               <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
                 <p className="text-body-5 md:text-body-4 text-grey-7">사진을 불러오지 못했습니다.</p>
               </div>
-            ) : photos.length === 0 ? (
+            ) : posts.length === 0 ? (
               <p className="text-body-5 md:text-body-4 text-grey-6 text-center py-10">등록된 사진이 없습니다.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {photos.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-grey-2 overflow-hidden">
-                    <div className="aspect-square bg-grey-2 flex items-center justify-center">
-                      {p.imageUrl && (
-                        <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover" />
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <p className="text-body-5 font-semibold text-grey-10 truncate">{p.title}</p>
-                      <button
-                        onClick={() => handleDeletePhoto(p.id)}
-                        disabled={deletingId === p.id}
-                        className="mt-2 text-body-5 text-grey-5 hover:text-red-500 disabled:opacity-50 transition-colors"
-                      >
-                        {deletingId === p.id ? "삭제 중..." : "삭제"}
-                      </button>
-                    </div>
-                  </div>
+                {posts.map((post) => (
+                  <PostCard
+                    key={post.key}
+                    post={post}
+                    deletingId={deletingId}
+                    onDeletePhoto={handleDeletePhoto}
+                  />
                 ))}
               </div>
             )}

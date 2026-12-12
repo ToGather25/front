@@ -128,6 +128,22 @@ describe("Notice — 공개 목록", () => {
     });
   });
 
+  it("특정 탭에서 검색하면 다른 분류의 결과도 찾아지고, 탭(메뉴)이 전체로 따라 이동한다", async () => {
+    api.get.mockResolvedValue({ data: { data: MIXED } });
+    const user = userEvent.setup();
+    renderWithChurch(<Notice />, { withRouter: true });
+    await screen.findByText("공지 1");
+
+    await user.click(screen.getAllByRole("button", { name: "공지" })[0]);
+    expect(await screen.findByText("공지 1")).toBeInTheDocument();
+    expect(screen.queryByText("행사 공지")).not.toBeInTheDocument();
+
+    await user.type(screen.getByPlaceholderText("제목 검색"), "행사");
+
+    expect(await screen.findByText("행사 공지")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "전체" })[0]).toHaveClass("bg-primary");
+  });
+
   it("탭을 바꿔도 히스토리가 쌓이지 않아 뒤로가기 한 번이면 공지사항 진입 전 화면으로 돌아간다", async () => {
     api.get.mockResolvedValue({ data: { data: MIXED } });
     const user = userEvent.setup();

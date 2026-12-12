@@ -27,15 +27,30 @@ const STAFF_FIELDS = [
   { key: "role", placeholder: "역할/소개" },
   { key: "tel", placeholder: "연락처" },
   { key: "email", placeholder: "이메일" },
+  { key: "education", placeholder: "학력 (간단히 한 줄)" },
+  { key: "career", placeholder: "경력 (간단히 한 줄)" },
   { key: "image", placeholder: "사진", type: "image", aspect: 3 / 4 },
 ];
 
+// 화면/저장 포맷은 담임목사와 같은 string[](배열, MobileChurch의 StaffCardMobile이 .map을
+// 돌리는 형식)이지만, 여기서는 "간단히 한 줄"만 받아 폼에서는 문자열 하나로 다루고
+// 불러올 때/저장할 때만 배열과 서로 변환한다.
+function toSimpleLine(arr) {
+  return (arr ?? [])[0] ?? "";
+}
+function toSimpleArray(line) {
+  return line?.trim() ? [line.trim()] : [];
+}
+
+// reportImage: 전도·선교 > 선교지 소식 탭의 선교사 카드 배경 사진 — 인물 사진(image)과
+// 별개로 둔다(카드가 가로로 넓은 박스라 인물 사진의 3:4 비율을 그대로 쓰면 어색하다).
 const MISSIONARY_FIELDS = [
   { key: "name", placeholder: "성함" },
   { key: "location", placeholder: "파송 지역/소속" },
   { key: "tel", placeholder: "연락처" },
   { key: "email", placeholder: "이메일" },
-  { key: "image", placeholder: "사진", type: "image", aspect: 3 / 4 },
+  { key: "image", placeholder: "인물 사진", type: "image", aspect: 3 / 4 },
+  { key: "reportImage", placeholder: "선교지 소식 카드 배경 사진", type: "image", aspect: 16 / 9 },
 ];
 
 const GROUPS = [
@@ -74,18 +89,26 @@ export default function StaffEditor() {
       education: (hp.education ?? []).join("\n"),
       career: (hp.career ?? []).join("\n"),
     });
+    const toFormRow = (p) => ({ ...p, education: toSimpleLine(p.education), career: toSimpleLine(p.career) });
     setGroups({
-      clergy: s.clergy ?? [],
-      elders: s.elders ?? [],
-      associateElders: s.associateElders ?? [],
-      retiredElders: s.retiredElders ?? [],
+      clergy: (s.clergy ?? []).map(toFormRow),
+      elders: (s.elders ?? []).map(toFormRow),
+      associateElders: (s.associateElders ?? []).map(toFormRow),
+      retiredElders: (s.retiredElders ?? []).map(toFormRow),
     });
     setMissionaries(s.missionaries ?? []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church.staff]);
 
   const cleanGroups = Object.fromEntries(
-    GROUPS.map(({ key }) => [key, filterBlankRows(groups[key], STAFF_FIELDS)]),
+    GROUPS.map(({ key }) => [
+      key,
+      filterBlankRows(groups[key], STAFF_FIELDS).map((p) => ({
+        ...p,
+        education: toSimpleArray(p.education),
+        career: toSimpleArray(p.career),
+      })),
+    ]),
   );
   const cleanMissionaries = filterBlankRows(missionaries, MISSIONARY_FIELDS);
   const cleanHeadPastor = {
@@ -208,7 +231,7 @@ export default function StaffEditor() {
             onChange={(rows) => setGroups((g) => ({ ...g, [key]: rows }))}
             fields={STAFF_FIELDS}
             addLabel={label}
-            emptyRow={{ name: "", role: "", tel: "", email: "", image: "" }}
+            emptyRow={{ name: "", role: "", tel: "", email: "", education: "", career: "", image: "" }}
           />
         </Card>
       ))}
@@ -219,7 +242,7 @@ export default function StaffEditor() {
           onChange={setMissionaries}
           fields={MISSIONARY_FIELDS}
           addLabel="파송 선교사"
-          emptyRow={{ name: "", location: "", tel: "", email: "", image: "" }}
+          emptyRow={{ name: "", location: "", tel: "", email: "", image: "", reportImage: "" }}
         />
       </Card>
     </SectionEditorLayout>

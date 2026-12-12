@@ -4,7 +4,8 @@ import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import TransportGuide from "@/components/church/TransportGuide";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
-import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
+import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
+import TimePicker from "@/components/admin/TimePicker";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 
 const inputCls =
@@ -15,6 +16,7 @@ const WAYPOINT_FIELDS = [
   { key: "time", placeholder: "출발/도착 시각" },
 ];
 const defaultRoute = () => ({ name: "", color: "#3B5280", waypoints: [] });
+const emptyWaypoint = () => ({ label: "", time: "", lat: null, lng: null });
 
 function Card({ title, children, right }) {
   return (
@@ -28,12 +30,70 @@ function Card({ title, children, right }) {
   );
 }
 
+/** 경유지 한 줄 — 위치명을 누르면 카카오맵 주소 검색 팝업이 열려 주소로 좌표를 채우고,
+ * 위/아래 버튼으로 노출 순서(=지도 위 노선 순서)를 바꿀 수 있다. */
+function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddress }) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onPickAddress}
+        className={`flex-1 min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
+          wp.label ? "border-grey-3 text-grey-10" : "border-dashed border-grey-3 text-grey-5"
+        }`}
+      >
+        {wp.label || "주소 검색"}
+      </button>
+      <div className="shrink-0">
+        <TimePicker
+          value={wp.time}
+          onChange={(time) => onUpdate({ time })}
+          ariaLabel="경유지 시각"
+          widthClassName="w-64"
+        />
+      </div>
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={() => onMove(-1)}
+          disabled={index === 0}
+          aria-label="경유지 위로 이동"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          onClick={() => onMove(1)}
+          disabled={index === total - 1}
+          aria-label="경유지 아래로 이동"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label="경유지 삭제"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ShuttleEditor() {
   const { church } = useChurch();
   const pushToast = useToast();
   const [routes, setRoutes] = useState([]);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [picker, setPicker] = useState(null); // { routeIdx, wpIdx } | null
 
   useEffect(() => {
     const t = church.transportGuide;
@@ -42,7 +102,12 @@ export default function ShuttleEditor() {
       (t.routes ?? []).map((r) => ({
         name: r.name ?? "",
         color: r.color ?? "#3B5280",
-        waypoints: (r.waypoints ?? []).map(({ label, time }) => ({ label, time })),
+        waypoints: (r.waypoints ?? []).map(({ label, time, lat, lng }) => ({
+          label: label ?? "",
+          time: time ?? "",
+          lat: lat ?? null,
+          lng: lng ?? null,
+        })),
       })),
     );
     setNotes((t.notes ?? []).join("\n"));
@@ -55,6 +120,39 @@ export default function ShuttleEditor() {
 
   function updateRoute(i, patch) {
     setRoutes((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  }
+  function updateWaypoint(routeIdx, wpIdx, patch) {
+    setRoutes((prev) =>
+      prev.map((r, ri) =>
+        ri !== routeIdx
+          ? r
+          : { ...r, waypoints: r.waypoints.map((w, wi) => (wi === wpIdx ? { ...w, ...patch } : w)) },
+      ),
+    );
+  }
+  function moveWaypoint(routeIdx, wpIdx, dir) {
+    setRoutes((prev) =>
+      prev.map((r, ri) => {
+        if (ri !== routeIdx) return r;
+        const j = wpIdx + dir;
+        if (j < 0 || j >= r.waypoints.length) return r;
+        const next = [...r.waypoints];
+        [next[wpIdx], next[j]] = [next[j], next[wpIdx]];
+        return { ...r, waypoints: next };
+      }),
+    );
+  }
+  function removeWaypoint(routeIdx, wpIdx) {
+    setRoutes((prev) =>
+      prev.map((r, ri) =>
+        ri !== routeIdx ? r : { ...r, waypoints: r.waypoints.filter((_, wi) => wi !== wpIdx) },
+      ),
+    );
+  }
+  function addWaypoint(routeIdx) {
+    setRoutes((prev) =>
+      prev.map((r, ri) => (ri !== routeIdx ? r : { ...r, waypoints: [...r.waypoints, emptyWaypoint()] })),
+    );
   }
 
   async function handleSave() {
@@ -118,18 +216,32 @@ export default function ShuttleEditor() {
                 type="color"
                 value={route.color}
                 onChange={(e) => updateRoute(i, { color: e.target.value })}
-                className="w-14 h-11 rounded-xl border border-grey-3 cursor-pointer"
+                className="w-14 h-11 rounded-xl border border-grey-3 cursor-pointer p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch]:rounded-[10px] [&::-moz-color-swatch]:border-none [&::-moz-color-swatch]:rounded-[10px]"
               />
             </div>
           </div>
           <label className={labelCls}>경유지</label>
-          <RepeatableFieldRows
-            rows={route.waypoints}
-            onChange={(waypoints) => updateRoute(i, { waypoints })}
-            fields={WAYPOINT_FIELDS}
-            addLabel="경유지"
-            emptyRow={{ label: "", time: "" }}
-          />
+          <div className="flex flex-col gap-2 mb-2">
+            {route.waypoints.map((wp, wi) => (
+              <WaypointRow
+                key={wi}
+                wp={wp}
+                index={wi}
+                total={route.waypoints.length}
+                onUpdate={(patch) => updateWaypoint(i, wi, patch)}
+                onMove={(dir) => moveWaypoint(i, wi, dir)}
+                onRemove={() => removeWaypoint(i, wi)}
+                onPickAddress={() => setPicker({ routeIdx: i, wpIdx: wi })}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => addWaypoint(i)}
+            className="flex items-center gap-2 text-body-5 text-primary font-medium hover:underline w-fit"
+          >
+            + 경유지 추가
+          </button>
         </Card>
       ))}
 
@@ -150,6 +262,17 @@ export default function ShuttleEditor() {
           placeholder="한 줄에 하나씩 입력해 주세요."
         />
       </Card>
+
+      {picker && (
+        <KakaoAddressSearchModal
+          title="경유지 주소 검색"
+          onCancel={() => setPicker(null)}
+          onConfirm={({ label, lat, lng }) => {
+            updateWaypoint(picker.routeIdx, picker.wpIdx, { label, lat, lng });
+            setPicker(null);
+          }}
+        />
+      )}
     </SectionEditorLayout>
   );
 }
