@@ -54,7 +54,7 @@ describe("NoticesManage — 관리자 CRUD", () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
   });
 
-  it("수정 모달에서는 구분/작성자/상단고정이 읽기전용으로 표시된다(입력 요소 없음)", async () => {
+  it("수정 모달에서는 구분/작성자가 읽기전용으로 표시되지만 상단고정은 체크박스로 수정 가능하다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<NoticesManage />);
     await screen.findByText("기존 공지");
@@ -65,6 +65,25 @@ describe("NoticesManage — 관리자 CRUD", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByPlaceholderText("작성자")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("공지 제목")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "상단 고정" })).toBeChecked();
+  });
+
+  it("수정 모달에서 상단고정 체크를 해제하고 저장하면 updateNotice가 featured:false로 호출된다", async () => {
+    api.patch.mockResolvedValue({ data: { data: {} } });
+    const user = userEvent.setup();
+    renderWithChurch(<NoticesManage />);
+    await screen.findByText("기존 공지");
+
+    await user.click(screen.getByRole("button", { name: "수정" }));
+    await user.click(screen.getByRole("checkbox", { name: "상단 고정" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith(
+        "/church/admin/notices/1",
+        expect.objectContaining({ featured: false }),
+      ),
+    );
   });
 
   it("공지 삭제 시 deleteNotice(DELETE)를 호출하고 목록을 다시 불러온다", async () => {

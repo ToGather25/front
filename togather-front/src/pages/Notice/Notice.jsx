@@ -79,7 +79,10 @@ export default function Notice() {
   const filtered = notices
     .filter((n) => {
       const matchesTab = isFiltered ? n.type === tab : true;
-      const matchesQuery = query ? n.title.toLowerCase().includes(query.toLowerCase()) : true;
+      const matchesQuery = query
+        ? n.title.toLowerCase().includes(query.toLowerCase()) ||
+          n.author?.toLowerCase().includes(query.toLowerCase())
+        : true;
       return matchesTab && matchesQuery;
     })
     .sort((a, b) => {
@@ -134,7 +137,7 @@ export default function Notice() {
                   setSearchParams({ boardTab: "전체" }, { replace: true });
                 }
               }}
-              placeholder="제목 검색"
+              placeholder="제목 또는 작성자 검색"
             />
 
             {/* 모바일 필터 */}

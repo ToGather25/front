@@ -138,10 +138,22 @@ describe("Notice — 공개 목록", () => {
     expect(await screen.findByText("공지 1")).toBeInTheDocument();
     expect(screen.queryByText("행사 공지")).not.toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText("제목 검색"), "행사");
+    await user.type(screen.getByPlaceholderText("제목 또는 작성자 검색"), "행사");
 
     expect(await screen.findByText("행사 공지")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "전체" })[0]).toHaveClass("bg-primary");
+  });
+
+  it("작성자 이름으로 검색해도 결과가 나온다", async () => {
+    api.get.mockResolvedValue({ data: { data: MIXED } });
+    const user = userEvent.setup();
+    renderWithChurch(<Notice />, { withRouter: true });
+    await screen.findByText("공지 1");
+
+    await user.type(screen.getByPlaceholderText("제목 또는 작성자 검색"), "교역자실");
+
+    expect(await screen.findByText("행사 공지")).toBeInTheDocument();
+    expect(screen.queryByText("공지 1")).not.toBeInTheDocument();
   });
 
   it("탭을 바꿔도 히스토리가 쌓이지 않아 뒤로가기 한 번이면 공지사항 진입 전 화면으로 돌아간다", async () => {

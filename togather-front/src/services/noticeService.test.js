@@ -56,9 +56,9 @@ describe("noticeService — 실 API 경로", () => {
     expect(result).toEqual({ noticeId: 1, title: "제목", content: "내용", createdAt: "2026-08-14" });
   });
 
-  it("updateNotice는 title/content만 보낸다(type/author/featured는 보내지 않는다)", async () => {
+  it("updateNotice는 title/content/featured를 보낸다(type/author는 보내지 않는다)", async () => {
     api.patch.mockResolvedValue({
-      data: { data: { noticeId: 1, title: "수정 제목", content: "수정 내용" } },
+      data: { data: { noticeId: 1, title: "수정 제목", content: "수정 내용", featured: true } },
     });
 
     await updateNotice("1", "1", {
@@ -66,12 +66,13 @@ describe("noticeService — 실 API 경로", () => {
       title: "수정 제목",
       body: "수정 내용",
       author: "무시됨",
-      featured: false,
+      featured: true,
     });
 
     expect(api.patch).toHaveBeenCalledWith("/church/admin/notices/1", {
       title: "수정 제목",
       content: "수정 내용",
+      featured: true,
     });
   });
 

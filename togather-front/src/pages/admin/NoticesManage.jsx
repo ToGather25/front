@@ -103,21 +103,15 @@ function NoticeModal({ notice, onClose, onSave }) {
               placeholder="공지 내용을 입력하세요"
             />
           </div>
-          {isEdit ? (
-            <p className="text-body-5 text-grey-5">
-              상단 고정: {form.featured ? "고정됨" : "고정 안 됨"} · 등록 시에만 설정할 수 있어요.
-            </p>
-          ) : (
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
-                className="w-4 h-4 accent-primary"
-              />
-              <span className="text-body-5 md:text-body-4 text-grey-8">상단 고정</span>
-            </label>
-          )}
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
+              className="w-4 h-4 accent-primary"
+            />
+            <span className="text-body-5 md:text-body-4 text-grey-8">상단 고정</span>
+          </label>
           {error && <p className="text-body-5 text-red-500">{error}</p>}
         </div>
         <div className="flex gap-3 justify-end mt-6">

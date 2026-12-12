@@ -41,16 +41,17 @@ export async function createNotice(churchId, payload) {
 }
 
 /**
- * 공지 수정 (관리자) — 백엔드가 title/content만 받는다. type/author/featured는 등록 시에만 정해진다.
+ * 공지 수정 (관리자) — 백엔드가 title/content/featured를 받는다. type/author는 등록 시에만 정해진다.
  * @param {string} churchId
  * @param {number|string} noticeId
- * @param {{ title:string, body:string }} payload
+ * @param {{ title:string, body:string, featured:boolean }} payload
  * @returns {Promise<Notice|null>}
  */
 export async function updateNotice(churchId, noticeId, payload) {
   const res = await api.patch(`/church/admin/notices/${noticeId}`, {
     title: payload.title,
     content: payload.body,
+    featured: payload.featured,
   });
   return res.data.data;
 }
