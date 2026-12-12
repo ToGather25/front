@@ -14,7 +14,7 @@ import { MonthPicker } from "@/components/common/MonthPicker";
 import { ClockIcon, LocationIcon } from "@/components/common/icons";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEKDAYS = ["주일", "월", "화", "수", "목", "금", "토"];
 
 function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   return (

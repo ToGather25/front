@@ -42,14 +42,64 @@ function composeSchedule(days, hhmm) {
   return [formatDaysKorean(days), formatTimeKorean(hhmm)].filter(Boolean).join(" ");
 }
 
+/** formatTimeKorean의 역변환 — "오전 9시"/"오후 2시 30분" → "09:00"/"14:30". 형식이
+ * 안 맞으면 null(자유 입력 등 파싱 불가). */
+function parseTimeToHHMM(str) {
+  const m = str.trim().match(/^(오전|오후)\s*(\d{1,2})시(?:\s*(\d{1,2})분)?$/);
+  if (!m) return null;
+  const [, period, hStr, mStr] = m;
+  let h = Number(hStr) % 12;
+  if (period === "오후") h += 12;
+  const mm = mStr ? Number(mStr) : 0;
+  if (h > 23 || mm > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+/** composeSchedule의 역변환 — 기존 저장값을 요일 체크박스+시간 선택 UI의 초기 상태로
+ * 되돌린다. 요일 표기만 있고 시간이 없는 값(예: "주일", "매주 월·화")도 "시간
+ * 미정"으로 인식한다 — 그래야 그 상태로 다시 열어도 선택된 요일이 그대로 보이고,
+ * 다른 요일을 추가로 고를 때 기존 요일/시간이 사라지지 않는다. 전혀 인식 안 되는
+ * 자유 입력 형식이면 matched:false를 돌려줘 "직접 입력" 모드로 보여준다. */
+function parseSchedule(time) {
+  if (!time) return { matched: true, days: [], hhmm: "" };
+  if (time === "매일") return { matched: true, days: [0, 1, 2, 3, 4, 5, 6], hhmm: "" };
+  if (time.startsWith("매일 ")) {
+    const hhmm = parseTimeToHHMM(time.slice(3));
+    return hhmm === null
+      ? { matched: false }
+      : { matched: true, days: [0, 1, 2, 3, 4, 5, 6], hhmm };
+  }
+  if (time.startsWith("매주 ")) {
+    const rest = time.slice(3);
+    const spaceIdx = rest.indexOf(" ");
+    const dayPart = spaceIdx === -1 ? rest : rest.slice(0, spaceIdx);
+    const timePart = spaceIdx === -1 ? "" : rest.slice(spaceIdx + 1);
+    const days = dayPart.split("·").map((d) => DAY_SHORT.indexOf(d));
+    if (days.length === 0 || days.some((d) => d === -1)) return { matched: false };
+    if (timePart === "") return { matched: true, days, hhmm: "" };
+    const hhmm = parseTimeToHHMM(timePart);
+    return hhmm === null ? { matched: false } : { matched: true, days, hhmm };
+  }
+  for (let i = 0; i < DAY_FULL.length; i++) {
+    const full = DAY_FULL[i];
+    if (time === full) return { matched: true, days: [i], hhmm: "" };
+    if (time.startsWith(`${full} `)) {
+      const hhmm = parseTimeToHHMM(time.slice(full.length + 1));
+      return hhmm === null ? { matched: false } : { matched: true, days: [i], hhmm };
+    }
+  }
+  return { matched: false };
+}
+
 /** 예배 시간표 한 줄 — 백엔드 필드는 name/time/location이다(화면 라벨은 "장소").
  * 요일+시간 선택을 기본으로 보여주고, "직접 입력"을 누르면 자유 텍스트로 전환한다.
- * 기존 데이터는 time이 자유 텍스트라 요일/시간 체크박스로 되돌려 파싱할 수 없으므로,
- * 선택 모드에서는 건드리지 않는 한 기존 값이 그대로 유지된다. */
+ * 기존 값이 이 화면이 만드는 형식과 일치하면 요일/시간 선택 UI에 그대로 복원해서
+ * 보여주고(안 그러면 건드리는 순간 기존 요일/시간이 사라진다), 전혀 다른 형식의
+ * 자유 입력 값이면 처음부터 "직접 입력" 모드로 보여준다. */
 function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
-  const [mode, setMode] = useState("picker");
-  const [days, setDays] = useState([]);
-  const [timeOfDay, setTimeOfDay] = useState("");
+  const [mode, setMode] = useState(() => (parseSchedule(row.time).matched ? "picker" : "free"));
+  const [days, setDays] = useState(() => parseSchedule(row.time).days ?? []);
+  const [timeOfDay, setTimeOfDay] = useState(() => parseSchedule(row.time).hhmm ?? "");
 
   function toggleDay(d) {
     const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];

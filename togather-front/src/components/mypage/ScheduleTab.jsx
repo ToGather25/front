@@ -10,7 +10,7 @@ import { MonthPicker } from "@/components/common/MonthPicker";
 import { InputField, ModalOverlay, MobileBottomSheet, FabButton } from "./shared";
 import { ClockIcon, LocationIcon, MemoIcon } from "@/components/common/icons";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEKDAYS = ["주일", "월", "화", "수", "목", "금", "토"];
 
 const SCHEDULE_CATEGORIES = ["예배", "모임", "기도", "상담", "기타"];
 const CATEGORY_CHIP_STYLE = {

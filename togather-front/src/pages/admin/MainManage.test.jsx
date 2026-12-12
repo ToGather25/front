@@ -99,4 +99,36 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
       ),
     );
   });
+
+  // 회귀 테스트: 기존에 저장된 요일+시간 값을 열었을 때 선택 UI에 그 값이 그대로
+  // 복원돼야 한다 — 복원되지 않으면(버그 당시 항상 빈 상태로 시작) 다른 요일을
+  // 하나만 추가로 눌러도 기존 시간이 통째로 날아가 "주일"처럼 요일명만 남았다.
+  it("기존 요일+시간 값을 열면 선택 UI에 그대로 복원되고, 다른 요일을 추가해도 기존 시간이 유지된다", async () => {
+    mockGet({
+      schedule: {
+        regular: [{ name: "1부 예배", time: "주일 오전 9시", location: "본당" }],
+        departments: [],
+      },
+    });
+    api.put.mockResolvedValue({ data: { data: {} } });
+    api.patch.mockResolvedValue({ data: { data: {} } });
+    const user = userEvent.setup();
+    renderWithChurch(<MainManage />);
+
+    await screen.findByDisplayValue("1부 예배");
+    expect(screen.getByRole("button", { name: "주일" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("정기 예배 1 시간")).toHaveTextContent("오전 9시");
+
+    await user.click(screen.getByRole("button", { name: "수" }));
+    await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/worship-schedule",
+        expect.objectContaining({
+          regular: [{ name: "1부 예배", time: "매주 주일·수 오전 9시", location: "본당" }],
+        }),
+      ),
+    );
+  });
 });

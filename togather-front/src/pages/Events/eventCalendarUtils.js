@@ -40,13 +40,16 @@ const DAY_FULL = ["주일", "월요일", "화요일", "수요일", "목요일", 
  * 월~토(주일 제외)로 간주한다(기존 기본 동작 유지). */
 function parseWorshipDays({ time, name }) {
   if (!time) return [];
-  if (time.startsWith("매일")) return [0, 1, 2, 3, 4, 5, 6];
+  // "매일"/"매주 월·화"처럼 요일만 있고 시간이 비어 있는 경우(관리자가 요일만 고르고
+  // 시간을 아직 안 고른 상태로 저장됐거나, 예전 데이터)도 요일만으로 인식한다 —
+  // 시간이 없다고 캘린더에서 통째로 빠지면 안 된다.
+  if (time === "매일" || time.startsWith("매일 ")) return [0, 1, 2, 3, 4, 5, 6];
   if (time.startsWith("매주 ")) {
     const dayToken = time.slice(3).split(" ")[0];
     return dayToken.split("·").map((d) => DAY_SHORT.indexOf(d)).filter((i) => i !== -1);
   }
   for (let i = 0; i < DAY_FULL.length; i++) {
-    if (time.startsWith(`${DAY_FULL[i]} `)) return [i];
+    if (time === DAY_FULL[i] || time.startsWith(`${DAY_FULL[i]} `)) return [i];
   }
   if (name?.includes("새벽") || time.includes("새벽") || time.includes("오전 5시")) {
     return [1, 2, 3, 4, 5, 6];
@@ -54,16 +57,19 @@ function parseWorshipDays({ time, name }) {
   return [];
 }
 
-/** time 문자열 맨 앞의 요일 표기를 떼고 시간만 남긴다. 인식되는 요일 표기가 없으면
- * (자유 입력 등) 그대로 둔다. */
+/** time 문자열 맨 앞의 요일 표기를 떼고 시간만 남긴다. 요일 표기만 있고 시간이 없으면
+ * 빈 문자열(시간 미정)을 반환한다. 인식되는 요일 표기가 전혀 없으면(자유 입력 등)
+ * 원본 문자열을 그대로 둔다. */
 function stripDayPrefix(time) {
+  if (time === "매일") return "";
   if (time.startsWith("매일 ")) return time.slice(3);
   if (time.startsWith("매주 ")) {
     const rest = time.slice(3);
     const spaceIdx = rest.indexOf(" ");
-    return spaceIdx === -1 ? rest : rest.slice(spaceIdx + 1);
+    return spaceIdx === -1 ? "" : rest.slice(spaceIdx + 1);
   }
   for (const full of DAY_FULL) {
+    if (time === full) return "";
     if (time.startsWith(`${full} `)) return time.slice(full.length + 1);
   }
   return time;
@@ -90,7 +96,10 @@ export function buildRegularWorshipEvents(year, month, worshipSchedule) {
   }
 
   if (sundayOnlyServices.length > 0) {
-    const timeLabel = sundayOnlyServices.map((s) => stripDayPrefix(s.time)).join(" · ");
+    const timeLabel = sundayOnlyServices
+      .map((s) => stripDayPrefix(s.time))
+      .filter(Boolean)
+      .join(" · ");
     for (let day = 1; day <= daysInMonth; day++) {
       if (new Date(year, month, day).getDay() !== 0) continue;
       events.push({

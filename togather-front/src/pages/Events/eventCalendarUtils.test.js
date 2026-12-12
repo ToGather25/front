@@ -61,4 +61,41 @@ describe("buildRegularWorshipEvents", () => {
     expect(events.find((e) => e.date === "2026-04-01")?.title).toBe("성경 공부");
     expect(events.find((e) => e.date === "2026-04-07")).toBeUndefined();
   });
+
+  // 회귀 테스트: 관리자 화면(MainManage.jsx ScheduleRow)이 요일만 고르고 시간을 아직
+  // 선택하지 않은 채 저장하면 time이 "주일"/"수요일"처럼 요일명만 남는다(실제 운영
+  // DB에서 발견된 패턴). 이런 "시간 미정" 데이터도 요일만으로 인식해 캘린더에서
+  // 통째로 빠지지 않게 한다.
+  it("시간 없이 요일명만 있는 예배(예: '주일', '수요일')도 캘린더에 반영된다", () => {
+    const worshipSchedule = {
+      regular: [
+        { name: "1부 예배", time: "주일", location: "본당" },
+        { name: "2부 예배", time: "주일", location: "본당" },
+        { name: "수요 예배", time: "수요일", location: "본당" },
+      ],
+    };
+
+    const events = buildRegularWorshipEvents(YEAR, MONTH, worshipSchedule);
+
+    const sunday = events.filter((e) => e.date === "2026-04-05");
+    expect(sunday).toHaveLength(1);
+    expect(sunday[0].title).toBe("주일예배");
+    expect(sunday[0].startTime).toBe(""); // 시간 미정 — 요일명이 그대로 노출되면 안 된다
+
+    const wednesday = events.find((e) => e.date === "2026-04-01");
+    expect(wednesday?.title).toBe("수요 예배");
+    expect(wednesday?.startTime).toBe("");
+  });
+
+  it("시간 없이 복수 요일만 있는 예배(매주 월·화·수·목·금·토)도 캘린더에 반영된다", () => {
+    const worshipSchedule = {
+      regular: [{ name: "새벽기도회", time: "매주 월·화·수·목·금·토", location: "본당" }],
+    };
+
+    const events = buildRegularWorshipEvents(YEAR, MONTH, worshipSchedule);
+    const monday = events.find((e) => e.date === "2026-04-06");
+    expect(monday?.title).toBe("새벽기도회");
+    expect(monday?.startTime).toBe("");
+    expect(events.find((e) => e.date === "2026-04-05")).toBeUndefined(); // 주일 제외
+  });
 });

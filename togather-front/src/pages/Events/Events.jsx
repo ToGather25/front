@@ -14,7 +14,7 @@ import EmptyState from "@/components/common/EmptyState";
 import MobileEvents from "./MobileEvents";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEKDAYS = ["주일", "월", "화", "수", "목", "금", "토"];
 
 export default function Events() {
   const { church } = useChurch();
