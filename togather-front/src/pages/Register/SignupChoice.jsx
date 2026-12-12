@@ -40,9 +40,13 @@ export default function SignupChoice() {
   }
 
   return (
-    <div>
+    // 모바일에서는 h-[100dvh]로 한 화면 높이에 고정하고, 아래 행을 flex-1로 둬서
+    // MobilePageHeader가 차지한 만큼 "나머지" 영역이 자동으로 줄어들게 한다 —
+    // 헤더 높이를 직접 계산해서 빼면(예: calc(100dvh-56px)) 값이 어긋나기 쉽다.
+    // 데스크톱(md 이상)은 이 제약을 풀고 기존처럼 자연스러운 높이로 되돌린다.
+    <div className="flex flex-col h-[100dvh] md:h-auto">
       <MobilePageHeader title="회원가입" className="md:hidden" />
-      <div className="min-h-[var(--h-viewport-minus-header)] flex">
+      <div className="flex-1 min-h-0 md:min-h-[var(--h-viewport-minus-header)] flex">
         {/* 왼쪽 브랜드 패널 — 웹(lg 이상)에서만, Login.jsx와 같은 레이아웃 */}
         <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
@@ -72,7 +76,7 @@ export default function SignupChoice() {
         </div>
 
         {/* 오른쪽 폼 영역 */}
-        <div className="flex-1 flex items-center justify-center bg-white px-8 py-12">
+        <div className="flex-1 min-h-0 flex items-center justify-center bg-white px-6 py-6 md:px-8 md:py-12 overflow-y-auto">
           <div className="w-full max-w-sm">
             <div className="hidden md:block mb-10">
               <h2 className="text-headline-5 font-bold text-grey-11 mb-2">회원가입</h2>
