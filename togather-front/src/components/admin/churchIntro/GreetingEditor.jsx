@@ -5,6 +5,7 @@ import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Greeting from "@/components/church/Greeting";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -26,10 +27,12 @@ export default function GreetingEditor() {
   const [body, setBody] = useState(""); // 문단은 빈 줄로 구분해 하나의 텍스트로 편집한다
   const [signature, setSignature] = useState({ church: "", title: "", name: "", signatureImage: "" });
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([title, body, signature]);
 
   useEffect(() => {
     const g = church.greeting;
     if (!g) return;
+    markLoaded();
     setTitle(g.title ?? "");
     setBody((g.paragraphs ?? []).join("\n\n"));
     setSignature({
@@ -54,6 +57,7 @@ export default function GreetingEditor() {
         paragraphs,
         signature: { ...signature, signatureImage: signature.signatureImage || null },
       });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[GreetingEditor] 저장 실패:", err);
@@ -69,6 +73,7 @@ export default function GreetingEditor() {
       description="교회소개 > 인사말 탭에 노출됩니다."
       overrides={{ greeting: { title, paragraphs, signature } }}
       preview={<Greeting />}
+      isDirty={isDirty}
       actions={
         <>
           <button
