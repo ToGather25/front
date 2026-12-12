@@ -362,10 +362,15 @@
      LAYOUT HEIGHTS/WIDTHS — calc() 안의 고정 px 통합
      (--header-height, --bottom-nav-h는 JS로 측정되는 동적 변수라
       계속 그대로 두고, calc 안의 리터럴 px만 var(--size-*)로 치환)
+
+     헤더 높이는 데스크톱(72px)과 모바일(h-14=56px)이 다르다 — RootLayout이
+     실측해서 내려주는 var(--header-height)를 우선 쓰고, 그 변수가 없는 범위
+     (RootLayout 밖)에서만 --size-72로 폴백한다. 고정 72px을 모바일에도 그대로
+     쓰면 실제보다 16px 더 뺀 높이가 되어 화면 하단에 빈 공간이 남는다.
   ---------------------------------------------------------- */
-  --h-viewport-minus-header: calc(100vh - var(--size-72));
-  --h-dvh-minus-header: calc(100dvh - var(--size-72));
-  --h-dvh-minus-header-nav: calc(100dvh - var(--size-72) - var(--size-60));
+  --h-viewport-minus-header: calc(100vh - var(--header-height, var(--size-72)));
+  --h-dvh-minus-header: calc(100dvh - var(--header-height, var(--size-72)));
+  --h-dvh-minus-header-nav: calc(100dvh - var(--header-height, var(--size-72)) - var(--size-60));
   --w-full-minus-38: calc(100% - var(--size-38));
   --h-safe-bottom-21: calc(var(--size-21) + env(safe-area-inset-bottom));
   --h-safe-bottom-16: calc(var(--size-16) + env(safe-area-inset-bottom));

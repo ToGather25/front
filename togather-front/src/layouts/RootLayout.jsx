@@ -848,7 +848,10 @@ function Layout() {
 
   return (
     <div
-      className="min-h-screen flex flex-col"
+      // min-h-screen(100vh)이 아니라 100dvh — 모바일 회원가입 등에서 자식들이
+      // h-[calc(100dvh-...)]를 쓰는데, 루트가 100vh(모바일에서 vh>dvh인 경우가
+      // 많음)로 뜨면 자식보다 루트가 더 길어져 화면 하단에 빈 공간/스크롤이 생긴다.
+      className="min-h-[100dvh] flex flex-col"
       style={{
         // sticky 서브탭용 — 헤더가 숨김 상태면 0(서브탭이 자리를 메우며 위로 붙음).
         "--header-offset": `${headerVisible ? headerHeight : 0}px`,
