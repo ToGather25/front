@@ -25,6 +25,11 @@ describe("DistrictMeetingsEditor", () => {
     expect(screen.getByDisplayValue("8")).toBeInTheDocument();
   });
 
+  it("인원 입력칸은 숫자만 입력되는 number 타입이다", () => {
+    renderWithChurch(<DistrictMeetingsEditor />, { church: CHURCH });
+    expect(screen.getByLabelText("구역 1 인원")).toHaveAttribute("type", "number");
+  });
+
   it("저장하면 인원을 숫자로 변환해 PUT /church/admin/intro/DISTRICT_MEETINGS를 호출한다", async () => {
     api.put.mockResolvedValue({});
     const user = userEvent.setup();

@@ -7,7 +7,7 @@ const inputCls =
  * 층별안내)은 레이아웃이 달라 ImageFormRows를 쓴다.
  * 삭제(X) 버튼은 다른 반복 입력 UI와 통일되도록 카드 오른쪽 위에 고정한다.
  *
- * @param {{key:string, placeholder:string}[]} fields
+ * @param {{key:string, placeholder:string, type?:string}[]} fields - type 생략 시 "text"(예: type:"number"로 숫자만 입력)
  */
 export default function RepeatableFieldRows({ rows, onChange, fields, addLabel, emptyRow }) {
   const update = (i, key, val) => onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
@@ -36,6 +36,9 @@ export default function RepeatableFieldRows({ rows, onChange, fields, addLabel, 
             {fields.map((f) => (
               <input
                 key={f.key}
+                type={f.type ?? "text"}
+                inputMode={f.type === "number" ? "numeric" : undefined}
+                min={f.type === "number" ? 0 : undefined}
                 className={inputCls}
                 value={row[f.key] ?? ""}
                 placeholder={f.placeholder}
