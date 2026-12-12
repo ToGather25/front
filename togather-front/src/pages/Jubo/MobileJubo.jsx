@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -80,16 +80,22 @@ function WeekNav({ issue, onOpenWeeks, onCopied }) {
   );
 }
 
-function TabBar({ active, onChange }) {
+// 교회소개(MobileChurch)/예배·방송(WordTabBar)과 같은 앵커탑 탭 UI — 다만 여기서는 탭마다
+// 화면을 바꾸는 대신, 같은 페이지 안에서 해당 섹션으로 스크롤만 이동한다.
+function TabBar({ active, onSelect, tabBarRef }) {
   return (
-    <div className="sticky top-0 z-10 bg-white flex gap-2 px-5 overflow-x-auto">
+    <div
+      ref={tabBarRef}
+      className="flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
+      style={{ top: "var(--header-offset)" }}
+    >
       {TABS.map((t) => (
         <button
           key={t}
           type="button"
-          onClick={() => onChange(t)}
-          className={`shrink-0 h-7 px-3 rounded-full border text-body-5 ${
-            t === active ? "bg-primary text-white font-bold" : "border-bluegrey-3 text-grey-6"
+          onClick={() => onSelect(t)}
+          className={`px-3.5 pb-2 pt-4 text-body-5 whitespace-nowrap border-b-2 transition-colors font-medium ${
+            t === active ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
           }`}
         >
           {t}
@@ -97,6 +103,10 @@ function TabBar({ active, onChange }) {
       ))}
     </div>
   );
+}
+
+function SectionHeading({ children }) {
+  return <h2 className="px-5 pt-6 pb-1 text-sub-tit-4 font-bold text-grey-11">{children}</h2>;
 }
 
 function Box({ title, note, children }) {
@@ -205,8 +215,6 @@ function WorshipPane({ issue, onOpenVerse }) {
     );
   }
 
-  const fullDateLabel = (issue.date ?? "").replaceAll("-", "/");
-  const mainTimesLabel = mainServices.map((s) => s.time).filter(Boolean).join(" / ");
   const highlightRoles = [
     ["사회", findRoleName(order, "사회") ?? "-"],
     ["대표기도", findRoleName(order, "대표기도") ?? "-"],
@@ -217,14 +225,8 @@ function WorshipPane({ issue, onOpenVerse }) {
     <div className="px-5 py-3.5 flex flex-col gap-3">
       {mainServices.length > 0 && (
         <div>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-sub-tit-5 font-bold text-grey-11">주일 예배</h3>
-              <p className="text-caption text-grey-6 mt-0.5">
-                {fullDateLabel}
-                {mainTimesLabel ? ` · ${mainTimesLabel}` : ""}
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sub-tit-5 font-semibold text-grey-11">주일 예배</h3>
             {mainServices.length > 1 && (
               <select
                 value={selected}
@@ -342,6 +344,23 @@ function NewsPane({ news }) {
   );
 }
 
+/** 역할별 1부/2부 담당자 한 줄 카드 */
+function VolunteerCard({ role, part1, part2 }) {
+  return (
+    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]">
+      <span className="text-body-4 font-bold text-grey-11">{role}</span>
+      <div className="flex gap-4 text-body-5 text-grey-8">
+        <span>
+          <span className="text-grey-5">1부</span> {part1 || "-"}
+        </span>
+        <span>
+          <span className="text-grey-5">2부</span> {part2 || "-"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** ────────── 봉사 탭 ────────── */
 function ServePane({ issue }) {
   const volunteer = issue.sections.volunteer;
@@ -354,28 +373,12 @@ function ServePane({ issue }) {
   }
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
-      <Box title="다음주 예배위원">
-        <div className="mx-4.5 mb-4.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
-          <table className="w-full text-body-5">
-            <thead>
-              <tr className="bg-bluegrey-1">
-                <th className="text-left pl-3 py-2.5 text-caption font-semibold text-grey-7">역할</th>
-                <th className="py-2.5 text-caption font-semibold text-grey-7">1부</th>
-                <th className="py-2.5 text-caption font-semibold text-grey-7">2부</th>
-              </tr>
-            </thead>
-            <tbody>
-              {volunteer.map((r) => (
-                <tr key={r.role} className="border-t border-bluegrey-1">
-                  <td className="pl-3 py-3 font-semibold text-grey-11 whitespace-nowrap">{r.role}</td>
-                  <td className="text-center py-3 text-grey-8">{r.part1}</td>
-                  <td className="text-center py-3 text-grey-8">{r.part2}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Box>
+      <h3 className="text-body-3 font-semibold text-grey-11">다음주 예배위원</h3>
+      <div className="flex flex-col gap-2">
+        {volunteer.map((r) => (
+          <VolunteerCard key={r.role} role={r.role} part1={r.part1} part2={r.part2} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -435,37 +438,41 @@ function OfferPane({ church, offering, onCopied }) {
   );
 }
 
-/** ────────── 후원 탭 ────────── 웹(Support.jsx)의 "우리 교회가 돕고 있는 곳" 표를 그대로 따른다
- * — 후원 진행률·후원하기 버튼은 실제 데이터가 없는 항목이라 넣지 않는다. */
-function SupportPane({ support }) {
+/** 후원 기관 한 곳 카드 */
+function SupportCard({ organization, target, region }) {
   return (
-    <div className="px-5 py-3.5 flex flex-col gap-3">
-      <Box title="우리 교회가 돕고 있는 곳">
-        {support.length === 0 ? (
-          <p className="mx-4.5 mb-3.5 text-body-5 text-grey-6">등록된 후원 기관이 없습니다.</p>
-        ) : (
-          <div className="mx-4.5 mb-4.5 mt-1 rounded-lg border border-bluegrey-2 overflow-hidden">
-            <table className="w-full text-body-5">
-              <thead>
-                <tr className="bg-bluegrey-1">
-                  <th className="text-left pl-3 py-2.5 font-semibold text-grey-7">기관</th>
-                  <th className="text-left py-2.5 font-semibold text-grey-7">대상</th>
-                  <th className="text-left pr-3 py-2.5 font-semibold text-grey-7">후원구역</th>
-                </tr>
-              </thead>
-              <tbody>
-                {support.map((row, i) => (
-                  <tr key={i} className="border-t border-bluegrey-1">
-                    <td className="pl-3 py-3 font-semibold text-grey-11">{row.organization}</td>
-                    <td className="py-3 text-grey-8">{row.target}</td>
-                    <td className="pr-3 py-3 text-grey-8">{row.region}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+    <div className="p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]">
+      <p className="text-body-4 font-bold text-grey-11">{organization}</p>
+      <div className="flex flex-col gap-0.5 mt-1 text-body-5 text-grey-7">
+        {target && (
+          <p>
+            <span className="text-grey-5">대상</span> {target}
+          </p>
         )}
-      </Box>
+        {region && (
+          <p>
+            <span className="text-grey-5">후원구역</span> {region}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** ────────── 후원 탭 ────────── */
+function SupportPane({ support }) {
+  if (support.length === 0) {
+    return (
+      <div className="px-5 py-3.5">
+        <EmptyState message="등록된 후원 기관이 없습니다." />
+      </div>
+    );
+  }
+  return (
+    <div className="px-5 py-3.5 flex flex-col gap-2">
+      {support.map((row, i) => (
+        <SupportCard key={i} organization={row.organization} target={row.target} region={row.region} />
+      ))}
     </div>
   );
 }
@@ -624,12 +631,33 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
 
 export default function MobileJubo({ church, issue, loading, onSelectIssue, initialTab }) {
   const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "예배");
+  const tabBarRef = useRef(null);
 
-  // 검색 등 같은 /주보 경로의 다른 tab 쿼리로 이동하면 컴포넌트가 리마운트되지
-  // 않고 initialTab prop만 바뀐다 — state를 따라가도록 동기화한다.
+  // 탭마다 화면을 바꾸지 않고, 같은 페이지 안에서 해당 섹션으로 스크롤만 이동한다.
+  // 탭바가 헤더 바로 아래 sticky로 붙어 있어 scrollIntoView만 쓰면 섹션 제목이 탭바에
+  // 가려지므로, 헤더+탭바 높이를 뺀 위치로 직접 스크롤한다.
+  function scrollToSection(label, behavior = "smooth") {
+    setTab(label);
+    const el = document.getElementById(`jubo-section-${label}`);
+    if (!el) return;
+    const headerOffset =
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-offset")) || 0;
+    const tabBarHeight = tabBarRef.current?.offsetHeight ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerOffset - tabBarHeight;
+    window.scrollTo({ top, behavior });
+  }
+
+  // 검색 등 같은 /주보 경로의 다른 tab 쿼리로 이동하면 컴포넌트가 리마운트되지 않고
+  // initialTab prop만 바뀐다 — 탭 활성 표시를 맞추고, 주보 데이터가 준비돼 있으면
+  // 해당 섹션으로 스크롤한다(처음 진입 시에는 애니메이션 없이 바로 이동).
   useEffect(() => {
-    if (TABS.includes(initialTab)) setTab(initialTab);
-  }, [initialTab]);
+    if (!TABS.includes(initialTab)) return;
+    setTab(initialTab);
+    if (!issue) return;
+    const raf = requestAnimationFrame(() => scrollToSection(initialTab, "auto"));
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab, issue]);
 
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
@@ -655,9 +683,10 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
     <div className="relative w-full min-h-[var(--h-dvh-minus-header-nav)]">
       <MobilePageHeader title="스마트 주보" />
       <WeekNav issue={issue} onOpenWeeks={() => setSubScreen("weeks")} onCopied={pushToast} />
-      <TabBar active={tab} onChange={setTab} />
+      <TabBar active={tab} onSelect={scrollToSection} tabBarRef={tabBarRef} />
 
-      {tab === "예배" && (
+      <section id="jubo-section-예배">
+        <SectionHeading>예배</SectionHeading>
         <WorshipPane
           issue={issue}
           onOpenVerse={(v) => {
@@ -665,13 +694,23 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
             setSubScreen("verse");
           }}
         />
-      )}
-      {tab === "소식" && <NewsPane news={issue.sections.news} />}
-      {tab === "봉사" && <ServePane issue={issue} />}
-      {tab === "예물" && (
+      </section>
+      <section id="jubo-section-소식">
+        <SectionHeading>소식</SectionHeading>
+        <NewsPane news={issue.sections.news} />
+      </section>
+      <section id="jubo-section-봉사">
+        <SectionHeading>봉사</SectionHeading>
+        <ServePane issue={issue} />
+      </section>
+      <section id="jubo-section-예물">
+        <SectionHeading>예물</SectionHeading>
         <OfferPane church={church} offering={issue.sections.offering} onCopied={pushToast} />
-      )}
-      {tab === "후원" && <SupportPane support={issue.sections.support} />}
+      </section>
+      <section id="jubo-section-후원">
+        <SectionHeading>후원</SectionHeading>
+        <SupportPane support={issue.sections.support} />
+      </section>
 
       {subScreen === "verse" && (
         <VerseScreen issue={issue} override={verseOverride} onBack={() => setSubScreen(null)} />

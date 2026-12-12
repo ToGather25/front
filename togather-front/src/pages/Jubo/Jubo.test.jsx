@@ -35,18 +35,30 @@ describe("Jubo — 모바일 탭 전환", () => {
     MOBILE_TABS.forEach((tab) => {
       expect(within(mobile).getByRole("button", { name: tab })).toBeInTheDocument();
     });
-    expect(within(mobile).getByRole("button", { name: "예배" })).toHaveClass("bg-primary");
+    expect(within(mobile).getByRole("button", { name: "예배" })).toHaveClass("border-blue-8");
   });
 
-  it("'봉사' 탭을 클릭하면 활성 탭이 전환된다", async () => {
+  // 탭마다 화면을 바꾸는 게 아니라 같은 페이지에서 쭉 스크롤되는 UI라, 5개 섹션이
+  // 전부 한 번에 DOM에 있어야 한다(해당 탭 클릭 시 그 섹션으로 스크롤만 이동).
+  it("탭을 전환해도 화면이 바뀌지 않고 5개 섹션이 모두 한 번에 렌더된다", async () => {
+    renderWithChurch(<Jubo />, { withRouter: true });
+    const mobile = document.querySelector(".md\\:hidden");
+    await within(mobile).findByRole("button", { name: "봉사" });
+
+    MOBILE_TABS.forEach((tab) => {
+      expect(mobile.querySelector(`#jubo-section-${tab}`)).toBeInTheDocument();
+    });
+  });
+
+  it("'봉사' 탭을 클릭하면 활성 표시가 전환되고 해당 섹션으로 스크롤된다", async () => {
     renderWithChurch(<Jubo />, { withRouter: true });
     const mobile = document.querySelector(".md\\:hidden");
     await within(mobile).findByRole("button", { name: "봉사" });
 
     fireEvent.click(within(mobile).getByRole("button", { name: "봉사" }));
 
-    expect(within(mobile).getByRole("button", { name: "봉사" })).toHaveClass("bg-primary");
-    expect(within(mobile).getByRole("button", { name: "예배" })).not.toHaveClass("bg-primary");
+    expect(within(mobile).getByRole("button", { name: "봉사" })).toHaveClass("border-blue-8");
+    expect(within(mobile).getByRole("button", { name: "예배" })).not.toHaveClass("border-blue-8");
   });
 });
 
