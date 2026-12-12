@@ -7,6 +7,7 @@ import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 import ImageFormRows from "@/components/admin/ImageFormRows";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -75,10 +76,12 @@ export default function StaffEditor() {
   const [groups, setGroups] = useState({ clergy: [], elders: [], associateElders: [], retiredElders: [] });
   const [missionaries, setMissionaries] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([headPastor, groups, missionaries]);
 
   useEffect(() => {
     const s = church.staff;
     if (!s) return;
+    markLoaded();
     const hp = s.headPastor ?? {};
     setHeadPastor({
       name: hp.name ?? "",
@@ -127,6 +130,7 @@ export default function StaffEditor() {
         ...cleanGroups,
         missionaries: cleanMissionaries,
       });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[StaffEditor] 저장 실패:", err);
@@ -144,6 +148,7 @@ export default function StaffEditor() {
         staff: { filterTags: church.staff?.filterTags, headPastor: cleanHeadPastor, ...cleanGroups, missionaries: cleanMissionaries },
       }}
       preview={<Staff />}
+      isDirty={isDirty}
       actions={
         <>
           <button

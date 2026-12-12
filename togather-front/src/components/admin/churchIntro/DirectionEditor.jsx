@@ -8,6 +8,7 @@ import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 import { toTransitLegs } from "@/utils/transitLegs";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -152,8 +153,11 @@ export default function DirectionEditor() {
   const [lots, setLots] = useState([]);
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState(null); // { rowIndex, legIndex } | null
+  const { isDirty, markLoaded, markSaved } = useFormDirty([transit, lots]);
 
   useEffect(() => {
+    if (!church.publicTransit && !church.parking?.lots) return;
+    markLoaded();
     if (church.publicTransit) {
       setTransit(church.publicTransit.map(toLegsRow));
     }
@@ -208,6 +212,7 @@ export default function DirectionEditor() {
         updateChurchIntroSection("DIRECTIONS", cleanTransit),
         updateChurchIntroSection("PARKING", { lots: cleanLots }),
       ]);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[DirectionEditor] 저장 실패:", err);
@@ -223,6 +228,7 @@ export default function DirectionEditor() {
       description="교회소개 > 오시는 길 탭에 노출됩니다. 주소·지도는 사이트 기본 설정 값을 그대로 씁니다."
       overrides={{ publicTransit: cleanTransit, parking: { lots: cleanLots } }}
       preview={<Direction />}
+      isDirty={isDirty}
       actions={
         <>
           <button

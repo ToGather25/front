@@ -6,6 +6,7 @@ import Nurture from "@/pages/Nurture/Nurture";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 function Card({ title, children }) {
   return (
@@ -29,9 +30,11 @@ export default function DistrictMeetingsEditor() {
   const pushToast = useToast();
   const [zones, setZones] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([zones]);
 
   useEffect(() => {
     if (church.districtMeetings) {
+      markLoaded();
       setZones(church.districtMeetings.map((z) => ({ ...z, members: String(z.members ?? "") })));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -46,6 +49,7 @@ export default function DistrictMeetingsEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("DISTRICT_MEETINGS", content);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[DistrictMeetingsEditor] 저장 실패:", err);
@@ -61,6 +65,7 @@ export default function DistrictMeetingsEditor() {
       description="양육·훈련 > 구역모임 탭에 노출됩니다."
       overrides={{ districtMeetings: content }}
       preview={<Nurture />}
+      isDirty={isDirty}
       actions={
         <>
           <button

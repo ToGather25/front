@@ -6,6 +6,8 @@ import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const TABS = ["전체", "공지", "행사", "소식"];
 
@@ -25,6 +27,8 @@ function NoticeModal({ notice, onClose, onSave }) {
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { isDirty } = useFormDirty([form]);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   async function handleSubmit() {
     setSaving(true);
@@ -45,6 +49,7 @@ function NoticeModal({ notice, onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-560)] max-h-[85vh] overflow-y-auto shadow-2xl">
+        {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "공지 수정" : "공지 등록"}
         </h3>
@@ -116,7 +121,7 @@ function NoticeModal({ notice, onClose, onSave }) {
         </div>
         <div className="flex gap-3 justify-end mt-6">
           <button
-            onClick={onClose}
+            onClick={requestClose}
             disabled={saving}
             className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
           >

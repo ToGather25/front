@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { getChurchAdminInfo, updateChurchAdminInfo } from "@/services/churchInfoService";
 import { useToast } from "@/contexts/ToastContext";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const inputCls =
@@ -49,14 +51,20 @@ export default function Settings() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([form]);
+  const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
     getChurchAdminInfo()
-      .then(setForm)
+      .then((data) => {
+        markLoaded();
+        setForm(data);
+      })
       .catch((err) => {
         console.error("[Settings] 조회 실패:", err);
         setLoadError(true);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function update(key, value) {
@@ -66,7 +74,10 @@ export default function Settings() {
   async function handleSave() {
     setSaving(true);
     try {
-      setForm(await updateChurchAdminInfo(form));
+      const updated = await updateChurchAdminInfo(form);
+      markLoaded();
+      setForm(updated);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[Settings] 저장 실패:", err);
@@ -78,6 +89,7 @@ export default function Settings() {
 
   return (
     <div>
+      {leaveGuardModal}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">사이트 기본 설정</h1>
       </div>

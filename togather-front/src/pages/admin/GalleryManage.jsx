@@ -10,6 +10,8 @@ import {
 } from "@/services/galleryService";
 import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -20,6 +22,8 @@ function CommunityModal({ onClose, onSave }) {
   const [form, setForm] = useState({ name: "", desc: "" });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const { isDirty } = useFormDirty([form]);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   async function handleSubmit() {
     if (!form.name.trim()) return;
@@ -41,6 +45,7 @@ function CommunityModal({ onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
+        {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
         <div className="flex flex-col gap-4">
           <div>
@@ -65,7 +70,7 @@ function CommunityModal({ onClose, onSave }) {
         {error && <p className="text-body-5 text-red-500 mt-3">{error}</p>}
         <div className="flex gap-3 justify-end mt-7">
           <button
-            onClick={onClose}
+            onClick={requestClose}
             className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소
@@ -92,6 +97,8 @@ function PhotoModal({ onClose, onSave }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef(null);
+  const { isDirty } = useFormDirty([form, images]);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   function handleFilesSelected(e) {
     const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"));
@@ -149,6 +156,7 @@ function PhotoModal({ onClose, onSave }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
+        {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-1">사진 등록</h3>
         <p className="text-body-5 text-grey-5 mb-5">
           여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
@@ -232,7 +240,7 @@ function PhotoModal({ onClose, onSave }) {
         {error && <p className="text-body-5 text-red-500 mt-3">{error}</p>}
         <div className="flex gap-3 justify-end mt-7">
           <button
-            onClick={onClose}
+            onClick={requestClose}
             className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소

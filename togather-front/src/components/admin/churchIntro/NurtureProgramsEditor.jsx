@@ -6,6 +6,7 @@ import Nurture from "@/pages/Nurture/Nurture";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 function Card({ title, children }) {
   return (
@@ -29,9 +30,13 @@ export default function NurtureProgramsEditor() {
   const pushToast = useToast();
   const [programs, setPrograms] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([programs]);
 
   useEffect(() => {
-    if (church.nurturePrograms) setPrograms(church.nurturePrograms);
+    if (church.nurturePrograms) {
+      markLoaded();
+      setPrograms(church.nurturePrograms);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church.nurturePrograms]);
 
@@ -41,6 +46,7 @@ export default function NurtureProgramsEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("NURTURE_PROGRAMS", content);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[NurtureProgramsEditor] 저장 실패:", err);
@@ -56,6 +62,7 @@ export default function NurtureProgramsEditor() {
       description="양육·훈련 > 양육프로그램 탭에 노출됩니다."
       overrides={{ nurturePrograms: content }}
       preview={<Nurture />}
+      isDirty={isDirty}
       actions={
         <>
           <button

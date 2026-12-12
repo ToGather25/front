@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, Link } from "react-router";
-import { useLeaveGuard } from "./useLeaveGuard";
+import { useLeaveGuard, useModalLeaveGuard } from "./useLeaveGuard";
 
 function EditorPage({ isDirty }) {
   const leaveGuard = useLeaveGuard(isDirty);
@@ -86,5 +86,64 @@ describe("useLeaveGuard — 데이터 라우터 안에서는 변경사항이 있
 
     rerender(<Bare isDirty={false} />);
     expect(removeSpy).toHaveBeenCalledWith("beforeunload", expect.any(Function));
+  });
+});
+
+describe("useModalLeaveGuard — 모달 닫기 버튼이 변경사항이 있으면 바로 닫지 않고 확인 모달을 띄운다", () => {
+  function Modal({ isDirty, onClose }) {
+    const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
+    return (
+      <div>
+        {leaveGuardModal}
+        <p>모달 내용</p>
+        <button onClick={requestClose}>취소</button>
+      </div>
+    );
+  }
+
+  it("isDirty가 false면 취소를 누르면 바로 onClose가 호출된다", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Modal isDirty={false} onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("저장하지 않은 변경사항이 있습니다")).not.toBeInTheDocument();
+  });
+
+  it("isDirty가 true면 취소를 눌러도 onClose가 바로 호출되지 않고 확인 모달이 뜬다", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Modal isDirty={true} onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText("저장하지 않은 변경사항이 있습니다")).toBeInTheDocument();
+  });
+
+  it("확인 모달에서 '계속 편집하기'를 누르면 모달이 닫히지 않고 그대로 남는다", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Modal isDirty={true} onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "계속 편집하기" }));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText("모달 내용")).toBeInTheDocument();
+    expect(screen.queryByText("저장하지 않은 변경사항이 있습니다")).not.toBeInTheDocument();
+  });
+
+  it("확인 모달에서 '저장 안 하고 나가기'를 누르면 onClose가 호출된다", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Modal isDirty={true} onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "저장 안 하고 나가기" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

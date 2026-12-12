@@ -16,6 +16,8 @@ import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -172,6 +174,8 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
   const isEdit = !!event;
   const [form, setForm] = useState(toFormState(event, categories));
   const [fieldError, setFieldError] = useState("");
+  const { isDirty } = useFormDirty([form]);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   const set = (key) => (e) =>
     setForm((prev) => ({
@@ -211,6 +215,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-640)] max-h-[90vh] overflow-y-auto shadow-2xl">
+        {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "일정 수정" : "새 일정 등록"}
         </h3>
@@ -338,7 +343,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
 
         <div className="flex gap-3 justify-end mt-6">
           <button
-            onClick={onClose}
+            onClick={requestClose}
             className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소

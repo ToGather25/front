@@ -7,6 +7,7 @@ import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -37,10 +38,12 @@ export default function VisionEditor() {
   const [mainVerse, setMainVerse] = useState("");
   const [items, setItems] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([mainTitle, mainVerse, items]);
 
   useEffect(() => {
     const v = church.vision;
     if (!v) return;
+    markLoaded();
     setMainTitle(v.mainTitle ?? "");
     setMainVerse(v.mainVerse ?? "");
     setItems(
@@ -65,6 +68,7 @@ export default function VisionEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("VISION", { mainTitle, mainVerse, items: cleanItems });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[VisionEditor] 저장 실패:", err);
@@ -80,6 +84,7 @@ export default function VisionEditor() {
       description="교회소개 > 교회 비전 탭에 노출됩니다. 핵심 가치는 앞에서부터 최대 4개까지 화면에 표시됩니다."
       overrides={{ vision: { mainTitle, mainVerse, items: cleanItems } }}
       preview={<Vision />}
+      isDirty={isDirty}
       actions={
         <>
           <button

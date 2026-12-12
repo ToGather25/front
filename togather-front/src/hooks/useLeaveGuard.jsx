@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useBlocker, UNSAFE_DataRouterContext } from "react-router";
 import LeaveConfirmModal from "@/components/admin/LeaveConfirmModal";
 
@@ -37,4 +37,28 @@ export function useLeaveGuard(isDirty) {
   // 요구하지 않도록, 데이터 라우터 컨텍스트가 없으면 조용히 건너뛴다.
   const hasDataRouter = useContext(UNSAFE_DataRouterContext) != null;
   return hasDataRouter ? <BlockerModal isDirty={isDirty} /> : null;
+}
+
+/**
+ * 생성/수정 모달 전용 — 모달은 라우트가 아니라 "취소"/닫기 버튼으로 닫히므로
+ * useLeaveGuard(라우트 이동·탭 닫기만 가로챔)만으로는 부족하다. isDirty일 때 onClose를
+ * 바로 부르지 않고 확인 모달을 먼저 띄우는 requestClose를 함께 돌려준다.
+ * 사용법: onClose={requestClose}로 취소/닫기 버튼을 바꾸고, {leaveGuardModal}을 렌더링한다.
+ */
+export function useModalLeaveGuard(isDirty, onClose) {
+  const [confirming, setConfirming] = useState(false);
+  const routeGuardModal = useLeaveGuard(isDirty);
+
+  function requestClose() {
+    if (isDirty) setConfirming(true);
+    else onClose();
+  }
+
+  const leaveGuardModal = confirming ? (
+    <LeaveConfirmModal onStay={() => setConfirming(false)} onLeave={onClose} />
+  ) : (
+    routeGuardModal
+  );
+
+  return { requestClose, leaveGuardModal };
 }

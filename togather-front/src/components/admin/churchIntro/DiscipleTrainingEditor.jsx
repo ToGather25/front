@@ -6,6 +6,7 @@ import Nurture from "@/pages/Nurture/Nurture";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -38,10 +39,12 @@ export default function DiscipleTrainingEditor() {
   const [info, setInfo] = useState([]);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([courses, info, note]);
 
   useEffect(() => {
     const dt = church.discipleTraining;
     if (!dt) return;
+    markLoaded();
     setCourses(dt.courses ?? []);
     setInfo(dt.info ?? []);
     setNote(dt.note ?? "");
@@ -58,6 +61,7 @@ export default function DiscipleTrainingEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("DISCIPLE_TRAINING", content);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[DiscipleTrainingEditor] 저장 실패:", err);
@@ -73,6 +77,7 @@ export default function DiscipleTrainingEditor() {
       description="양육·훈련 > 제자훈련 탭에 노출됩니다."
       overrides={{ discipleTraining: content }}
       preview={<Nurture />}
+      isDirty={isDirty}
       actions={
         <>
           <button

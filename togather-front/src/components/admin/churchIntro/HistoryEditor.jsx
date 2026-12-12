@@ -6,6 +6,7 @@ import History from "@/components/church/History";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -200,10 +201,17 @@ export default function HistoryEditor() {
   const [foundedDate, setFoundedDate] = useState("");
   const [boxes, setBoxes] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([
+    description,
+    foundedYear,
+    foundedDate,
+    boxes,
+  ]);
 
   useEffect(() => {
     const h = church.history;
     if (!h) return;
+    markLoaded();
     setDescription(h.description ?? "");
     setFoundedYear(h.foundedYear ?? "");
     setFoundedDate(h.foundedDate ?? "");
@@ -262,6 +270,7 @@ export default function HistoryEditor() {
         foundedYear: foundedYear ? Number(foundedYear) : null,
         items: cleanItems,
       });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[HistoryEditor] 저장 실패:", err);
@@ -277,6 +286,7 @@ export default function HistoryEditor() {
       description="교회소개 > 교회 연혁 탭에 노출됩니다."
       overrides={{ history: { description, foundedYear: Number(foundedYear) || null, items: cleanItems } }}
       preview={<History />}
+      isDirty={isDirty}
       actions={
         <>
           <button

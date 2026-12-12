@@ -9,6 +9,8 @@ import {
 import BubbleLoader from "@/components/common/BubbleLoader";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
 import { useToast } from "@/contexts/ToastContext";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const TABS = [
   { key: "prayer", label: "기도 / 상담 답변" },
@@ -24,6 +26,8 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const pushToast = useToast();
+  const { isDirty, markSaved } = useFormDirty([author, value]);
+  const leaveGuardModal = useLeaveGuard(editing && isDirty);
 
   async function handleSave() {
     if (!author.trim()) {
@@ -38,6 +42,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
     setError(null);
     try {
       await onSave(id, value.trim(), author.trim());
+      markSaved();
       setEditing(false);
     } catch (err) {
       console.error("[InquiriesManage] 답변 저장 실패:", err);
@@ -71,6 +76,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
 
   return (
     <div className="mt-3 pt-3 border-t border-grey-2">
+      {leaveGuardModal}
       <input
         type="text"
         className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary mb-2"

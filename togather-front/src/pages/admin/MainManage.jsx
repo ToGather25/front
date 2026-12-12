@@ -8,6 +8,8 @@ import ImageUploadField from "@/components/admin/ImageUploadField";
 import TimePicker from "@/components/admin/TimePicker";
 import { formatTimeKorean } from "@/utils/date";
 import { useToast } from "@/contexts/ToastContext";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-3 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -291,19 +293,30 @@ export default function MainManage() {
     note: "",
   });
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([
+    regular,
+    departments,
+    banner,
+    appIconUrl,
+    offering,
+  ]);
+  const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
     if (initialSchedule) {
+      markLoaded();
       // 각 줄에 화면 전용 _id를 붙인다 — 리스트에서 줄을 지워도 다른 줄의 요일/시간
       // 선택 UI 상태가 엉뚱한 줄로 섞이지 않게 React key로 쓴다. 저장 시 제거한다.
       const withId = (r) => ({ ...r, _id: crypto.randomUUID() });
       setRegular((initialSchedule.regular ?? []).map(withId));
       setDepartments((initialSchedule.departments ?? []).map(withId));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSchedule]);
 
   useEffect(() => {
     if (initialProfile) {
+      markLoaded();
       setBanner({
         representativeImageUrl: initialProfile.representativeImageUrl ?? "",
         instagramUrl: initialProfile.instagramUrl ?? "",
@@ -316,6 +329,7 @@ export default function MainManage() {
         note: initialProfile.offeringNote ?? "",
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialProfile]);
 
   async function handleSave() {
@@ -342,6 +356,7 @@ export default function MainManage() {
         offeringNote: offering.note || null,
         appIconUrl: appIconUrl || null,
       });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[MainManage] 저장 실패:", err);
@@ -353,6 +368,7 @@ export default function MainManage() {
 
   return (
     <div className="pb-20">
+      {leaveGuardModal}
       <div className="mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메인 페이지 관리</h1>
       </div>

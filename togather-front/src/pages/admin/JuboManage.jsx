@@ -22,6 +22,7 @@ import PrayerTopicsSectionEditor from "@/components/admin/jubo/PrayerTopicsSecti
 import SermonNoteSectionEditor from "@/components/admin/jubo/SermonNoteSectionEditor";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useToast } from "@/contexts/ToastContext";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const AUTO_SAVE_INTERVAL_SEC = 5 * 60;
 
@@ -198,8 +199,15 @@ export default function JuboManage() {
     secondsUntilAutoSave % 60,
   ).padStart(2, "0")}`;
 
+  // 섹션 에디터 10개가 각자 입력값을 들고 있어 필드 단위로 dirty를 추적하지 않는다 —
+  // 작성 중인 호(발행 전)는 통째로 "저장이 필요한 화면"으로 본다(5분 자동저장이 있어도
+  // 그 사이 입력은 페이지를 벗어나면 잃을 수 있다).
+  const isDirty = juboId !== null && !published;
+  const leaveGuardModal = useLeaveGuard(isDirty);
+
   return (
     <div>
+      {leaveGuardModal}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">스마트 주보 관리</h1>
       </div>

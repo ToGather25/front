@@ -6,6 +6,7 @@ import Mission from "@/pages/Mission/Mission";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -35,10 +36,18 @@ export default function EvangelismEditor() {
   const [schedule, setSchedule] = useState("");
   const [activities, setActivities] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([
+    description,
+    leaderName,
+    leaderTel,
+    schedule,
+    activities,
+  ]);
 
   useEffect(() => {
     const e = church.evangelism;
     if (!e) return;
+    markLoaded();
     setDescription(e.description ?? "");
     setLeaderName(e.leader?.name ?? "");
     setLeaderTel(e.leader?.tel ?? "");
@@ -59,6 +68,7 @@ export default function EvangelismEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("EVANGELISM", content);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[EvangelismEditor] 저장 실패:", err);
@@ -74,6 +84,7 @@ export default function EvangelismEditor() {
       description="전도·선교 > 전도회 소개 탭에 노출됩니다."
       overrides={{ evangelism: content }}
       preview={<Mission />}
+      isDirty={isDirty}
       actions={
         <>
           <button

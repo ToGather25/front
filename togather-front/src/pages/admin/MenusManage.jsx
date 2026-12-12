@@ -3,6 +3,8 @@ import { useFetch } from "@/hooks/useFetch";
 import { getAdminMenus, updateAdminMenus } from "@/services/menuService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useToast } from "@/contexts/ToastContext";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 
 const inputCls =
   "border border-grey-3 rounded-lg px-3 py-1.5 text-body-5 text-grey-10 disabled:bg-grey-1 disabled:text-grey-6 transition-colors";
@@ -124,9 +126,15 @@ export default function MenusManage() {
   const pushToast = useToast();
   const [tree, setTree] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([tree]);
+  const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
-    if (initial) setTree(initial);
+    if (initial) {
+      markLoaded();
+      setTree(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial]);
 
   function move(path, dir) {
@@ -140,6 +148,7 @@ export default function MenusManage() {
     setSaving(true);
     try {
       await updateAdminMenus(withOrderNo(tree));
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[MenusManage] 저장 실패:", err);
@@ -151,6 +160,7 @@ export default function MenusManage() {
 
   return (
     <div className="pb-20">
+      {leaveGuardModal}
       <div className="mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">메뉴 관리</h1>
       </div>

@@ -6,6 +6,7 @@ import FloorGuide from "@/components/church/FloorGuide";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import ImageFormRows from "@/components/admin/ImageFormRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const FLOOR_FIELDS = [
   { key: "floor", placeholder: "층 (예: 2층)" },
@@ -18,9 +19,12 @@ export default function FloorGuideEditor() {
   const pushToast = useToast();
   const [rows, setRows] = useState([]);
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([rows]);
 
   useEffect(() => {
-    if (church.floorGuide) setRows(church.floorGuide);
+    if (!church.floorGuide) return;
+    markLoaded();
+    setRows(church.floorGuide);
   }, [church.floorGuide]);
 
   const cleanRows = filterBlankRows(rows, FLOOR_FIELDS).map((r) => ({ ...r, image: r.image || null }));
@@ -29,6 +33,7 @@ export default function FloorGuideEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("FLOOR_GUIDE", cleanRows);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[FloorGuideEditor] 저장 실패:", err);
@@ -44,6 +49,7 @@ export default function FloorGuideEditor() {
       description="교회소개 > 층별 안내 탭에 노출됩니다. 위에서부터 입력한 순서대로 표시됩니다."
       overrides={{ floorGuide: cleanRows }}
       preview={<FloorGuide />}
+      isDirty={isDirty}
       actions={
         <>
           <button

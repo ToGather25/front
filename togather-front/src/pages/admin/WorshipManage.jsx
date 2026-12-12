@@ -11,6 +11,8 @@ import {
   endBroadcast,
 } from "@/services/sermonService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 
 // 관리자 목록은 페이지네이션 UI 없이 전체를 한 번에 보여준다 — 교회 한 곳의
 // 설교 수가 이 상한을 넘으면 다시 짚어볼 필요가 있다(갤러리 사이클과 동일한
@@ -142,6 +144,8 @@ function YoutubeImportPanel({ churchId, onSelect }) {
 function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId }) {
   const isEdit = !!initial;
   const [form, setForm] = useState(() => toFormState(initial, serviceTypes[0]));
+  const { isDirty } = useFormDirty([form]);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
@@ -165,6 +169,7 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId 
       style={{ background: "rgba(0,0,0,.45)" }}
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-520)] max-h-[70vh] overflow-y-auto shadow-2xl">
+        {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "설교 수정" : "설교 등록"}
         </h3>
@@ -234,7 +239,7 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId 
         </div>
         <div className="flex gap-3 justify-end mt-7">
           <button
-            onClick={onClose}
+            onClick={requestClose}
             disabled={saving}
             className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
           >

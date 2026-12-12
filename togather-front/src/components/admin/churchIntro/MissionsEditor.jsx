@@ -6,6 +6,7 @@ import Mission from "@/pages/Mission/Mission";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -40,10 +41,12 @@ export default function MissionsEditor() {
   const pushToast = useToast();
   const [groups, setGroups] = useState({ 국내: emptyGroup(), 해외: emptyGroup() });
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([groups]);
 
   useEffect(() => {
     const m = church.missions;
     if (!m) return;
+    markLoaded();
     setGroups({
       국내: { title: m.국내?.title ?? "", description: m.국내?.description ?? "", items: m.국내?.items ?? [] },
       해외: { title: m.해외?.title ?? "", description: m.해외?.description ?? "", items: m.해외?.items ?? [] },
@@ -66,6 +69,7 @@ export default function MissionsEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("MISSIONS", content);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[MissionsEditor] 저장 실패:", err);
@@ -81,6 +85,7 @@ export default function MissionsEditor() {
       description="전도·선교 > 국내외 사역 탭에 노출됩니다."
       overrides={{ missions: content }}
       preview={<Mission />}
+      isDirty={isDirty}
       actions={
         <>
           <button

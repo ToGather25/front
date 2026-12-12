@@ -8,6 +8,7 @@ import SundaySchool from "@/pages/SundaySchool/SundaySchool";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -79,9 +80,11 @@ export default function SundaySchoolEditor() {
   const [depts, setDepts] = useState([]);
   const [orphaned, setOrphaned] = useState([]); // 메뉴에서는 빠졌지만 기존 콘텐츠는 보존해야 하는 항목
   const [saving, setSaving] = useState(false);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([depts, orphaned]);
 
   useEffect(() => {
     if (!menuTree) return;
+    markLoaded();
     const schoolMenu = menuTree.find((item) => item.label === "주일학교");
     const deptKeys = (schoolMenu?.children ?? []).map((c) => c.label);
     const existing = new Map((church.sundaySchool ?? []).map((d) => [d.key, d]));
@@ -103,6 +106,7 @@ export default function SundaySchoolEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("SUNDAY_SCHOOL", cleanDepts);
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[SundaySchoolEditor] 저장 실패:", err);
@@ -118,6 +122,7 @@ export default function SundaySchoolEditor() {
       description="주일학교 탭에 부서별로 노출됩니다. 부서 자체의 추가·삭제는 메뉴 관리 > 주일학교 하위 메뉴에서 합니다."
       overrides={{ sundaySchool: cleanDepts }}
       preview={<SundaySchool />}
+      isDirty={isDirty}
       actions={
         <>
           <button

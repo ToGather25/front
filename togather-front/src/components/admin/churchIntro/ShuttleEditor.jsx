@@ -7,6 +7,7 @@ import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import TimePicker from "@/components/admin/TimePicker";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -94,10 +95,12 @@ export default function ShuttleEditor() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState(null); // { routeIdx, wpIdx } | null
+  const { isDirty, markLoaded, markSaved } = useFormDirty([routes, notes]);
 
   useEffect(() => {
     const t = church.transportGuide;
     if (!t) return;
+    markLoaded();
     setRoutes(
       (t.routes ?? []).map((r) => ({
         name: r.name ?? "",
@@ -159,6 +162,7 @@ export default function ShuttleEditor() {
     setSaving(true);
     try {
       await updateChurchIntroSection("SHUTTLE", { routes: cleanRoutes, notes: cleanNotes });
+      markSaved();
       pushToast("저장되었습니다");
     } catch (err) {
       console.error("[ShuttleEditor] 저장 실패:", err);
@@ -174,6 +178,7 @@ export default function ShuttleEditor() {
       description="교회소개 > 차량운행 안내 탭에 노출됩니다. 노선이 없으면 교회소개 탭에서 비워두셔도 됩니다."
       overrides={{ transportGuide: { routes: cleanRoutes, notes: cleanNotes } }}
       preview={<TransportGuide />}
+      isDirty={isDirty}
       actions={
         <>
           <button
