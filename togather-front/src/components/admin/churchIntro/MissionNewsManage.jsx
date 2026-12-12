@@ -50,13 +50,13 @@ function InviteRow({ missionary }) {
 
   return (
     <div className="flex flex-col gap-2 border border-grey-2 rounded-xl p-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-body-4 font-semibold text-grey-10">{missionary.name}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+        <p className="min-w-0 truncate text-body-4 font-semibold text-grey-10">{missionary.name}</p>
         <button
           type="button"
           onClick={handleIssue}
           disabled={issuing}
-          className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border border-primary text-primary text-body-5 font-medium disabled:opacity-50 transition-colors"
+          className="shrink-0 whitespace-nowrap self-start sm:self-auto px-3 py-1.5 rounded-lg border border-primary text-primary text-body-5 font-medium disabled:opacity-50 transition-colors"
         >
           {issuing ? "발급 중..." : "제출 링크 발급"}
         </button>
@@ -85,7 +85,7 @@ function InviteRow({ missionary }) {
 function PendingReportCard({ report, onApprove, onReject }) {
   return (
     <div className="border border-grey-2 rounded-xl p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
           <p className="text-body-4 font-semibold text-grey-10 truncate">{report.title}</p>
           <p className="text-body-5 text-grey-5">
