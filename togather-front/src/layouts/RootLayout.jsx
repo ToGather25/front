@@ -715,7 +715,7 @@ function BottomNav({ visible, onDark }) {
       icon: (a) => <IconBible active={a} dark={onDark} />,
       match: (p) => p.startsWith("/말씀/읽기") || p.startsWith("/말씀/쓰기"),
     },
-    { label: "행사", to: "/교회행사", icon: (a) => <IconCalendar active={a} dark={onDark} />, match: (p) => p.startsWith("/교회행사") },
+    { label: "일정", to: "/교회행사", icon: (a) => <IconCalendar active={a} dark={onDark} />, match: (p) => p.startsWith("/교회행사") },
     { label: "마이페이지", to: "/mypage", icon: (a) => <IconMyPage active={a} dark={onDark} />, match: (p) => p.startsWith("/mypage") },
   ];
 

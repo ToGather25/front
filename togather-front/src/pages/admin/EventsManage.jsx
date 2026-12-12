@@ -81,16 +81,16 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-640)] max-h-[90vh] overflow-y-auto shadow-2xl">
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          {isEdit ? "행사 수정" : "새 행사 등록"}
+          {isEdit ? "일정 수정" : "새 일정 등록"}
         </h3>
         <div className="flex flex-col gap-4">
           <div>
-            <label className={labelCls}>행사명</label>
+            <label className={labelCls}>일정명</label>
             <input
               className={inputCls}
               value={form.title}
               onChange={set("title")}
-              placeholder="행사명"
+              placeholder="일정명"
             />
           </div>
 
@@ -120,7 +120,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className={labelCls}>행사 날짜</label>
+              <label className={labelCls}>일정 날짜</label>
               <input type="date" className={inputCls} value={form.date} onChange={set("date")} />
             </div>
             <div>
@@ -150,7 +150,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
               className={`${inputCls} resize-none`}
               value={form.description}
               onChange={set("description")}
-              placeholder="행사 내용을 입력하세요"
+              placeholder="일정 내용을 입력하세요"
             />
             <p className="text-body-5 text-grey-5 mt-1">줄바꿈은 그대로 반영됩니다.</p>
           </div>
@@ -336,7 +336,7 @@ export default function EventsManage() {
       await refetch();
     } catch (err) {
       if (err.response?.data?.code === "EV003") {
-        setDeleteError("신청 이력이 있는 행사는 삭제할 수 없습니다.");
+        setDeleteError("신청 이력이 있는 일정은 삭제할 수 없습니다.");
       } else {
         setDeleteError("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
       }
@@ -362,7 +362,7 @@ export default function EventsManage() {
       )}
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교회행사 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교회일정 관리</h1>
         <button
           onClick={() => setModal("new")}
           className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
@@ -378,7 +378,7 @@ export default function EventsManage() {
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          행사 등록
+          일정 등록
         </button>
       </div>
       {deleteError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{deleteError}</p>}
@@ -403,7 +403,7 @@ export default function EventsManage() {
         <div className="sm:ml-auto relative">
           <input
             className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full sm:w-64"
-            placeholder="행사명 / 장소 검색"
+            placeholder="일정명 / 장소 검색"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -423,7 +423,7 @@ export default function EventsManage() {
         >
           <span className="text-center">No</span>
           <span className="text-center">부서</span>
-          <span className="pl-1 md:pl-2">행사명</span>
+          <span className="pl-1 md:pl-2">일정명</span>
           <span>장소</span>
           <span className="text-center">일시</span>
           <span className="text-center">신청</span>
@@ -435,7 +435,7 @@ export default function EventsManage() {
           <BubbleLoader size="sm" />
         </div>
         ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">등록된 행사가 없습니다.</div>
+          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">등록된 일정이 없습니다.</div>
         ) : (
           filtered.map((e, i) => {
             const ds = getDepartmentStyle(e.department);

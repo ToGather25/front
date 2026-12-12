@@ -109,7 +109,7 @@ function DetailView({ event, onGoToForm }) {
         <button type="button" onClick={() => navigate(-1)} aria-label="뒤로" className="w-9 h-9 flex items-center justify-center text-grey-9">
           <Icon d="M15 18l-6-6 6-6" size={22} strokeWidth={2} />
         </button>
-        <h2 className="text-center text-body-3 font-bold text-grey-11">행사 상세</h2>
+        <h2 className="text-center text-body-3 font-bold text-grey-11">일정 상세</h2>
         <button type="button" onClick={handleShare} aria-label="공유하기" className="w-9 h-9 flex items-center justify-center text-grey-9 justify-self-end">
           <Icon d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" size={20} />
         </button>
@@ -186,7 +186,7 @@ function DetailView({ event, onGoToForm }) {
             type="button"
             onClick={() => setLiked((v) => !v)}
             aria-pressed={liked}
-            aria-label="관심 행사로 저장"
+            aria-label="관심 일정으로 저장"
             className="w-12 h-12 shrink-0 rounded-full border border-bluegrey-3 flex items-center justify-center"
           >
             <Icon
@@ -218,7 +218,7 @@ function DetailView({ event, onGoToForm }) {
 
       {showLoginModal && (
         <LoginRequiredModal
-          message="행사 신청은 로그인 후 이용하실 수 있습니다."
+          message="일정 신청은 로그인 후 이용하실 수 있습니다."
           onCancel={() => setShowLoginModal(false)}
         />
       )}
@@ -279,7 +279,7 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
 
   return (
     <div className="pb-28">
-      <MobilePageHeader title="행사 신청" onBack={onCancel} />
+      <MobilePageHeader title="일정 신청" onBack={onCancel} />
 
       <form onSubmit={handleSubmit} className="px-5 flex flex-col gap-5 mt-2">
         <div className="bg-bluegrey-1 rounded-xl px-4 py-3.5">
@@ -316,7 +316,7 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
             placeholder="010-0000-0000"
             className={inputCls}
           />
-          <p className="mt-1.5 text-caption text-grey-5">행사 안내 문자를 이 번호로 보내드려요.</p>
+          <p className="mt-1.5 text-caption text-grey-5">일정 안내 문자를 이 번호로 보내드려요.</p>
         </div>
 
         <div>
@@ -343,7 +343,7 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
             className="w-4 h-4 mt-0.5 accent-blue-7 shrink-0"
           />
           <span className="text-caption text-grey-6 leading-relaxed">
-            개인정보 수집 및 이용에 동의합니다. 수집한 정보는 행사 운영과 안내에만 쓰고 행사 종료 후 삭제합니다.
+            개인정보 수집 및 이용에 동의합니다. 수집한 정보는 일정 운영과 안내에만 쓰고 일정 종료 후 삭제합니다.
           </span>
         </label>
 
@@ -382,7 +382,7 @@ function RegistrationComplete({ event, count, onBackToCalendar }) {
 
       <dl className="w-full mt-8 border border-bluegrey-2 rounded-xl px-4 divide-y divide-bluegrey-1 text-body-5">
         <div className="flex items-center justify-between py-3">
-          <dt className="text-grey-6">행사</dt>
+          <dt className="text-grey-6">일정</dt>
           <dd className="font-semibold text-grey-11">{event.title}</dd>
         </div>
         <div className="flex items-center justify-between py-3">
@@ -426,7 +426,7 @@ export default function MobileEventDetail({ event, onRegistered }) {
   if (!event) {
     return (
       <div className="px-5 py-16 text-center">
-        <p className="text-body-4 text-grey-6 mb-4">행사를 찾을 수 없습니다.</p>
+        <p className="text-body-4 text-grey-6 mb-4">일정을 찾을 수 없습니다.</p>
         <button type="button" onClick={() => navigate("/교회행사")} className="text-body-5 text-primary font-semibold">
           캘린더로 돌아가기
         </button>

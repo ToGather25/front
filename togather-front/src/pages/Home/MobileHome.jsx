@@ -122,7 +122,7 @@ function IconGyojeokbu() {
 
 const QUICK_MENU = [
   { label: "교회소개", to: "/교회소개" },
-  { label: "행사・소식", to: "/교회행사" },
+  { label: "일정・소식", to: "/교회행사" },
   { label: "스마트 주보", to: "/주보" },
   { label: "교적부", to: "/교적부" },
 ];

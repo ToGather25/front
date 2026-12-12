@@ -56,7 +56,7 @@ export default function EventSearch() {
   return (
     <div>
       {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다 */}
-      <MobilePageHeader title="교회행사 검색" className="md:hidden" />
+      <MobilePageHeader title="교회일정 검색" className="md:hidden" />
       <div className="max-w-3xl mx-auto px-4 py-6 md:px-8 md:py-10">
       <div
         className="sticky z-30 bg-white border-b border-bluegrey-3 py-3 mb-6 transition-[top] duration-300 ease-in-out"
@@ -76,7 +76,7 @@ export default function EventSearch() {
           <EmptyState message={`'${q}'에 대한 검색 결과가 없습니다.`} className="mb-8" />
           {recent.length > 0 && (
             <div>
-              <p className="text-body-3 font-semibold text-grey-9 mb-2">최근 등록된 행사</p>
+              <p className="text-body-3 font-semibold text-grey-9 mb-2">최근 등록된 일정</p>
               <div className="flex flex-col divide-y divide-bluegrey-2">
                 {recent.map((evt) => (
                   <EventResultRow key={evt.id} event={evt} query="" />

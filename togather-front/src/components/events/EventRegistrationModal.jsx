@@ -13,7 +13,7 @@ export default function EventRegistrationModal({ event, submitting, onConfirm, o
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">
-          <p className="text-sub-tit-4 font-bold text-grey-12 mb-2">행사 신청</p>
+          <p className="text-sub-tit-4 font-bold text-grey-12 mb-2">일정 신청</p>
           <p className="text-body-4 text-grey-6">{event.title}</p>
         </div>
 

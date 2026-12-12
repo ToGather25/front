@@ -18,7 +18,7 @@ const MENU = [
   { label: "교회소개 관리", to: "/admin/church-intro", icon: IcoChurchIntro },
   { label: "예배 및 설교 관리", to: "/admin/worship", icon: IcoBook },
   { label: "공지사항 관리", to: "/admin/notices", icon: IcoAnnounce },
-  { label: "교회행사 관리", to: "/admin/events", icon: IcoCalendar },
+  { label: "교회일정 관리", to: "/admin/events", icon: IcoCalendar },
   { label: "교인 관리", to: "/admin/members", icon: IcoUsers },
   { label: "스마트 주보 관리", to: "/admin/jubo", icon: IcoFile },
   { label: "갤러리 관리", to: "/admin/gallery", icon: IcoGallery },

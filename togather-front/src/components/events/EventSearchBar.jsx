@@ -15,7 +15,7 @@ import IcoClose from "@/assets/web-icon/popup-close.svg";
  */
 export default function EventSearchBar({
   defaultValue = "",
-  placeholder = "행사명, 장소, 내용으로 검색",
+  placeholder = "일정명, 장소, 내용으로 검색",
   onSubmit,
   className = "",
   autoFocus = false,

@@ -32,24 +32,24 @@ function renderWithHistory(initialPath) {
       <Routes>
         <Route path="/말씀" element={<PrevPage />} />
         <Route path="/공지사항" element={<Page label="공지사항" />} />
-        <Route path="/교회행사" element={<Page label="교회행사" />} />
+        <Route path="/교회행사" element={<Page label="교회일정" />} />
         <Route path="/갤러리" element={<Page label="갤러리" />} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-describe("ChurchNewsTabs — 공지사항/교회행사/갤러리 간 전환은 히스토리를 쌓지 않는다", () => {
+describe("ChurchNewsTabs — 공지사항/교회일정/갤러리 간 전환은 히스토리를 쌓지 않는다", () => {
   it("탭을 누르면 해당 라우트로 이동한다", () => {
     renderWithHistory("/공지사항");
-    fireEvent.click(screen.getByRole("link", { name: "교회행사" }));
-    expect(screen.getByText("교회행사 본문")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "교회일정" }));
+    expect(screen.getByText("교회일정 본문")).toBeInTheDocument();
   });
 
   it("탭을 여러 번 바꿔도 뒤로가기 한 번이면 그룹 진입 전 화면으로 돌아간다", () => {
     renderWithHistory("/공지사항");
 
-    fireEvent.click(screen.getByRole("link", { name: "교회행사" }));
+    fireEvent.click(screen.getByRole("link", { name: "교회일정" }));
     fireEvent.click(screen.getByRole("link", { name: "갤러리" }));
     fireEvent.click(screen.getByRole("link", { name: "공지사항" }));
     expect(screen.getByText("공지사항 본문")).toBeInTheDocument();

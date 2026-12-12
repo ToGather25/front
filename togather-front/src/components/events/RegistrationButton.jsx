@@ -90,7 +90,7 @@ export default function RegistrationButton({ event, size = "lg", className = "",
 
   const loginModal = showLoginModal && (
     <LoginRequiredModal
-      message="행사 신청은 로그인 후 이용하실 수 있습니다."
+      message="일정 신청은 로그인 후 이용하실 수 있습니다."
       onCancel={() => setShowLoginModal(false)}
     />
   );

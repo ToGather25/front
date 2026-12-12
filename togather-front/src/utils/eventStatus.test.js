@@ -89,7 +89,7 @@ describe("getRegistrationState", () => {
 
 describe("getRegistrationMessage", () => {
   it("CLOSED 상태면 종료 안내 문구를 반환한다", () => {
-    expect(getRegistrationMessage({ status: REG_STATUS.CLOSED })).toBe("이미 종료된 행사입니다.");
+    expect(getRegistrationMessage({ status: REG_STATUS.CLOSED })).toBe("이미 종료된 일정입니다.");
   });
 
   it("NOT_YET_OPEN 상태면 안내 문구를 반환한다", () => {

@@ -52,7 +52,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(screen.getByText("12 / 50명")).toBeInTheDocument();
   });
 
-  it("정원이 없는 행사는 '명'만 표시한다", async () => {
+  it("정원이 없는 일정은 '명'만 표시한다", async () => {
     renderWithChurch(<EventsManage />);
     await screen.findByText("여름 수련회");
     expect(screen.getByText("0명")).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     renderWithChurch(<EventsManage />);
     await screen.findByText("여름 수련회");
 
-    await user.click(screen.getByRole("button", { name: "행사 등록" }));
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
     expect(screen.queryByText("정원")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("checkbox", { name: "신청 받기" }));
@@ -73,7 +73,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(screen.getByText("신청 마감일")).toBeInTheDocument();
   });
 
-  it("신청 이력이 있는 행사를 삭제하면(409/EV003) 구체적인 에러 안내를 보여주고 목록은 유지된다", async () => {
+  it("신청 이력이 있는 일정을 삭제하면(409/EV003) 구체적인 에러 안내를 보여주고 목록은 유지된다", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     api.delete.mockRejectedValue({ response: { status: 409, data: { code: "EV003" } } });
     const user = userEvent.setup();
@@ -83,7 +83,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     await user.click(screen.getByRole("button", { name: "삭제" }));
 
     expect(
-      await screen.findByText("신청 이력이 있는 행사는 삭제할 수 없습니다."),
+      await screen.findByText("신청 이력이 있는 일정은 삭제할 수 없습니다."),
     ).toBeInTheDocument();
     expect(screen.getByText("여름 수련회")).toBeInTheDocument();
   });
@@ -131,21 +131,21 @@ describe("EventsManage — 관리자 CRUD", () => {
     renderWithChurch(<EventsManage />);
     await screen.findByText("여름 수련회");
 
-    await user.click(screen.getByRole("button", { name: "행사 등록" }));
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
     const departmentSelect = screen.getByRole("combobox");
     const optionLabels = [...departmentSelect.options].map((o) => o.value);
 
     expect(optionLabels).toEqual(["예배", "내 공동체", "청년부", "선교회"]);
   });
 
-  it("location이 null인 행사가 있어도 검색 시 크래시하지 않고 정상 렌더링된다", async () => {
+  it("location이 null인 일정이 있어도 검색 시 크래시하지 않고 정상 렌더링된다", async () => {
     api.get.mockResolvedValue({ data: { data: [EVENT, EVENT_NO_LOCATION] } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
     await screen.findByText("여름 수련회");
     expect(screen.getByText("온라인 예배")).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText("행사명 / 장소 검색"), "여름");
+    await user.type(screen.getByPlaceholderText("일정명 / 장소 검색"), "여름");
 
     expect(screen.getByText("여름 수련회")).toBeInTheDocument();
     expect(screen.queryByText("온라인 예배")).not.toBeInTheDocument();

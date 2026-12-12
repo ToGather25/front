@@ -23,7 +23,7 @@ export default function MenuCards() {
     },
     {
       id: 2,
-      title: "행사 ∙ 소식",
+      title: "일정 ∙ 소식",
       iconDefault: IcoAnnouncementDefault,
       iconHover: IcoAnnouncementHover,
       href: "/교회행사",

@@ -37,9 +37,9 @@ export default function EventDetail() {
       <div className="hidden md:block">
         {!event ? (
           <div className="max-w-2xl mx-auto px-4 py-16 md:px-8 text-center">
-            <p className="text-body-2 text-grey-7 mb-4">행사를 찾을 수 없습니다.</p>
+            <p className="text-body-2 text-grey-7 mb-4">일정을 찾을 수 없습니다.</p>
             <Link to="/교회행사" className="text-body-4 text-blue-7 hover:text-blue-8 transition-colors">
-              ← 행사 캘린더로 돌아가기
+              ← 일정 캘린더로 돌아가기
             </Link>
           </div>
         ) : (

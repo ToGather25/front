@@ -5,14 +5,14 @@ import MobilePageHeader from "@/components/common/MobilePageHeader";
 // 탭을 상단에 둔다(church.config.js nav의 "교회소식" 그룹과 동일한 3개 경로).
 const TABS = [
   { label: "공지사항", to: "/공지사항" },
-  { label: "교회행사", to: "/교회행사" },
+  { label: "교회일정", to: "/교회행사" },
   { label: "갤러리", to: "/갤러리" },
 ];
 
 export default function ChurchNewsTabs({ active }) {
   return (
     <div className="md:hidden">
-      {active !== "교회행사" && (
+      {active !== "교회일정" && (
         <MobilePageHeader title="교회소식" />
       )}
       <div className="flex px-5 border-b border-bluegrey-2">

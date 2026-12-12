@@ -29,7 +29,7 @@ export const SEARCH_TYPE_LABELS = {
   INTRO: "교회 소개",
   WORSHIP: "예배 시간",
   NOTICE: "공지사항",
-  EVENT: "교회행사",
+  EVENT: "교회일정",
   GALLERY: "갤러리",
   SERMON: "설교",
   YOUTUBE: "YouTube",

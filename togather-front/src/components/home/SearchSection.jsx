@@ -23,7 +23,7 @@ const MENU_ITEMS = [
   },
   {
     id: "news",
-    label: "행사 ∙ 소식",
+    label: "일정 ∙ 소식",
     sub: "캘린더 · 갤러리 · 공지사항",
     to: "/교회행사",
     icon: (

@@ -183,7 +183,7 @@ export default function MobileEvents({ church }) {
 
   return (
     <div className="w-full">
-      <ChurchNewsTabs active="교회행사" />
+      <ChurchNewsTabs active="교회일정" />
       <div className="flex items-center justify-between px-5 pt-4.5 pb-2">
         <button
           type="button"
