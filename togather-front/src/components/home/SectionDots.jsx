@@ -3,6 +3,20 @@ import floatingDefault from "@/assets/web-icon/floating-default.svg";
 import floatingHover from "@/assets/web-icon/floating-hover.svg";
 
 const SECTION_SELECTOR = "[data-home-section]";
+// 현재 섹션 판정 기준점을 "헤더 바로 아래에서 조금 떨어진 지점"으로 둔다 — 뷰포트
+// 높이/브라우저 배율이 달라도(디바이스마다 innerHeight가 다름) 늘 같은 기준이 된다.
+// innerHeight/2(뷰포트 중앙)를 기준으로 삼으면, 섹션 높이가 뷰포트보다 작은 환경(큰
+// 모니터·낮은 배율)에서 중앙이 다음 섹션까지 넘어가 버려 엉뚱한 곳에서 스냅이 끊겼다.
+const DETECTION_BUFFER = 24;
+
+/** 데스크톱 헤더가 지금 실제로 차지하는 높이(숨김 상태면 0) — RootLayout이 실측해
+ * 내려주는 --header-offset을 그대로 읽는다. 스크롤 목적지 계산에 고정값(예: 72px)을
+ * 쓰면 헤더가 스크롤 방향에 따라 숨겨졌다 나타났다 할 때 그만큼 어긋난다. */
+function getHeaderOffset() {
+  const el = document.querySelector(SECTION_SELECTOR);
+  if (!el) return 0;
+  return parseFloat(getComputedStyle(el).getPropertyValue("--header-offset")) || 0;
+}
 
 export default function SectionDots() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -15,9 +29,8 @@ export default function SectionDots() {
     const sections = Array.from(document.querySelectorAll(SECTION_SELECTOR));
     const target = sections[index];
     if (!target) return;
-    const offset = index === 0 ? 72 : 0;
     isScrollingRef.current = true;
-    window.scrollTo({ top: target.offsetTop - offset, behavior: "smooth" });
+    window.scrollTo({ top: target.offsetTop - getHeaderOffset(), behavior: "smooth" });
     setTimeout(() => {
       isScrollingRef.current = false;
     }, 800);
@@ -34,7 +47,7 @@ export default function SectionDots() {
       }
       const sections = Array.from(document.querySelectorAll(SECTION_SELECTOR));
       if (sections.length === 0) return;
-      const scrollPos = window.scrollY + window.innerHeight / 2;
+      const scrollPos = window.scrollY + getHeaderOffset() + DETECTION_BUFFER;
 
       // 푸터 영역(페이지 끝)에 있으면 활성화된 점이 없도록 설정
       const pageHeight = document.documentElement.scrollHeight;
@@ -65,7 +78,7 @@ export default function SectionDots() {
       if (sections.length === 0) return;
 
       // 현재 스크롤 위치에서 가장 가까운 섹션 찾기
-      const scrollPos = window.scrollY + window.innerHeight / 2;
+      const scrollPos = window.scrollY + getHeaderOffset() + DETECTION_BUFFER;
       let currentIdx = 0;
       for (let i = 0; i < sections.length; i++) {
         if (sections[i].offsetTop <= scrollPos) currentIdx = i;
