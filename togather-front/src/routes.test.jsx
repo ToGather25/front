@@ -177,8 +177,23 @@ describe("routes — /mypage 인증 가드", () => {
  * 반복적으로 나온 함정).
  */
 describe("routes — /register, /register/next의 Provider 트리 확인", () => {
-  it("/register 진입 시 크래시 없이 회원가입 폼이 렌더된다", () => {
+  it("/register 진입 시 크래시 없이 가입 방법 선택 화면이 렌더된다", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/register"] });
+    render(
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
+    );
+    // 모바일(MobilePageHeader)/데스크톱 제목이 둘 다 "회원가입"이라 jsdom에선(미디어쿼리
+    // 미평가) 같은 텍스트가 여러 번 나온다 — role 단일 조회 대신 존재 여부만 확인한다.
+    expect(screen.getAllByText("회원가입").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "카카오로 시작하기" })).toBeInTheDocument();
+  });
+
+  it("/register/form 진입 시 크래시 없이 회원가입 폼이 렌더된다", () => {
+    const router = createMemoryRouter(routes, { initialEntries: ["/register/form"] });
     render(
       <ToastProvider>
         <ChurchProvider>

@@ -113,7 +113,7 @@ export default function Footer({ isHome = false }) {
       </footer>
 
       {/* Mobile Footer (md 미만에서만 표시) */}
-      <footer className="bg-bluegrey-2 border-t border-bluegrey-3 md:hidden pb-[calc(var(--bottom-nav-h)-var(--size-10))]">
+      <footer className="bg-bluegrey-2 border-t border-bluegrey-3 md:hidden pb-[calc(var(--bottom-nav-h)-var(--size-30))]">
         <div className="flex flex-col items-start gap-4 px-6 py-4">
           {/* 로고 */}
           <Link to="/">

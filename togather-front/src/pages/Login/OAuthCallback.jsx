@@ -36,7 +36,9 @@ export default function OAuthCallback() {
     oauthLogin(provider, code)
       .then((result) => {
         if (result.status === "REGISTRATION_REQUIRED") {
-          navigate("/register", { state: { oauth: result }, replace: true });
+          // 이미 가입 방법(이 provider)을 고른 뒤라 선택 화면(/register)을 다시 거치지
+          // 않고, oauth 정보를 들고 바로 입력 폼(/register/form)으로 보낸다.
+          navigate("/register/form", { state: { oauth: result }, replace: true });
         }
         // LOGIN이면 oauthLogin이 이미 navigate 처리
       })

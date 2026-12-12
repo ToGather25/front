@@ -14,7 +14,7 @@ function renderCallback(query) {
   return renderWithChurch(
     <Routes>
       <Route path="/login/oauth/callback" element={<OAuthCallback />} />
-      <Route path="/register" element={<div>가입 화면 진입 확인용 마커</div>} />
+      <Route path="/register/form" element={<div>가입 폼 진입 확인용 마커</div>} />
     </Routes>,
     { withAuth: true, initialEntries: [`/login/oauth/callback${query}`] },
   );
@@ -54,7 +54,7 @@ describe("OAuthCallback", () => {
     });
   });
 
-  it("REGISTRATION_REQUIRED 응답이면 가입 화면으로 이동한다", async () => {
+  it("REGISTRATION_REQUIRED 응답이면 가입 방법 선택 화면 없이 바로 가입 폼으로 이동한다", async () => {
     sessionStorage.setItem("oauth_state", "match-state");
     sessionStorage.setItem("oauth_provider", "naver");
     api.post.mockResolvedValue({
@@ -69,6 +69,6 @@ describe("OAuthCallback", () => {
     });
     renderCallback("?code=abc123&state=match-state");
 
-    expect(await screen.findByText("가입 화면 진입 확인용 마커")).toBeInTheDocument();
+    expect(await screen.findByText("가입 폼 진입 확인용 마커")).toBeInTheDocument();
   });
 });
