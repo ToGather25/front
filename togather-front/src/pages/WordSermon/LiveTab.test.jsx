@@ -3,10 +3,10 @@ vi.mock("@/services/api", () => ({
 }));
 
 import { describe, it, expect, beforeEach, vi } from "vite-plus/test";
-import { screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
 import api from "@/services/api";
 import { renderWithChurch } from "@/test/renderWithChurch";
-import WordBroadcast from "./WordBroadcast";
+import LiveTab from "./LiveTab";
 
 const DEFAULT_BROADCAST_LIVE = { live: false, videoId: null, title: null, fallbackUrl: null };
 
@@ -17,11 +17,12 @@ function mockLiveScreen(sermonsLive, broadcastLive = DEFAULT_BROADCAST_LIVE) {
   api.get.mockImplementation((url) => {
     if (url === "/church/sermons/live") return Promise.resolve({ data: { data: sermonsLive } });
     if (url === "/church/broadcast/live") return Promise.resolve({ data: { data: broadcastLive } });
+    if (url.includes("/jubo")) return Promise.resolve({ data: { data: [] } });
     return Promise.resolve({ data: { data: null } });
   });
 }
 
-describe("WordBroadcast — 실시간 예배", () => {
+describe("LiveTab — 예배·방송 > 라이브", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -42,7 +43,7 @@ describe("WordBroadcast — 실시간 예배", () => {
       recentSermons: [],
     });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
     expect(await screen.findByText("부활의 능력")).toBeInTheDocument();
     expect(screen.getByText("LIVE")).toBeInTheDocument();
@@ -51,7 +52,7 @@ describe("WordBroadcast — 실시간 예배", () => {
     ).toBeInTheDocument();
   });
 
-  it("BEFORE 상태면 '곧 예배가 시작됩니다' 안내와 예정 설교 정보를 보여준다", async () => {
+  it("BEFORE 상태면 '잠시 후 예배가 시작됩니다' 안내와 예정 설교 정보를 보여준다", async () => {
     mockLiveScreen({
       state: "BEFORE",
       youtubeLiveUrl: null,
@@ -67,9 +68,9 @@ describe("WordBroadcast — 실시간 예배", () => {
       recentSermons: [],
     });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
-    expect(await screen.findByText("곧 예배가 시작됩니다.")).toBeInTheDocument();
+    expect(await screen.findByText("잠시 후 예배가 시작됩니다")).toBeInTheDocument();
     expect(screen.getByText("성령으로 충만하라")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "스마트 주보 보기" })).not.toBeInTheDocument();
   });
@@ -90,7 +91,7 @@ describe("WordBroadcast — 실시간 예배", () => {
       recentSermons: [],
     });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
     expect(await screen.findByText("부활의 능력")).toBeInTheDocument();
     expect(screen.queryByText("LIVE")).not.toBeInTheDocument();
@@ -105,20 +106,26 @@ describe("WordBroadcast — 실시간 예배", () => {
       recentSermons: [],
     });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
     expect(await screen.findByText("다시보기 영상을 준비 중입니다")).toBeInTheDocument();
   });
 
-  it("NONE 상태면 '오늘 예정된 예배가 없습니다' 안내를 보여준다", async () => {
-    mockLiveScreen({ state: "NONE", youtubeLiveUrl: null, sermon: null, bulletinAvailable: false, recentSermons: [] });
+  it("NONE 상태면 '현재 예정된 예배가 없습니다' 안내를 보여준다", async () => {
+    mockLiveScreen({
+      state: "NONE",
+      youtubeLiveUrl: null,
+      sermon: null,
+      bulletinAvailable: false,
+      recentSermons: [],
+    });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
-    expect(await screen.findByText("오늘 예정된 예배가 없습니다")).toBeInTheDocument();
+    expect(await screen.findByText("현재 예정된 예배가 없습니다")).toBeInTheDocument();
   });
 
-  it("bulletinAvailable=true일 때만 '스마트 주보 보기' 버튼이 뜨고, 클릭하면 모달이 열린다", async () => {
+  it("bulletinAvailable=true일 때만 '스마트 주보 보기' 버튼이 뜨고, 클릭하면 최신 주보 요약 모달이 열린다", async () => {
     mockLiveScreen({
       state: "LIVE",
       youtubeLiveUrl: "https://youtube.com/live/abc12345678",
@@ -133,22 +140,70 @@ describe("WordBroadcast — 실시간 예배", () => {
       bulletinAvailable: true,
       recentSermons: [],
     });
+    api.get.mockImplementation((url) => {
+      if (url === "/church/sermons/live")
+        return Promise.resolve({
+          data: {
+            data: {
+              state: "LIVE",
+              youtubeLiveUrl: "https://youtube.com/live/abc12345678",
+              sermon: {
+                id: "s1",
+                title: "부활의 능력",
+                scripture: "롬 8:11",
+                preacher: "김영수 담임목사",
+                worshipType: "주일 1부",
+                sermonDate: "2026-05-25",
+              },
+              bulletinAvailable: true,
+              recentSermons: [],
+            },
+          },
+        });
+      if (url === "/church/broadcast/live")
+        return Promise.resolve({ data: { data: DEFAULT_BROADCAST_LIVE } });
+      if (url.endsWith("/jubo")) {
+        return Promise.resolve({ data: { data: [{ id: 7 }] } });
+      }
+      if (url.endsWith("/jubo/7")) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 7,
+              issueNo: "제1호",
+              juboDate: "2026-05-25",
+              title: "부활의 능력",
+              scripture: "롬 8:11",
+              sections: {},
+            },
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: null } });
+    });
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
     await screen.findByText("부활의 능력");
 
     expect(screen.queryByText("이번 주 주보")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "스마트 주보 보기" }));
     expect(screen.getByText("이번 주 주보")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/제1호/)).toBeInTheDocument());
   });
 
   it("수동 방송이 없어도(NONE) 백엔드 자동 감지가 라이브면 LIVE로 표시한다", async () => {
     mockLiveScreen(
-      { state: "NONE", youtubeLiveUrl: null, sermon: null, bulletinAvailable: false, recentSermons: [] },
+      {
+        state: "NONE",
+        youtubeLiveUrl: null,
+        sermon: null,
+        bulletinAvailable: false,
+        recentSermons: [],
+      },
       { live: true, videoId: "auto1234567", title: "자동 라이브", fallbackUrl: null },
     );
 
-    renderWithChurch(<WordBroadcast />, { initialEntries: ["/말씀/방송"] });
+    renderWithChurch(<LiveTab />, { withRouter: true });
 
     // 자동 감지 라이브 → LIVE 섹션(영상 + 진행중 안내). sermon 메타가 없으면 LIVE 배지는 없다.
     expect(await screen.findByText("지금 예배가 진행중입니다")).toBeInTheDocument();

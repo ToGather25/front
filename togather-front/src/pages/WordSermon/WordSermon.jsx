@@ -6,6 +6,7 @@ import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
 import MobileWorshipInfo from "./MobileWorshipInfo";
+import LiveTab from "./LiveTab";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import { getBroadcastRecentSermons, searchSermons } from "@/services/sermonService";
 import EmptyState from "@/components/common/EmptyState";
@@ -36,11 +37,17 @@ export default function WordSermon() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const enabledTabs = useEnabledTabs("예배·방송", ["예배 안내", "예배 영상", "스마트 주보"]);
-  // 기본 탭은 "예배 영상"(설교 영상) — 쿼리가 없거나 숨겨진 탭을 가리킬 때의 기본값이다.
+  const enabledTabs = useEnabledTabs("예배·방송", [
+    "라이브",
+    "예배 안내",
+    "예배 영상",
+    "스마트 주보",
+  ]);
+  // 기본 탭은 "라이브"(지금 예배 상태) — 없으면 기존처럼 "예배 영상", 쿼리가 없거나
+  // 숨겨진 탭을 가리킬 때의 기본값이다.
   const activeTab = enabledTabs.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (enabledTabs.includes("예배 영상") ? "예배 영상" : enabledTabs[0]);
+    : (enabledTabs.find((t) => t === "라이브" || t === "예배 영상") ?? enabledTabs[0]);
 
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
@@ -152,33 +159,35 @@ export default function WordSermon() {
 
       <WordTabBar />
 
+      {activeTab === "라이브" && <LiveTab />}
+
       {activeTab === "예배 영상" && (
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
-        {/* 검색바 */}
-        <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
-          <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[var(--size-46)] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
-            <img
-              src={IcoSearch}
-              className="ml-3 md:ml-4 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"
-              alt=""
-            />
-            <input
-              type="text"
-              value={inputVal}
-              onChange={(e) => setInputVal(e.target.value)}
-              placeholder="설교 제목, 날짜 검색"
-              className="flex-1 min-w-0 w-0 h-full pl-2 pr-2 bg-transparent text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 outline-none"
-            />
-            {inputVal && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="shrink-0 mr-2 text-grey-4 hover:text-grey-7 text-base md:text-lg leading-none"
-              >
-                ✕
-              </button>
-            )}
-            <span className="w-px h-5 bg-bluegrey-2 shrink-0" />
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
+          {/* 검색바 */}
+          <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
+            <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[var(--size-46)] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
+              <img
+                src={IcoSearch}
+                className="ml-3 md:ml-4 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0"
+                alt=""
+              />
+              <input
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                placeholder="설교 제목, 날짜 검색"
+                className="flex-1 min-w-0 w-0 h-full pl-2 pr-2 bg-transparent text-body-5 md:text-body-3 text-grey-9 placeholder:text-grey-5 outline-none"
+              />
+              {inputVal && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="shrink-0 mr-2 text-grey-4 hover:text-grey-7 text-base md:text-lg leading-none"
+                >
+                  ✕
+                </button>
+              )}
+              <span className="w-px h-5 bg-bluegrey-2 shrink-0" />
               <select
                 value={worshipFilter}
                 onChange={(e) => {
@@ -187,171 +196,191 @@ export default function WordSermon() {
                 }}
                 className="shrink-0 w-[var(--size-130)] md:w-[var(--size-180)] h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none"
               >
-              <option value="전체">예배 선택</option>
-              {worshipOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="submit"
-            className="hidden md:block h-[var(--size-46)] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
-          >
-            검색
-          </button>
-        </form>
+                <option value="전체">예배 선택</option>
+                {worshipOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="submit"
+              className="hidden md:block h-[var(--size-46)] px-5 bg-blue-7 text-white rounded-xl text-body-3 font-medium hover:bg-blue-8 transition-colors shrink-0"
+            >
+              검색
+            </button>
+          </form>
 
-        {/* 로딩 중 — 실제 목록과 같은 레이아웃(모바일: 리스트 / 데스크톱: 카드)으로 스켈레톤을 보여줘야
+          {/* 로딩 중 — 실제 목록과 같은 레이아웃(모바일: 리스트 / 데스크톱: 카드)으로 스켈레톤을 보여줘야
             로딩이 끝났을 때 카드→리스트로 레이아웃이 튀어 보이지 않는다. */}
-        {loading && (
-          <>
-            <div className="md:hidden flex flex-col mb-6">
-              {Array.from({ length: PAGE_SIZE }, (_, i) => (
-                <div
-                  key={i}
-                  className={`flex items-center gap-3 py-3 animate-pulse ${
-                    i < PAGE_SIZE - 1 ? "border-b border-bluegrey-2" : ""
-                  }`}
-                >
-                  <div className="w-24 h-16 rounded-lg bg-grey-2 shrink-0" />
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div className="h-3.5 bg-grey-2 rounded w-4/5" />
-                    <div className="h-3 bg-grey-2 rounded w-2/5" />
+          {loading && (
+            <>
+              <div className="md:hidden flex flex-col mb-6">
+                {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                  <div
+                    key={i}
+                    className={`flex items-center gap-3 py-3 animate-pulse ${
+                      i < PAGE_SIZE - 1 ? "border-b border-bluegrey-2" : ""
+                    }`}
+                  >
+                    <div className="w-24 h-16 rounded-lg bg-grey-2 shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="h-3.5 bg-grey-2 rounded w-4/5" />
+                      <div className="h-3 bg-grey-2 rounded w-2/5" />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
-              {Array.from({ length: PAGE_SIZE }, (_, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-bluegrey-3 overflow-hidden animate-pulse"
-                >
-                  <div className="w-full bg-grey-2" style={{ aspectRatio: "16/9" }} />
-                  <div className="p-4 space-y-2">
-                    <div className="h-4 bg-grey-2 rounded w-4/5" />
-                    <div className="h-3 bg-grey-2 rounded w-2/5" />
+              <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
+                {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-bluegrey-3 overflow-hidden animate-pulse"
+                  >
+                    <div className="w-full bg-grey-2" style={{ aspectRatio: "16/9" }} />
+                    <div className="p-4 space-y-2">
+                      <div className="h-4 bg-grey-2 rounded w-4/5" />
+                      <div className="h-3 bg-grey-2 rounded w-2/5" />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* 조회 실패 */}
+          {!loading && error && (
+            <div className="py-24 text-center text-grey-6 text-body-4 md:text-body-2">
+              <p className="mb-4">데이터를 불러오지 못했습니다.</p>
             </div>
-          </>
-        )}
+          )}
 
-        {/* 조회 실패 */}
-        {!loading && error && (
-          <div className="py-24 text-center text-grey-6 text-body-4 md:text-body-2">
-            <p className="mb-4">데이터를 불러오지 못했습니다.</p>
-          </div>
-        )}
+          {/* 검색했는데 결과 없음 */}
+          {!loading && !error && sermons.length === 0 && query && (
+            <EmptyState
+              message="검색 결과가 없습니다. 다른 검색어를 입력해 주세요."
+              className="min-h-[60vh] border-none"
+            />
+          )}
 
-        {/* 검색했는데 결과 없음 */}
-        {!loading && !error && sermons.length === 0 && query && (
-          <EmptyState message="검색 결과가 없습니다. 다른 검색어를 입력해 주세요." className="min-h-[60vh] border-none" />
-        )}
+          {/* 검색 안 했을 때 (데이터 없는 상태) */}
+          {!loading && !error && sermons.length === 0 && !query && (
+            <EmptyState message="등록된 설교가 없습니다." className="min-h-[60vh] border-none" />
+          )}
 
-        {/* 검색 안 했을 때 (데이터 없는 상태) */}
-        {!loading && !error && sermons.length === 0 && !query && (
-          <EmptyState message="등록된 설교가 없습니다." className="min-h-[60vh] border-none" />
-        )}
+          {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}
+          {!loading && !error && sermons.length > 0 && (
+            <>
+              <div className="md:hidden flex flex-col mb-6">
+                {pageSermons.map((s, idx) => (
+                  <button
+                    key={s.videoId}
+                    onClick={() => navigate(`/말씀/설교/${s.videoId}`)}
+                    className={`flex items-center gap-3 py-3 text-left ${
+                      idx < pageSermons.length - 1 ? "border-b border-bluegrey-2" : ""
+                    }`}
+                  >
+                    <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-grey-2 shrink-0">
+                      {s.thumbnailUrl ? (
+                        <img src={s.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <svg
+                            className="w-6 h-6 text-grey-4"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-body-5 font-bold text-grey-11 line-clamp-2 mb-1">
+                        {s.title}
+                      </p>
+                      <p className="text-caption text-grey-6">{s.date}</p>
+                    </div>
+                    <svg
+                      className="w-4 h-4 shrink-0 text-grey-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
 
-        {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}
-        {!loading && !error && sermons.length > 0 && (
-          <>
-            <div className="md:hidden flex flex-col mb-6">
-              {pageSermons.map((s, idx) => (
-                <button
-                  key={s.videoId}
-                  onClick={() => navigate(`/말씀/설교/${s.videoId}`)}
-                  className={`flex items-center gap-3 py-3 text-left ${
-                    idx < pageSermons.length - 1 ? "border-b border-bluegrey-2" : ""
-                  }`}
-                >
-                  <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-grey-2 shrink-0">
-                    {s.thumbnailUrl ? (
-                      <img src={s.thumbnailUrl} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <svg className="w-6 h-6 text-grey-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                        </svg>
+              <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
+                {pageSermons.map((s) => (
+                  <button
+                    key={s.videoId}
+                    onClick={() => navigate(`/말씀/설교/${s.videoId}`)}
+                    className="group text-left rounded-2xl overflow-hidden hover:shadow-xl transition-all relative cursor-pointer bg-grey-2 flex flex-col"
+                    style={{
+                      aspectRatio: "9/7",
+                    }}
+                  >
+                    {/* 배경 이미지 또는 기본 썸네일 */}
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        backgroundImage: s.thumbnailUrl ? `url('${s.thumbnailUrl}')` : undefined,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }}
+                    />
+                    {!s.thumbnailUrl && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <SermonThumb />
                       </div>
                     )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body-5 font-bold text-grey-11 line-clamp-2 mb-1">{s.title}</p>
-                    <p className="text-caption text-grey-6">{s.date}</p>
-                  </div>
-                  <svg className="w-4 h-4 shrink-0 text-grey-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
-                  </svg>
-                </button>
-              ))}
-            </div>
 
-            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5 mb-10">
-              {pageSermons.map((s) => (
-                <button
-                  key={s.videoId}
-                  onClick={() => navigate(`/말씀/설교/${s.videoId}`)}
-                  className="group text-left rounded-2xl overflow-hidden hover:shadow-xl transition-all relative cursor-pointer bg-grey-2 flex flex-col"
-                  style={{
-                    aspectRatio: "9/7",
-                  }}
-                >
-                  {/* 배경 이미지 또는 기본 썸네일 */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      backgroundImage: s.thumbnailUrl ? `url('${s.thumbnailUrl}')` : undefined,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
+                    {/* 그래디언트 오버레이 */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-grey-11/60 group-hover:to-grey-11/70 transition-colors" />
+
+                    {/* 콘텐츠 */}
+                    <div className="relative z-10 h-full flex flex-col justify-end p-5 pb-6">
+                      <h3 className="text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-2">
+                        <span className="hover-underline inline-block">{s.title}</span>
+                      </h3>
+                      <div className="flex items-center gap-2 text-body-5 text-white/90">
+                        <span>{s.date}</span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* 페이지네이션 */}
+              <div className="flex items-center justify-center gap-0.5 md:gap-1">
+                <PageBtn
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  label="‹"
+                />
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <PageBtn
+                    key={p}
+                    onClick={() => setPage(p)}
+                    active={p === page}
+                    label={String(p)}
                   />
-                  {!s.thumbnailUrl && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <SermonThumb />
-                    </div>
-                  )}
-
-                  {/* 그래디언트 오버레이 */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-grey-11/60 group-hover:to-grey-11/70 transition-colors" />
-
-                  {/* 콘텐츠 */}
-                  <div className="relative z-10 h-full flex flex-col justify-end p-5 pb-6">
-                    <h3 className="text-body-2 font-semibold text-white group-hover:text-white/95 transition-colors line-clamp-2 mb-2">
-                      <span className="hover-underline inline-block">{s.title}</span>
-                    </h3>
-                    <div className="flex items-center gap-2 text-body-5 text-white/90">
-                      <span>{s.date}</span>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* 페이지네이션 */}
-            <div className="flex items-center justify-center gap-0.5 md:gap-1">
-              <PageBtn
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                label="‹"
-              />
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <PageBtn key={p} onClick={() => setPage(p)} active={p === page} label={String(p)} />
-              ))}
-              <PageBtn
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                label="›"
-              />
-            </div>
-          </>
-        )}
-      </div>
+                ))}
+                <PageBtn
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  label="›"
+                />
+              </div>
+            </>
+          )}
+        </div>
       )}
 
       {activeTab === "예배 안내" && (
@@ -366,9 +395,9 @@ export default function WordSermon() {
       )}
 
       {activeTab === "스마트 주보" && (
-      <div>
-        <JuboList hideHeader />
-      </div>
+        <div>
+          <JuboList hideHeader />
+        </div>
       )}
     </div>
   );

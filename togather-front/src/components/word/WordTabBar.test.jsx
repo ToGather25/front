@@ -8,19 +8,20 @@ function renderTabBar(path = "/말씀") {
 }
 
 describe("WordTabBar", () => {
-  it("3개 탭을 CSV 명세 순서·라벨대로 렌더한다", () => {
+  it("4개 탭을 라이브 우선 순서·라벨대로 렌더한다", () => {
     renderTabBar();
     const tabs = screen.getAllByRole("button");
     expect(tabs.map((t) => t.textContent)).toEqual([
+      "라이브",
       "예배 안내",
       "예배 영상",
       "스마트 주보",
     ]);
   });
 
-  it("tab 쿼리 파라미터가 없으면 '예배 영상'이 기본 활성 탭이다", () => {
+  it("tab 쿼리 파라미터가 없으면 '라이브'가 기본 활성 탭이다", () => {
     renderTabBar("/말씀");
-    expect(screen.getByRole("button", { name: "예배 영상" })).toHaveClass("border-blue-8");
+    expect(screen.getByRole("button", { name: "라이브" })).toHaveClass("border-blue-8");
     expect(screen.getByRole("button", { name: "예배 안내" })).not.toHaveClass("border-blue-8");
   });
 

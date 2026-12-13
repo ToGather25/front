@@ -294,3 +294,27 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     expect(screen.queryByRole("button", { name: "방송 종료" })).not.toBeInTheDocument();
   });
 });
+
+describe("WorshipManage — 라이브 방송 탭", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEmptyList();
+  });
+
+  it("기본은 '설교 목록' 탭이고, '라이브 방송' 탭을 누르면 실시간 예배 미리보기 화면으로 전환된다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />, { withRouter: true });
+    await screen.findByText("등록된 설교가 없습니다.");
+
+    expect(screen.getByRole("button", { name: "설교 등록" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "라이브 방송" }));
+
+    expect(await screen.findByText("현재 예정된 예배가 없습니다")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "설교 등록" })).not.toBeInTheDocument();
+    expect(screen.queryByText("등록된 설교가 없습니다.")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "설교 목록" }));
+    expect(screen.getByRole("button", { name: "설교 등록" })).toBeInTheDocument();
+  });
+});
