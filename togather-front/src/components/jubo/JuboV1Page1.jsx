@@ -7,7 +7,7 @@ import { JuboPrintModeContext } from "./juboPrintMode";
 
 /** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "성경봉독" 행은 해당
  * 구절로 바로 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
-function OrderColumn({ label, order }) {
+function OrderColumn({ label, order, sermon }) {
   const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex-1 min-h-0 flex flex-col border border-blue-3 min-w-0">
@@ -16,6 +16,14 @@ function OrderColumn({ label, order }) {
         {(order ?? []).map(({ role, name }, i) => {
           const isScripture = role?.replace(/\s/g, "") === "성경봉독";
           const scripture = isScripture ? parseScriptureRef(name) : null;
+          const isSermon = ["설교", "말씀"].includes(role?.replace(/\s/g, ""));
+          // "설교" 행의 name은 설교자 이름만 들어와야 하는데, 교회에 따라 "설교 제목 /
+          // 설교자"를 통째로 입력해버리기도 한다 — sermon.title이 있으면 그걸 쓰고
+          // name에서는 마지막 "/" 뒤쪽(설교자 이름)만 취해 제목이 중복되지 않게 한다.
+          const displayName =
+            isSermon && sermon?.title
+              ? `${sermon.title} / ${name?.includes("/") ? name.split("/").pop().trim() : name}`
+              : name;
           return (
             <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[length:var(--size-10)]">
               <div className="w-16 h-full shrink-0 bg-blue-1 text-grey-8 font-bold flex items-center justify-center text-center">
@@ -31,7 +39,7 @@ function OrderColumn({ label, order }) {
                 </Link>
               ) : (
                 <div className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1">
-                  {name}
+                  {displayName}
                 </div>
               )}
             </div>
@@ -103,7 +111,7 @@ export default function JuboV1Page1({ data }) {
         ) : (
           <div className="flex-[9] min-h-0 flex gap-2 overflow-hidden text-[length:var(--size-10)]">
             {mainServices.map((s) => (
-              <OrderColumn key={s.label} label={s.label} order={orderMap[s.label]} />
+              <OrderColumn key={s.label} label={s.label} order={orderMap[s.label]} sermon={sermon} />
             ))}
           </div>
         )}
