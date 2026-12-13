@@ -1,6 +1,6 @@
 /** 사이트 전체 검색 대상(내비게이션 단축키 성격) — SearchOverlay와 /검색 결과 페이지가 공유한다. */
 export const ALL_KEYWORDS = [
-  { label: "실시간 예배", to: "/말씀?tab=라이브", category: "예배" },
+  { label: "실시간 예배", to: "/말씀?tab=라이브 방송", category: "예배" },
   { label: "주일 예배", to: "/말씀/설교", category: "예배" },
   { label: "주일 2부 예배", to: "/말씀/설교", category: "예배" },
   { label: "새벽 예배", to: "/말씀/설교", category: "예배" },
