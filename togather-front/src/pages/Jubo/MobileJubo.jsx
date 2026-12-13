@@ -284,6 +284,44 @@ function splitNewsItem(item) {
   return { title: item.slice(0, idx).trim(), body: item.slice(idx + 1).trim() };
 }
 
+/** 번호(01, 02 ...) + 제목 + 열고닫기 헤더 — 소식/봉사/예물/후원 탭이 공유하는
+ * 아코디언 카드 하나. 열림 여부와 토글은 부모가 들고 있는다(소식은 하나만 열리고,
+ * 봉사/예물/후원은 기본 전부 열린 채 각자 따로 닫을 수 있어 상태 모양이 다르다). */
+function NumberedAccordionItem({ index, title, open, onToggle, children }) {
+  return (
+    <section className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-2 px-4 py-3.5"
+      >
+        <span className="text-body-4 font-bold text-grey-11">
+          <span className="text-primary mr-1.5">{String(index + 1).padStart(2, "0")}</span>
+          {title}
+        </span>
+        <Icon d="M6 9l6 6 6-6" size={20} strokeWidth={2} className={open ? "" : "-rotate-90"} />
+      </button>
+      {open && <div className="px-4 pb-4">{children}</div>}
+    </section>
+  );
+}
+
+/** 봉사/예물/후원처럼 "기본 전부 열림, 각자 따로 닫기"만 필요한 패널이 공유하는 상태 —
+ * 닫힌 인덱스만 Set으로 들고 있으면 기본값(빈 Set = 전부 열림)과 토글이 둘 다 간단하다. */
+function useAllOpenAccordion() {
+  const [closed, setClosed] = useState(() => new Set());
+  function toggle(i) {
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  }
+  return { isOpen: (i) => !closed.has(i), toggle };
+}
+
 /** ────────── 소식 탭 ────────── */
 function NewsPane({ news }) {
   const [openIndex, setOpenIndex] = useState(news.length > 0 ? 0 : -1);
@@ -301,62 +339,34 @@ function NewsPane({ news }) {
       {news.map((group, i) => {
         const open = i === openIndex;
         return (
-          <section
+          <NumberedAccordionItem
             key={group.title}
-            className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]"
+            index={i}
+            title={group.title}
+            open={open}
+            onToggle={() => setOpenIndex(open ? -1 : i)}
           >
-            <button
-              type="button"
-              onClick={() => setOpenIndex(open ? -1 : i)}
-              aria-expanded={open}
-              className="w-full flex items-center justify-between gap-2 px-4 py-3.5"
-            >
-              <span className="text-body-4 font-bold text-grey-11">
-                <span className="text-primary mr-1.5">{String(i + 1).padStart(2, "0")}</span>
-                {group.title}
-              </span>
-              <Icon d="M6 9l6 6 6-6" size={20} strokeWidth={2} className={open ? "" : "-rotate-90"} />
-            </button>
-            {open && (
-              <ul className="px-4 py-2 flex flex-col gap-3.5">
-                {group.items.map((item, j) => {
-                  const { title, body } = splitNewsItem(item);
-                  return (
-                    <li key={j}>
-                      {title && (
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-1 h-4 rounded-full bg-blue-3 shrink-0" />
-                          <span className="text-body-4 font-bold text-grey-10">{title}</span>
-                        </div>
-                      )}
-                      <p className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}>
-                        {title ? body : `※ ${body}`}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+            <ul className="flex flex-col gap-3.5">
+              {group.items.map((item, j) => {
+                const { title, body } = splitNewsItem(item);
+                return (
+                  <li key={j}>
+                    {title && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-1 h-4 rounded-full bg-blue-3 shrink-0" />
+                        <span className="text-body-4 font-bold text-grey-10">{title}</span>
+                      </div>
+                    )}
+                    <p className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}>
+                      {title ? body : `※ ${body}`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </NumberedAccordionItem>
         );
       })}
-    </div>
-  );
-}
-
-/** 역할별 1부/2부 담당자 한 줄 카드 */
-function VolunteerCard({ role, part1, part2 }) {
-  return (
-    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]">
-      <span className="text-body-4 font-bold text-grey-11">{role}</span>
-      <div className="flex gap-4 text-body-5 text-grey-8">
-        <span>
-          <span className="text-grey-5">1부</span> {part1 || "-"}
-        </span>
-        <span>
-          <span className="text-grey-5">2부</span> {part2 || "-"}
-        </span>
-      </div>
     </div>
   );
 }
@@ -364,6 +374,8 @@ function VolunteerCard({ role, part1, part2 }) {
 /** ────────── 봉사 탭 ────────── */
 function ServePane({ issue }) {
   const volunteer = issue.sections.volunteer;
+  const { isOpen, toggle } = useAllOpenAccordion();
+
   if (volunteer.length === 0) {
     return (
       <div className="px-5 py-3.5">
@@ -374,9 +386,24 @@ function ServePane({ issue }) {
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
       <h3 className="text-body-3 font-semibold text-grey-11">다음주 예배위원</h3>
-      <div className="flex flex-col gap-2">
-        {volunteer.map((r) => (
-          <VolunteerCard key={r.role} role={r.role} part1={r.part1} part2={r.part2} />
+      <div className="flex flex-col gap-3">
+        {volunteer.map((r, i) => (
+          <NumberedAccordionItem
+            key={r.role}
+            index={i}
+            title={r.role}
+            open={isOpen(i)}
+            onToggle={() => toggle(i)}
+          >
+            <div className="flex gap-4 text-body-5 text-grey-8">
+              <span>
+                <span className="text-grey-5">1부</span> {r.part1 || "-"}
+              </span>
+              <span>
+                <span className="text-grey-5">2부</span> {r.part2 || "-"}
+              </span>
+            </div>
+          </NumberedAccordionItem>
         ))}
       </div>
     </div>
@@ -386,6 +413,7 @@ function ServePane({ issue }) {
 /** ────────── 예물 탭 ────────── */
 function OfferPane({ church, offering, onCopied }) {
   const profile = church.profile;
+  const { isOpen, toggle } = useAllOpenAccordion();
 
   async function handleCopy() {
     try {
@@ -427,40 +455,25 @@ function OfferPane({ church, offering, onCopied }) {
         </div>
       </Box>
 
-      {offering.map((group) => (
-        <Box key={group.title} title={group.title}>
-          <p className="mx-4.5 mb-3.5 text-body-5 text-grey-7 leading-relaxed">
-            {group.items.join(", ")}
-          </p>
-        </Box>
+      {offering.map((group, i) => (
+        <NumberedAccordionItem
+          key={group.title}
+          index={i}
+          title={group.title}
+          open={isOpen(i)}
+          onToggle={() => toggle(i)}
+        >
+          <p className="text-body-5 text-grey-7 leading-relaxed">{group.items.join(", ")}</p>
+        </NumberedAccordionItem>
       ))}
-    </div>
-  );
-}
-
-/** 후원 기관 한 곳 카드 */
-function SupportCard({ organization, target, region }) {
-  return (
-    <div className="p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]">
-      <p className="text-body-4 font-bold text-grey-11">{organization}</p>
-      <div className="flex flex-col gap-0.5 mt-1 text-body-5 text-grey-7">
-        {target && (
-          <p>
-            <span className="text-grey-5">대상</span> {target}
-          </p>
-        )}
-        {region && (
-          <p>
-            <span className="text-grey-5">후원구역</span> {region}
-          </p>
-        )}
-      </div>
     </div>
   );
 }
 
 /** ────────── 후원 탭 ────────── */
 function SupportPane({ support }) {
+  const { isOpen, toggle } = useAllOpenAccordion();
+
   if (support.length === 0) {
     return (
       <div className="px-5 py-3.5">
@@ -469,9 +482,28 @@ function SupportPane({ support }) {
     );
   }
   return (
-    <div className="px-5 py-3.5 flex flex-col gap-2">
+    <div className="px-5 py-3.5 flex flex-col gap-3">
       {support.map((row, i) => (
-        <SupportCard key={i} organization={row.organization} target={row.target} region={row.region} />
+        <NumberedAccordionItem
+          key={i}
+          index={i}
+          title={row.organization}
+          open={isOpen(i)}
+          onToggle={() => toggle(i)}
+        >
+          <div className="flex flex-col gap-0.5 text-body-5 text-grey-7">
+            {row.target && (
+              <p>
+                <span className="text-grey-5">대상</span> {row.target}
+              </p>
+            )}
+            {row.region && (
+              <p>
+                <span className="text-grey-5">후원구역</span> {row.region}
+              </p>
+            )}
+          </div>
+        </NumberedAccordionItem>
       ))}
     </div>
   );
@@ -658,6 +690,36 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTab, issue]);
+
+  // 탭 클릭으로 스크롤할 때만 setTab을 호출해서, 손으로 직접 스크롤(스와이프)할 땐 탭이
+  // 그대로 멈춰 있던 문제 — 스크롤할 때마다 탭바 바로 아래 기준선을 넘어선 마지막 섹션을
+  // 찾아 활성 탭을 맞춘다(섹션 순서 = TABS 순서라 마지막으로 통과한 섹션이 곧 현재 보고
+  // 있는 섹션).
+  useEffect(() => {
+    let ticking = false;
+    function syncActiveTab() {
+      const headerOffset =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-offset")) || 0;
+      const tabBarHeight = tabBarRef.current?.offsetHeight ?? 0;
+      const line = headerOffset + tabBarHeight + 1;
+      let current = TABS[0];
+      for (const label of TABS) {
+        const el = document.getElementById(`jubo-section-${label}`);
+        if (el && el.getBoundingClientRect().top <= line) current = label;
+      }
+      setTab((prev) => (prev === current ? prev : current));
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        syncActiveTab();
+        ticking = false;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const [subScreen, setSubScreen] = useState(null); // null | "verse" | "weeks"
   const [verseOverride, setVerseOverride] = useState(null);
