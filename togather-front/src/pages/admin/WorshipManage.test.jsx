@@ -5,7 +5,7 @@ import { renderWithChurch } from "@/test/renderWithChurch";
 import WorshipManage from "./WorshipManage";
 
 vi.mock("@/services/api", () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 import api from "@/services/api";
@@ -24,7 +24,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     mockEmptyList();
   });
 
-  it("마운트 시 GET /church/sermons로 목록을 조회해 보여준다", async () => {
+  it("마운트 시 GET /church/admin/sermons로 목록을 조회해 보여준다", async () => {
     api.get.mockResolvedValue({
       data: {
         data: {
@@ -47,8 +47,15 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     renderWithChurch(<WorshipManage />);
 
     expect(await screen.findByText("서버에서 온 설교")).toBeInTheDocument();
-    expect(api.get).toHaveBeenCalledWith("/church/sermons", {
-      params: { keyword: undefined, worshipType: undefined, page: 0, size: 200 },
+    expect(api.get).toHaveBeenCalledWith("/church/admin/sermons", {
+      params: {
+        keyword: undefined,
+        worshipType: undefined,
+        dateFrom: undefined,
+        dateTo: undefined,
+        page: 0,
+        size: 200,
+      },
     });
   });
 
@@ -72,6 +79,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
 
     expect(screen.getByText("유튜브 영상 ID")).toBeInTheDocument();
   });
@@ -95,6 +103,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "새 설교");
     fireEvent.change(container.querySelector('input[type="date"]'), {
       target: { value: "2026-06-01" },
@@ -129,6 +138,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "삭제될 설교");
     fireEvent.change(container.querySelector('input[type="date"]'), {
       target: { value: "2026-06-01" },
@@ -163,6 +173,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "방송용 설교");
     fireEvent.change(container.querySelector('input[type="date"]'), {
       target: { value: "2026-06-01" },
@@ -214,6 +225,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "원래 제목");
     fireEvent.change(container.querySelector('input[type="date"]'), {
       target: { value: "2026-06-01" },
@@ -265,6 +277,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "방송용 설교");
     fireEvent.change(container.querySelector('input[type="date"]'), {
       target: { value: "2026-06-01" },
@@ -295,26 +308,308 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
   });
 });
 
-describe("WorshipManage — 라이브 방송 탭", () => {
+describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockEmptyList();
   });
 
-  it("기본은 '설교 목록' 탭이고, '라이브 방송' 탭을 누르면 실시간 예배 미리보기 화면으로 전환된다", async () => {
+  it("기간 검색(시작일/종료일)을 바꾸면 dateFrom/dateTo 파라미터로 다시 조회한다", async () => {
+    renderWithChurch(<WorshipManage />);
+    await screen.findByText("등록된 설교가 없습니다.");
+
+    fireEvent.change(screen.getByLabelText("검색 시작일"), { target: { value: "2026-06-01" } });
+
+    await waitFor(() =>
+      expect(api.get).toHaveBeenLastCalledWith(
+        "/church/admin/sermons",
+        expect.objectContaining({
+          params: expect.objectContaining({ dateFrom: "2026-06-01" }),
+        }),
+      ),
+    );
+  });
+
+  it("주보 '미연결' 배지를 클릭하면 주보 선택 팝업이 열리고, 후보를 고르면 연결된다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/sermons") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [
+                {
+                  id: "s1",
+                  sermonDate: "2026-06-14",
+                  worshipType: "주일 1부",
+                  title: "부활의 능력",
+                  preacher: "김영수 목사",
+                  scripture: "롬 8:11",
+                  youtubeVideoId: null,
+                  juboId: null,
+                  juboLinkManual: false,
+                },
+              ],
+              pageInfo: { page: 0, size: 200, totalElements: 1, totalPages: 1 },
+            },
+          },
+        });
+      }
+      if (url === "/church/admin/jubo-candidates") {
+        return Promise.resolve({
+          data: {
+            data: [{ id: 7, issueNo: "제10-7", juboDate: "2026-06-14", matchedLabel: "주일 1부" }],
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    api.put.mockResolvedValue({
+      data: {
+        data: {
+          id: "s1",
+          sermonDate: "2026-06-14",
+          worshipType: "주일 1부",
+          title: "부활의 능력",
+          preacher: "김영수 목사",
+          scripture: "롬 8:11",
+          youtubeVideoId: null,
+          juboId: 7,
+          juboLinkManual: true,
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />);
+    await screen.findByText("부활의 능력");
+
+    await user.click(screen.getByRole("button", { name: "미연결" }));
+
+    expect(await screen.findByText("제10-7")).toBeInTheDocument();
+    await user.click(screen.getByText("제10-7"));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith("/church/admin/sermons/s1/jubo-link", { juboId: 7 }),
+    );
+    expect(await screen.findByRole("button", { name: "연결됨" })).toBeInTheDocument();
+  });
+
+  it("설교 등록 모달에서 설교자를 교적부에서 검색해 고를 수 있다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/sermons") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [],
+              pageInfo: { page: 0, size: 200, totalElements: 0, totalPages: 1 },
+            },
+          },
+        });
+      }
+      if (url === "/church/admin/members") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [
+                {
+                  id: "m1",
+                  name: "홍길동",
+                  birthDate: "",
+                  phone: "",
+                  newcomer: false,
+                  registeredAt: "",
+                },
+              ],
+              pageInfo: { page: 0, size: 10, totalElements: 1, totalPages: 1 },
+            },
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />);
+    await screen.findByText("등록된 설교가 없습니다.");
+
+    await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
+    await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "홍길동");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+
+    await user.click(await screen.findByRole("button", { name: "홍길동" }));
+
+    expect(screen.getByPlaceholderText("이름으로 교적부 검색")).toHaveValue("홍길동");
+  });
+});
+
+describe("WorshipManage — 탭 전환", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEmptyList();
+  });
+
+  it("'예배 종류 설정' 탭을 누르면 예배 목록 대신 예배 종류 편집 화면이 뜨고, 설교 등록 버튼이 사라진다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
-    expect(screen.getByRole("button", { name: "설교 등록" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "예배 종류 설정" }));
 
-    await user.click(screen.getByRole("button", { name: "라이브 방송" }));
-
-    expect(await screen.findByText("현재 예정된 예배가 없습니다")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "예배 종류 설정" })).toBeInTheDocument();
+    expect(screen.getByText("정기 예배")).toBeInTheDocument();
+    expect(screen.getByText("부서별 예배")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "설교 등록" })).not.toBeInTheDocument();
-    expect(screen.queryByText("등록된 설교가 없습니다.")).not.toBeInTheDocument();
+  });
+});
 
-    await user.click(screen.getByRole("button", { name: "설교 목록" }));
-    expect(screen.getByRole("button", { name: "설교 등록" })).toBeInTheDocument();
+describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEmptyList();
+  });
+
+  it("'설교 등록'을 누르면 방법 선택 모달이 뜬다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />);
+    await screen.findByText("등록된 설교가 없습니다.");
+
+    await user.click(screen.getByRole("button", { name: "설교 등록" }));
+
+    expect(screen.getByRole("button", { name: /^주보에서 가져오기/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^새로 만들기/ })).toBeInTheDocument();
+  });
+
+  it("주보에서 가져오기 → 주보 선택 → 등록하면 설교 생성과 주보 연결이 함께 일어난다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/sermons") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [],
+              pageInfo: { page: 0, size: 200, totalElements: 0, totalPages: 1 },
+            },
+          },
+        });
+      }
+      if (url.startsWith("/churches/") && url.endsWith("/jubo")) {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                id: 7,
+                issueNo: "제10-7",
+                juboDate: "2026-06-14",
+                title: "부활의 능력",
+                scripture: "롬 8:11",
+              },
+            ],
+          },
+        });
+      }
+      if (url.startsWith("/churches/") && url.endsWith("/jubo/current")) {
+        return Promise.reject(new Error("no current issue"));
+      }
+      if (url.startsWith("/churches/") && url.endsWith("/jubo/7")) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 7,
+              issueNo: "제10-7",
+              juboDate: "2026-06-14",
+              title: "부활의 능력",
+              scripture: "롬 8:11",
+              sections: {
+                WORSHIP_SERVICES: ["주일 1부"],
+                WORSHIP_ORDER: { "주일 1부": [{ role: "설교", name: "김영수 목사" }] },
+              },
+            },
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    api.post.mockResolvedValue({
+      data: {
+        data: {
+          id: "s10",
+          sermonDate: "2026-06-14",
+          worshipType: "주일 1부",
+          title: "부활의 능력",
+          preacher: "김영수 목사",
+          scripture: "롬 8:11",
+          youtubeVideoId: "",
+        },
+      },
+    });
+    api.put.mockResolvedValue({
+      data: {
+        data: {
+          id: "s10",
+          sermonDate: "2026-06-14",
+          worshipType: "주일 1부",
+          title: "부활의 능력",
+          preacher: "김영수 목사",
+          scripture: "롬 8:11",
+          youtubeVideoId: "",
+          juboId: 7,
+          juboLinkManual: true,
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />);
+    await screen.findByText("등록된 설교가 없습니다.");
+
+    await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^주보에서 가져오기/ }));
+    // 후보 주보가 1건뿐이라 목록 선택 없이 바로 미리보기 폼으로 넘어간다.
+    await user.selectOptions(
+      await screen.findByRole("combobox", { name: "예배 구분" }),
+      "주일 1부",
+    );
+    await user.click(screen.getByRole("button", { name: "등록" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/church/admin/sermons",
+        expect.objectContaining({ title: "부활의 능력", worshipType: "주일 1부" }),
+      ),
+    );
+    expect(api.put).toHaveBeenCalledWith("/church/admin/sermons/s10/jubo-link", { juboId: 7 });
+    expect(await screen.findByText("부활의 능력")).toBeInTheDocument();
+  });
+
+  it("같은 날짜·구분의 설교가 이미 있으면 등록을 막는다", async () => {
+    api.get.mockResolvedValue({
+      data: {
+        data: {
+          content: [
+            {
+              id: "s1",
+              sermonDate: "2026-06-01",
+              worshipType: "주일 1부",
+              title: "기존 설교",
+              preacher: "",
+              scripture: "",
+              youtubeVideoId: "",
+            },
+          ],
+          pageInfo: { page: 0, size: 200, totalElements: 1, totalPages: 1 },
+        },
+      },
+    });
+    const user = userEvent.setup();
+    const { container } = renderWithChurch(<WorshipManage />);
+    await screen.findByText("기존 설교");
+
+    await user.click(screen.getByRole("button", { name: "설교 등록" }));
+    await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
+    await user.type(screen.getByPlaceholderText("설교 제목 입력"), "중복 시도");
+    fireEvent.change(container.querySelector('input[type="date"]'), {
+      target: { value: "2026-06-01" },
+    });
+    await user.click(screen.getByRole("button", { name: "등록" }));
+
+    expect(await screen.findByText("이미 등록된 예배입니다.")).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
   });
 });

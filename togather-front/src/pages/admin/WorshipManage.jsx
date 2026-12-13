@@ -1,19 +1,27 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import {
-  searchSermons,
+  searchSermonsAdmin,
   searchYoutubeUploads,
   createSermon,
   updateSermon,
   deleteSermon,
+  linkSermonJubo,
   scheduleBroadcast,
   startBroadcast,
   endBroadcast,
 } from "@/services/sermonService";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import LiveTab from "@/pages/WordSermon/LiveTab";
+import WorshipTypesEditor from "@/components/admin/worship/WorshipTypesEditor";
+import PendingWorshipTab from "@/components/admin/worship/PendingWorshipTab";
+import RegisterMethodModal from "@/components/admin/worship/RegisterMethodModal";
+import JuboImportModal from "@/components/admin/worship/JuboImportModal";
+import PreacherSearchPanel from "@/components/admin/worship/PreacherSearchPanel";
+import ScriptureRangePicker from "@/components/admin/worship/ScriptureRangePicker";
+import JuboLinkModal from "@/components/admin/worship/JuboLinkModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
+import { useToast } from "@/contexts/ToastContext";
 
 // 관리자 목록은 페이지네이션 UI 없이 전체를 한 번에 보여준다 — 교회 한 곳의
 // 설교 수가 이 상한을 넘으면 다시 짚어볼 필요가 있다(갤러리 사이클과 동일한
@@ -22,7 +30,7 @@ const ADMIN_LIST_SIZE = 200;
 
 const BROADCAST_LABEL = { BEFORE: "예약됨", LIVE: "방송 중", ENDED: "종료됨" };
 
-const ADMIN_TABS = ["설교 목록", "라이브 방송"];
+const ADMIN_TABS = ["예배 목록", "등록 예정", "예배 종류 설정"];
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -48,21 +56,20 @@ function toFormState(sermon, defaultWorshipType) {
  * 백엔드가 캐시해둔 채널 업로드 목록을 제목/설명 키워드·날짜 범위로 걸러온 결과만 보여준다.
  * 설교자·성경구절은 영상 제목/설명에 그 텍스트가 실제로 있을 때만 keyword로 찾힌다. */
 function YoutubeImportPanel({ churchId, onSelect }) {
+  const pushToast = useToast();
   const [open, setOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [error, setError] = useState(null);
 
   async function handleSearch() {
     setSearching(true);
-    setError(null);
     try {
       setResults(await searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo }));
     } catch {
-      setError("유튜브 영상을 불러오지 못했습니다.");
+      pushToast("유튜브 영상을 불러오지 못했습니다.", "error");
     } finally {
       setSearching(false);
     }
@@ -107,7 +114,6 @@ function YoutubeImportPanel({ churchId, onSelect }) {
           >
             {searching ? "검색 중..." : "검색"}
           </button>
-          {error && <p className="text-body-5 text-red-500">{error}</p>}
           {results &&
             (results.length === 0 ? (
               <p className="text-body-5 text-grey-5 py-2">검색 결과가 없습니다.</p>
@@ -144,9 +150,12 @@ function YoutubeImportPanel({ churchId, onSelect }) {
   );
 }
 
-function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId }) {
+function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, churchId }) {
   const isEdit = !!initial;
-  const [form, setForm] = useState(() => toFormState(initial, serviceTypes[0]));
+  const [form, setForm] = useState(() => ({
+    ...toFormState(initial, serviceTypes[0]),
+    ...prefill,
+  }));
   const { isDirty } = useFormDirty([form]);
   const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
@@ -209,32 +218,21 @@ function SermonModal({ initial, onClose, onSave, saving, serviceTypes, churchId 
               onChange={set("title")}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className={labelCls}>설교자</label>
-              <input
-                className={inputCls}
-                placeholder="설교자 이름"
-                value={form.preacher}
-                onChange={set("preacher")}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>본문 말씀</label>
-              <input
-                className={inputCls}
-                placeholder="예: 요 3:16"
-                value={form.scripture}
-                onChange={set("scripture")}
-              />
-            </div>
-          </div>
+          <PreacherSearchPanel
+            churchId={churchId}
+            value={form.preacher}
+            onChange={(v) => setForm((prev) => ({ ...prev, preacher: v }))}
+          />
+          <ScriptureRangePicker
+            value={form.scripture}
+            onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
+          />
           <YoutubeImportPanel churchId={churchId} onSelect={handleYoutubeSelect} />
           <div>
             <label className={labelCls}>유튜브 영상 ID</label>
             <input
               className={inputCls}
-              placeholder="예: dQw4w9WgXcQ (선택, 위 검색으로 자동 입력 가능)"
+              placeholder="watch?v= 뒤의 코드"
               value={form.youtubeVideoId}
               onChange={set("youtubeVideoId")}
             />
@@ -350,16 +348,24 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
 
 export default function WorshipManage() {
   const { church } = useChurch();
-  const [adminTab, setAdminTab] = useState("설교 목록");
+  const pushToast = useToast();
+  const [adminTab, setAdminTab] = useState("예배 목록");
   const serviceTypes = church?.serviceTypes || [];
   const filterTypes = ["전체", ...serviceTypes];
   const [filter, setFilter] = useState("전체");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [sermons, setSermons] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingSermon, setEditingSermon] = useState(null);
   const [broadcasts, setBroadcasts] = useState({});
   const [broadcastSermonId, setBroadcastSermonId] = useState(null);
-  const [actionError, setActionError] = useState(null);
+  const [juboLinkFor, setJuboLinkFor] = useState(null); // 주보 선택 팝업 대상 설교(row)
+  const [registerPrefill, setRegisterPrefill] = useState(null); // 등록 예정 탭에서 넘어온 날짜/구분
+  const [showMethodModal, setShowMethodModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importPrefill, setImportPrefill] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -369,7 +375,11 @@ export default function WorshipManage() {
     let cancelled = false;
     setLoading(true);
     setLoadError(false);
-    searchSermons(church.id, { size: ADMIN_LIST_SIZE })
+    searchSermonsAdmin(church.id, {
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+      size: ADMIN_LIST_SIZE,
+    })
       .then(({ sermons: list }) => {
         if (cancelled) return;
         setSermons(list);
@@ -384,12 +394,68 @@ export default function WorshipManage() {
     return () => {
       cancelled = true;
     };
-  }, [church.id]);
+  }, [church.id, dateFrom, dateTo]);
+
+  async function handleJuboSelect(candidate) {
+    try {
+      const updated = await linkSermonJubo(church.id, juboLinkFor.id, candidate.id);
+      setSermons((prev) => prev.map((s) => (s.id === juboLinkFor.id ? updated : s)));
+    } catch {
+      pushToast("주보 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+    } finally {
+      setJuboLinkFor(null);
+    }
+  }
+
+  function handlePendingRegister(row) {
+    if (row.hasJubo) {
+      setImportPrefill({ date: row.date, worshipType: row.worshipType });
+      setShowImportModal(true);
+    } else {
+      setEditingSermon(null);
+      setRegisterPrefill({ sermonDate: row.date, worshipType: row.worshipType });
+      setShowModal(true);
+    }
+  }
+
+  async function handleImport(form) {
+    if (
+      sermons.some((s) => s.sermonDate === form.sermonDate && s.worshipType === form.worshipType)
+    ) {
+      pushToast("이미 등록된 예배입니다.", "error");
+      return;
+    }
+    setImporting(true);
+    try {
+      const created = await createSermon(church.id, {
+        sermonDate: form.sermonDate,
+        worshipType: form.worshipType,
+        title: form.title,
+        preacher: form.preacher,
+        scripture: form.scripture,
+        youtubeVideoId: form.youtubeVideoId,
+      });
+      const linked = await linkSermonJubo(church.id, created.id, form.juboId);
+      setSermons((prev) => [linked, ...prev]);
+      setShowImportModal(false);
+      setImportPrefill(null);
+    } catch {
+      pushToast("설교 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+    } finally {
+      setImporting(false);
+    }
+  }
 
   const filtered = filter === "전체" ? sermons : sermons.filter((s) => s.worshipType === filter);
 
   async function handleSave(form) {
-    setActionError(null);
+    if (
+      !editingSermon &&
+      sermons.some((s) => s.sermonDate === form.sermonDate && s.worshipType === form.worshipType)
+    ) {
+      pushToast("이미 등록된 예배입니다.", "error");
+      return;
+    }
     setSaving(true);
     try {
       if (editingSermon) {
@@ -401,8 +467,9 @@ export default function WorshipManage() {
       }
       setShowModal(false);
       setEditingSermon(null);
+      setRegisterPrefill(null);
     } catch {
-      setActionError("설교 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("설교 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -414,17 +481,15 @@ export default function WorshipManage() {
       ? "이 설교에 예약/진행 중인 방송이 있습니다. 삭제해도 서버의 방송은 계속 남아있을 수 있습니다. 그래도 삭제하시겠습니까?"
       : "삭제하시겠습니까?";
     if (!confirm(message)) return;
-    setActionError(null);
     try {
       await deleteSermon(church.id, id);
       setSermons((prev) => prev.filter((s) => s.id !== id));
     } catch {
-      setActionError("설교 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("설교 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     }
   }
 
   async function handleSchedule({ youtubeLiveUrl, scheduledStartAt }) {
-    setActionError(null);
     setScheduling(true);
     try {
       const result = await scheduleBroadcast(church.id, {
@@ -434,35 +499,33 @@ export default function WorshipManage() {
       });
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      setActionError("방송 예약에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("방송 예약에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setScheduling(false);
     }
   }
 
   async function handleStart() {
-    setActionError(null);
     setScheduling(true);
     try {
       const bc = broadcasts[broadcastSermonId];
       const result = await startBroadcast(church.id, bc.id);
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      setActionError("방송 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("방송 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setScheduling(false);
     }
   }
 
   async function handleEnd() {
-    setActionError(null);
     setScheduling(true);
     try {
       const bc = broadcasts[broadcastSermonId];
       const result = await endBroadcast(church.id, bc.id);
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      setActionError("방송 종료에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("방송 종료에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setScheduling(false);
     }
@@ -473,14 +536,46 @@ export default function WorshipManage() {
       {showModal && (
         <SermonModal
           initial={editingSermon}
+          prefill={registerPrefill}
           onClose={() => {
             setShowModal(false);
             setEditingSermon(null);
+            setRegisterPrefill(null);
           }}
           onSave={handleSave}
           saving={saving}
           serviceTypes={serviceTypes}
           churchId={church.id}
+        />
+      )}
+      {showMethodModal && (
+        <RegisterMethodModal
+          onClose={() => setShowMethodModal(false)}
+          onPickManual={() => {
+            setShowMethodModal(false);
+            setEditingSermon(null);
+            setRegisterPrefill(null);
+            setShowModal(true);
+          }}
+          onPickImport={() => {
+            setShowMethodModal(false);
+            setImportPrefill(null);
+            setShowImportModal(true);
+          }}
+        />
+      )}
+      {showImportModal && (
+        <JuboImportModal
+          churchId={church.id}
+          sermons={sermons}
+          serviceTypes={serviceTypes}
+          prefill={importPrefill}
+          importing={importing}
+          onImport={handleImport}
+          onClose={() => {
+            setShowImportModal(false);
+            setImportPrefill(null);
+          }}
         />
       )}
       {broadcastSermonId && (
@@ -493,17 +588,23 @@ export default function WorshipManage() {
           scheduling={scheduling}
         />
       )}
+      {juboLinkFor && (
+        <JuboLinkModal
+          churchId={church.id}
+          worshipType={juboLinkFor.worshipType}
+          nearDate={juboLinkFor.sermonDate}
+          onSelect={handleJuboSelect}
+          onClose={() => setJuboLinkFor(null)}
+        />
+      )}
 
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
           예배 및 설교 관리
         </h1>
-        {adminTab === "설교 목록" && (
+        {adminTab === "예배 목록" && (
           <button
-            onClick={() => {
-              setEditingSermon(null);
-              setShowModal(true);
-            }}
+            onClick={() => setShowMethodModal(true)}
             className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
           >
             <svg
@@ -522,13 +623,15 @@ export default function WorshipManage() {
         )}
       </div>
 
-      <div className="flex gap-2 mb-4 overflow-x-auto">
+      <div className="flex overflow-x-auto gap-1 mb-6 border-b border-grey-2">
         {ADMIN_TABS.map((t) => (
           <button
             key={t}
             onClick={() => setAdminTab(t)}
-            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
-              t === adminTab ? "bg-primary text-white" : "border border-grey-3 text-grey-7 bg-white"
+            className={`px-4 py-3 text-body-5 md:text-body-4 whitespace-nowrap border-b-2 transition-colors font-medium ${
+              t === adminTab
+                ? "border-primary text-primary font-semibold"
+                : "border-transparent text-grey-6 hover:text-grey-9"
             }`}
           >
             {t}
@@ -536,29 +639,64 @@ export default function WorshipManage() {
         ))}
       </div>
 
-      {adminTab === "라이브 방송" && (
-        <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
-          <LiveTab />
+      {adminTab === "등록 예정" && (
+        <div className="bg-white rounded-2xl border border-grey-2 p-6">
+          <PendingWorshipTab onRegister={handlePendingRegister} />
         </div>
       )}
 
-      {adminTab === "설교 목록" && (
-        <>
-          {actionError && (
-            <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{actionError}</p>
-          )}
+      {adminTab === "예배 종류 설정" && <WorshipTypesEditor />}
 
+      {adminTab === "예배 목록" && (
+        <>
           {/* Filter */}
-          <div className="flex gap-2 mb-4 overflow-x-auto">
-            {filterTypes.map((t) => (
+          <div className="flex items-center gap-2 mb-4">
+            <label htmlFor="worship-filter-type" className="sr-only">
+              예배 종류 필터
+            </label>
+            <select
+              id="worship-filter-type"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+            >
+              {filterTypes.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 기간 검색 */}
+          <div className="flex items-center gap-2 mb-4">
+            <input
+              type="date"
+              aria-label="검색 시작일"
+              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <span className="text-grey-5">~</span>
+            <input
+              type="date"
+              aria-label="검색 종료일"
+              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+            {(dateFrom || dateTo) && (
               <button
-                key={t}
-                onClick={() => setFilter(t)}
-                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${t === filter ? "bg-primary text-white" : "bg-white border border-grey-3 text-grey-7 hover:border-primary hover:text-primary"}`}
+                type="button"
+                onClick={() => {
+                  setDateFrom("");
+                  setDateTo("");
+                }}
+                className="text-body-5 text-grey-5 underline"
               >
-                {t}
+                초기화
               </button>
-            ))}
+            )}
           </div>
 
           {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}
@@ -575,6 +713,7 @@ export default function WorshipManage() {
               <span>설교 제목</span>
               <span>설교자</span>
               <span>본문</span>
+              <span className="text-center">주보</span>
               <span className="text-center">관리</span>
             </div>
             {loading ? (
@@ -614,6 +753,17 @@ export default function WorshipManage() {
                   <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 truncate">
                     {s.scripture}
                   </span>
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setJuboLinkFor(s)}
+                      className={`text-body-6 md:text-body-5 font-medium underline decoration-dotted transition-colors ${
+                        s.juboId ? "text-primary" : "text-grey-5 hover:text-primary"
+                      }`}
+                    >
+                      {s.juboId ? "연결됨" : "미연결"}
+                    </button>
+                  </div>
                   <div className="flex gap-0.5 md:gap-1.5 justify-center">
                     <button
                       onClick={() => {

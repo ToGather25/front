@@ -191,3 +191,50 @@ export async function getSermonDetail(churchId, publicId) {
   return res.data.data;
 }
 
+/**
+ * 관리자 "예배 목록" 탭 전용 검색 — 공개 검색(searchSermons)과 달리 기간(dateFrom/dateTo)
+ * 필터와 주보 연결 정보(juboId/juboLinkManual)를 함께 내려준다.
+ * @param {string} churchId
+ * @param {{ keyword?:string, worshipType?:string, dateFrom?:string, dateTo?:string, page?:number, size?:number }} params - page는 1-based
+ * @returns {Promise<{ sermons:object[], pageInfo:object }>}
+ */
+export async function searchSermonsAdmin(
+  churchId,
+  { keyword, worshipType, dateFrom, dateTo, page = 1, size = 12 } = {},
+) {
+  const res = await api.get(`/church/admin/sermons`, {
+    params: {
+      keyword: keyword || undefined,
+      worshipType: worshipType || undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+      page: page - 1,
+      size,
+    },
+  });
+  return { sermons: res.data.data.content, pageInfo: res.data.data.pageInfo };
+}
+
+/**
+ * 설교-주보 수동 연결/해제. juboId가 null이면 해제 — 이후 자동 연결 로직이 덮어쓰지 않는다.
+ * @param {string} churchId
+ * @param {string} publicId
+ * @param {number|null} juboId
+ */
+export async function linkSermonJubo(churchId, publicId, juboId) {
+  const res = await api.put(`/church/admin/sermons/${publicId}/jubo-link`, { juboId });
+  return res.data.data;
+}
+
+/**
+ * "주보 선택" 팝업 — 발행된 주보 중 예배 종류 라벨이 일치하는 것만 날짜 근접순으로.
+ * @param {string} churchId
+ * @param {{ worshipType:string, nearDate:string }} params
+ * @returns {Promise<{id:number, issueNo:string, juboDate:string, matchedLabel:string}[]>}
+ */
+export async function getJuboCandidates(churchId, { worshipType, nearDate }) {
+  const res = await api.get(`/church/admin/jubo-candidates`, {
+    params: { worshipType, nearDate },
+  });
+  return res.data.data;
+}

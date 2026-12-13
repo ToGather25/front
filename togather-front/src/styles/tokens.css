@@ -14,45 +14,45 @@
   /* ----------------------------------------------------------
      COLORS — Primary
   ---------------------------------------------------------- */
-  --color-primary: #384D7C;
-  --color-primary-darker: #1A2439;
-  --color-blue: #3B82F6;
+  --color-primary: #384d7c;
+  --color-primary-darker: #1a2439;
+  --color-blue: #3b82f6;
   --color-pale: #b8c4d8;
   --color-black: #000000;
-  --color-orange: #EE9056;
-  --color-green: #2C7C4A;
+  --color-orange: #ee9056;
+  --color-green: #2c7c4a;
 
   /* ----------------------------------------------------------
      COLORS — Blue scale (blue-1: 가장 연함 → blue-10: 가장 진함)
      Source: Figma 디자인 실측값
   ---------------------------------------------------------- */
-  --color-blue-1: #ECEEF3;
-  --color-blue-2: #D0D6E2;
-  --color-blue-3: #ACB6CC;
-  --color-blue-4: #7D8DAF;
-  --color-blue-5: #6477A0;
-  --color-blue-6: #3D5588;
-  --color-blue-7: #384D7C;
-  --color-blue-8: #2B3C61;
-  --color-blue-9: #222F4B;
-  --color-blue-10: #1A2439;
+  --color-blue-1: #eceef3;
+  --color-blue-2: #d0d6e2;
+  --color-blue-3: #acb6cc;
+  --color-blue-4: #7d8daf;
+  --color-blue-5: #6477a0;
+  --color-blue-6: #3d5588;
+  --color-blue-7: #384d7c;
+  --color-blue-8: #2b3c61;
+  --color-blue-9: #222f4b;
+  --color-blue-10: #1a2439;
   --color-blue-11: #2098f3;
-  --color-blue-12: #0088FF;
+  --color-blue-12: #0088ff;
 
   /* ----------------------------------------------------------
      COLORS — Blue-Grey scale (secondary brand neutral)
      Source: Figma secondary/bluegrey palette
   ---------------------------------------------------------- */
-  --color-bluegrey-1: #FAFAFB;
-  --color-bluegrey-2: #F6F6F8;
-  --color-bluegrey-3: #E6E8EC;
-  --color-bluegrey-4: #DBDEE4;
-  --color-bluegrey-5: #D4D7DE;
-  --color-bluegrey-6: #C9CDD6;
-  --color-bluegrey-7: #B7BBC3;
-  --color-bluegrey-8: #8F9298;
-  --color-bluegrey-9: #6F7176;
-  --color-bluegrey-10: #54565A;
+  --color-bluegrey-1: #fafafb;
+  --color-bluegrey-2: #f6f6f8;
+  --color-bluegrey-3: #e6e8ec;
+  --color-bluegrey-4: #dbdee4;
+  --color-bluegrey-5: #d4d7de;
+  --color-bluegrey-6: #c9cdd6;
+  --color-bluegrey-7: #b7bbc3;
+  --color-bluegrey-8: #8f9298;
+  --color-bluegrey-9: #6f7176;
+  --color-bluegrey-10: #54565a;
 
   /* ----------------------------------------------------------
      COLORS — Point / Brown scale (warm accent)
@@ -71,16 +71,16 @@
   /* ----------------------------------------------------------
      COLORS — Grey scale (grey-1: 가장 밝음 → grey-12: 가장 어두움)
   ---------------------------------------------------------- */
-  --color-grey-1: #F5F5F5;
-  --color-grey-2: #DFDFDF;
-  --color-grey-3: #CFCFCF;
-  --color-grey-4: #B9B9B9;
-  --color-grey-5: #ACACAC;
+  --color-grey-1: #f5f5f5;
+  --color-grey-2: #dfdfdf;
+  --color-grey-3: #cfcfcf;
+  --color-grey-4: #b9b9b9;
+  --color-grey-5: #acacac;
   --color-grey-6: #979797;
   --color-grey-7: #898989;
-  --color-grey-8: #6B6B6B;
+  --color-grey-8: #6b6b6b;
   --color-grey-9: #535353;
-  --color-grey-10: #3F3F3F;
+  --color-grey-10: #3f3f3f;
   --color-grey-11: #272727;
   --color-grey-12: #141414;
 
@@ -147,7 +147,7 @@
   --text-caption: 0.8125rem; /* 13px — 소형 레이블·캡션 */
   --text-caption--line-height: 1.25rem; /* 20px */
 
-   --text-caption-smaller: 0.75rem; /* 12px */
+  --text-caption-smaller: 0.75rem; /* 12px */
 
   /* Button / Link */
   --text-btn-large: 1.125rem; /* 18px */
@@ -332,8 +332,8 @@
   --grid-admin-members: 48px 100px 120px 150px 120px 170px;
   --grid-admin-notices-mobile: 20px 38px 1fr 36px 52px 32px 52px;
   --grid-admin-notices-desktop: 48px 80px 1fr 80px 100px 80px 120px;
-  --grid-admin-worship-mobile: 48px 46px 1fr 40px 48px 72px;
-  --grid-admin-worship-desktop: 110px 110px 1fr 140px 100px 220px;
+  --grid-admin-worship-mobile: 48px 46px 1fr 40px 48px 40px 72px;
+  --grid-admin-worship-desktop: 110px 110px 1fr 140px 100px 90px 220px;
   --grid-admin-events-mobile: 20px 38px 1fr 44px 54px 44px 78px;
   --grid-admin-events-desktop: 48px 90px 1fr 130px 120px 110px 200px;
 
@@ -348,8 +348,10 @@
   --shadow-card-sm: 0 0 10px rgba(0, 0, 0, 0.08); /* 가장 많이 반복되는 모바일 카드 그림자 */
   --shadow-card-md: 0 0 20px rgba(0, 0, 0, 0.1);
   --shadow-badge-danger: 0 2px 6px rgba(239, 68, 68, 0.45);
-  --shadow-fab-outer: inset 0 1px 1px 0 rgba(255, 255, 255, 0.7), 0px 3px 40px 0px rgba(36, 42, 57, 0.1);
-  --shadow-fab-inner: inset 0 1px 2px 0 rgba(255, 255, 255, 0.9), 0 2px 10px 0 rgba(59, 82, 128, 0.18);
+  --shadow-fab-outer:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.7), 0px 3px 40px 0px rgba(36, 42, 57, 0.1);
+  --shadow-fab-inner:
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.9), 0 2px 10px 0 rgba(59, 82, 128, 0.18);
   --shadow-banner-text: 0 4px 30px rgba(0, 0, 0, 0.35);
   --shadow-menu-card: 15px 10px 40px rgba(41, 49, 66, 0.08);
   --shadow-menu-card-hover: 20px 15px 45px rgba(41, 49, 66, 0.15);
