@@ -218,7 +218,10 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
     : "bg-blue-9 text-white hover:bg-blue-6";
 
   return (
-    <header className="sticky top-0 z-50 hidden md:block" onMouseLeave={() => setOpenMenu(null)}>
+    <header
+      className={`sticky top-0 z-50 hidden md:block ${visible ? "" : "pointer-events-none"}`}
+      onMouseLeave={() => setOpenMenu(null)}
+    >
       <div
         className="overflow-hidden transition-transform duration-300 ease-in-out"
         style={{
@@ -443,7 +446,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
 function MobileHeader({ title, onMenuOpen, visible, barRef }) {
   return (
     <header
-      className="sticky top-0 z-50 overflow-hidden transition-transform duration-300 ease-in-out md:hidden"
+      className={`sticky top-0 z-50 overflow-hidden transition-transform duration-300 ease-in-out md:hidden ${visible ? "" : "pointer-events-none"}`}
       style={{ transform: visible ? "translateY(0)" : "translateY(-100%)" }}
     >
       <div
@@ -638,7 +641,7 @@ function BottomNav({ visible, onDark }) {
     },
     {
       label: "예배",
-      to: "/말씀",
+      to: "/말씀?tab=예배 안내",
       icon: (a) => <NavIcon active={a} defaultSrc={IcoWorship} selectedSrc={IcoWorshipSelected} />,
       match: (p) => p === "/말씀" || (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/쓰기")),
     },
