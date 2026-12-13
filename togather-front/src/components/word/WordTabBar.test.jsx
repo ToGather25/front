@@ -8,12 +8,12 @@ function renderTabBar(path = "/말씀") {
 }
 
 describe("WordTabBar", () => {
-  it("4개 탭을 라이브 우선 순서·라벨대로 렌더한다", () => {
+  it("4개 탭을 예배 안내·라이브 순서·라벨대로 렌더한다", () => {
     renderTabBar();
     const tabs = screen.getAllByRole("button");
     expect(tabs.map((t) => t.textContent)).toEqual([
-      "라이브",
       "예배 안내",
+      "라이브",
       "예배 영상",
       "스마트 주보",
     ]);

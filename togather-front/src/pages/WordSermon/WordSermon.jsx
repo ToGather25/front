@@ -38,8 +38,8 @@ export default function WordSermon() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const enabledTabs = useEnabledTabs("예배·방송", [
-    "라이브",
     "예배 안내",
+    "라이브",
     "예배 영상",
     "스마트 주보",
   ]);

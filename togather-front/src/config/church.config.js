@@ -63,8 +63,8 @@ const churchConfig = {
     {
       label: "예배·방송",
       children: [
-        { label: "라이브", to: "/말씀?tab=라이브" },
         { label: "예배 안내", to: "/말씀?tab=예배 안내" },
+        { label: "라이브", to: "/말씀?tab=라이브" },
         { label: "예배 영상", to: "/말씀?tab=예배 영상" },
         { label: "스마트 주보", to: "/말씀?tab=스마트 주보" },
       ],
