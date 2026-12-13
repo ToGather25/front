@@ -12,7 +12,6 @@ import {
   MobileBottomSheet,
   ReadonlyField,
   IconBack,
-  FabButton,
   CollapsibleContent,
 } from "./shared";
 import IcoReply from "@/assets/mob-icon/corner-down-right.svg";
@@ -35,7 +34,9 @@ function ReplyPreview({ reply }) {
         <span className="text-body-6 font-semibold text-grey-8">{reply.author}</span>
       </div>
       <div className="relative">
-        <p className={`text-body-6 text-grey-6 mt-1 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}>
+        <p
+          className={`text-body-6 text-grey-6 mt-1 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}
+        >
           {reply.text}
         </p>
         {isLong && (
@@ -120,6 +121,13 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
       <div className="md:hidden">
         <div className="flex items-center justify-between mb-3.5">
           <h2 className="text-body-3 font-bold text-grey-11">기도 / 상담 내역</h2>
+          <button
+            type="button"
+            onClick={() => setMobileModalOpen(true)}
+            className="bg-primary text-white text-body-5 font-semibold rounded-full px-4 py-2"
+          >
+            신청하기
+          </button>
         </div>
         <div className="flex gap-2 mb-4">
           {["전체", ...PRAYER_TYPES].map((f) => (
@@ -168,7 +176,9 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className={`shrink-0 text-body-6 rounded-md px-2 py-0.5 font-semibold ${
-                            item.type === "기도" ? "bg-primary/10 text-primary" : "bg-orange/20 text-orange"
+                            item.type === "기도"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-orange/20 text-orange"
                           }`}
                         >
                           {item.type}
@@ -198,8 +208,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
           </>
         )}
 
-        <FabButton ariaLabel="기도/상담 신청하기" onClick={() => setMobileModalOpen(true)} />
-
         {mobileModalOpen && (
           <MobileBottomSheet title="기도 / 상담 신청하기" onClose={() => setMobileModalOpen(false)}>
             <PrayerForm
@@ -228,131 +236,138 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
 
       {/* ── Desktop ── */}
       <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-840)]">
-      {!prayerWriteMode ? (
-        <>
-          <div className="flex items-center justify-between mb-5 shrink-0">
-            <h2 className="text-sub-tit-4 font-bold text-grey-11">기도 / 상담 내역</h2>
-            <button
-              onClick={() => {
-                setPrayerWriteMode(true);
-                setPrayerForm({ type: "기도", title: "", content: "" });
-                setAddError("");
-              }}
-              className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
-            >
-              신청하기
-            </button>
-          </div>
-          <div className="flex gap-2 mb-5 shrink-0">
-            {["전체", ...PRAYER_TYPES].map((f) => (
+        {!prayerWriteMode ? (
+          <>
+            <div className="flex items-center justify-between mb-5 shrink-0">
+              <h2 className="text-sub-tit-4 font-bold text-grey-11">기도 / 상담 내역</h2>
               <button
-                key={f}
-                onClick={() => handlePrayerFilter(f)}
-                className={`text-body-5 rounded-full px-4 py-1.5 transition-colors ${
-                  prayerFilter === f
-                    ? "bg-primary text-white"
-                    : "border border-grey-3 text-grey-8 bg-white hover:bg-grey-1"
-                }`}
+                onClick={() => {
+                  setPrayerWriteMode(true);
+                  setPrayerForm({ type: "기도", title: "", content: "" });
+                  setAddError("");
+                }}
+                className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
               >
-                {f}
+                신청하기
               </button>
-            ))}
-          </div>
+            </div>
+            <div className="flex gap-2 mb-5 shrink-0">
+              {["전체", ...PRAYER_TYPES].map((f) => (
+                <button
+                  key={f}
+                  onClick={() => handlePrayerFilter(f)}
+                  className={`text-body-5 rounded-full px-4 py-1.5 transition-colors ${
+                    prayerFilter === f
+                      ? "bg-primary text-white"
+                      : "border border-grey-3 text-grey-8 bg-white hover:bg-grey-1"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
 
-          {loading ? (
-            <div className="flex-1 flex items-center justify-center">
-              <BubbleLoader size="sm" />
-            </div>
-          ) : loadError ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-              <p className="text-body-4 text-grey-7">
-                기도/상담 내역을 불러오지 못했습니다.
-              </p>
-              <button onClick={onRetry} className="text-body-4 text-primary underline">
-                다시 시도
-              </button>
-            </div>
-          ) : prayers.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center">
-              <EmptyState message="등록된 기도/상담 내역이 없습니다." className="border-none" />
-            </div>
-          ) : (
-            <>
-              <div className="flex-1 space-y-3">
-                {pagedPrayers.map((item) => {
-                  const reply = item.reply;
-                  return (
-                    <div key={item.id} className="border border-grey-3 rounded-xl p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`shrink-0 text-body-6 rounded-lg px-2.5 py-0.5 font-bold ${
-                              item.type === "기도" ? "bg-primary/10 text-primary" : "bg-orange/20 text-orange"
-                            }`}
-                          >
-                            {item.type}
-                          </span>
-                          <p className="text-body-4 font-semibold text-grey-11">{item.title ?? item.content}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-body-5 text-grey-6">
-                            {formatDotDate(item.createdAt?.slice(0, 10))}
-                          </span>
-                          <StatusBadge status={item.status} />
-                        </div>
-                      </div>
-                      {item.title && (
-                        <CollapsibleContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
-                      )}
-                      {reply && (
-                        <div className="mt-3 pt-3 border-t border-grey-2">
-                          <div className="flex items-center gap-2">
-                            <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-                            <span className="text-body-5 font-semibold text-grey-8">{reply.author}</span>
+            {loading ? (
+              <div className="flex-1 flex items-center justify-center">
+                <BubbleLoader size="sm" />
+              </div>
+            ) : loadError ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+                <p className="text-body-4 text-grey-7">기도/상담 내역을 불러오지 못했습니다.</p>
+                <button onClick={onRetry} className="text-body-4 text-primary underline">
+                  다시 시도
+                </button>
+              </div>
+            ) : prayers.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center">
+                <EmptyState message="등록된 기도/상담 내역이 없습니다." className="border-none" />
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 space-y-3">
+                  {pagedPrayers.map((item) => {
+                    const reply = item.reply;
+                    return (
+                      <div key={item.id} className="border border-grey-3 rounded-xl p-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`shrink-0 text-body-6 rounded-lg px-2.5 py-0.5 font-bold ${
+                                item.type === "기도"
+                                  ? "bg-primary/10 text-primary"
+                                  : "bg-orange/20 text-orange"
+                              }`}
+                            >
+                              {item.type}
+                            </span>
+                            <p className="text-body-4 font-semibold text-grey-11">
+                              {item.title ?? item.content}
+                            </p>
                           </div>
-                          <p className="text-body-5 text-grey-6 mt-1.5">{reply.text}</p>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-body-5 text-grey-6">
+                              {formatDotDate(item.createdAt?.slice(0, 10))}
+                            </span>
+                            <StatusBadge status={item.status} />
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="shrink-0">
-                <Pagination
-                  total={filteredPrayers.length}
-                  perPage={PRAYER_PAGE_SIZE}
-                  current={prayerPage}
-                  onChange={setPrayerPage}
-                />
-              </div>
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="flex items-center gap-2 mb-6 shrink-0">
-            <button
-              onClick={() => setPrayerWriteMode(false)}
-              className="text-grey-6 hover:text-grey-9 transition-colors"
-            >
-              <IconBack />
-            </button>
-            <h2 className="text-sub-tit-4 font-bold text-grey-11">기도 / 상담 신청하기</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 shrink-0">
-            <ReadonlyField label="이름" value={profile?.name ?? "-"} />
-            <ReadonlyField label="연락처" value={profile?.phone ?? "-"} />
-          </div>
-          <PrayerForm
-            form={prayerForm}
-            setForm={setPrayerForm}
-            addError={addError}
-            submitting={submitting}
-            onSubmit={handleAddPrayer}
-            onCancel={() => setPrayerWriteMode(false)}
-          />
-        </>
-      )}
+                        {item.title && (
+                          <CollapsibleContent
+                            content={item.content}
+                            className="text-body-5 text-grey-7 mt-2"
+                          />
+                        )}
+                        {reply && (
+                          <div className="mt-3 pt-3 border-t border-grey-2">
+                            <div className="flex items-center gap-2">
+                              <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
+                              <span className="text-body-5 font-semibold text-grey-8">
+                                {reply.author}
+                              </span>
+                            </div>
+                            <p className="text-body-5 text-grey-6 mt-1.5">{reply.text}</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="shrink-0">
+                  <Pagination
+                    total={filteredPrayers.length}
+                    perPage={PRAYER_PAGE_SIZE}
+                    current={prayerPage}
+                    onChange={setPrayerPage}
+                  />
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 mb-6 shrink-0">
+              <button
+                onClick={() => setPrayerWriteMode(false)}
+                className="text-grey-6 hover:text-grey-9 transition-colors"
+              >
+                <IconBack />
+              </button>
+              <h2 className="text-sub-tit-4 font-bold text-grey-11">기도 / 상담 신청하기</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 shrink-0">
+              <ReadonlyField label="이름" value={profile?.name ?? "-"} />
+              <ReadonlyField label="연락처" value={profile?.phone ?? "-"} />
+            </div>
+            <PrayerForm
+              form={prayerForm}
+              setForm={setPrayerForm}
+              addError={addError}
+              submitting={submitting}
+              onSubmit={handleAddPrayer}
+              onCancel={() => setPrayerWriteMode(false)}
+            />
+          </>
+        )}
       </div>
     </>
   );
@@ -360,7 +375,16 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
 
 /** 기도/상담 신청 폼 — 모바일 시트/데스크톱 팝업이 함께 쓴다. submitLabel/submitClassName을
  * 주면 전체 폭 단일 버튼(모바일), 아니면 취소+신청 버튼 쌍(데스크톱)을 보여준다. */
-function PrayerForm({ form, setForm, addError, submitting, onSubmit, onCancel, submitLabel, submitClassName }) {
+function PrayerForm({
+  form,
+  setForm,
+  addError,
+  submitting,
+  onSubmit,
+  onCancel,
+  submitLabel,
+  submitClassName,
+}) {
   return (
     <>
       <div className="space-y-4">
@@ -387,14 +411,18 @@ function PrayerForm({ form, setForm, addError, submitting, onSubmit, onCancel, s
           label="제목"
           value={form.title}
           onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-          placeholder={form.type === "기도" ? "기도 제목을 입력해 주세요." : "상담 제목을 입력해 주세요."}
+          placeholder={
+            form.type === "기도" ? "기도 제목을 입력해 주세요." : "상담 제목을 입력해 주세요."
+          }
         />
         <div>
           <label className="block text-body-5 text-grey-7 mb-1">내용</label>
           <textarea
             value={form.content}
             onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-            placeholder={form.type === "기도" ? "기도 내용을 작성해주세요." : "상담 내용을 작성해주세요."}
+            placeholder={
+              form.type === "기도" ? "기도 내용을 작성해주세요." : "상담 내용을 작성해주세요."
+            }
             rows={10}
             className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
           />

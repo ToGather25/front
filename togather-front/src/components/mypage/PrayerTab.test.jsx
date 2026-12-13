@@ -56,10 +56,11 @@ describe("PrayerTab", () => {
     const user = userEvent.setup();
     renderWithChurch(<PrayerTab prayers={PRAYERS} setPrayers={setPrayers} />);
 
-    await user.click(screen.getByRole("button", { name: "신청하기" }));
-    // 신청 폼은 모바일 시트(md:hidden)와 데스크톱 인라인 폼(hidden md:flex)이 동시에
-    // 렌더되므로(실제 브라우저에선 CSS로 한쪽만 보임) 데스크톱 쪽으로 좁혀서 검증한다.
+    // 신청 폼은 모바일(md:hidden)과 데스크톱 인라인 폼(hidden md:flex)이 동시에
+    // 렌더되고, 이제 둘 다 "신청하기" 버튼을 쓰므로(실제 브라우저에선 CSS로 한쪽만
+    // 보임) 데스크톱 쪽으로 좁혀서 검증한다.
     const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    await user.click(desktop.getByRole("button", { name: "신청하기" }));
     await user.click(desktop.getByRole("button", { name: "상담" }));
     await user.type(desktop.getByPlaceholderText("상담 제목을 입력해 주세요."), "진로 고민");
     await user.type(desktop.getByPlaceholderText("상담 내용을 작성해주세요."), "고민이 있습니다");
@@ -79,8 +80,8 @@ describe("PrayerTab", () => {
     const profile = { name: "박신실", phone: "010-1234-5678" };
     renderWithChurch(<PrayerTab profile={profile} prayers={PRAYERS} setPrayers={() => {}} />);
 
-    await user.click(screen.getByRole("button", { name: "신청하기" }));
     const desktop = within(document.querySelector(".hidden.md\\:flex"));
+    await user.click(desktop.getByRole("button", { name: "신청하기" }));
     expect(desktop.getByText("박신실")).toBeInTheDocument();
     expect(desktop.getByText("010-1234-5678")).toBeInTheDocument();
   });

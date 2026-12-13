@@ -59,15 +59,20 @@ function GreetingTab({ church }) {
       />
       <div>
         <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-1.5">{title}</h2>
-        <p className="text-body-5 text-primary font-medium">{church.name} 홈페이지를 방문해주셔서 감사합니다.</p>
+        <p className="text-body-5 text-primary font-medium">
+          {church.name} 홈페이지를 방문해주셔서 감사합니다.
+        </p>
       </div>
       <div className="flex flex-col gap-3 text-body-5 text-grey-8 leading-relaxed">
         {paragraphs.map((text, i) => (
-          <p key={i} className="whitespace-pre-line">{text}</p>
+          <p key={i} className="whitespace-pre-line">
+            {text}
+          </p>
         ))}
       </div>
       <p className="text-body-5 text-grey-7 text-right">
-        {signature.church} {signature.title} <span className="font-bold text-primary">{signature.name}</span>
+        {signature.church} {signature.title}{" "}
+        <span className="font-bold text-primary">{signature.name}</span>
       </p>
     </div>
   );
@@ -83,13 +88,16 @@ function VisionTab({ church }) {
     <div className="px-5 py-5 flex flex-col gap-5">
       {/* 홈 "이번 주 말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
       <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-4">
-        <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">{mainTitle}</h2>
+        <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">
+          {mainTitle}
+        </h2>
         <p className="text-body-5 text-grey-7 whitespace-pre-line">{mainVerse}</p>
       </div>
       <div className="flex flex-col gap-3">
         {displayItems.map((item, i) => {
           const open = openIndex === i;
-          const hasDetail = Array.isArray(item.detailedDescription) && item.detailedDescription.length > 0;
+          const hasDetail =
+            Array.isArray(item.detailedDescription) && item.detailedDescription.length > 0;
           return (
             <div
               key={item.title}
@@ -101,21 +109,32 @@ function VisionTab({ church }) {
                 className="w-full flex items-center gap-3 text-left"
               >
                 <div className="w-12 h-12 rounded-full bg-blue-1 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src={VISION_ICONS[i % VISION_ICONS.length]} alt="" className="w-full h-full object-contain" />
+                  <img
+                    src={VISION_ICONS[i % VISION_ICONS.length]}
+                    alt=""
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-body-4 font-bold text-grey-11">{item.title}</p>
                   <p className="text-caption text-grey-6 leading-relaxed">{item.desc}</p>
                 </div>
                 {hasDetail && (
-                  <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} className={`shrink-0 text-grey-5 transition-transform ${open ? "rotate-180" : ""}`} />
+                  <Icon
+                    d="M6 9l6 6 6-6"
+                    size={18}
+                    strokeWidth={2}
+                    className={`shrink-0 text-grey-5 transition-transform ${open ? "rotate-180" : ""}`}
+                  />
                 )}
               </button>
               {open && hasDetail && (
                 <div className="mt-3 pt-3 border-t border-bluegrey-1 flex flex-col gap-2.5">
                   {item.detailedDescription.map((detail, j) => (
                     <div key={j} className="flex items-start gap-2.5">
-                      <div className={`w-1 h-3.5 mt-0.5 shrink-0 rounded-sm ${j === 0 ? "bg-primary" : "bg-bluegrey-2"}`} />
+                      <div
+                        className={`w-1 h-3.5 mt-0.5 shrink-0 rounded-sm ${j === 0 ? "bg-primary" : "bg-bluegrey-2"}`}
+                      />
                       <div>
                         <p className="text-caption font-bold text-grey-11">{detail.title}</p>
                         <p className="text-caption text-grey-6">{detail.text}</p>
@@ -182,8 +201,14 @@ function HistoryTab({ church }) {
   return (
     <div className="px-5 py-5 flex flex-col gap-6">
       <div>
-        {description && <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line mb-3">{description}</p>}
-        {foundedYear && <p className="text-sub-tit-1 font-bold text-blue-2 text-center">since {foundedYear}</p>}
+        {description && (
+          <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line mb-3">
+            {description}
+          </p>
+        )}
+        {foundedYear && (
+          <p className="text-sub-tit-1 font-bold text-blue-2 text-center">since {foundedYear}</p>
+        )}
       </div>
       {items.length === 0 ? (
         <EmptyState message="등록된 교회 연혁이 없습니다." />
@@ -209,7 +234,8 @@ function HistoryTab({ church }) {
                 <div className="flex flex-col gap-1">
                   {item.events?.map((event, j) => (
                     <p key={j} className="text-caption text-grey-7">
-                      <span className="font-medium text-grey-9">{event.date}</span> · {event.content}
+                      <span className="font-medium text-grey-9">{event.date}</span> ·{" "}
+                      {event.content}
                     </p>
                   ))}
                 </div>
@@ -246,12 +272,16 @@ function StaffCardMobile({ person, highlight = false }) {
             {person.email}
           </p>
         )}
-        {person.role && <p className="text-caption text-grey-7 mt-1 leading-relaxed">{person.role}</p>}
+        {person.role && (
+          <p className="text-caption text-grey-7 mt-1 leading-relaxed">{person.role}</p>
+        )}
         {person.education?.length > 0 && (
           <div className="mt-2">
             <p className="text-caption font-semibold text-grey-9">[학력]</p>
             {person.education.map((e, i) => (
-              <p key={i} className="text-caption text-grey-6">{e}</p>
+              <p key={i} className="text-caption text-grey-6">
+                {e}
+              </p>
             ))}
           </div>
         )}
@@ -259,7 +289,9 @@ function StaffCardMobile({ person, highlight = false }) {
           <div className="mt-2">
             <p className="text-caption font-semibold text-grey-9">[약력]</p>
             {person.career.map((c, i) => (
-              <p key={i} className="text-caption text-grey-6">{c}</p>
+              <p key={i} className="text-caption text-grey-6">
+                {c}
+              </p>
             ))}
           </div>
         )}
@@ -269,8 +301,14 @@ function StaffCardMobile({ person, highlight = false }) {
 }
 
 function StaffTab({ church }) {
-  const { headPastor, clergy = [], elders = [], associateElders = [], retiredElders = [], missionaries = [] } =
-    church.staff;
+  const {
+    headPastor,
+    clergy = [],
+    elders = [],
+    associateElders = [],
+    retiredElders = [],
+    missionaries = [],
+  } = church.staff;
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const matches = (name) => !q || name.toLowerCase().includes(q);
@@ -285,7 +323,9 @@ function StaffTab({ church }) {
   ].filter(([, list]) => list.length > 0);
 
   function scrollToGroup(label) {
-    document.getElementById(`church-staff-${label}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById(`church-staff-${label}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const visibleGroups = GROUPS.map(([label, list]) => [label, list.filter((p) => matches(p.name))]);
@@ -351,7 +391,9 @@ function FloorOverviewTable({ floors }) {
       <div className="divide-y divide-bluegrey-2">
         {floors.map(({ floor, rooms }) => (
           <div key={floor} className="grid grid-cols-[4.5rem_1fr]">
-            <div className="px-4 py-2.5 text-body-5 font-semibold text-grey-10 text-center">{floor}</div>
+            <div className="px-4 py-2.5 text-body-5 font-semibold text-grey-10 text-center">
+              {floor}
+            </div>
             <div className="px-4 py-2.5 text-body-5 text-grey-9">{rooms || "-"}</div>
           </div>
         ))}
@@ -416,7 +458,9 @@ function FloorTab({ church }) {
             type="button"
             onClick={() => setSelectedIdx(idx)}
             className={`shrink-0 h-8 px-5 rounded-lg text-body-5 font-bold transition-colors ${
-              idx === displayIdx ? "bg-primary border-primary text-white" : "bg-bluegrey-1 text-grey-7"
+              idx === displayIdx
+                ? "bg-primary border-primary text-white"
+                : "bg-bluegrey-1 text-grey-7"
             }`}
           >
             {floorButtonLabel(floor)}
@@ -507,7 +551,11 @@ function DirectionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-6">
-      <KakaoMap level={church.location.level} address={church.address} className="w-full h-48 rounded-xl overflow-hidden" />
+      <KakaoMap
+        level={church.location.level}
+        address={church.address}
+        className="w-full h-48 rounded-xl overflow-hidden"
+      />
 
       <div className="grid grid-cols-2 gap-3">
         <a
@@ -563,7 +611,11 @@ function DirectionTab({ church }) {
               return (
                 <a
                   key={i}
-                  href={kakaoMapLink({ label: lastLeg?.label, lat: lastLeg?.lat, lng: lastLeg?.lng })}
+                  href={kakaoMapLink({
+                    label: lastLeg?.label,
+                    lat: lastLeg?.lat,
+                    lng: lastLeg?.lng,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]"
@@ -590,22 +642,24 @@ function DirectionTab({ church }) {
         )}
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-body-3 font-bold text-grey-11">주차 안내</h3>
-          {lots.length > 1 && (
-            <select
-              value={selectedLot}
-              onChange={(e) => setSelectedLot(Number(e.target.value))}
-              className="px-3 py-1.5 border border-bluegrey-3 rounded-lg text-caption text-grey-8 bg-white"
-            >
-              {lots.map((lot, i) => (
-                <option key={lot.name} value={i}>{lot.name}</option>
-              ))}
-            </select>
-          )}
-        </div>
-        {lots[selectedLot] ? (
+      {lots.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-body-3 font-bold text-grey-11">주차 안내</h3>
+            {lots.length > 1 && (
+              <select
+                value={selectedLot}
+                onChange={(e) => setSelectedLot(Number(e.target.value))}
+                className="px-3 py-1.5 border border-bluegrey-3 rounded-lg text-caption text-grey-8 bg-white"
+              >
+                {lots.map((lot, i) => (
+                  <option key={lot.name} value={i}>
+                    {lot.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
           <dl className="flex flex-col gap-2">
             {lots[selectedLot].details.map(({ label, value }) => (
               <div key={label} className="flex gap-3 text-caption">
@@ -614,10 +668,8 @@ function DirectionTab({ church }) {
               </div>
             ))}
           </dl>
-        ) : (
-          <EmptyState message="정보가 없습니다." />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -663,9 +715,7 @@ function RouteCard({ route, index, open, onToggle }) {
   const destination = route.name.replace(/\s*라인\s*$/, "");
 
   return (
-    <div
-      className={`p-4 rounded-xl bg-white shadow-[var(--shadow-card-sm)]`}
-    >
+    <div className={`p-4 rounded-xl bg-white shadow-[var(--shadow-card-sm)]`}>
       <button type="button" onClick={onToggle} className="w-full flex items-center gap-3 text-left">
         <span className="shrink-0 w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
           <BusIcon className="w-5 h-5" />
@@ -696,7 +746,9 @@ function RouteCard({ route, index, open, onToggle }) {
                   <span
                     className={`w-2.5 h-2.5 rounded-full shrink-0 ${isEndpoint ? "border-2 border-primary" : "border-2 border-grey-4 bg-white"}`}
                   />
-                  <span className="flex-1 min-w-0 text-body-5 text-grey-9 hover:underline">{wp.label}</span>
+                  <span className="flex-1 min-w-0 text-body-5 text-grey-9 hover:underline">
+                    {wp.label}
+                  </span>
                   <span className="text-body-5 font-semibold text-primary">{wp.time}</span>
                 </a>
               </li>
@@ -803,7 +855,9 @@ export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
             type="button"
             onClick={() => onSelectTab(t)}
             className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              t === activeTab ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
+              t === activeTab
+                ? "border-blue-8 text-blue-8 font-semibold"
+                : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {TAB_LABELS[t] ?? t}

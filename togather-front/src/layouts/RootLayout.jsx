@@ -482,10 +482,17 @@ function MobileHeader({ title, onMenuOpen, visible, barRef }) {
 function MobileDrawer({ isOpen, onClose }) {
   const { church } = useChurch();
   const { currentUser, logout } = useAuth();
+  const navRef = useRef(null);
 
+  // isOpen을 translate로만 토글해 드로어가 계속 마운트돼 있다 보니, 스크롤한 채로
+  // 닫았다가 다시 열면 이전 스크롤 위치가 그대로 남아있었다 — 열릴 때마다 맨 위로 리셋한다.
   useEffect(() => {
-    if (isOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      if (navRef.current) navRef.current.scrollTop = 0;
+    } else {
+      document.body.style.overflow = "";
+    }
     return () => {
       document.body.style.overflow = "";
     };
@@ -511,19 +518,19 @@ function MobileDrawer({ isOpen, onClose }) {
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[length:var(--size-15)] font-bold text-white shrink-0">
                 {currentUser.name?.[0]}
               </div>
-              <span className="text-body-2 font-semibold text-grey-10">
-                {currentUser.name}님
-              </span>
+              <span className="text-body-2 font-semibold text-grey-10">{currentUser.name}님</span>
             </div>
           </Link>
         )}
 
         {/* 네비게이션 — 데스크톱 메가메뉴와 같은 church.nav를 쓴다(하드코딩 중복 방지) */}
-        <nav className="flex-1 overflow-y-auto py-2">
+        <nav ref={navRef} className="flex-1 overflow-y-auto py-2">
           {church.nav.map((item) =>
             item.children ? (
               <div key={item.label}>
-                <p className="p-4 text-[length:var(--size-12)] font-semibold text-grey-5 border-b border-bluegrey-3">{item.label}</p>
+                <p className="p-4 text-[length:var(--size-12)] font-semibold text-grey-5 border-b border-bluegrey-3">
+                  {item.label}
+                </p>
                 {item.children.map((child) => (
                   <Link
                     key={child.label}
@@ -594,7 +601,11 @@ function MobileDrawer({ isOpen, onClose }) {
 // 자체는 장식용(alt="")으로 둔다 — 스크린리더가 텍스트 라벨만으로 충분히 안내한다.
 function NavIcon({ active, defaultSrc, selectedSrc }) {
   return (
-    <img src={active ? selectedSrc : defaultSrc} alt="" className="w-[var(--size-22)] h-[var(--size-22)]" />
+    <img
+      src={active ? selectedSrc : defaultSrc}
+      alt=""
+      className="w-[var(--size-22)] h-[var(--size-22)]"
+    />
   );
 }
 
@@ -643,7 +654,9 @@ function BottomNav({ visible, onDark }) {
       label: "예배",
       to: "/말씀?tab=예배 안내",
       icon: (a) => <NavIcon active={a} defaultSrc={IcoWorship} selectedSrc={IcoWorshipSelected} />,
-      match: (p) => p === "/말씀" || (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/쓰기")),
+      match: (p) =>
+        p === "/말씀" ||
+        (p.startsWith("/말씀") && !p.startsWith("/말씀/읽기") && !p.startsWith("/말씀/쓰기")),
     },
     {
       label: "성경",
@@ -654,7 +667,9 @@ function BottomNav({ visible, onDark }) {
     {
       label: "일정",
       to: "/교회행사",
-      icon: (a) => <NavIcon active={a} defaultSrc={IcoCalendar} selectedSrc={IcoCalendarSelected} />,
+      icon: (a) => (
+        <NavIcon active={a} defaultSrc={IcoCalendar} selectedSrc={IcoCalendarSelected} />
+      ),
       match: (p) => p.startsWith("/교회행사"),
     },
     {
@@ -793,7 +808,6 @@ function Layout() {
     }
   }, [churchLoading]);
 
-
   return (
     <div
       // min-h-screen(100vh)이 아니라 100dvh — 모바일 회원가입 등에서 자식들이
@@ -836,7 +850,9 @@ function Layout() {
       <MobileDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
       {/* 페이지 컨텐츠 */}
-      <main className={`flex-1 ${showBottomNav && !footerVisibleOnMobile ? "pb-[var(--bottom-nav-h)] md:pb-0" : ""}`}>
+      <main
+        className={`flex-1 ${showBottomNav && !footerVisibleOnMobile ? "pb-[var(--bottom-nav-h)] md:pb-0" : ""}`}
+      >
         <Outlet />
       </main>
 

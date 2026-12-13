@@ -7,7 +7,7 @@ import { buildCalendarCells } from "@/pages/Events/eventCalendarUtils";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
 import { MonthPicker } from "@/components/common/MonthPicker";
-import { InputField, ModalOverlay, MobileBottomSheet, FabButton } from "./shared";
+import { InputField, ModalOverlay, MobileBottomSheet } from "./shared";
 import { ClockIcon, LocationIcon, MemoIcon } from "@/components/common/icons";
 
 const WEEKDAYS = ["주일", "월", "화", "수", "목", "금", "토"];
@@ -104,7 +104,14 @@ function ScheduleRow({ item, onClick }) {
 function ChevronIcon({ dir }) {
   const d = dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6";
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
     </svg>
   );
@@ -124,7 +131,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
   const [deletingId, setDeletingId] = useState(null);
 
   const today = new Date();
-  const [currentDate, setCurrentDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [currentDate, setCurrentDate] = useState(
+    () => new Date(today.getFullYear(), today.getMonth(), 1),
+  );
   const [selectedDate, setSelectedDate] = useState(null);
   const [dayDetailDate, setDayDetailDate] = useState(null);
   const [showMonthPicker, setShowMonthPicker] = useState(false);
@@ -252,7 +261,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
     <>
       {/* ── Mobile ── */}
       <div className="md:hidden">
-
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
@@ -260,35 +268,34 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             className="flex items-center gap-1.5 text-body-4 font-bold text-grey-11"
           >
             {year}년 {month + 1}월
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
             </svg>
           </button>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => changeMonth(-1)}
-              aria-label="이전 달"
-              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
-            >
-              <ChevronIcon dir="left" />
-            </button>
-            <button
-              type="button"
-              onClick={() => changeMonth(1)}
-              aria-label="다음 달"
-              className="w-8 h-8 rounded-full border border-bluegrey-3 flex items-center justify-center"
-            >
-              <ChevronIcon dir="right" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => openAdd()}
+            className="bg-primary text-white text-body-5 font-semibold rounded-full px-4 py-2"
+          >
+            일정 추가
+          </button>
         </div>
 
         {body ?? (
           <div className="border border-bluegrey-2 rounded-xl overflow-hidden">
             <div className="grid grid-cols-7 bg-bluegrey-1">
               {WEEKDAYS.map((w, i) => (
-                <div key={w} className={`py-2 text-center text-caption font-medium ${i === 0 ? "text-red-400" : "text-grey-7"}`}>
+                <div
+                  key={w}
+                  className={`py-2 text-center text-caption font-medium ${i === 0 ? "text-red-400" : "text-grey-7"}`}
+                >
                   {w}
                 </div>
               ))}
@@ -296,12 +303,19 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             <div className="grid grid-cols-7">
               {cells.map((cell) => {
                 if (!cell.inMonth) {
-                  return <div key={cell.key} className="min-h-17 border-t border-r border-bluegrey-1 p-1" />;
+                  return (
+                    <div
+                      key={cell.key}
+                      className="min-h-17 border-t border-r border-bluegrey-1 p-1"
+                    />
+                  );
                 }
                 const dayItems = schedulesForDate(cell.dateStr);
                 const isSelected = selectedDate === cell.dateStr;
                 const isToday =
-                  today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
+                  today.getFullYear() === year &&
+                  today.getMonth() === month &&
+                  today.getDate() === cell.day;
                 return (
                   <button
                     key={cell.key}
@@ -323,10 +337,16 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                     </span>
                     <div className="flex flex-col gap-0.5 w-full">
                       {dayItems.slice(0, 2).map((item) => (
-                        <ScheduleChip key={item.id} item={item} className="px-1 text-[length:var(--size-8)] leading-[var(--size-13)]" />
+                        <ScheduleChip
+                          key={item.id}
+                          item={item}
+                          className="px-1 text-[length:var(--size-8)] leading-[var(--size-13)]"
+                        />
                       ))}
                       {dayItems.length > 2 && (
-                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayItems.length - 2}</span>
+                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">
+                          +{dayItems.length - 2}
+                        </span>
                       )}
                     </div>
                   </button>
@@ -335,8 +355,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             </div>
           </div>
         )}
-
-        <FabButton ariaLabel="일정 추가" onClick={() => openAdd()} />
       </div>
 
       {/* ── Desktop ── */}
@@ -387,7 +405,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
               {cells.map((cell) => {
                 if (!cell.inMonth) {
                   return (
-                    <div key={cell.key} className="border-b border-r border-bluegrey-3 min-h-24 p-2">
+                    <div
+                      key={cell.key}
+                      className="border-b border-r border-bluegrey-3 min-h-24 p-2"
+                    >
                       <span className="text-body-4 text-grey-4">{cell.day}</span>
                     </div>
                   );
@@ -395,7 +416,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                 const dayItems = schedulesForDate(cell.dateStr);
                 const isSelected = selectedDate === cell.dateStr;
                 const isToday =
-                  today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
+                  today.getFullYear() === year &&
+                  today.getMonth() === month &&
+                  today.getDate() === cell.day;
                 return (
                   <div
                     key={cell.key}
@@ -454,7 +477,14 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
                 className="flex items-center justify-center w-6 h-6 text-grey-6 hover:text-grey-8 transition-colors"
                 aria-label="닫기"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -485,12 +515,26 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       {dayDetailDate && (
         <div className="md:hidden fixed inset-0 z-[55] bg-white flex flex-col">
           <div className="flex items-center justify-between border-b border-bluegrey-2 px-5 h-14 shrink-0">
-            <button type="button" onClick={() => setDayDetailDate(null)} aria-label="닫기" className="text-grey-8">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <button
+              type="button"
+              onClick={() => setDayDetailDate(null)}
+              aria-label="닫기"
+              className="text-grey-8"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </button>
-            <h3 className="text-body-3 font-bold text-grey-11">{formatKoreanDate(dayDetailDate)}</h3>
+            <h3 className="text-body-3 font-bold text-grey-11">
+              {formatKoreanDate(dayDetailDate)}
+            </h3>
             <span className="w-[var(--size-22)]" />
           </div>
           <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">

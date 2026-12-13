@@ -13,7 +13,6 @@ import {
   ReadonlyField,
   MobileBottomSheet,
   IconBack,
-  FabButton,
   CollapsibleContent,
 } from "./shared";
 
@@ -36,7 +35,9 @@ function AnswerPreview({ answer, author }) {
         <span className="text-body-5 font-semibold text-grey-8">{author ?? "문의 답변"}</span>
       </div>
       <div className="relative">
-        <p className={`text-body-5 text-grey-6 mt-2 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}>
+        <p
+          className={`text-body-5 text-grey-6 mt-2 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}
+        >
           {answer}
         </p>
         {isLong && (
@@ -65,7 +66,14 @@ function AnswerPreview({ answer, author }) {
   );
 }
 
-export default function InquiryTab({ profile, inquiries, setInquiries, loading, loadError, onRetry }) {
+export default function InquiryTab({
+  profile,
+  inquiries,
+  setInquiries,
+  loading,
+  loadError,
+  onRetry,
+}) {
   const { church } = useChurch();
   const pushToast = useToast();
   const [inquiryForm, setInquiryForm] = useState({ title: "", content: "" });
@@ -105,7 +113,20 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
     <>
       {/* ── Mobile ── */}
       <div className="md:hidden">
-        <h2 className="text-body-3 font-bold text-grey-11 mb-4">문의 내역</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-body-3 font-bold text-grey-11">문의 내역</h2>
+          <button
+            type="button"
+            onClick={() => {
+              setInquiryForm({ title: "", content: "" });
+              setAddError("");
+              setMobileModalOpen(true);
+            }}
+            className="bg-primary text-white text-body-5 font-semibold rounded-full px-4 py-2"
+          >
+            문의하기
+          </button>
+        </div>
 
         {loading ? (
           <div className="flex justify-center py-12">
@@ -154,15 +175,6 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
           </>
         )}
 
-        <FabButton
-          ariaLabel="문의하기"
-          onClick={() => {
-            setInquiryForm({ title: "", content: "" });
-            setAddError("");
-            setMobileModalOpen(true);
-          }}
-        />
-
         {mobileModalOpen && (
           <MobileBottomSheet title="문의하기" onClose={() => setMobileModalOpen(false)}>
             <div className="space-y-4">
@@ -205,127 +217,130 @@ export default function InquiryTab({ profile, inquiries, setInquiries, loading, 
 
       {/* ── Desktop ── */}
       <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-600)]">
-      {!inquiryWriteMode ? (
-        <>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-sub-tit-4 font-bold text-grey-11">문의</h2>
-            <button
-              onClick={() => {
-                setInquiryWriteMode(true);
-                setInquiryForm({ title: "", content: "" });
-                setAddError("");
-              }}
-              className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
-            >
-              문의하기
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="flex-1 flex items-center justify-center">
-              <BubbleLoader size="sm" />
-            </div>
-          ) : loadError ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-              <p className="text-body-4 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
-              <button onClick={onRetry} className="text-body-4 text-primary underline">
-                다시 시도
+        {!inquiryWriteMode ? (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-sub-tit-4 font-bold text-grey-11">문의</h2>
+              <button
+                onClick={() => {
+                  setInquiryWriteMode(true);
+                  setInquiryForm({ title: "", content: "" });
+                  setAddError("");
+                }}
+                className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
+              >
+                문의하기
               </button>
             </div>
-          ) : inquiries.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center">
-              <EmptyState message="등록된 문의 내역이 없습니다." className="border-none" />
-            </div>
-          ) : (
-            <>
-              <div className="space-y-3">
-                {pagedInquiries.map((item) => (
-                  <div key={item.id} className="border border-grey-3 rounded-xl p-5">
-                    <div className="flex items-center justify-between gap-4">
-                      <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-body-5 text-grey-6">
-                          {formatDotDate(item.createdAt?.slice(0, 10))}
-                        </span>
-                        <StatusBadge status={item.status} />
-                      </div>
-                    </div>
-                    <CollapsibleContent content={item.content} className="text-body-5 text-grey-7 mt-2" />
-                    {item.answer && (
-                      <div className="mt-3 pt-3 border-t border-grey-2">
-                        <div className="flex items-center gap-2">
-                          <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-                          <span className="text-body-5 font-semibold text-grey-8">
-                            {item.answerAuthor ?? "문의 답변"}
-                          </span>
-                        </div>
-                        <p className="text-body-5 text-grey-6 mt-1.5">{item.answer}</p>
-                      </div>
-                    )}
-                  </div>
-                ))}
+
+            {loading ? (
+              <div className="flex-1 flex items-center justify-center">
+                <BubbleLoader size="sm" />
               </div>
-              <div className="flex-1" />
-              <Pagination
-                total={inquiries.length}
-                perPage={PAGE_SIZE}
-                current={inquiryPage}
-                onChange={setInquiryPage}
-              />
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="flex items-center gap-2 mb-6">
-            <button
-              onClick={() => setInquiryWriteMode(false)}
-              className="text-grey-6 hover:text-grey-9 transition-colors"
-            >
-              <IconBack />
-            </button>
-            <h2 className="text-sub-tit-4 font-bold text-grey-11">문의하기</h2>
-          </div>
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <ReadonlyField label="이름" value={profile?.name ?? "-"} />
-              <ReadonlyField label="연락처" value={profile?.phone ?? "-"} />
+            ) : loadError ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+                <p className="text-body-4 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
+                <button onClick={onRetry} className="text-body-4 text-primary underline">
+                  다시 시도
+                </button>
+              </div>
+            ) : inquiries.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center">
+                <EmptyState message="등록된 문의 내역이 없습니다." className="border-none" />
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {pagedInquiries.map((item) => (
+                    <div key={item.id} className="border border-grey-3 rounded-xl p-5">
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="text-body-4 font-semibold text-grey-10">{item.title}</p>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-body-5 text-grey-6">
+                            {formatDotDate(item.createdAt?.slice(0, 10))}
+                          </span>
+                          <StatusBadge status={item.status} />
+                        </div>
+                      </div>
+                      <CollapsibleContent
+                        content={item.content}
+                        className="text-body-5 text-grey-7 mt-2"
+                      />
+                      {item.answer && (
+                        <div className="mt-3 pt-3 border-t border-grey-2">
+                          <div className="flex items-center gap-2">
+                            <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
+                            <span className="text-body-5 font-semibold text-grey-8">
+                              {item.answerAuthor ?? "문의 답변"}
+                            </span>
+                          </div>
+                          <p className="text-body-5 text-grey-6 mt-1.5">{item.answer}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex-1" />
+                <Pagination
+                  total={inquiries.length}
+                  perPage={PAGE_SIZE}
+                  current={inquiryPage}
+                  onChange={setInquiryPage}
+                />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 mb-6">
+              <button
+                onClick={() => setInquiryWriteMode(false)}
+                className="text-grey-6 hover:text-grey-9 transition-colors"
+              >
+                <IconBack />
+              </button>
+              <h2 className="text-sub-tit-4 font-bold text-grey-11">문의하기</h2>
             </div>
-            <InputField
-              label="제목"
-              value={inquiryForm.title}
-              onChange={(e) => setInquiryForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder="문의 제목을 입력해 주세요."
-            />
-            <div>
-              <label className="block text-body-5 text-grey-7 mb-1">문의 내용</label>
-              <textarea
-                value={inquiryForm.content}
-                onChange={(e) => setInquiryForm((f) => ({ ...f, content: e.target.value }))}
-                placeholder="자세히 내용을 작성하여 주시면 더 도움이 됩니다."
-                rows={5}
-                className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ReadonlyField label="이름" value={profile?.name ?? "-"} />
+                <ReadonlyField label="연락처" value={profile?.phone ?? "-"} />
+              </div>
+              <InputField
+                label="제목"
+                value={inquiryForm.title}
+                onChange={(e) => setInquiryForm((f) => ({ ...f, title: e.target.value }))}
+                placeholder="문의 제목을 입력해 주세요."
               />
+              <div>
+                <label className="block text-body-5 text-grey-7 mb-1">문의 내용</label>
+                <textarea
+                  value={inquiryForm.content}
+                  onChange={(e) => setInquiryForm((f) => ({ ...f, content: e.target.value }))}
+                  placeholder="자세히 내용을 작성하여 주시면 더 도움이 됩니다."
+                  rows={5}
+                  className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors resize-none"
+                />
+              </div>
             </div>
-          </div>
-          {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
-          <div className="flex justify-end gap-3 mt-6">
-            <button
-              onClick={() => setInquiryWriteMode(false)}
-              className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              onClick={handleAddInquiry}
-              disabled={submitting}
-              className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting ? "접수 중..." : "접수"}
-            </button>
-          </div>
-        </>
-      )}
+            {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setInquiryWriteMode(false)}
+                className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleAddInquiry}
+                disabled={submitting}
+                className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submitting ? "접수 중..." : "접수"}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

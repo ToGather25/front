@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PopupClose from "@/assets/web-icon/popup-close.svg";
 import ArrowBack from "@/assets/web-icon/mypage-arrow-back.svg";
-import { useHideHeaderOnScroll } from "@/hooks/useHideHeaderOnScroll";
 import {
   getDaysInMonth,
   getFirstDayOfMonth,
@@ -42,7 +41,10 @@ function CalendarPopover({ value, onSelect, onClose }) {
   const firstDay = getFirstDayOfMonth(year, month);
   const todayKey = toDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
 
-  const cells = [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  const cells = [
+    ...Array(firstDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
 
   return (
     <div className="absolute right-0 top-full mt-2 z-50 w-72 bg-white border border-grey-3 rounded-xl shadow-lg p-4">
@@ -121,7 +123,13 @@ function CalendarIcon({ className = "w-4 h-4" }) {
 
 function ClockIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <circle cx="12" cy="12" r="9" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />
     </svg>
@@ -201,10 +209,14 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
           onClick={() => setTimeOpen((v) => !v)}
           className="w-full flex items-center justify-between border border-grey-4 rounded-lg px-3 py-3 text-body-4 bg-white outline-none focus:border-primary transition-colors"
         >
-          <span className={value ? "text-grey-10" : "text-grey-5"}>{value || placeholder || "--:--"}</span>
+          <span className={value ? "text-grey-10" : "text-grey-5"}>
+            {value || placeholder || "--:--"}
+          </span>
           <ClockIcon className="w-4 h-4 text-grey-5" />
         </button>
-        {timeOpen && <TimePopover value={value} onSelect={(time) => onChange({ target: { value: time } })} />}
+        {timeOpen && (
+          <TimePopover value={value} onSelect={(time) => onChange({ target: { value: time } })} />
+        )}
         {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}
       </div>
     );
@@ -240,7 +252,9 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
                 }}
                 className="w-full flex items-center justify-between border border-grey-4 rounded-lg px-3 py-3 text-body-4 bg-white outline-none focus:border-primary transition-colors"
               >
-                <span className={timePart ? "text-grey-10" : "text-grey-5"}>{timePart || "--:--"}</span>
+                <span className={timePart ? "text-grey-10" : "text-grey-5"}>
+                  {timePart || "--:--"}
+                </span>
                 <ClockIcon className="w-4 h-4 text-grey-5" />
               </button>
               {timeOpen && (
@@ -314,7 +328,12 @@ export function MobileBottomSheet({ title, onClose, children }) {
 
   return (
     <div className="fixed inset-0 z-[60]">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
+      <button
+        type="button"
+        aria-label="닫기"
+        onClick={onClose}
+        className="absolute inset-0 bg-grey-12/45"
+      />
       <div
         className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-[var(--size-22)] pt-1 pb-6 flex flex-col"
         style={{
@@ -466,39 +485,5 @@ export function Pagination({ total, perPage, current, onChange }) {
         </svg>
       </button>
     </div>
-  );
-}
-
-/** 모바일 탭 전용 "+" 플로팅 버튼 — 하단 탭바가 보일 때는 그 위로 띄우고,
- * 스크롤로 탭바가 숨으면 화면 바닥에 더 가깝게 내려와 자리를 채운다. */
-export function FabButton({ onClick, ariaLabel }) {
-  const { visible: navVisible } = useHideHeaderOnScroll();
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      className="fixed right-5 w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center z-40 transition-[bottom] duration-150"
-      style={{
-        bottom: navVisible
-          ? "var(--h-bottom-nav-plus-12)"
-          : "calc(1.5rem + env(safe-area-inset-bottom))",
-      }}
-    >
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 5v14M5 12h14" />
-      </svg>
-    </button>
   );
 }

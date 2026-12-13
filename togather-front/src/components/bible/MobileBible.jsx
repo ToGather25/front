@@ -8,15 +8,29 @@ import BibleSourceNotice from "./BibleSourceNotice";
 import BibleRankingView from "./BibleRankingView";
 import BibleVersesView from "./BibleVersesView";
 import BibleStatusView from "./BibleStatusView";
-import { getBibleProgress, updateBibleProgress, updateBiblePosition } from "@/services/bibleService";
+import {
+  getBibleProgress,
+  updateBibleProgress,
+  updateBiblePosition,
+} from "@/services/bibleService";
 import { useBibleLibrary } from "@/hooks/useBibleLibrary";
 import bibleData from "@/data/bible.json";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 
-const READ_STATUS_CONFIG = { totalLabel: "읽은 구절 수 총합", monthVerseLabel: "이번달 읽은 구절수" };
-const WRITE_STATUS_CONFIG = { totalLabel: "작성한 구절 수 총합", monthVerseLabel: "이번달 쓰기 구절수" };
+const READ_STATUS_CONFIG = {
+  totalLabel: "읽은 구절 수 총합",
+  monthVerseLabel: "이번달 읽은 구절수",
+};
+const WRITE_STATUS_CONFIG = {
+  totalLabel: "작성한 구절 수 총합",
+  monthVerseLabel: "이번달 쓰기 구절수",
+};
 
-const FONT_SIZE_CLASS = { s: "text-bible-mobile-sm", m: "text-bible-mobile-md", l: "text-bible-mobile-lg" };
+const FONT_SIZE_CLASS = {
+  s: "text-bible-mobile-sm",
+  m: "text-bible-mobile-md",
+  l: "text-bible-mobile-lg",
+};
 
 function getChapters(bookAbbr) {
   const re = new RegExp(`^${bookAbbr}(\\d+):\\d+$`);
@@ -92,7 +106,12 @@ function TopBar({ title, onBack }) {
   return (
     <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 border-b border-bluegrey-2 shrink-0">
       {onBack ? (
-        <button type="button" onClick={onBack} aria-label="뒤로" className="w-9 h-9 flex items-center justify-center text-grey-9">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="뒤로"
+          className="w-9 h-9 flex items-center justify-center text-grey-9"
+        >
           <Icon d="M15 18l-6-6 6-6" size={22} strokeWidth={2} />
         </button>
       ) : (
@@ -147,16 +166,14 @@ function FloatingMenu({ mode, screen, visible = true, onNavigate }) {
     if (!visible) setOpen(false);
   }, [visible]);
 
-  // 랭킹/내 구절/내 현황 화면에서는 뒤로가기(헤더 ←) 없이도 바로 본문으로 돌아갈 수 있게
-  // 메뉴에도 같은 경로를 올려둔다 — main 화면에서는 이동할 곳이 자기 자신이라 숨긴다.
+  // 랭킹/내 구절/내 현황 화면에서도 메뉴로 바로 이동할 수 있게 올려둔다 — main 화면에서는
+  // 이동할 곳이 자기 자신이라 숨긴다. main으로 돌아가는 경로는 메뉴가 아니라 FAB 바로
+  // 위의 전용 버튼(flip-backward 아이콘)으로 뺐다.
   const items = [
+    { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
     { label: "내 현황", target: "status" },
     { label: "내 구절", target: "verses" },
     { label: "랭킹 보기", target: "ranking" },
-    { label: mode === "READ" ? "성경 쓰기로 전환" : "성경 읽기로 전환", target: "mode" },
-    ...(screen !== "main"
-      ? [{ label: mode === "READ" ? "읽기로 돌아가기" : "쓰기로 돌아가기", target: "main" }]
-      : []),
     { label: "나가기", target: "exit" },
   ];
 
@@ -187,6 +204,20 @@ function FloatingMenu({ mode, screen, visible = true, onNavigate }) {
               setOpen(false);
             }}
           />
+        )}
+        {screen !== "main" && (
+          <button
+            type="button"
+            onClick={() => onNavigate("main")}
+            aria-label={mode === "READ" ? "읽기로 돌아가기" : "쓰기로 돌아가기"}
+            className="w-14 h-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center"
+          >
+            <Icon
+              d="M3 9H16.5C18.9853 9 21 11.0147 21 13.5C21 15.9853 18.9853 18 16.5 18H12M7 13L3 9L7 5"
+              size={24}
+              strokeWidth={1.4}
+            />
+          </button>
         )}
         <button
           type="button"
@@ -269,7 +300,12 @@ function PickerSheet({ title, tabs, onClose, children }) {
           onTouchEnd={handleTouchEnd}
           onTouchCancel={handleTouchEnd}
         >
-          <button type="button" onClick={handleClose} aria-label="닫기" className="block w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="닫기"
+            className="block w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5"
+          />
           <h3 className="text-body-3 font-bold text-grey-12 mb-3">{title}</h3>
           {tabs}
         </div>
@@ -288,7 +324,10 @@ function BookSheet({ current, onSelect, onClose }) {
       onClose={onClose}
       tabs={
         <div className="grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-3">
-          {[["OT", "구약"], ["NT", "신약"]].map(([v, label]) => (
+          {[
+            ["OT", "구약"],
+            ["NT", "신약"],
+          ].map(([v, label]) => (
             <button
               key={v}
               type="button"
@@ -308,7 +347,9 @@ function BookSheet({ current, onSelect, onClose }) {
             type="button"
             onClick={() => onSelect(abbr)}
             className={`h-12 rounded-lg border text-body-5 ${
-              abbr === current ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+              abbr === current
+                ? "bg-primary border-primary text-white font-bold"
+                : "border-bluegrey-3 text-grey-9"
             }`}
           >
             {BOOK_MAP[abbr]}
@@ -329,7 +370,9 @@ function NumberSheet({ title, count, current, onSelect, onClose, labelSuffix }) 
             type="button"
             onClick={() => onSelect(n)}
             className={`h-11 rounded-lg border text-body-5 ${
-              n === current ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+              n === current
+                ? "bg-primary border-primary text-white font-bold"
+                : "border-bluegrey-3 text-grey-9"
             }`}
           >
             {n}
@@ -382,7 +425,9 @@ function ChapterVerseSheet({ book, chapters, chapter, verse, onSelect, onClose }
                 setTab("verse");
               }}
               className={`h-10 rounded-lg border text-body-5 ${
-                n === localChapter ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+                n === localChapter
+                  ? "bg-primary border-primary text-white font-bold"
+                  : "border-bluegrey-3 text-grey-9"
               }`}
             >
               {n}
@@ -619,7 +664,16 @@ function ReadMain({
           setCheckedVerses((prev) => ({ ...prev, [idx]: !next }));
         });
     },
-    [verses, checkedVerses, currentUser, book, chapter, setCompletedVerses, onProgressSaved, pushToast],
+    [
+      verses,
+      checkedVerses,
+      currentUser,
+      book,
+      chapter,
+      setCompletedVerses,
+      onProgressSaved,
+      pushToast,
+    ],
   );
 
   // 본문을 한 번 탭하면 읽음 표시, 빠르게 두 번 탭하면 좋아요(저장) — 데스크톱(BibleRead.jsx)과
@@ -682,21 +736,33 @@ function ReadMain({
   return (
     <div className="flex-1 overflow-y-auto flex flex-col" onScroll={onScroll}>
       <div className="flex items-center justify-between px-5 py-2.5">
-        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-12">
+        <button
+          type="button"
+          onClick={onOpenBook}
+          className="flex items-center gap-1 text-body-3 font-bold text-grey-12"
+        >
           {BOOK_MAP[book]} {chapter}
           {chapterLabel(book)}
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
         <div className="flex items-center gap-2">
           <FontSizeControl size={fontSize} onChange={onFontSize} />
-          <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
+          <button
+            type="button"
+            onClick={onOpenChapter}
+            className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7"
+          >
             {chapterLabel(book)} 선택
           </button>
         </div>
       </div>
       <div className="flex items-center justify-between px-5 pt-2 pb-4">
         <span className="text-caption text-grey-6">{verses.length}개 구절</span>
-        <button type="button" onClick={toggleAll} className="text-caption font-semibold text-primary">
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="text-caption font-semibold text-primary"
+        >
           {allChecked ? "전체 해제" : "전체 선택"}
         </button>
       </div>
@@ -711,7 +777,9 @@ function ReadMain({
                 aria-pressed={!!checkedVerses[idx]}
                 aria-label={`${v.num}절 완료 체크`}
                 className={`mt-0.5 w-5 h-5 rounded-full border shrink-0 flex items-center justify-center ${
-                  checkedVerses[idx] ? "bg-primary border-primary text-white" : "border-bluegrey-4 text-transparent"
+                  checkedVerses[idx]
+                    ? "bg-primary border-primary text-white"
+                    : "border-bluegrey-4 text-transparent"
                 }`}
               >
                 <Icon d="M5 12.5l4.5 4.5L19 7" size={12} strokeWidth={3} />
@@ -825,14 +893,22 @@ function WriteMain({
   return (
     <div className="flex-1 overflow-y-auto flex flex-col">
       <div className="flex items-center justify-between px-5 py-2.5">
-        <button type="button" onClick={onOpenBook} className="flex items-center gap-1 text-body-3 font-bold text-grey-12">
+        <button
+          type="button"
+          onClick={onOpenBook}
+          className="flex items-center gap-1 text-body-3 font-bold text-grey-12"
+        >
           {BOOK_MAP[book]} {chapter}
           {chapterLabel(book)} {verse}절
           <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
         </button>
         <div className="flex items-center gap-2">
           <FontSizeControl size={fontSize} onChange={onFontSize} />
-          <button type="button" onClick={onOpenChapter} className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7">
+          <button
+            type="button"
+            onClick={onOpenChapter}
+            className="h-8.5 px-3 rounded-lg border border-bluegrey-3 text-body-5 text-grey-7"
+          >
             {chapterLabel(book)}/절 선택
           </button>
         </div>
@@ -852,7 +928,10 @@ function WriteMain({
           {position} / {verses.length}절
         </span>
       </div>
-      <div className="flex-1 px-5 py-2 cursor-text" onClick={() => !isDone && textareaRef.current?.focus()}>
+      <div
+        className="flex-1 px-5 py-2 cursor-text"
+        onClick={() => !isDone && textareaRef.current?.focus()}
+      >
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-caption font-semibold text-primary">
@@ -872,7 +951,9 @@ function WriteMain({
           <div className="relative">
             {/* 구절을 연하게 깔아두고 입력한 만큼 진하게 채워 넣는다 — 웹 성경 쓰기와 동일한
              * "구절 위에 그대로 덧쓰는" 느낌. 실제 입력은 투명 textarea가 이 위에서 받는다. */}
-            <div className={`${FONT_SIZE_CLASS[fontSize]} whitespace-pre-wrap tracking-wide select-none leading-loose break-keep`}>
+            <div
+              className={`${FONT_SIZE_CLASS[fontSize]} whitespace-pre-wrap tracking-wide select-none leading-loose break-keep`}
+            >
               {target.split("").map((char, i) => {
                 if (i < typed.length) {
                   return (
@@ -924,7 +1005,9 @@ function WriteMain({
       {/* 고정 하단 바 대신 본문 흐름 안에 둔다 — FAB(+)에 가려지지 않고, 출처 문구가
           항상 화면 맨 아래에 온다. */}
       <div className="px-4 pb-8 flex flex-col gap-4">
-        <p className="text-body-5 text-grey-7 font-medium">오늘 쓴 절 수 : <span className="text-blue-5">{todayCount}절</span></p>
+        <p className="text-body-5 text-grey-7 font-medium">
+          오늘 쓴 절 수 : <span className="text-blue-5">{todayCount}절</span>
+        </p>
         <ChapterNavButtons
           onPrev={onPrevChapter}
           onNext={onNextChapter}
@@ -975,7 +1058,9 @@ export default function MobileBible({ mode }) {
         const filtered = prev.filter(
           (c) => !(c.book === bookAbbr && c.chapter === chapterNum && (c.verse || 0) === verseNum),
         );
-        return completed ? [...filtered, { book: bookAbbr, chapter: chapterNum, verse: verseNum }] : filtered;
+        return completed
+          ? [...filtered, { book: bookAbbr, chapter: chapterNum, verse: verseNum }]
+          : filtered;
       });
       refreshStatus();
     },
@@ -1032,7 +1117,9 @@ export default function MobileBible({ mode }) {
       .then(({ completed, lastPosition }) => {
         const list = completed ?? [];
         setCompletedList(list);
-        setCompletedChapters(new Set(list.filter((c) => !c.verse).map((c) => `${c.book}-${c.chapter}`)));
+        setCompletedChapters(
+          new Set(list.filter((c) => !c.verse).map((c) => `${c.book}-${c.chapter}`)),
+        );
         setCompletedVerses(
           new Set(list.filter((c) => c.verse).map((c) => `${c.book}-${c.chapter}-${c.verse}`)),
         );
@@ -1102,7 +1189,9 @@ export default function MobileBible({ mode }) {
       setScreen("main");
       return;
     }
-    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/쓰기", { state: { skipChoose: true } });
+    void navigate(targetMode === "READ" ? "/말씀/읽기" : "/말씀/쓰기", {
+      state: { skipChoose: true },
+    });
   }
 
   function selectBook(abbr) {
@@ -1136,10 +1225,12 @@ export default function MobileBible({ mode }) {
         pushToast("구절 저장 취소에 실패했습니다. 다시 시도해 주세요.", "error");
       });
     } else {
-      addSavedVerse({ book: BOOK_MAP[book], chapter, verseFrom: v.num, text: v.text }).catch((err) => {
-        console.error("[MobileBible] 구절 저장 실패:", err);
-        pushToast("구절 저장에 실패했습니다. 다시 시도해 주세요.", "error");
-      });
+      addSavedVerse({ book: BOOK_MAP[book], chapter, verseFrom: v.num, text: v.text }).catch(
+        (err) => {
+          console.error("[MobileBible] 구절 저장 실패:", err);
+          pushToast("구절 저장에 실패했습니다. 다시 시도해 주세요.", "error");
+        },
+      );
     }
   }
 
@@ -1167,7 +1258,9 @@ export default function MobileBible({ mode }) {
         <>
           <TopBar title="성경" onBack={() => navigate("/")} />
           <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 pb-20">
-            <p className="text-sub-tit-3 font-semibold text-grey-9 mb-2">오늘 하실 신앙 활동은 무엇인가요?</p>
+            <p className="text-sub-tit-3 font-semibold text-grey-9 mb-2">
+              오늘 하실 신앙 활동은 무엇인가요?
+            </p>
             <button
               type="button"
               onClick={() => openModeRoute("READ")}
@@ -1296,7 +1389,9 @@ export default function MobileBible({ mode }) {
         />
       )}
 
-      {sheet === "book" && <BookSheet current={book} onSelect={selectBook} onClose={() => setSheet(null)} />}
+      {sheet === "book" && (
+        <BookSheet current={book} onSelect={selectBook} onClose={() => setSheet(null)} />
+      )}
       {sheet === "chapter" && (
         <NumberSheet
           title={`${chapterLabel(book)} 선택`}
