@@ -23,6 +23,7 @@ export default function PreacherSearchPanel({ churchId, value, onChange }) {
     try {
       const { members } = await getMembers(churchId, { keyword, size: 10 });
       setResults(members);
+      if (members.length === 0) pushToast("검색 결과가 없습니다.", "info");
     } catch {
       pushToast("교인을 불러오지 못했습니다.", "error");
     } finally {
@@ -74,27 +75,24 @@ export default function PreacherSearchPanel({ churchId, value, onChange }) {
           {searching ? "검색 중..." : "검색"}
         </button>
       </div>
-      {results &&
-        (results.length === 0 ? (
-          <p className="text-body-5 text-grey-5 py-2">검색 결과가 없습니다.</p>
-        ) : (
-          <div className="max-h-36 overflow-y-auto flex flex-col gap-1.5">
-            {results.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  onChange(m.name);
-                  setKeyword(m.name);
-                  setResults(null);
-                }}
-                className="text-left px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors"
-              >
-                {m.name}
-              </button>
-            ))}
-          </div>
-        ))}
+      {results && results.length > 0 && (
+        <div className="max-h-36 overflow-y-auto flex flex-col gap-1.5">
+          {results.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                onChange(m.name);
+                setKeyword(m.name);
+                setResults(null);
+              }}
+              className="text-left px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors"
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

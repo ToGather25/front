@@ -67,7 +67,9 @@ function YoutubeImportPanel({ churchId, onSelect }) {
   async function handleSearch() {
     setSearching(true);
     try {
-      setResults(await searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo }));
+      const found = await searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo });
+      setResults(found);
+      if (found.length === 0) pushToast("검색 결과가 없습니다.", "info");
     } catch {
       pushToast("유튜브 영상을 불러오지 못했습니다.", "error");
     } finally {
@@ -114,36 +116,33 @@ function YoutubeImportPanel({ churchId, onSelect }) {
           >
             {searching ? "검색 중..." : "검색"}
           </button>
-          {results &&
-            (results.length === 0 ? (
-              <p className="text-body-5 text-grey-5 py-2">검색 결과가 없습니다.</p>
-            ) : (
-              <div className="max-h-48 overflow-y-auto flex flex-col gap-1.5">
-                {results.map((v) => (
-                  <button
-                    key={v.videoId}
-                    type="button"
-                    onClick={() => {
-                      onSelect(v);
-                      setOpen(false);
-                    }}
-                    className="flex items-center gap-2 p-2 rounded-lg border border-grey-2 hover:border-primary text-left transition-colors"
-                  >
-                    {v.thumbnailUrl && (
-                      <img
-                        src={v.thumbnailUrl}
-                        alt=""
-                        className="w-16 h-9 object-cover rounded shrink-0"
-                      />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-body-5 font-medium text-grey-10 truncate">{v.title}</p>
-                      <p className="text-caption text-grey-5">{v.date}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            ))}
+          {results && results.length > 0 && (
+            <div className="max-h-48 overflow-y-auto flex flex-col gap-1.5">
+              {results.map((v) => (
+                <button
+                  key={v.videoId}
+                  type="button"
+                  onClick={() => {
+                    onSelect(v);
+                    setOpen(false);
+                  }}
+                  className="flex items-center gap-2 p-2 rounded-lg border border-grey-2 hover:border-primary text-left transition-colors"
+                >
+                  {v.thumbnailUrl && (
+                    <img
+                      src={v.thumbnailUrl}
+                      alt=""
+                      className="w-16 h-9 object-cover rounded shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-body-5 font-medium text-grey-10 truncate">{v.title}</p>
+                    <p className="text-caption text-grey-5">{v.date}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -180,7 +179,7 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-520)] max-h-[70vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl p-8 w-[var(--size-600)] max-h-[80vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
         <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
           {isEdit ? "설교 수정" : "설교 등록"}
@@ -649,54 +648,56 @@ export default function WorshipManage() {
 
       {adminTab === "예배 목록" && (
         <>
-          {/* Filter */}
-          <div className="flex items-center gap-2 mb-4">
-            <label htmlFor="worship-filter-type" className="sr-only">
-              예배 종류 필터
-            </label>
-            <select
-              id="worship-filter-type"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
-            >
-              {filterTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* 기간 검색 */}
-          <div className="flex items-center gap-2 mb-4">
-            <input
-              type="date"
-              aria-label="검색 시작일"
-              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-            />
-            <span className="text-grey-5">~</span>
-            <input
-              type="date"
-              aria-label="검색 종료일"
-              className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-            />
-            {(dateFrom || dateTo) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setDateFrom("");
-                  setDateTo("");
-                }}
-                className="text-body-5 text-grey-5 underline"
+          <div className="flex gap-4">
+            {/* Filter */}
+            <div className="flex items-center gap-2 mb-4">
+              <label htmlFor="worship-filter-type" className="sr-only">
+                예배 종류 필터
+              </label>
+              <select
+                id="worship-filter-type"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
               >
-                초기화
-              </button>
-            )}
+                {filterTypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 기간 검색 */}
+            <div className="flex items-center gap-2 mb-4">
+              <input
+                type="date"
+                aria-label="검색 시작일"
+                className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+              />
+              <span className="text-grey-5">~</span>
+              <input
+                type="date"
+                aria-label="검색 종료일"
+                className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+              />
+              {(dateFrom || dateTo) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDateFrom("");
+                    setDateTo("");
+                  }}
+                  className="text-body-5 text-grey-5 underline"
+                >
+                  초기화
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}

@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BOOK_MAP, BOOK_ABBREV, OT, NT } from "@/config/bible.config";
 import bibleData from "@/data/bible.json";
+import { useToast } from "@/contexts/ToastContext";
 
 const inputCls =
-  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 const BOOKS = [...OT, ...NT].map((abbr) => BOOK_MAP[abbr]);
@@ -39,7 +40,9 @@ function exists({ book, chapter, verseStart }) {
 /** 성경 책 → 장 → 절(시작~끝) 선택기. 장수/절수 상한 검증 데이터가 없어 숫자 입력은
  * 자유롭게 받되, 제출용 존재 확인만 가볍게 보여준다. */
 export default function ScriptureRangePicker({ value, onChange }) {
+  const pushToast = useToast();
   const [parts, setParts] = useState(() => parse(value));
+  const wasNotFoundRef = useRef(false);
 
   // 부모가 값을 외부에서 초기화(예: 모달을 다른 설교로 다시 열 때)하면 따라간다.
   useEffect(() => {
@@ -51,9 +54,13 @@ export default function ScriptureRangePicker({ value, onChange }) {
     const next = { ...parts, [field]: v };
     setParts(next);
     onChange(compose(next));
-  }
 
-  const notFound = parts.verseStart && !exists(parts);
+    const notFound = next.verseStart && !exists(next);
+    if (notFound && !wasNotFoundRef.current) {
+      pushToast("해당 장/절을 찾을 수 없습니다. 다시 확인해 주세요.", "error");
+    }
+    wasNotFoundRef.current = notFound;
+  }
 
   return (
     <div>
@@ -71,7 +78,7 @@ export default function ScriptureRangePicker({ value, onChange }) {
         <input
           type="number"
           min="1"
-          className={`${inputCls} w-11 px-2`}
+          className={`${inputCls} w-20 px-2`}
           placeholder="장"
           value={parts.chapter}
           onChange={(e) => update("chapter", e.target.value)}
@@ -80,7 +87,7 @@ export default function ScriptureRangePicker({ value, onChange }) {
         <input
           type="number"
           min="1"
-          className={`${inputCls} w-11 px-2`}
+          className={`${inputCls} w-20 px-2`}
           placeholder="절"
           value={parts.verseStart}
           onChange={(e) => update("verseStart", e.target.value)}
@@ -90,18 +97,13 @@ export default function ScriptureRangePicker({ value, onChange }) {
           <input
             type="number"
             min="1"
-            className={`${inputCls} w-11 px-2`}
+            className={`${inputCls} w-20 px-2`}
             placeholder="끝"
             value={parts.verseEnd}
             onChange={(e) => update("verseEnd", e.target.value)}
           />
         </div>
       </div>
-      {notFound && (
-        <p className="text-body-5 text-red-500 mt-1">
-          해당 장/절을 찾을 수 없습니다. 다시 확인해 주세요.
-        </p>
-      )}
     </div>
   );
 }
