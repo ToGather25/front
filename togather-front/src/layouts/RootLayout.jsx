@@ -567,7 +567,7 @@ function MobileDrawer({ isOpen, onClose }) {
         {/* 로그아웃 / 로그인·회원가입 */}
         <div
           className="px-5 py-6 border-t border-bluegrey-3 shrink-0"
-          style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+          style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
         >
           {currentUser ? (
             <button

@@ -374,9 +374,12 @@
   --h-dvh-minus-header: calc(100dvh - var(--header-height, var(--size-72)));
   --h-dvh-minus-header-nav: calc(100dvh - var(--header-height, var(--size-72)) - var(--size-60));
   --w-full-minus-38: calc(100% - var(--size-38));
-  --h-safe-bottom-21: calc(var(--size-21) + env(safe-area-inset-bottom));
-  --h-safe-bottom-16: calc(var(--size-16) + env(safe-area-inset-bottom));
-  --h-safe-bottom-91: calc(var(--size-91) + env(safe-area-inset-bottom));
+  /* max() — PWA standalone에서 env(safe-area-inset-bottom)이 실값(홈 인디케이터,
+     ~34px)을 가지므로 기본 패딩에 더하면(+) 이중으로 쌓여 하단 네비/CTA가 과하게
+     떠보인다. 브라우저 탭에서는 env가 0이라 기본 패딩만 적용된다. */
+  --h-safe-bottom-21: max(var(--size-21), env(safe-area-inset-bottom));
+  --h-safe-bottom-16: max(var(--size-16), env(safe-area-inset-bottom));
+  --h-safe-bottom-91: calc(var(--size-10) + var(--size-60) + var(--h-safe-bottom-21));
   --h-bottom-nav-plus-12: calc(var(--bottom-nav-h) + var(--size-12));
   --h-bottom-nav-plus-58: calc(var(--bottom-nav-h) + var(--size-58));
   --h-viewport-minus-260: calc(100vh - var(--size-260));
