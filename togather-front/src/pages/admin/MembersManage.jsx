@@ -2,7 +2,14 @@ import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
-import { getMembers, getMemberDetail } from "@/services/memberService";
+import {
+  getMembers,
+  getMemberDetail,
+  updateMember,
+  getMemberChangeRequests,
+  approveMemberChangeRequest,
+  rejectMemberChangeRequest,
+} from "@/services/memberService";
 import {
   getSignupRequests,
   approveSignupRequest,
@@ -21,11 +28,91 @@ const EMPTY_PAGE = {
   hasPrevious: false,
 };
 
+const inputCls =
+  "w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+const labelCls = "block text-body-6 text-grey-7 mb-1";
+
 function toDate(iso) {
   return iso ? iso.slice(0, 10) : "-";
 }
 
-function MemberDetailModal({ detail, loading, onClose }) {
+function formFromDetail(detail) {
+  return {
+    name: detail?.name ?? "",
+    phone: detail?.phone ?? "",
+    birthDate: detail?.birthDate ?? "",
+    newcomer: detail?.newcomer ?? false,
+    role: detail?.role ?? "",
+    region: detail?.region ?? "",
+    department: detail?.department ?? "",
+    smallGroup: detail?.smallGroup ?? "",
+    email: detail?.email ?? "",
+    address: detail?.address ?? "",
+    baptismDate: detail?.baptismDate ?? "",
+    note: detail?.note ?? "",
+  };
+}
+
+function DetailRow({ label, value }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span className="text-grey-6 shrink-0">{label}</span>
+      <span className="text-grey-10 text-right break-words">{value || "-"}</span>
+    </div>
+  );
+}
+
+/** 교적부 상세 모달 — 기본은 보기, "수정"을 누르면(또는 initialEditing으로 바로) 전체 필드를 편집할 수 있다. */
+function MemberDetailModal({
+  churchId,
+  detailId,
+  detail,
+  loading,
+  initialEditing,
+  onClose,
+  onSaved,
+}) {
+  const pushToast = useToast();
+  const [editing, setEditing] = useState(initialEditing ?? false);
+  const [form, setForm] = useState(() => formFromDetail(detail));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm(formFromDetail(detail));
+    setEditing(initialEditing ?? false);
+  }, [detail]);
+
+  function set(key) {
+    return (e) =>
+      setForm((f) => ({
+        ...f,
+        [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value,
+      }));
+  }
+
+  async function handleSave() {
+    if (!form.name.trim() || !form.phone.trim()) {
+      pushToast("이름과 연락처는 필수입니다.", "error");
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateMember(churchId, detailId, {
+        ...form,
+        birthDate: form.birthDate || undefined,
+        baptismDate: form.baptismDate || undefined,
+      });
+      pushToast("저장되었습니다");
+      setEditing(false);
+      onSaved?.();
+    } catch (err) {
+      console.error("[MembersManage] 교적부 수정 실패:", err);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
@@ -33,7 +120,7 @@ function MemberDetailModal({ detail, loading, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-420)] max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (
@@ -44,41 +131,131 @@ function MemberDetailModal({ detail, loading, onClose }) {
           <p className="text-body-5 md:text-body-3 text-grey-6 text-center py-8">
             정보를 찾을 수 없습니다.
           </p>
-        ) : (
+        ) : editing ? (
           <>
             <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-              {detail.name}
+              {detail.name} 수정
             </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>이름</label>
+                <input className={inputCls} value={form.name} onChange={set("name")} />
+              </div>
+              <div>
+                <label className={labelCls}>연락처</label>
+                <input className={inputCls} value={form.phone} onChange={set("phone")} />
+              </div>
+              <div>
+                <label className={labelCls}>생년월일</label>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.birthDate}
+                  onChange={set("birthDate")}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>세례일</label>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.baptismDate}
+                  onChange={set("baptismDate")}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>직분</label>
+                <input className={inputCls} value={form.role} onChange={set("role")} />
+              </div>
+              <div>
+                <label className={labelCls}>부서</label>
+                <input className={inputCls} value={form.department} onChange={set("department")} />
+              </div>
+              <div>
+                <label className={labelCls}>구역</label>
+                <input className={inputCls} value={form.region} onChange={set("region")} />
+              </div>
+              <div>
+                <label className={labelCls}>소그룹 / 셀</label>
+                <input className={inputCls} value={form.smallGroup} onChange={set("smallGroup")} />
+              </div>
+              <div>
+                <label className={labelCls}>이메일</label>
+                <input className={inputCls} value={form.email} onChange={set("email")} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>주소</label>
+                <input className={inputCls} value={form.address} onChange={set("address")} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>관리자 메모</label>
+                <textarea rows={3} className={inputCls} value={form.note} onChange={set("note")} />
+              </div>
+              <label className="sm:col-span-2 flex items-center gap-2 text-body-5 text-grey-8">
+                <input type="checkbox" checked={form.newcomer} onChange={set("newcomer")} />
+                새가족
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(formFromDetail(detail));
+                  setEditing(false);
+                }}
+                className="px-5 py-2 rounded-xl border border-grey-3 text-grey-7 text-body-5 font-semibold hover:bg-grey-1 transition-colors"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="px-5 py-2 rounded-xl bg-primary text-white text-body-5 font-semibold disabled:opacity-50 hover:bg-blue-8 transition-colors"
+              >
+                {saving ? "저장 중..." : "저장"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">
+                {detail.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="text-body-5 text-primary font-semibold hover:underline"
+              >
+                수정
+              </button>
+            </div>
             <div className="flex flex-col gap-3 text-body-5 md:text-body-4">
-              <div className="flex justify-between">
-                <span className="text-grey-6">생년월일</span>
-                <span className="text-grey-10 font-mono">{detail.birthDate}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-grey-6">연락처</span>
-                <span className="text-grey-10 font-mono">{detail.phone}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-grey-6">등록일</span>
-                <span className="text-grey-10 font-mono">{toDate(detail.registeredAt)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-grey-6">신규 여부</span>
-                <span className="text-grey-10">{detail.newcomer ? "새가족" : "-"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-grey-6">계정 연동</span>
-                <span className="text-grey-10">{detail.hasAccount ? "연동됨" : "미연동"}</span>
-              </div>
+              <DetailRow label="생년월일" value={detail.birthDate} />
+              <DetailRow label="연락처" value={detail.phone} />
+              <DetailRow label="직분" value={detail.role} />
+              <DetailRow label="구역" value={detail.region} />
+              <DetailRow label="부서" value={detail.department} />
+              <DetailRow label="소그룹 / 셀" value={detail.smallGroup} />
+              <DetailRow label="이메일" value={detail.email} />
+              <DetailRow label="주소" value={detail.address} />
+              <DetailRow label="세례일" value={detail.baptismDate} />
+              <DetailRow label="등록일" value={toDate(detail.registeredAt)} />
+              <DetailRow label="신규 여부" value={detail.newcomer ? "새가족" : "-"} />
+              <DetailRow label="계정 연동" value={detail.hasAccount ? "연동됨" : "미연동"} />
+              <DetailRow label="관리자 메모" value={detail.note} />
             </div>
           </>
         )}
-        <button
-          onClick={onClose}
-          className="mt-6 w-full py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
-        >
-          닫기
-        </button>
+        {!editing && (
+          <button
+            onClick={onClose}
+            className="mt-6 w-full py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+          >
+            닫기
+          </button>
+        )}
       </div>
     </div>
   );
@@ -87,14 +264,17 @@ function MemberDetailModal({ detail, loading, onClose }) {
 export default function MembersManage() {
   const { church } = useChurch();
   const pushToast = useToast();
-  const [activeTab, setActiveTab] = useState("active"); // "active" | "pending"
+  const [activeTab, setActiveTab] = useState("active"); // "active" | "changes" | "pending"
   const [searchInput, setSearchInput] = useState("");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [approvingId, setApprovingId] = useState(null);
   const [detailId, setDetailId] = useState(null);
+  const [detailEditOnOpen, setDetailEditOnOpen] = useState(false);
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [processorName, setProcessorName] = useState("");
+  const [processingRequestId, setProcessingRequestId] = useState(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -104,11 +284,14 @@ export default function MembersManage() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const { data: { members, pageInfo } = { members: [], pageInfo: EMPTY_PAGE }, loading } = useFetch(
-    () => getMembers(church.id, { keyword, page }),
-    [church.id, keyword, page],
-    { members: [], pageInfo: EMPTY_PAGE },
-  );
+  const {
+    data: { members, pageInfo } = { members: [], pageInfo: EMPTY_PAGE },
+    loading,
+    refetch: refetchMembers,
+  } = useFetch(() => getMembers(church.id, { keyword, page }), [church.id, keyword, page], {
+    members: [],
+    pageInfo: EMPTY_PAGE,
+  });
 
   const {
     data: pendingList,
@@ -116,6 +299,13 @@ export default function MembersManage() {
     error: pendingLoadError,
     refetch: refetchPending,
   } = useFetch(() => getSignupRequests("PENDING"), [church.id], []);
+
+  const {
+    data: changeRequests,
+    loading: changeRequestsLoading,
+    error: changeRequestsLoadError,
+    refetch: refetchChangeRequests,
+  } = useFetch(() => getMemberChangeRequests(), [church.id], []);
 
   useEffect(() => {
     if (!detailId) {
@@ -174,6 +364,38 @@ export default function MembersManage() {
       "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.",
     );
 
+  async function handleChangeRequestDecision(requestId, decide, failMessage) {
+    if (!processorName.trim()) {
+      pushToast("처리자 이름을 입력해 주세요.", "warning");
+      return;
+    }
+    setProcessingRequestId(requestId);
+    try {
+      await decide(requestId, processorName.trim());
+      await refetchChangeRequests();
+      refetchMembers();
+    } catch (err) {
+      console.error("[MembersManage] 변경 요청 처리 실패:", err);
+      pushToast(failMessage, "error");
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
+
+  const handleApproveChange = (requestId) =>
+    handleChangeRequestDecision(
+      requestId,
+      approveMemberChangeRequest,
+      "승인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    );
+
+  const handleRejectChange = (requestId) =>
+    handleChangeRequestDecision(
+      requestId,
+      rejectMemberChangeRequest,
+      "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    );
+
   const tabCls = (tab) =>
     `px-5 py-2.5 text-body-5 md:text-body-3 font-medium border-b-2 transition-colors ${
       activeTab === tab
@@ -192,6 +414,14 @@ export default function MembersManage() {
         <button className={tabCls("active")} onClick={() => setActiveTab("active")}>
           교인 목록
           <span className="ml-1.5 text-body-5 text-grey-5">({pageInfo.totalElements})</span>
+        </button>
+        <button className={tabCls("changes")} onClick={() => setActiveTab("changes")}>
+          변경 요청
+          {changeRequests.length > 0 && (
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[length:var(--size-11)] font-bold">
+              {changeRequests.length}
+            </span>
+          )}
         </button>
         <button className={tabCls("pending")} onClick={() => setActiveTab("pending")}>
           승인 대기
@@ -274,7 +504,7 @@ export default function MembersManage() {
                       <th className="text-left px-4 py-3">연락처</th>
                       <th className="text-left px-4 py-3">등록일</th>
                       <th className="text-center px-4 py-3">신규</th>
-                      <th className="text-center px-4 py-3 w-20">관리</th>
+                      <th className="text-center px-4 py-3 w-32">관리</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -304,12 +534,26 @@ export default function MembersManage() {
                           )}
                         </td>
                         <td className="text-center px-4 py-3.5">
-                          <button
-                            onClick={() => setDetailId(m.id)}
-                            className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                          >
-                            상세
-                          </button>
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              onClick={() => {
+                                setDetailId(m.id);
+                                setDetailEditOnOpen(false);
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                            >
+                              상세
+                            </button>
+                            <button
+                              onClick={() => {
+                                setDetailId(m.id);
+                                setDetailEditOnOpen(true);
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                            >
+                              수정
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -321,6 +565,90 @@ export default function MembersManage() {
 
           {pageInfo.totalPages > 1 && (
             <PrevNextPagination page={page} hasNext={pageInfo.hasNext} onChange={setPage} />
+          )}
+        </>
+      )}
+
+      {/* ── 변경 요청 탭 ── */}
+      {activeTab === "changes" && (
+        <>
+          <div className="bg-white rounded-2xl border border-grey-2 p-4 mb-4">
+            <label className={labelCls}>처리자 이름(승인/거절에 공통으로 쓰입니다)</label>
+            <input
+              className={`${inputCls} max-w-xs`}
+              placeholder="예: 김관리"
+              value={processorName}
+              onChange={(e) => setProcessorName(e.target.value)}
+            />
+          </div>
+
+          {changeRequestsLoading ? (
+            <div className="bg-white rounded-2xl border border-grey-2 flex justify-center py-16">
+              <BubbleLoader size="sm" />
+            </div>
+          ) : changeRequestsLoadError ? (
+            <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+              변경 요청 목록을 불러오지 못했습니다.
+            </div>
+          ) : changeRequests.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+              대기 중인 변경 요청이 없습니다.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {changeRequests.map((r) => (
+                <div key={r.id} className="bg-white rounded-2xl border border-grey-2 p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-body-4 font-semibold text-grey-10">{r.memberName}</span>
+                    <span className="text-body-6 text-grey-5">
+                      {r.requestedAt?.slice(0, 10).replace(/-/g, ".")} 신청
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-body-5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-grey-6 shrink-0 w-14">구역</span>
+                      <span className="text-grey-7 line-through">{r.currentRegion || "-"}</span>
+                      <span className="text-grey-4">→</span>
+                      <span className="text-primary font-semibold">
+                        {r.requestedRegion || r.currentRegion || "-"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-grey-6 shrink-0 w-14">부서</span>
+                      <span className="text-grey-7 line-through">{r.currentDepartment || "-"}</span>
+                      <span className="text-grey-4">→</span>
+                      <span className="text-primary font-semibold">
+                        {r.requestedDepartment || r.currentDepartment || "-"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-grey-6 shrink-0 w-14">소그룹</span>
+                      <span className="text-grey-7 line-through">{r.currentSmallGroup || "-"}</span>
+                      <span className="text-grey-4">→</span>
+                      <span className="text-primary font-semibold">
+                        {r.requestedSmallGroup || r.currentSmallGroup || "-"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button
+                      onClick={() => handleRejectChange(r.id)}
+                      disabled={processingRequestId === r.id}
+                      className="px-4 py-1.5 rounded-lg border border-grey-3 text-grey-7 text-body-5 font-semibold hover:border-red-400 hover:text-red-500 disabled:opacity-50 transition-colors"
+                    >
+                      거절
+                    </button>
+                    <button
+                      onClick={() => handleApproveChange(r.id)}
+                      disabled={processingRequestId === r.id}
+                      className="px-4 py-1.5 rounded-lg bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+                    >
+                      {processingRequestId === r.id ? "처리 중..." : "승인"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </>
       )}
@@ -431,9 +759,19 @@ export default function MembersManage() {
 
       {detailId && (
         <MemberDetailModal
+          churchId={church.id}
+          detailId={detailId}
           detail={detail}
           loading={detailLoading}
-          onClose={() => setDetailId(null)}
+          initialEditing={detailEditOnOpen}
+          onClose={() => {
+            setDetailId(null);
+            setDetailEditOnOpen(false);
+          }}
+          onSaved={() => {
+            getMemberDetail(church.id, detailId).then(setDetail);
+            refetchMembers();
+          }}
         />
       )}
     </div>

@@ -449,26 +449,34 @@ function MobileHeader({ title, onMenuOpen, visible, barRef }) {
       className={`sticky top-0 z-50 overflow-hidden transition-transform duration-300 ease-in-out md:hidden ${visible ? "" : "pointer-events-none"}`}
       style={{ transform: visible ? "translateY(0)" : "translateY(-100%)" }}
     >
+      {/* PWA 홈화면 설치(standalone) 시 viewport-fit=cover라 콘텐츠가 노치/상태바 아래까지
+          깔린다 — barRef(측정 대상)에 safe-area 패딩을 둬서 흰 배경은 상태바까지 덮고,
+          실제 로고/버튼은 그 아래 h-14 안에서 원래 높이 그대로 그려지게 한다. 이 div가
+          useMeasuredHeight로 측정되므로 --header-offset/--header-height도 자동으로
+          늘어난 높이를 반영해 서브탭 sticky 오프셋이 밀리지 않는다. */}
       <div
         ref={barRef}
-        className="relative bg-white border-b border-bluegrey-2 flex items-center justify-between px-5 h-14"
+        // className="bg-white border-b border-bluegrey-2"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        {/* 메인 5화면은 로고 대신 화면 제목을 보여준다(진입 페이지는 이 헤더 자체를 숨기고
-            자체 뒤로가기+제목 헤더를 쓴다 — RootLayout의 hideMobileHeader 참고). */}
-        {title ? (
-          <h1 className="text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h1>
-        ) : (
-          <Link to="/" className="flex items-center gap-2">
-            <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
-          </Link>
-        )}
-        <div className="flex items-center">
-          {/* <span aria-hidden="true" className="p-1.5">
-            <img src={IcoBell} className="w-6 h-6" alt="" />
-          </span> */}
-          <button onClick={onMenuOpen} className="p-1.5 -mr-1" aria-label="메뉴 열기">
-            <img src={IcoMenu} className="w-6 h-6" alt="" />
-          </button>
+        <div className="relative flex items-center justify-between px-5 pt-5 h-10">
+          {/* 메인 5화면은 로고 대신 화면 제목을 보여준다(진입 페이지는 이 헤더 자체를 숨기고
+              자체 뒤로가기+제목 헤더를 쓴다 — RootLayout의 hideMobileHeader 참고). */}
+          {title ? (
+            <h1 className="text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h1>
+          ) : (
+            <Link to="/" className="flex items-center gap-2">
+              <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
+            </Link>
+          )}
+          <div className="flex items-center">
+            {/* <span aria-hidden="true" className="p-1.5">
+              <img src={IcoBell} className="w-6 h-6" alt="" />
+            </span> */}
+            <button onClick={onMenuOpen} className="p-1.5 -mr-1" aria-label="메뉴 열기">
+              <img src={IcoMenu} className="w-6 h-6" alt="" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -612,16 +620,19 @@ function NavIcon({ active, defaultSrc, selectedSrc }) {
 // ─────────────────────────────────────────────────────
 // Bottom Navigation Bar (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-// 모바일 메인 5화면(홈/예배/성경/교회행사/마이페이지) 중 성경은 RootLayout 밖
-// (AuthOnlyLayout)에서 완전히 독립된 전체화면을 쓰고, 교회행사는 공지사항·갤러리와
-// 묶인 ChurchNewsTabs(뒤로가기+탭전환)를 그대로 쓰기로 해 메인 처리에서 뺐다 — 실제로
-// 로고 영역에 제목을 쓰는 화면은 홈/예배/마이페이지 3개뿐이다.
+// 모바일 메인 화면 중 성경은 RootLayout 밖(AuthOnlyLayout)에서 완전히 독립된 전체화면을
+// 쓴다. 교회행사·공지사항·갤러리는 ChurchNewsTabs(탭전환)로 서로 묶인 형제 화면이라 셋 다
+// 메인 취급 — 로고 자리에 "교회 소식" 제목 + 메뉴 버튼을 쓰는 루트 헤더를 그대로 쓰고,
+// ChurchNewsTabs는 자기 헤더를 숨긴다(ChurchNewsTabs.jsx 참고) — 뒤로가기 버튼이 따로
+// 필요 없다(하단 네비로 언제든 벗어날 수 있는 메인 화면이므로).
 // 값이 null이면 메인 화면은 맞지만(하단 네비 노출) 로고를 그대로 보여준다 — 홈이 그 경우.
 const MOBILE_MAIN_TITLES = {
   "/": null,
   "/말씀": "예배·방송",
   "/말씀/설교": "예배·방송",
   "/교회행사": "교회 소식",
+  "/공지사항": "교회 소식",
+  "/갤러리": "교회 소식",
   "/mypage": "마이페이지",
 };
 // 로그인은 자체 뒤로가기+제목 헤더가 없어 기존 로고 헤더를 그대로 유지한다. 회원가입(MobileRegister)은
@@ -786,9 +797,9 @@ function Layout() {
   const showBottomNav = mobileMainTitle !== undefined;
   const hideFooterOnMobile = HIDE_FOOTER_ON_MOBILE.some((p) => pathname.startsWith(p));
   const isBiblePage = BIBLE_PAGES.some((p) => pathname.startsWith(p));
-  // 메인 5화면이 아니면 "진입 페이지"다 — 로그인/회원가입만 예외로 기존 로고 헤더를
-  // 유지하고, 그 외(교회행사·공지사항·갤러리·주보 등)는 각자의 뒤로가기+제목 헤더를
-  // 쓰므로 루트의 로고 헤더 자체를 숨긴다.
+  // MOBILE_MAIN_TITLES에 없으면 "진입 페이지"다 — 로그인/회원가입만 예외로 기존 로고
+  // 헤더를 유지하고, 그 외(주보 등)는 각자의 뒤로가기+제목 헤더를 쓰므로 루트의 로고
+  // 헤더 자체를 숨긴다.
   const hideMobileHeader =
     mobileMainTitle === undefined && !AUTH_LOGO_PAGES.some((p) => pathname.startsWith(p));
   // 모바일에서 푸터가 보이면 푸터 자신이 바텀 네비 높이만큼 하단 여백을 이미 두므로,
@@ -849,9 +860,19 @@ function Layout() {
       {/* 모바일 드로어 */}
       <MobileDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
-      {/* 페이지 컨텐츠 */}
+      {/* 페이지 컨텐츠 — 푸터가 보이는 화면은 마지막 콘텐츠와 푸터 사이에 60px(pb-15) 여백을
+          둔다(너무 붙어 보인다는 피드백). 푸터가 모바일에서만 숨는 화면(로그인 등)은
+          모바일에서 이 여백도 함께 뺀다 — 거기선 어차피 보여줄 푸터가 없다. */}
       <main
-        className={`flex-1 ${showBottomNav && !footerVisibleOnMobile ? "pb-[var(--bottom-nav-h)] md:pb-0" : ""}`}
+        className={`flex-1 ${
+          showBottomNav && !footerVisibleOnMobile
+            ? "pb-[var(--bottom-nav-h)] md:pb-0"
+            : isBiblePage
+              ? ""
+              : footerVisibleOnMobile
+                ? "pb-15"
+                : "max-md:pb-0 md:pb-15"
+        }`}
       >
         <Outlet />
       </main>

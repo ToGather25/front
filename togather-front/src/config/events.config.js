@@ -5,25 +5,39 @@
 // 교회마다 공통으로 쓰는 고정 분류 — 나머지(공동체)는 교회가 관리하는 실제 공동체
 // 목록(getCommunities)에서 가져와 그 사이에 끼워 넣는다(buildEventCategories).
 export const WORSHIP_CATEGORY = "예배";
-export const MY_COMMUNITY_CATEGORY = "내 공동체";
+export const CHURCH_WIDE_CATEGORY = "교회 전체";
 
 /**
+ * 관리자가 일정 등록 시 고를 수 있는 전체 분류(공동체 전부 포함, 제한 없음).
  * @param {{name:string}[]} communities - getCommunities(churchId) 응답
  * @returns {string[]}
  */
 export function buildEventCategories(communities) {
-  return [WORSHIP_CATEGORY, MY_COMMUNITY_CATEGORY, ...communities.map((c) => c.name)];
+  return [WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY, ...communities.map((c) => c.name)];
 }
 
-/** 고정 분류 2개만 전용 색상을 쓰고, 나머지 공동체는 DEFAULT_DEPARTMENT_STYLE로 통일한다
- * — 공동체는 교회마다 달라 전부 색을 미리 정해둘 수 없다. */
+/**
+ * 공개 "교회일정" 화면에서 뷰어에게 보여줄 분류 — 예배/교회 전체는 항상 보이고,
+ * 로그인해서 교적부에 연결된 경우에만 "내 부서"/"내 구역"이 추가된다. 다른 부서·구역
+ * 행사는 애초에 분류 목록에 없으니 필터로도 드러나지 않는다.
+ * @param {{department?:string|null, region?:string|null}} [my]
+ * @returns {string[]}
+ */
+export function buildVisibleCategories(my = {}) {
+  return Array.from(
+    new Set([WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY, my.department, my.region].filter(Boolean)),
+  );
+}
+
+/** 고정 분류 2개만 전용 색상을 쓰고, 나머지(공동체·개인 부서/구역)는 DEFAULT_DEPARTMENT_STYLE로
+ * 통일한다 — 공동체는 교회마다 달라 전부 색을 미리 정해둘 수 없다. */
 export const DEPARTMENT_STYLES = {
   [WORSHIP_CATEGORY]: {
     chip: "bg-blue-1 text-blue-8",
     dot: "bg-blue-7",
     text: "text-blue-7",
   },
-  [MY_COMMUNITY_CATEGORY]: {
+  [CHURCH_WIDE_CATEGORY]: {
     chip: "bg-point-1 text-point-8",
     dot: "bg-point-7",
     text: "text-point-8",

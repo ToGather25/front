@@ -1,20 +1,27 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { getMyGroups } from "@/services/myPageService";
+import { useToast } from "@/contexts/ToastContext";
+import {
+  getMyGroups,
+  getMyPendingDeptChangeRequest,
+  requestDeptChange,
+} from "@/services/myPageService";
 import UserBlack from "@/assets/web-icon/mypage-user-black.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
-import { ReadonlyField, InputField, ModalOverlay, IconBack } from "./shared";
+import { ReadonlyField, InputField } from "./shared";
 
 const GROUP_TYPE_LABEL = { REGION: "구역", DEPARTMENT: "부서", SMALL_GROUP: "소그룹" };
 
 export default function DeptTab({ profile }) {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [deptChangeMode, setDeptChangeMode] = useState(false);
-  const [modal, setModal] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     district: profile?.region ?? "",
+    department: profile?.department ?? "",
     group: profile?.smallGroup ?? "",
   });
 
@@ -25,6 +32,35 @@ export default function DeptTab({ profile }) {
     refetch: refetchGroups,
   } = useFetch(() => getMyGroups(), [church.id], []);
 
+  const {
+    data: pendingRequest,
+    loading: pendingLoading,
+    refetch: refetchPending,
+  } = useFetch(() => getMyPendingDeptChangeRequest(), [church.id], null);
+
+  async function handleSubmitChangeRequest() {
+    setSubmitting(true);
+    try {
+      await requestDeptChange({
+        region: formData.district,
+        department: formData.department,
+        smallGroup: formData.group,
+      });
+      pushToast("변경 신청이 접수되었습니다. 관리자 승인 후 반영됩니다.", "success");
+      setDeptChangeMode(false);
+      refetchPending();
+    } catch (err) {
+      console.error("[DeptTab] 변경 신청 실패:", err);
+      const message =
+        err?.response?.data?.code === "MB005"
+          ? "이미 처리 대기 중인 변경 신청이 있습니다."
+          : "변경 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      pushToast(message, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <section className="bg-white border border-grey-3 rounded-2xl p-8">
@@ -32,22 +68,31 @@ export default function DeptTab({ profile }) {
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-sub-tit-4 font-bold text-grey-11">부서 / 직책 정보</h2>
-              <button
-                onClick={() => {
-                  setFormData({ district: profile?.region ?? "", group: profile?.smallGroup ?? "" });
-                  setDeptChangeMode(true);
-                }}
-                className="text-body-5 text-primary hover:underline"
-              >
-                변경 신청하기
-              </button>
+              {!pendingLoading &&
+                (pendingRequest ? (
+                  <span className="text-body-5 text-grey-5">검토 중</span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setFormData({
+                        district: profile?.region ?? "",
+                        department: profile?.department ?? "",
+                        group: profile?.smallGroup ?? "",
+                      });
+                      setDeptChangeMode(true);
+                    }}
+                    className="text-body-5 text-primary hover:underline"
+                  >
+                    변경 신청하기
+                  </button>
+                ))}
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ReadonlyField
                   label="직분"
                   value={profile?.role ?? "-"}
-                  note="사무실 문의로 변경 가능합니다."
+                  note="※ 사무실 문의로 변경 가능합니다."
                 />
                 <ReadonlyField label="소속 부서" value={profile?.department ?? "-"} />
               </div>
@@ -56,23 +101,23 @@ export default function DeptTab({ profile }) {
                 <ReadonlyField label="소그룹 / 셀" value={profile?.smallGroup ?? "-"} />
               </div>
             </div>
+            {pendingRequest && (
+              <div className="mt-4 rounded-xl bg-blue-1 px-4 py-3 text-body-5 text-primary">
+                구역 {pendingRequest.requestedRegion || "-"} / 부서{" "}
+                {pendingRequest.requestedDepartment || "-"} / 소그룹{" "}
+                {pendingRequest.requestedSmallGroup || "-"}로 변경 신청을 검토 중입니다.
+              </div>
+            )}
           </>
         ) : (
           <>
-            <div className="flex items-center gap-2 mb-6">
-              <button
-                onClick={() => setDeptChangeMode(false)}
-                className="text-grey-6 hover:text-grey-9 transition-colors"
-              >
-                <IconBack />
-              </button>
-              <h2 className="text-sub-tit-4 font-bold text-grey-11">부서 / 직책 변경 신청</h2>
-            </div>
+            <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">부서 / 직책 변경 신청</h2>
             <div className="space-y-4">
-              <ReadonlyField
-                label="직분"
-                value={profile?.role ?? "-"}
-                note="사무실 문의로 변경 가능합니다."
+              <InputField
+                label="소속 부서"
+                value={formData.department}
+                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                placeholder="소속 부서 입력"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InputField
@@ -92,18 +137,17 @@ export default function DeptTab({ profile }) {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setDeptChangeMode(false)}
-                className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
+                disabled={submitting}
+                className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 disabled:opacity-50 transition-colors"
               >
                 취소
               </button>
               <button
-                onClick={() => {
-                  setDeptChangeMode(false);
-                  setModal("dept-change-unavailable");
-                }}
-                className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 transition-colors"
+                onClick={handleSubmitChangeRequest}
+                disabled={submitting}
+                className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
               >
-                신청하기
+                {submitting ? "신청 중..." : "신청하기"}
               </button>
             </div>
           </>
@@ -144,26 +188,6 @@ export default function DeptTab({ profile }) {
             </div>
           )}
         </section>
-      )}
-
-      {modal === "dept-change-unavailable" && (
-        <ModalOverlay onClose={() => setModal(null)}>
-          <div className="text-center pt-2">
-            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-3">
-              부서 / 직책 변경 신청은 준비 중입니다.
-            </h3>
-            <p className="text-body-5 text-grey-6 mb-8">
-              온라인 변경 신청은 아직 접수되지 않습니다. 변경이 필요하시면 교회 사무실로 문의해
-              주세요.
-            </p>
-            <button
-              onClick={() => setModal(null)}
-              className="bg-primary text-white rounded-full px-8 py-2.5 text-body-4 hover:bg-blue-8 transition-colors"
-            >
-              확인
-            </button>
-          </div>
-        </ModalOverlay>
       )}
     </div>
   );

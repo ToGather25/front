@@ -1,8 +1,10 @@
 import { Link } from "react-router";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 // 공지사항/교회행사/갤러리는 교회소식 하위의 형제 메뉴라, 모바일에서는 서로 넘나드는
-// 탭을 상단에 둔다(church.config.js nav의 "교회소식" 그룹과 동일한 3개 경로).
+// 탭을 상단에 둔다(church.config.js nav의 "교회소식" 그룹과 동일한 3개 경로). 셋 다
+// RootLayout의 MOBILE_MAIN_TITLES에 등록된 메인 화면이라(RootLayout.jsx 참고) 로고
+// 자리에 "교회 소식" 제목 + 메뉴 버튼을 쓰는 루트 헤더를 그대로 쓴다 — 여기서 별도
+// 헤더를 만들지 않는다.
 const TABS = [
   { label: "공지사항", to: "/공지사항" },
   { label: "교회일정", to: "/교회행사" },
@@ -12,9 +14,6 @@ const TABS = [
 export default function ChurchNewsTabs({ active }) {
   return (
     <div className="md:hidden">
-      {active !== "교회일정" && (
-        <MobilePageHeader title="교회소식" />
-      )}
       <div className="flex px-5 border-b border-bluegrey-2">
         {TABS.map((t) => (
           <Link
@@ -26,7 +25,9 @@ export default function ChurchNewsTabs({ active }) {
             // 페이지 탭(교회소개 등)에 적용한 규칙과 동일.
             replace
             className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              t.label === active ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
+              t.label === active
+                ? "border-blue-8 text-blue-8 font-semibold"
+                : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
             }`}
           >
             {t.label}

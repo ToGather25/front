@@ -5,7 +5,12 @@ export default function MobilePageHeader({ title, onBack, className = "" }) {
   const navigate = useNavigate();
 
   return (
-    <div className={`relative flex items-center justify-center px-5 pt-4.5 pb-2 ${className}`}>
+    // PWA 홈화면 설치(standalone) 시 viewport-fit=cover라 이 헤더가 화면 맨 위(노치/상태바
+    // 영역)에 깔릴 수 있다 — safe-area 패딩을 pt-4.5에 더해 그 아래부터 그려지게 한다.
+    <div
+      className={`relative flex items-center justify-center px-5 pb-2 ${className}`}
+      style={{ paddingTop: "calc(var(--size-18) + env(safe-area-inset-top))" }}
+    >
       <button
         type="button"
         onClick={onBack ?? (() => navigate(-1))}

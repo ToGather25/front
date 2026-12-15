@@ -161,3 +161,24 @@ export async function addMyInquiry(churchId, payload) {
 export async function withdrawAccount(churchId) {
   await api.delete(`/my/account`);
 }
+
+/** @typedef {{id:number, status:"PENDING"|"APPROVED"|"REJECTED", requestedRegion:string|null, requestedDepartment:string|null, requestedSmallGroup:string|null}} MyDeptChangeRequest */
+
+/**
+ * 본인의 처리 대기 중인 구역/부서/소그룹 변경 신청 — 없으면 null.
+ * @returns {Promise<MyDeptChangeRequest|null>}
+ */
+export async function getMyPendingDeptChangeRequest() {
+  const res = await api.get(`/my/dept-change-requests/pending`);
+  return res.data.data;
+}
+
+/**
+ * 구역/부서/소그룹 변경 신청 — 이미 대기 중인 신청이 있으면 409(MB005).
+ * @param {{ region?:string, department?:string, smallGroup?:string }} payload
+ * @returns {Promise<MyDeptChangeRequest>}
+ */
+export async function requestDeptChange(payload) {
+  const res = await api.post(`/my/dept-change-requests`, payload);
+  return res.data.data;
+}

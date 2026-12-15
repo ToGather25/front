@@ -281,7 +281,7 @@ export default function InfoTab({
               <ReadonlyField
                 label="생년월일"
                 value={formatDotDate(profile?.birthDate) || "-"}
-                note="생년월일은 문의로 변경 가능합니다."
+                note="※ 생년월일은 문의로 변경 가능합니다."
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

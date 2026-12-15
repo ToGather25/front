@@ -13,7 +13,9 @@ export default function Footer({ isHome = false }) {
   const linkColorClass = isHome ? "hover:text-white/80" : "hover:text-blue-7";
   const bodyColorClass = isHome ? "text-white/80" : "text-grey-9";
   const snsBorderClass = isHome ? "border-white/30" : "border-bluegrey-4";
-  const snsColorClass = isHome ? "text-white/60 hover:text-white" : "text-grey-7 hover:text-primary";
+  const snsColorClass = isHome
+    ? "text-white/60 hover:text-white"
+    : "text-grey-7 hover:text-primary";
 
   return (
     <>
@@ -30,7 +32,10 @@ export default function Footer({ isHome = false }) {
             </div>
             <div className="flex flex-col gap-5 py-2">
               <div className={`flex items-center gap-10 text-body-2 font-bold ${textColorClass}`}>
-                <Link to="/privacy" className={`font-extrabold transition-colors ${linkColorClass}`}>
+                <Link
+                  to="/privacy"
+                  className={`font-extrabold transition-colors ${linkColorClass}`}
+                >
                   개인정보취급방침
                 </Link>
                 <Link to="/terms" className={`transition-colors ${linkColorClass}`}>
@@ -40,11 +45,19 @@ export default function Footer({ isHome = false }) {
               <div className="flex flex-col gap-2.5">
                 <div className={`flex items-center gap-10 text-body-3 ${bodyColorClass}`}>
                   <div className="flex items-center gap-2">
-                    <img src={FooterLocation} className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`} alt="" />
+                    <img
+                      src={FooterLocation}
+                      className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`}
+                      alt=""
+                    />
                     <span>{church.address}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <img src={FooterPhone} className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`} alt="" />
+                    <img
+                      src={FooterPhone}
+                      className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`}
+                      alt=""
+                    />
                     <span>
                       TEL <strong>{church.tel}</strong>
                     </span>
@@ -60,7 +73,11 @@ export default function Footer({ isHome = false }) {
                 </div>
                 {church.email && (
                   <div className={`flex items-center gap-2 text-body-3 ${bodyColorClass}`}>
-                    <img src={FooterEmail} className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`} alt="" />
+                    <img
+                      src={FooterEmail}
+                      className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`}
+                      alt=""
+                    />
                     <span>{church.email}</span>
                   </div>
                 )}
@@ -90,7 +107,13 @@ export default function Footer({ isHome = false }) {
                 rel="noopener noreferrer"
                 className={`w-9 h-9 rounded-xl border ${snsBorderClass} flex items-center justify-center ${snsColorClass} transition-colors`}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  viewBox="0 0 24 24"
+                >
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
@@ -117,7 +140,7 @@ export default function Footer({ isHome = false }) {
         <div className="flex flex-col items-start gap-4 px-6 py-4">
           {/* 로고 */}
           <Link to="/">
-            <ChurchLogo className="h-8 w-auto object-contain" alt={`${church.name} 로고`} />
+            <ChurchLogo className="h-4 w-auto object-contain" alt={`${church.name} 로고`} />
           </Link>
 
           {/* 약관 */}
@@ -168,7 +191,13 @@ export default function Footer({ isHome = false }) {
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl border border-bluegrey-4 flex items-center justify-center text-grey-7 hover:text-primary transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    viewBox="0 0 24 24"
+                  >
                     <rect x="3" y="3" width="18" height="18" rx="5" />
                     <circle cx="12" cy="12" r="4" />
                     <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />

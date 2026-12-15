@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
+import { useAuth } from "@/contexts/auth";
 import { useFetch } from "@/hooks/useFetch";
 import { getEvents } from "@/services/eventsService";
-import { getCommunities } from "@/services/galleryService";
-import { buildEventCategories, getDepartmentStyle } from "@/config/events.config";
+import { getMyGroups } from "@/services/myPageService";
+import { buildVisibleCategories, getDepartmentStyle } from "@/config/events.config";
 import { formatKoreanDate, formatTimeRange } from "@/utils/date";
 import RegistrationButton from "@/components/events/RegistrationButton";
 import EventSearchBar from "@/components/events/EventSearchBar";
@@ -35,11 +36,11 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ categories, enabled, onToggle, communities }) {
+function FilterChips({ categories, enabled, onToggle }) {
   return (
     <div className="flex gap-1 overflow-x-auto">
       {categories.map((cat) => {
-        const ds = getDepartmentStyle(cat, communities);
+        const ds = getDepartmentStyle(cat);
         const on = enabled.includes(cat);
         return (
           <button
@@ -51,7 +52,9 @@ function FilterChips({ categories, enabled, onToggle, communities }) {
               on ? ds.chip : "text-grey-5"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? ds.dot : "bg-bluegrey-5"}`} />
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? ds.dot : "bg-bluegrey-5"}`}
+            />
             {cat}
           </button>
         );
@@ -82,8 +85,8 @@ function ViewToggleButton({ view, onToggle }) {
   );
 }
 
-function EventCard({ event, communities }) {
-  const ds = getDepartmentStyle(event.department, communities);
+function EventCard({ event }) {
+  const ds = getDepartmentStyle(event.department);
   return (
     <article className="border border-bluegrey-2 rounded-xl bg-white p-4 flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-caption text-grey-6">
@@ -129,9 +132,12 @@ function EventCard({ event, communities }) {
 }
 
 export default function MobileEvents({ church }) {
+  const { currentUser } = useAuth();
   const today = new Date();
   const [view, setView] = useState("grid");
-  const [currentDate, setCurrentDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [currentDate, setCurrentDate] = useState(
+    () => new Date(today.getFullYear(), today.getMonth(), 1),
+  );
   const [selectedDate, setSelectedDate] = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -148,21 +154,33 @@ export default function MobileEvents({ church }) {
     [church.id, year, month],
     [],
   );
-  const { data: communities = [] } = useFetch(() => getCommunities(church.id), [church.id], []);
-  const categories = buildEventCategories(communities);
-  // 공동체 목록이 도착하면(최초 1회) 전부 켠 상태로 맞춘다 — 그 전까지는 "예배"/"내 공동체"만
-  // 보이던 칩에 실제 공동체가 끼어들어도 기본으로 켜져 있어야 하기 때문.
+  const { data: myGroups = [] } = useFetch(
+    () => (currentUser ? getMyGroups() : Promise.resolve([])),
+    [church.id, currentUser],
+    [],
+  );
+  const myDepartment = myGroups.find((g) => g.type === "DEPARTMENT")?.name;
+  const myRegion = myGroups.find((g) => g.type === "REGION")?.name;
+  const categories = buildVisibleCategories({ department: myDepartment, region: myRegion });
+  // 로그인 상태(내 부서/구역 칩 등장 여부)가 바뀌면 전부 켠 상태로 다시 맞춘다 — 로그인
+  // 전엔 예배/교회 전체만 있던 칩에 내 부서/구역이 추가돼도 기본으로 켜져 있어야 하므로.
   useEffect(() => {
     setEnabledCategories(categories);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [communities]);
-  const allEvents = [...events, ...buildRegularWorshipEvents(year, month, church.worshipSchedule)];
+  }, [categories.join(",")]);
+  const allEvents = [
+    ...events,
+    ...buildRegularWorshipEvents(year, month, church.worshipSchedule),
+  ].filter((e) => categories.includes(e.department));
 
   const toggleCategory = (cat) =>
-    setEnabledCategories((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
+    setEnabledCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
+    );
 
   const matchesFilter = (e) => enabledCategories.includes(e.department);
-  const eventsForDate = (dateStr) => allEvents.filter((e) => e.date === dateStr && matchesFilter(e));
+  const eventsForDate = (dateStr) =>
+    allEvents.filter((e) => e.date === dateStr && matchesFilter(e));
 
   function changeMonth(delta) {
     const d = new Date(year, month + delta, 1);
@@ -222,9 +240,11 @@ export default function MobileEvents({ church }) {
           categories={categories}
           enabled={enabledCategories}
           onToggle={toggleCategory}
-          communities={communities}
         />
-        <ViewToggleButton view={view} onToggle={() => setView((v) => (v === "grid" ? "list" : "grid"))} />
+        <ViewToggleButton
+          view={view}
+          onToggle={() => setView((v) => (v === "grid" ? "list" : "grid"))}
+        />
       </div>
 
       {view === "grid" ? (
@@ -243,12 +263,19 @@ export default function MobileEvents({ church }) {
             <div className="grid grid-cols-7">
               {cells.map((cell) => {
                 if (!cell.inMonth) {
-                  return <div key={cell.key} className="min-h-17 border-t border-r border-bluegrey-1 p-1" />;
+                  return (
+                    <div
+                      key={cell.key}
+                      className="min-h-17 border-t border-r border-bluegrey-1 p-1"
+                    />
+                  );
                 }
                 const dayEvents = eventsForDate(cell.dateStr);
                 const isSelected = selectedDate === cell.dateStr;
                 const isToday =
-                  today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
+                  today.getFullYear() === year &&
+                  today.getMonth() === month &&
+                  today.getDate() === cell.day;
                 return (
                   <button
                     key={cell.key}
@@ -272,13 +299,15 @@ export default function MobileEvents({ church }) {
                       {dayEvents.slice(0, 2).map((e) => (
                         <span
                           key={e.id}
-                          className={`block w-full truncate rounded-xs px-1 text-[length:var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department, communities).chip}`}
+                          className={`block w-full truncate rounded-xs px-1 text-[length:var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department).chip}`}
                         >
                           {e.title}
                         </span>
                       ))}
                       {dayEvents.length > 2 && (
-                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">+{dayEvents.length - 2}</span>
+                        <span className="text-[length:var(--size-8)] leading-[var(--size-13)] text-grey-5 px-1">
+                          +{dayEvents.length - 2}
+                        </span>
                       )}
                     </div>
                   </button>
@@ -298,7 +327,7 @@ export default function MobileEvents({ church }) {
                   {formatKoreanDate(g.dateStr)} 일정
                 </div>
                 {g.events.map((e) => (
-                  <EventCard key={e.id} event={e} communities={communities} />
+                  <EventCard key={e.id} event={e} />
                 ))}
               </div>
             ))
@@ -308,12 +337,13 @@ export default function MobileEvents({ church }) {
 
       {dayDetailDate && (
         <div className="fixed inset-0 z-[55] bg-white flex flex-col">
-          <MobilePageHeader title={formatKoreanDate(dayDetailDate)} onBack={() => setDayDetailDate(null)} />
+          <MobilePageHeader
+            title={formatKoreanDate(dayDetailDate)}
+            onBack={() => setDayDetailDate(null)}
+          />
           <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
             {eventsForDate(dayDetailDate).length > 0 ? (
-              eventsForDate(dayDetailDate).map((e) => (
-                <EventCard key={e.id} event={e} communities={communities} />
-              ))
+              eventsForDate(dayDetailDate).map((e) => <EventCard key={e.id} event={e} />)
             ) : (
               <EmptyState message="이 날은 등록된 일정이 없어요." />
             )}
