@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import secrets
+import socket
 import ssl
 import subprocess
 import tempfile
@@ -22,12 +23,12 @@ def run(*args, **kwargs):
     return subprocess.run(list(args), check=True, text=True, **kwargs)
 
 
-def request(url, context=None, method="GET"):
+def request(url, context=None, method="GET", host="localhost"):
     handlers = [NoRedirect()]
     if context:
         handlers.append(urllib.request.HTTPSHandler(context=context))
     opener = urllib.request.build_opener(*handlers)
-    req = urllib.request.Request(url, headers={"Host": "localhost"}, method=method)
+    req = urllib.request.Request(url, headers={"Host": host}, method=method)
     try:
         with opener.open(req, timeout=10) as response:
             return response.status, response.headers, response.read()
@@ -88,6 +89,10 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="frontend-smoke-") as directory:
             root = Path(directory)
+            webroot = root / "webroot"
+            challenge = webroot / ".well-known/acme-challenge/probe"
+            challenge.parent.mkdir(parents=True)
+            challenge.write_text("acme-probe")
             mock = root / "upstream.conf"
             mock.write_text('events {}\nhttp { server { listen 8080; location / { default_type application/json; return 200 \'{"path":"$request_uri","host":"$http_host","proto":"$http_x_forwarded_proto"}\'; } } }\n')
             backend = network + "-app"
@@ -103,17 +108,30 @@ def main():
             cert = root / "certificates/live/localhost"
             cert.mkdir(parents=True)
             config = root / "openssl.cnf"
-            config.write_text('[req]\ndistinguished_name=dn\nx509_extensions=san\nprompt=no\n[dn]\nCN=localhost\n[san]\nsubjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:TRUE\n')
+            config.write_text('[req]\ndistinguished_name=dn\nx509_extensions=san\nprompt=no\n[dn]\nCN=localhost\n[san]\nsubjectAltName=DNS:localhost,DNS:www.localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:TRUE\n')
             run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-config", str(config), "-keyout", str(cert / "privkey.pem"), "-out", str(cert / "fullchain.pem"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             secure = network + "-https"
             containers.append(secure)
-            run("docker", "run", "-d", "--name", secure, "--network", network, "-e", "SITE_DOMAIN=localhost", "-e", "TLS_ENABLED=true", "-v", f"{root / 'certificates'}:/etc/letsencrypt:ro", "-p", "127.0.0.1::80", "-p", "127.0.0.1::443", image, stdout=subprocess.DEVNULL)
+            run("docker", "run", "-d", "--name", secure, "--network", network, "-e", "SITE_DOMAIN=localhost", "-e", "TLS_ENABLED=true", "-v", f"{root / 'certificates'}:/etc/letsencrypt:ro", "-v", f"{webroot}:/var/www/certbot:ro", "-p", "127.0.0.1::80", "-p", "127.0.0.1::443", image, stdout=subprocess.DEVNULL)
             context = ssl.create_default_context(cafile=str(cert / "fullchain.pem"))
             secure_base = "https://127.0.0.1:" + str(published_port(secure, 443))
             wait_ready(secure_base + "/healthz", context)
             verify(secure_base, "https", context)
             status, headers, _ = request("http://127.0.0.1:" + str(published_port(secure, 80)) + "/some/route")
             assert status == 308 and headers["Location"] == "https://localhost/some/route"
+
+            http_base = "http://127.0.0.1:" + str(published_port(secure, 80))
+            route = "/%EC%A3%BC%EB%B3%B4?issue=1&next=%2Faccount"
+            for base_url, tls_context in [(http_base, None), (secure_base, context)]:
+                status, headers, _ = request(base_url + route, tls_context, host="www.localhost")
+                assert status == 308 and headers["Location"] == "https://localhost" + route, "www redirect lost path or query"
+            for host in ["localhost", "www.localhost"]:
+                status, _, body = request(http_base + "/.well-known/acme-challenge/probe", host=host)
+                assert status == 200 and body == b"acme-probe", "ACME challenge unavailable on " + host
+            with socket.create_connection(("127.0.0.1", published_port(secure, 443)), timeout=10) as connection:
+                with context.wrap_socket(connection, server_hostname="www.localhost"):
+                    pass
+            print("PASS: www trusted TLS and canonical redirect preserve encoded path/query; both ACME hosts work", flush=True)
 
             for env in [["SITE_DOMAIN=localhost", "TLS_ENABLED=true"], ["SITE_DOMAIN=bad;hostname", "TLS_ENABLED=false"]]:
                 args = ["docker", "run", "--rm", "--network", "none"]
