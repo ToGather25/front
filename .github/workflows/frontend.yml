@@ -45,7 +45,8 @@ jobs:
         with:
           context: ./togather-front
           platforms: linux/amd64
-          push: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          push: false
+          load: true
           provenance: false
           build-args: |
             VITE_KAKAO_MAP_KEY=${{ secrets.KAKAO_MAP_JAVASCRIPT_KEY }}
@@ -58,14 +59,18 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
-      - name: Record the published image
+      - name: Verify Nginx routing, trusted TLS and canonical www redirect
+        run: python3 scripts/ci/smoke_frontend.py "ghcr.io/togather25/front:sha-${{ github.sha }}"
+      - name: Publish the verified immutable image
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: push
         env:
-          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          IMAGE: ghcr.io/togather25/front:sha-${{ github.sha }}
         run: |
-          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          printf 'image=ghcr.io/togather25/front@%s\n' "$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+          docker push "$IMAGE"
+          digest_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          [[ "$digest_ref" =~ ^ghcr.io/togather25/front@sha256:[0-9a-f]{64}$ ]]
+          printf 'image=%s\n' "$digest_ref" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy to AWS production
