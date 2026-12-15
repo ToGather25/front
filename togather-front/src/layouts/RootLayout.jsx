@@ -861,19 +861,24 @@ function Layout() {
       <MobileDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
       {/* 페이지 컨텐츠 — 푸터가 보이는 화면은 마지막 콘텐츠와 푸터 사이에 여백을 둔다(너무
-          붙어 보인다는 피드백) — 모바일은 60px(pb-15), 데스크톱은 80px(md:pb-20). 홈은
-          이미 섹션 구조 자체로 간격을 맞춰둬서 이 여백이 필요 없다(오히려 중복). 푸터가
-          모바일에서만 숨는 화면(로그인 등)은 모바일에서 이 여백도 함께 뺀다 — 거기선
-          어차피 보여줄 푸터가 없다. */}
+          붙어 보인다는 피드백) — 모바일은 60px(pb-15), 데스크톱은 80px(md:pb-20).
+          로그인/회원가입/아이디·비밀번호 찾기(HIDE_FOOTER_ON_MOBILE과 동일한 화면 — 왼쪽에
+          꽉 찬 그라디언트 패널을 쓰는 분할 화면이라 패딩이 들어가면 레이아웃이 깨짐, 모바일도
+          어차피 푸터가 없어 패딩이 필요 없음)은 두 브레이크포인트 전부 뺀다. 홈은 데스크톱만
+          뺀다(이미 섹션 구조로 간격을 맞춰둬서 중복되지만, 모바일은 바텀탭 바로 위라 여백이
+          그대로 필요함). 푸터가 모바일에서만 숨는 화면(이 레이아웃엔 해당 없지만 방어적으로)은
+          모바일에서 이 여백도 함께 뺀다. */}
       <main
         className={`flex-1 ${
           showBottomNav && !footerVisibleOnMobile
             ? "pb-[var(--bottom-nav-h)] md:pb-0"
-            : isBiblePage || isHome
+            : isBiblePage || hideFooterOnMobile
               ? ""
-              : footerVisibleOnMobile
-                ? "pb-15 md:pb-20"
-                : "max-md:pb-0 md:pb-20"
+              : isHome
+                ? "pb-15 md:pb-0"
+                : footerVisibleOnMobile
+                  ? "pb-15 md:pb-20"
+                  : "max-md:pb-0 md:pb-20"
         }`}
       >
         <MobileDrawerProvider openDrawer={() => setDrawerOpen(true)}>
