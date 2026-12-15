@@ -8,7 +8,8 @@ import { formatKoreanDate } from "@/utils/date";
  * @typedef {{ role: string, name: string }} OrderRow
  * @typedef {Record<string, OrderRow[]>} WorshipOrderMap
  * @typedef {{ role: string, part1: string, part2: string }} VolunteerRow
- * @typedef {{ title: string, items: string[] }} TitledGroup
+ * @typedef {{ role: string, name: string, memberId: string|null }} MinisterItem
+ * @typedef {{ title: string, items: MinisterItem[] }} TitledGroup
  * @typedef {{ organization: string, target: string, region: string }} SupportRow
  * @typedef {{ name: string, location: string, time: string, leader: string }} DistrictRow
  * @typedef {{ photos: { church: string|null, panorama: string|null, group: string|null } }} CoverContent
@@ -49,10 +50,75 @@ export async function getJuboIssues(churchId) {
   return archive.data.map((summary) => toJuboIssue(summary, current?.issueNo));
 }
 
+/**
+ * 주보 목록(관리자) — 발행/초안 전체, 최신순. 공개 getJuboIssues와 달리 미발행
+ * 초안도 포함되고, 각 항목에 published 여부가 들어있다.
+ * @returns {Promise<{id:number, issueNo:string, juboDate:string, published:boolean, coverImageUrl:string|null, juboTemplateVersion:string}[]>}
+ */
+export async function getJuboIssuesAdmin() {
+  const res = await api.get(`/church/admin/jubo`);
+  return res.data.data;
+}
+
+/**
+ * 주보 상세(관리자) — 발행 여부와 무관하게 해당 호의 전체 섹션을 그대로 가져온다
+ * (수정 화면 프리필용). getJuboDraft와 같은 raw shape(섹션 타입 enum명 그대로 키)을
+ * 반환한다 — sectionTransforms를 거치지 않는다(그건 공개 화면 표시용 변환).
+ * @param {number|string} juboId
+ * @returns {Promise<{id:number, issueNo:string, juboDate:string, coverImageUrl:string|null, juboTemplateVersion:string, sections:Record<JuboSectionType,unknown>}>}
+ */
+export async function getJuboDetailForAdmin(juboId) {
+  const { data: detail } = await api.get(`/church/admin/jubo/${juboId}`);
+  const d = detail.data;
+  return {
+    id: d.id,
+    issueNo: d.issueNo,
+    juboDate: d.juboDate,
+    coverImageUrl: d.coverImageUrl,
+    juboTemplateVersion: d.juboTemplateVersion,
+    sections: d.sections ?? {},
+  };
+}
+
+/**
+ * 메타(호수/날짜/표지/버전) 수정 (관리자) — 발행 여부와 무관하게 호출 가능하다
+ * (saveJuboDraft와 달리 이미 발행한 호도 막지 않는다).
+ * @param {number|string} juboId
+ * @param {{issueNo:string, juboDate:string, coverImageUrl?:string|null, juboTemplateVersion?:string}} payload
+ */
+export async function updateJuboMeta(juboId, payload) {
+  await api.patch(`/church/admin/jubo/${juboId}`, payload);
+}
+
+/**
+ * 미발행 호 삭제 (관리자) — 이미 발행된 호는 백엔드가 409(JB003)로 거부한다.
+ * @param {number|string} juboId
+ */
+export async function deleteJuboIssue(juboId) {
+  await api.delete(`/church/admin/jubo/${juboId}`);
+}
+
 /** null/undefined는 물론, 배열이 아닌 값(백엔드가 빈 목록을 {}로 내려주는 경우 등)도 전부
  * 빈 배열로 떨어뜨린다 — "raw ?? []"만으로는 object가 그대로 통과해 rows.map()이 터진다. */
 function asArray(raw) {
   return Array.isArray(raw) ? raw : [];
+}
+
+/** MINISTERS의 items는 예전엔 "역할 | 이름" 한 줄 문자열이었다 — 지금은 교적부 연결을
+ * 위해 {role,name,memberId} 객체로 저장한다. 레거시 문자열 항목은 "|"로 분해해서 올리고
+ * (memberId는 당연히 null), 이미 객체면 그대로 통과시킨다. 관리자 에디터가 draft(아직
+ * sectionTransforms를 안 거친 원본)를 프리필할 때도 같은 정규화가 필요해 export한다. */
+export function normalizeMinisterGroups(raw) {
+  return asArray(raw).map((group) => ({
+    title: group?.title ?? "",
+    items: asArray(group?.items).map((item) => {
+      if (typeof item !== "string") {
+        return { role: item?.role ?? "", name: item?.name ?? "", memberId: item?.memberId ?? null };
+      }
+      const [role, name] = item.split("|").map((s) => s.trim());
+      return { role: role ?? "", name: name ?? "", memberId: null };
+    }),
+  }));
 }
 
 // 섹션별 백엔드 원본 → 프론트 shape 변환. 개별 get*와 getCurrentJuboSections(통합 조회)가
@@ -63,7 +129,9 @@ const sectionTransforms = {
    * 현재 형식({label,time})을 둘 다 받아들인다. */
   WORSHIP_SERVICES: (raw) =>
     asArray(raw).map((item) =>
-      typeof item === "string" ? { label: item, time: "" } : { label: item?.label ?? "", time: item?.time ?? "" },
+      typeof item === "string"
+        ? { label: item, time: "" }
+        : { label: item?.label ?? "", time: item?.time ?? "" },
     ),
   /** 전체 맵 그대로 — 클라이언트에서 서비스 라벨로 조회한다. */
   WORSHIP_ORDER: (raw) => raw ?? {},
@@ -71,7 +139,7 @@ const sectionTransforms = {
   OFFERING: asArray,
   SUPPORT: asArray,
   DISTRICTS: asArray,
-  MINISTERS: asArray,
+  MINISTERS: (raw) => normalizeMinisterGroups(raw),
   COVER: (raw) => raw ?? {},
   NEWS: asArray,
   PRAYER_TOPICS: asArray,

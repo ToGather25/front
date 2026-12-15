@@ -1,5 +1,6 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getWorshipServices, getWorshipOrder } from "@/services/juboService";
 
@@ -14,12 +15,16 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
     data: initialServices,
     loading: servicesLoading,
     error: servicesError,
-  } = useSectionPrefill(() => getWorshipServices(churchId), initialSections?.WORSHIP_SERVICES, [churchId]);
+  } = useSectionPrefill(() => getWorshipServices(churchId), initialSections?.WORSHIP_SERVICES, [
+    churchId,
+  ]);
   const {
     data: initialOrderMap,
     loading: orderLoading,
     error: orderError,
-  } = useSectionPrefill(() => getWorshipOrder(churchId), initialSections?.WORSHIP_ORDER, [churchId]);
+  } = useSectionPrefill(() => getWorshipOrder(churchId), initialSections?.WORSHIP_ORDER, [
+    churchId,
+  ]);
   const prefillLoading = servicesLoading || orderLoading;
   const prefillError = servicesError || orderError;
 
@@ -85,6 +90,12 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
     updateActiveRows(next);
   }
 
+  function updateRowMember(index, name, memberId) {
+    const next = [...activeRows];
+    next[index] = { ...next[index], name, memberId };
+    updateActiveRows(next);
+  }
+
   function removeRow(index) {
     updateActiveRows(activeRows.filter((_, i) => i !== index));
   }
@@ -106,11 +117,19 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
     <div>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-3 font-bold text-grey-10">예배 영상</h3>
-        <button onClick={addService} className="text-caption text-primary font-semibold" type="button">
+        <button
+          onClick={addService}
+          className="text-caption text-primary font-semibold"
+          type="button"
+        >
           + 예배 추가
         </button>
       </div>
-      {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
+      {prefillLoading && (
+        <div className="flex justify-center py-2">
+          <BubbleLoader size="sm" />
+        </div>
+      )}
       <div className="flex flex-col gap-2 mb-6">
         {services.map((s) => (
           <div key={s.id} className="flex items-center gap-2">
@@ -165,34 +184,39 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
             <h4 className="text-body-4 font-semibold text-grey-9">
               {services.find((s) => s.id === activeId)?.label || "예배"} 순서표
             </h4>
-            <button onClick={addRow} className="text-caption text-primary font-semibold" type="button">
+            <button
+              onClick={addRow}
+              className="text-caption text-primary font-semibold"
+              type="button"
+            >
               + 순서 추가
             </button>
           </div>
-          <div className="flex flex-col gap-2 mb-4">
+          <div className="flex flex-col gap-3 mb-4">
             {activeRows.map((row, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input
-                  className={inputCls}
-                  placeholder="역할 (예: 설교)"
-                  aria-label="역할"
-                  value={row.role}
-                  onChange={(e) => updateRow(i, "role", e.target.value)}
-                />
-                <input
-                  className={inputCls}
-                  placeholder="담당자"
-                  aria-label="담당자"
+              <div key={i} className="flex flex-col gap-2 border border-grey-2 rounded-xl p-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    className={`${inputCls} flex-1`}
+                    placeholder="역할 (예: 설교)"
+                    aria-label="역할"
+                    value={row.role}
+                    onChange={(e) => updateRow(i, "role", e.target.value)}
+                  />
+                  <button
+                    onClick={() => removeRow(i)}
+                    className="shrink-0 text-caption text-grey-5 hover:text-red-500"
+                    type="button"
+                  >
+                    삭제
+                  </button>
+                </div>
+                <MemberPicker
+                  churchId={churchId}
+                  label="담당자"
                   value={row.name}
-                  onChange={(e) => updateRow(i, "name", e.target.value)}
+                  onChange={(name, memberId) => updateRowMember(i, name, memberId)}
                 />
-                <button
-                  onClick={() => removeRow(i)}
-                  className="shrink-0 text-caption text-grey-5 hover:text-red-500"
-                  type="button"
-                >
-                  삭제
-                </button>
               </div>
             ))}
             {activeRows.length === 0 && (
@@ -201,7 +225,6 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
           </div>
         </>
       )}
-
     </div>
   );
 });

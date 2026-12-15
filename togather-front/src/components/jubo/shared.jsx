@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
 
@@ -119,14 +120,12 @@ export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
   }
   return (
     <div>
-      {order.map(({ role, name }, i) => {
+      {order.map(({ role, name, memberId }, i) => {
         const isScripture = role?.replace(/\s/g, "") === "성경봉독";
         const scripture = isScripture ? parseScriptureRef(name) : null;
         return (
           <div key={i} className="flex gap-4 py-2 text-sm">
-            <div
-              className="w-20 shrink-0 font-semibold text-grey-12 [text-align:justify] [text-align-last:justify] [text-justify:inter-character]"
-            >
+            <div className="w-20 shrink-0 font-semibold text-grey-12 [text-align:justify] [text-align-last:justify] [text-justify:inter-character]">
               {role}
             </div>
             {scripture && !printMode ? (
@@ -137,6 +136,12 @@ export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
               >
                 {name}
               </Link>
+            ) : memberId && !printMode ? (
+              <MemberNameLink
+                memberId={memberId}
+                name={name}
+                className="flex-1 font-light text-center tracking-widest whitespace-pre-line hover:text-primary transition-colors"
+              />
             ) : (
               <div className="flex-1 font-light text-center tracking-widest whitespace-pre-line">
                 {name}

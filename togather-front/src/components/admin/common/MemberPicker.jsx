@@ -7,15 +7,26 @@ const inputCls =
 const labelCls = "text-body-5 font-semibold text-grey-7";
 const toggleCls = "text-body-5 text-grey-5 underline shrink-0";
 
-/** 설교자 선택 — 교적부(교인) 검색으로 고르거나, 외부 강사를 위해 "직접 입력"으로 전환한다.
- * YoutubeImportPanel과 같은 패턴(버튼 트리거 검색, 클릭=즉시 선택). 현재 값은 별도 "선택됨"
- * 문구 없이 지금 보고 있는 모드의 입력창 자체(검색어 칸 또는 직접 입력 칸)에 그대로 보인다. */
-export default function PreacherSearchPanel({ churchId, value, onChange }) {
+/** 사람 이름 입력 공통 컴포넌트 — 교적부(교인) 검색으로 고르거나, 교적부에 없는 사람(외부
+ * 강사 등)을 위해 "직접 입력"으로 전환한다. 검색으로 고르면 `onChange(name, memberId)`로
+ * 교적부 publicId를 같이 돌려주고(이름 → 교적부 상세 링크용), 직접 입력이면
+ * `onChange(name, null)`로 memberId 없이 돌려준다. 현재 값은 별도 "선택됨" 문구 없이
+ * 지금 보고 있는 모드의 입력창 자체(검색어 칸 또는 직접 입력 칸)에 그대로 보인다. */
+export default function MemberPicker({ churchId, label, value, onChange }) {
   const pushToast = useToast();
   const [mode, setMode] = useState("search"); // "search" | "manual"
   const [keyword, setKeyword] = useState(value || "");
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
+
+  // 비동기 prefill(예: StaffEditor의 headPastor)처럼 마운트 이후에 value가 뒤늦게
+  // 채워지는 경우를 검색어 칸에 반영한다 — effect가 아니라 렌더 중 비교(React가
+  // 권장하는 "prop이 바뀌면 state를 맞추는" 패턴)로 처리해 추가 렌더를 만들지 않는다.
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setKeyword(value || "");
+  }
 
   async function handleSearch() {
     if (!keyword.trim()) return;
@@ -35,16 +46,16 @@ export default function PreacherSearchPanel({ churchId, value, onChange }) {
     return (
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className={labelCls}>설교자</label>
+          <label className={labelCls}>{label}</label>
           <button type="button" onClick={() => setMode("search")} className={toggleCls}>
             교적부 검색
           </button>
         </div>
         <input
           className={inputCls}
-          placeholder="설교자 이름 (직접 입력, 예: 외부 강사)"
+          placeholder={`${label} 이름 직접 입력 (교적부에 없는 사람)`}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(e.target.value, null)}
         />
       </div>
     );
@@ -53,9 +64,9 @@ export default function PreacherSearchPanel({ churchId, value, onChange }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className={labelCls}>설교자</label>
+        <label className={labelCls}>{label}</label>
         <button type="button" onClick={() => setMode("manual")} className={toggleCls}>
-          직접 입력 (외부 강사)
+          직접 입력
         </button>
       </div>
       <div className="flex items-center gap-2 mb-2">
@@ -82,7 +93,7 @@ export default function PreacherSearchPanel({ churchId, value, onChange }) {
               key={m.id}
               type="button"
               onClick={() => {
-                onChange(m.name);
+                onChange(m.name, m.id);
                 setKeyword(m.name);
                 setResults(null);
               }}

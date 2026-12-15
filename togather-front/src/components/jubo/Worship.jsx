@@ -3,6 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getWorshipServices, getWorshipOrder } from "@/services/juboService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 export default function Worship() {
   const { church } = useChurch();
@@ -51,8 +52,8 @@ export default function Worship() {
         <div className="border-t border-grey-11 mb-1" />
         {loading ? (
           <div className="flex justify-center py-10">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : servicesError?.response?.status === 404 || orderError?.response?.status === 404 ? (
           <p className="text-center text-caption text-grey-5 py-10">아직 발행된 주보가 없습니다.</p>
         ) : error ? (
@@ -70,10 +71,16 @@ export default function Worship() {
               </tr>
             </thead>
             <tbody>
-              {order.map(({ role, name }, i) => (
+              {order.map(({ role, name, memberId }, i) => (
                 <tr key={i} className="border-b border-grey-3">
                   <td className="py-3 px-3 text-grey-9 font-medium tracking-widest">{role}</td>
-                  <td className="py-3 px-3 text-grey-7 text-center whitespace-pre-line">{name}</td>
+                  <td className="py-3 px-3 text-grey-7 text-center whitespace-pre-line">
+                    <MemberNameLink
+                      memberId={memberId}
+                      name={name}
+                      className="hover:text-primary transition-colors"
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

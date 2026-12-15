@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { uploadImage } from "@/services/uploadService";
+import { useToast } from "@/contexts/ToastContext";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ImageCropModal from "./ImageCropModal";
 
@@ -7,8 +8,8 @@ const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 
 /** 업로드 로직만 떼어낸 훅 — 전체형/인라인형 두 렌더링이 이 하나를 공유한다. */
 function useImageUpload(onChange) {
+  const pushToast = useToast();
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState("");
   const [previewUrl, setPreviewUrl] = useState(null);
 
   // 업로드 중 보여주는 로컬 미리보기(blob URL) — 실제 URL로 교체되거나 컴포넌트가
@@ -20,7 +21,6 @@ function useImageUpload(onChange) {
   }, [previewUrl]);
 
   async function uploadFile(file) {
-    setError("");
     setPreviewUrl(URL.createObjectURL(file));
     setUploading(true);
     try {
@@ -28,13 +28,13 @@ function useImageUpload(onChange) {
       onChange(url);
     } catch (err) {
       console.error("[ImageUploadField] 업로드 실패:", err);
-      setError("이미지 업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("이미지 업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setUploading(false);
     }
   }
 
-  return { uploading, error, setError, previewUrl, uploadFile };
+  return { uploading, previewUrl, uploadFile };
 }
 
 /**
@@ -63,11 +63,12 @@ export default function ImageUploadField({
   wide = false,
   maxWidthClass = "max-w-[30rem]",
 }) {
+  const pushToast = useToast();
   const fileInputRef = useRef(null);
   const boxRef = useRef(null);
   const [pendingFile, setPendingFile] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { uploading, error, setError, previewUrl, uploadFile } = useImageUpload(onChange);
+  const { uploading, previewUrl, uploadFile } = useImageUpload(onChange);
 
   // 모바일은 호버가 없어 탭으로 메뉴를 열어둔다 — 박스 바깥을 탭/클릭하면 닫는다.
   useEffect(() => {
@@ -84,10 +85,9 @@ export default function ImageUploadField({
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("이미지 파일만 업로드할 수 있습니다.");
+      pushToast("이미지 파일만 업로드할 수 있습니다.", "error");
       return;
     }
-    setError("");
     setPendingFile(file);
   }
 
@@ -138,7 +138,6 @@ export default function ImageUploadField({
         >
           {uploading ? "업로드 중..." : value ? "변경" : "업로드"}
         </button>
-        {error && <p className="text-body-5 text-red-500 truncate">{error}</p>}
       </div>
     );
   }
@@ -218,13 +217,9 @@ export default function ImageUploadField({
 
       {hiddenInputAndModal}
 
-      {(error || hint) && (
+      {hint && (
         <div className="mt-2">
-          {error ? (
-            <p className="text-body-5 text-red-500">{error}</p>
-          ) : (
-            <p className="text-body-5 text-grey-5">{hint}</p>
-          )}
+          <p className="text-body-5 text-grey-5">{hint}</p>
         </div>
       )}
     </div>

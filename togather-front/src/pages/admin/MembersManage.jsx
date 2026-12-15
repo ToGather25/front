@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getMembers, getMemberDetail } from "@/services/memberService";
 import {
@@ -11,8 +12,14 @@ import PrevNextPagination from "@/components/common/PrevNextPagination";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 
-
-const EMPTY_PAGE = { page: 0, size: 20, totalElements: 0, totalPages: 0, hasNext: false, hasPrevious: false };
+const EMPTY_PAGE = {
+  page: 0,
+  size: 20,
+  totalElements: 0,
+  totalPages: 0,
+  hasNext: false,
+  hasPrevious: false,
+};
 
 function toDate(iso) {
   return iso ? iso.slice(0, 10) : "-";
@@ -31,13 +38,17 @@ function MemberDetailModal({ detail, loading, onClose }) {
       >
         {loading ? (
           <div className="flex justify-center py-8">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : !detail ? (
-          <p className="text-body-5 md:text-body-3 text-grey-6 text-center py-8">정보를 찾을 수 없습니다.</p>
+          <p className="text-body-5 md:text-body-3 text-grey-6 text-center py-8">
+            정보를 찾을 수 없습니다.
+          </p>
         ) : (
           <>
-            <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">{detail.name}</h3>
+            <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
+              {detail.name}
+            </h3>
             <div className="flex flex-col gap-3 text-body-5 md:text-body-4">
               <div className="flex justify-between">
                 <span className="text-grey-6">생년월일</span>
@@ -75,12 +86,12 @@ function MemberDetailModal({ detail, loading, onClose }) {
 
 export default function MembersManage() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [activeTab, setActiveTab] = useState("active"); // "active" | "pending"
   const [searchInput, setSearchInput] = useState("");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [approvingId, setApprovingId] = useState(null);
-  const [pendingError, setPendingError] = useState(null);
   const [detailId, setDetailId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -93,10 +104,7 @@ export default function MembersManage() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const {
-    data: { members, pageInfo } = { members: [], pageInfo: EMPTY_PAGE },
-    loading,
-  } = useFetch(
+  const { data: { members, pageInfo } = { members: [], pageInfo: EMPTY_PAGE }, loading } = useFetch(
     () => getMembers(church.id, { keyword, page }),
     [church.id, keyword, page],
     { members: [], pageInfo: EMPTY_PAGE },
@@ -141,23 +149,30 @@ export default function MembersManage() {
   // 서버 상태를 믿고 교인 목록 쪽 카운트도 함께 갱신되게 한다.
   const handleDecision = async (requestId, decide, failMessage) => {
     setApprovingId(requestId);
-    setPendingError(null);
     try {
       await decide(requestId);
       await refetchPending();
     } catch (err) {
       console.error("[MembersManage] 가입 요청 처리 실패:", err);
-      setPendingError(failMessage);
+      pushToast(failMessage, "error");
     } finally {
       setApprovingId(null);
     }
   };
 
   const handleApprove = (requestId) =>
-    handleDecision(requestId, approveSignupRequest, "승인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    handleDecision(
+      requestId,
+      approveSignupRequest,
+      "승인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    );
 
   const handleReject = (requestId) =>
-    handleDecision(requestId, rejectSignupRequest, "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    handleDecision(
+      requestId,
+      rejectSignupRequest,
+      "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    );
 
   const tabCls = (tab) =>
     `px-5 py-2.5 text-body-5 md:text-body-3 font-medium border-b-2 transition-colors ${
@@ -229,7 +244,9 @@ export default function MembersManage() {
                       <span className="text-body-5 text-grey-4">
                         {(page - 1) * pageInfo.size + i + 1}
                       </span>
-                      <span className="text-body-5 md:text-body-3 font-semibold text-grey-10">{m.name}</span>
+                      <span className="text-body-5 md:text-body-3 font-semibold text-grey-10">
+                        {m.name}
+                      </span>
                       {m.newcomer && (
                         <span className="inline-flex px-2 py-0.5 rounded-md text-body-6 font-semibold bg-[#e0f5eb] text-[#008848]">
                           새가족
@@ -237,7 +254,9 @@ export default function MembersManage() {
                       )}
                     </div>
                     <div className="flex flex-col gap-0.5 text-body-5 text-grey-6 font-mono">
-                      <span>{m.birthDate} · {m.phone}</span>
+                      <span>
+                        {m.birthDate} · {m.phone}
+                      </span>
                       <span className="text-grey-5">등록일 {toDate(m.registeredAt)}</span>
                     </div>
                   </button>
@@ -309,7 +328,6 @@ export default function MembersManage() {
       {/* ── 승인 대기 탭 ── */}
       {activeTab === "pending" && (
         <>
-          {pendingError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{pendingError}</p>}
           {pendingLoading ? (
             <div className="bg-white rounded-2xl border border-grey-2 flex justify-center py-16">
               <BubbleLoader size="sm" />
@@ -329,7 +347,9 @@ export default function MembersManage() {
                 {pendingList.map((p) => (
                   <div key={p.requestId} className="bg-white rounded-xl border border-grey-2 p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-body-5 md:text-body-3 font-semibold text-grey-10">{p.name}</span>
+                      <span className="text-body-5 md:text-body-3 font-semibold text-grey-10">
+                        {p.name}
+                      </span>
                       <span className="text-body-6 text-grey-5">
                         {p.requestedAt?.slice(0, 10).replace(/-/g, ".")} 신청
                       </span>
@@ -377,7 +397,9 @@ export default function MembersManage() {
                     style={{ gridTemplateColumns: "var(--grid-admin-members)" }}
                   >
                     <span className="text-body-5 text-grey-5 text-center">{i + 1}</span>
-                    <span className="text-body-5 md:text-body-4 font-semibold text-grey-10">{p.name}</span>
+                    <span className="text-body-5 md:text-body-4 font-semibold text-grey-10">
+                      {p.name}
+                    </span>
                     <span className="text-body-5 text-grey-7">{p.birthDate}</span>
                     <span className="text-body-5 text-grey-6">{p.phone}</span>
                     <span className="text-body-5 text-grey-5">

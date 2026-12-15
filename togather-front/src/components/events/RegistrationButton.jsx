@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
+import { useToast } from "@/contexts/ToastContext";
 import { registerForEvent } from "@/services/eventsService";
 import {
   getRegistrationState,
@@ -26,12 +27,12 @@ import EventRegistrationModal from "@/components/events/EventRegistrationModal";
 export default function RegistrationButton({ event, size = "lg", className = "", onRegistered }) {
   const { church } = useChurch();
   const { currentUser } = useAuth();
+  const pushToast = useToast();
   const state = getRegistrationState(event);
   const [registered, setRegistered] = useState(() => !!event?.isRegistered);
   const [submitting, setSubmitting] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   if (!event || state.status === REG_STATUS.NONE) return null;
 
@@ -39,10 +40,9 @@ export default function RegistrationButton({ event, size = "lg", className = "",
     if (registered || submitting) return;
     if (state.disabled) {
       const message = getRegistrationMessage(state);
-      if (message) setErrorMessage(message);
+      if (message) pushToast(message, "error");
       return;
     }
-    setErrorMessage("");
     if (!currentUser) {
       setShowLoginModal(true);
       return;
@@ -59,7 +59,10 @@ export default function RegistrationButton({ event, size = "lg", className = "",
       onRegistered?.();
     } catch (err) {
       const code = err?.response?.data?.code;
-      setErrorMessage(REGISTER_ERROR_MESSAGES[code] ?? "신청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast(
+        REGISTER_ERROR_MESSAGES[code] ?? "신청에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
       setShowRegisterModal(false);
       // 정원 마감(EV005)·신청 기간 아님(EV004)·신청 불가(EV002)는 내가 들고 있는 event가
       // 이미 낡은 정보라는 뜻 — 최신 정원·상태를 다시 받아온다.
@@ -104,15 +107,10 @@ export default function RegistrationButton({ event, size = "lg", className = "",
     />
   );
 
-  const errorText = errorMessage && (
-    <p className="text-caption text-red-500 text-center">{errorMessage}</p>
-  );
-
   if (size === "sm") {
     return (
       <div className="flex-1 flex flex-col gap-1">
         {button}
-        {errorText}
         {loginModal}
         {registerModal}
       </div>
@@ -122,7 +120,6 @@ export default function RegistrationButton({ event, size = "lg", className = "",
   return (
     <div className="flex flex-col items-center gap-2">
       {button}
-      {errorText}
       {loginModal}
       {registerModal}
     </div>

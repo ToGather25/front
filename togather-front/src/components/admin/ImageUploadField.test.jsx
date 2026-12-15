@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ToastProvider } from "@/contexts/ToastContext";
 import ImageUploadField from "./ImageUploadField";
+
+// 컴포넌트가 이제 useToast()를 쓰므로(실패 시 토스트), 모든 렌더가 ToastProvider
+// 아래에 있어야 한다 — 매 테스트에서 감싸는 대신 render 자체를 섀도잉한다.
+function render(ui) {
+  return rtlRender(<ToastProvider>{ui}</ToastProvider>);
+}
 
 vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
@@ -143,9 +150,7 @@ describe("ImageUploadField", () => {
   });
 
   it("비어있지 않은(non-compact) 필드는 박스 전체가 버튼이고 별도 업로드 버튼이 없다", () => {
-    render(
-      <ImageUploadField id="banner" label="배너 이미지" value="" onChange={vi.fn()} />,
-    );
+    render(<ImageUploadField id="banner" label="배너 이미지" value="" onChange={vi.fn()} />);
     expect(screen.queryByText("이미지 업로드")).not.toBeInTheDocument();
     expect(screen.getByText("이미지 없음")).toBeInTheDocument();
     expect(screen.getByText("클릭하여 업로드")).toBeInTheDocument();

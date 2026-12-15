@@ -6,8 +6,9 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices } from "@/services/noticeService";
 import { getBroadcastRecentSermons, getBroadcastLive } from "@/services/sermonService";
 import { getPhotos } from "@/services/galleryService";
+import { getJuboWithSections } from "@/services/juboService";
 import EmptyState from "@/components/common/EmptyState";
-import { lookupVerseText } from "@/utils/bibleVerse";
+import { lookupVerseText, pickRandomVerse } from "@/utils/bibleVerse";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import IcoMenu01 from "@/assets/mob-icon/icon-main-menu-01.svg";
 import IcoMenu02 from "@/assets/mob-icon/icon-main-menu-02.svg";
@@ -85,7 +86,10 @@ function SectionHeader({ title, badge, live, to }) {
         )}
       </div>
       {to && (
-        <Link to={to} className="flex items-center gap-0.5 text-[length:var(--size-13)] text-grey-6">
+        <Link
+          to={to}
+          className="flex items-center gap-0.5 text-[length:var(--size-13)] text-grey-6"
+        >
           더보기
           <svg
             className="w-3.5 h-3.5"
@@ -131,20 +135,14 @@ function QuickMenu() {
   return (
     <div className="flex justify-center gap-5 pb-6">
       {QUICK_MENU.map((item, i) => (
-        <Link
-          key={item.label}
-          to={item.to}
-          className="flex flex-col items-center gap-3 w-14"
-        >
+        <Link key={item.label} to={item.to} className="flex flex-col items-center gap-3 w-14">
           <div className="w-full h-14 rounded-xl bg-bluegrey-2 flex items-center justify-center">
             {i === 0 && <img src={IcoMenu01} className="w8 h8" alt="" />}
             {i === 1 && <img src={IcoMenu02} className="w8 h8" alt="" />}
             {i === 2 && <img src={IcoMenu03} className="w8 h8" alt="" />}
             {i === 3 && <img src={IcoMenu04} className="w8 h8" alt="" />}
           </div>
-          <span className="text-body-5 font-semibold text-grey-10 text-center">
-            {item.label}
-          </span>
+          <span className="text-body-5 font-semibold text-grey-10 text-center">{item.label}</span>
         </Link>
       ))}
     </div>
@@ -166,10 +164,12 @@ function ThisWeekMessageSection({ sermon }) {
             >
               "{verseText || sermon.scripture}"
             </p>
-            <p className="text-body-5 text-bluegrey-7 text-right">—  {sermon.scripture}</p>
+            <p className="text-body-5 text-bluegrey-7 text-right">— {sermon.scripture}</p>
           </>
         ) : (
-          <p className="text-[length:var(--size-13)] text-bluegrey-7 text-center py-4">아직 준비된 말씀이 없습니다</p>
+          <p className="text-[length:var(--size-13)] text-bluegrey-7 text-center py-4">
+            아직 준비된 말씀이 없습니다
+          </p>
         )}
       </div>
     </section>
@@ -205,7 +205,9 @@ function NoticeAlertSection({ notices }) {
                 i > 0 ? "border-t border-dashed border-bluegrey-3" : ""
               }`}
             >
-              <span className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`} />
+              <span
+                className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`}
+              />
               <div className="flex-1 min-w-0">
                 <p className="text-[length:var(--size-13)] font-bold text-grey-11 leading-snug truncate">
                   {n.title}
@@ -237,7 +239,9 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
-            <p className="text-white text-[length:var(--size-16)] font-bold leading-snug line-clamp-2">{title}</p>
+            <p className="text-white text-[length:var(--size-16)] font-bold leading-snug line-clamp-2">
+              {title}
+            </p>
             {subtitle && (
               <span className="self-start py-1 rounded text-white text-[length:var(--size-12)] font-medium line-clamp-1">
                 {subtitle}
@@ -257,28 +261,28 @@ function GallerySection({ photos }) {
       {photos.length === 0 ? (
         <EmptyState message="등록된 사진이 없습니다." />
       ) : (
-      <div className="flex gap-3 overflow-x-auto -mx-5 px-5 scrollbar-hide">
-        {photos.map((p) => (
-          <Link
-            key={p.id}
-            to="/갤러리"
-            className="relative shrink-0 w-[var(--size-298)] h-[var(--size-186)] rounded-[var(--size-10)] overflow-hidden bg-grey-3"
-          >
-            {p.imageUrl && (
-              <img
-                src={p.imageUrl}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/40" />
-            <div className="absolute bottom-4 left-4 right-4 text-white">
-              <p className="text-body-4 font-semibold">{p.title}</p>
-              <p className="text-body-5 text-white/70">{p.date}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
+        <div className="flex gap-3 overflow-x-auto -mx-5 px-5 scrollbar-hide">
+          {photos.map((p) => (
+            <Link
+              key={p.id}
+              to="/갤러리"
+              className="relative shrink-0 w-[var(--size-298)] h-[var(--size-186)] rounded-[var(--size-10)] overflow-hidden bg-grey-3"
+            >
+              {p.imageUrl && (
+                <img
+                  src={p.imageUrl}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/40" />
+              <div className="absolute bottom-4 left-4 right-4 text-white">
+                <p className="text-body-4 font-semibold">{p.title}</p>
+                <p className="text-body-5 text-white/70">{p.date}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
     </section>
   );
@@ -298,23 +302,32 @@ export default function MobileHome() {
     [church.id],
     [],
   );
-  const { data: photos = [] } = useFetch(
-    () => getPhotos(church.id, { limit: 6 }),
-    [church.id],
-    [],
-  );
+  const { data: photos = [] } = useFetch(() => getPhotos(church.id, { limit: 6 }), [church.id], []);
   const { data: live } = useFetch(() => getBroadcastLive(church.id), [church.id], null);
+  // juboId를 안 주면 getJuboWithSections가 최신 발행 주보를 가져온다 — 이번 주 주보가
+  // 아직 발행 전이어도 자동으로 가장 최근 발행본(지난 주 등)으로 대체된다. 대표 설교
+  // 본문(SERMON_NOTE.scripture) 범위 안에서 절 하나를 무작위로 골라 보여준다 — 무작위
+  // 선택은 렌더 중이 아니라 이 fetch 콜백(비동기 콜백) 안에서 한 번만 일어나므로, 리렌더될
+  // 때마다 다시 뽑히지 않고 impure-during-render 경고도 없다. 발행 주보가 없거나 대표
+  // 본문이 비어있으면 null(아래에서 "아직 준비된 말씀이 없습니다"로 표시).
+  const { data: thisWeekSermon } = useFetch(
+    async () => {
+      const sections = await getJuboWithSections(church.id);
+      const scripture = sections?.sections?.sermonNote?.scripture;
+      const picked = scripture ? pickRandomVerse(scripture) : null;
+      return picked ? { scripture: picked } : null;
+    },
+    [church.id],
+    null,
+  );
   const latestVideo = recentSermons[0];
   const isLive = live?.live === true;
-  const videoTitle = isLive ? (live.title || "실시간 예배") : (latestVideo?.title ?? "");
+  const videoTitle = isLive ? live.title || "실시간 예배" : (latestVideo?.title ?? "");
   const videoSubtitle = isLive
     ? "실시간 예배 중"
     : latestVideo?.date
       ? `${latestVideo.date} | ${church.pastor || "담임목사"}`
-      : (church.pastor || "담임목사");
-  const thisWeekSermon = latestVideo && {
-    scripture: latestVideo.description?.split("\n")[0] ?? "",
-  };
+      : church.pastor || "담임목사";
 
   return (
     <div className="flex flex-col bg-white">

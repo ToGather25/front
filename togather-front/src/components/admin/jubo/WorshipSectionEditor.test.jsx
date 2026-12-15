@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ToastProvider } from "@/contexts/ToastContext";
 import WorshipSectionEditor from "./WorshipSectionEditor";
+
+// 담당자 입력이 이제 MemberPicker(useToast 사용)라 ToastProvider가 필요하다.
+function render(ui) {
+  return rtlRender(<ToastProvider>{ui}</ToastProvider>);
+}
 
 vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -51,5 +57,59 @@ describe("WorshipSectionEditor — 라벨 없이 여러 예배를 추가해도 �
     const unnamedChipsAfter = screen.getAllByRole("button", { name: "(이름 없음)" });
     await user.click(unnamedChipsAfter[1]);
     expect(screen.queryByDisplayValue("첫번째예배순서")).not.toBeInTheDocument();
+  });
+});
+
+describe("WorshipSectionEditor — 담당자 교적부 연결", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPrefill();
+  });
+
+  it("담당자를 교적부에서 검색해 고르면 memberId가 getDraft 결과에 포함된다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("worship-services")) {
+        return Promise.resolve({ data: { data: [{ label: "주일 오전예배", time: "오전 9:00" }] } });
+      }
+      if (url.includes("worship-order")) {
+        return Promise.resolve({
+          data: { data: { "주일 오전예배": [{ role: "예배 부름", name: "" }] } },
+        });
+      }
+      if (url === "/church/admin/members") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [
+                {
+                  id: "m-public-1",
+                  name: "홍길동",
+                  birthDate: "",
+                  phone: "",
+                  newcomer: false,
+                  registeredAt: "",
+                },
+              ],
+              pageInfo: { page: 0, size: 10, totalElements: 1, totalPages: 1 },
+            },
+          },
+        });
+      }
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
+    const ref = { current: null };
+    const user = userEvent.setup();
+    render(<WorshipSectionEditor ref={ref} churchId="church-1" juboId={1} />);
+    await screen.findByDisplayValue("주일 오전예배");
+
+    await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "홍길동");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    await user.click(await screen.findByRole("button", { name: "홍길동" }));
+
+    const draft = ref.current.getDraft();
+    expect(draft.WORSHIP_ORDER["주일 오전예배"][0]).toMatchObject({
+      name: "홍길동",
+      memberId: "m-public-1",
+    });
   });
 });

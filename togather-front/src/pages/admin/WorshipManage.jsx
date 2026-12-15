@@ -16,7 +16,7 @@ import WorshipTypesEditor from "@/components/admin/worship/WorshipTypesEditor";
 import PendingWorshipTab from "@/components/admin/worship/PendingWorshipTab";
 import RegisterMethodModal from "@/components/admin/worship/RegisterMethodModal";
 import JuboImportModal from "@/components/admin/worship/JuboImportModal";
-import PreacherSearchPanel from "@/components/admin/worship/PreacherSearchPanel";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import ScriptureRangePicker from "@/components/admin/worship/ScriptureRangePicker";
 import JuboLinkModal from "@/components/admin/worship/JuboLinkModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
@@ -217,8 +217,9 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
               onChange={set("title")}
             />
           </div>
-          <PreacherSearchPanel
+          <MemberPicker
             churchId={churchId}
+            label="설교자"
             value={form.preacher}
             onChange={(v) => setForm((prev) => ({ ...prev, preacher: v }))}
           />
@@ -606,17 +607,6 @@ export default function WorshipManage() {
             onClick={() => setShowMethodModal(true)}
             className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
           >
-            <svg
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
             설교 등록
           </button>
         )}

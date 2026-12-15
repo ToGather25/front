@@ -95,7 +95,6 @@ function CommunityListScreen({ church, communities, photos, loading, onSelectCom
                         <p className="text-body-4 font-bold text-grey-11 truncate">{c.name}</p>
                         <p className="text-caption text-grey-6 truncate">{c.desc}</p>
                       </div>
-                      <span className="text-caption text-grey-5 shrink-0">{countOf(c.id)}</span>
                       <Icon d="M9 6l6 6-6 6" size={18} strokeWidth={2} className="shrink-0 text-grey-5" />
                     </button>
                   </li>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
+import { useToast } from "@/contexts/ToastContext";
 import { registerForEvent } from "@/services/eventsService";
 import { getDepartmentStyle } from "@/config/events.config";
 import { formatShortDateWithWeekday, formatTimeRange, formatDday } from "@/utils/date";
@@ -67,9 +68,9 @@ function DeadlineBadges({ event }) {
 function DetailView({ event, onGoToForm }) {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+  const pushToast = useToast();
   const [liked, setLiked] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const ds = getDepartmentStyle(event.department);
   const regState = getRegistrationState(event);
@@ -82,10 +83,9 @@ function DetailView({ event, onGoToForm }) {
   const handleCtaClick = () => {
     if (disabled) {
       const message = getRegistrationMessage(regState);
-      if (message) setErrorMessage(message);
+      if (message) pushToast(message, "error");
       return;
     }
-    setErrorMessage("");
     if (!currentUser) {
       setShowLoginModal(true);
       return;
@@ -106,11 +106,21 @@ function DetailView({ event, onGoToForm }) {
   return (
     <div className="pb-24">
       <header className="h-14 grid grid-cols-[var(--grid-mobile-header)] items-center px-2 border-b border-bluegrey-2">
-        <button type="button" onClick={() => navigate(-1)} aria-label="뒤로" className="w-9 h-9 flex items-center justify-center text-grey-9">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label="뒤로"
+          className="w-9 h-9 flex items-center justify-center text-grey-9"
+        >
           <Icon d="M15 18l-6-6 6-6" size={22} strokeWidth={2} />
         </button>
         <h2 className="text-center text-body-3 font-bold text-grey-11">일정 상세</h2>
-        <button type="button" onClick={handleShare} aria-label="공유하기" className="w-9 h-9 flex items-center justify-center text-grey-9 justify-self-end">
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="공유하기"
+          className="w-9 h-9 flex items-center justify-center text-grey-9 justify-self-end"
+        >
           <Icon d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" size={20} />
         </button>
       </header>
@@ -128,14 +138,26 @@ function DetailView({ event, onGoToForm }) {
       </div>
 
       <dl className="mx-5 mt-4 border border-bluegrey-2 rounded-xl px-4">
-        <InfoRow icon="M4 10h16M8.5 3.5v4M15.5 3.5v4M4 5.5h16v14a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5z" label="일시">
+        <InfoRow
+          icon="M4 10h16M8.5 3.5v4M15.5 3.5v4M4 5.5h16v14a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5z"
+          label="일시"
+        >
           {formatShortDateWithWeekday(event.date)}
-          {event.startTime && <span className="block text-grey-7 font-normal">{formatTimeRange(event.startTime, event.endTime)}</span>}
+          {event.startTime && (
+            <span className="block text-grey-7 font-normal">
+              {formatTimeRange(event.startTime, event.endTime)}
+            </span>
+          )}
         </InfoRow>
         {event.location && (
-          <InfoRow icon="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" label="장소">
+          <InfoRow
+            icon="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"
+            label="장소"
+          >
             {event.location}
-            {event.locationNote && <span className="block text-grey-7 font-normal">{event.locationNote}</span>}
+            {event.locationNote && (
+              <span className="block text-grey-7 font-normal">{event.locationNote}</span>
+            )}
           </InfoRow>
         )}
         {event.targetAudience && (
@@ -147,7 +169,10 @@ function DetailView({ event, onGoToForm }) {
           </InfoRow>
         )}
         {event.fee && (
-          <InfoRow icon="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.83 8.83a2 2 0 0 0 2.82 0l7.18-7.18a2 2 0 0 0 0-2.82L12.59 2.59ZM7 7h.01" label="참가비">
+          <InfoRow
+            icon="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.83 8.83a2 2 0 0 0 2.82 0l7.18-7.18a2 2 0 0 0 0-2.82L12.59 2.59ZM7 7h.01"
+            label="참가비"
+          >
             {event.fee}
           </InfoRow>
         )}
@@ -164,7 +189,9 @@ function DetailView({ event, onGoToForm }) {
           <div className="mt-2 h-2 rounded-full bg-bluegrey-1 overflow-hidden">
             <div
               className="h-full rounded-full bg-primary"
-              style={{ width: `${Math.min(100, ((event.registeredCount ?? 0) / event.capacity) * 100)}%` }}
+              style={{
+                width: `${Math.min(100, ((event.registeredCount ?? 0) / event.capacity) * 100)}%`,
+              }}
             />
           </div>
         </div>
@@ -173,7 +200,9 @@ function DetailView({ event, onGoToForm }) {
       {event.description && (
         <div className="mx-5 mt-5">
           <h3 className="text-body-3 font-bold text-grey-11 mb-2">소개</h3>
-          <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line">{event.description}</p>
+          <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line">
+            {event.description}
+          </p>
         </div>
       )}
 
@@ -205,15 +234,6 @@ function DetailView({ event, onGoToForm }) {
             {label}
           </button>
         </div>
-      )}
-
-      {errorMessage && (
-        <p
-          className="fixed left-0 right-0 px-5 text-center text-caption text-red-500"
-          style={{ bottom: "var(--h-bottom-nav-plus-58)" }}
-        >
-          {errorMessage}
-        </p>
       )}
 
       {showLoginModal && (
@@ -251,13 +271,13 @@ function Stepper({ value, onChange }) {
 }
 
 function RegistrationForm({ event, church, onCancel, onSubmitted }) {
+  const pushToast = useToast();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [count, setCount] = useState(1);
   const [request, setRequest] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const canSubmit = name.trim() && phone.trim() && agreed && !submitting;
 
@@ -265,13 +285,15 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
     e.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
-    setErrorMessage("");
     try {
       await registerForEvent(church.id, event.id);
       onSubmitted({ count });
     } catch (err) {
       const code = err?.response?.data?.code;
-      setErrorMessage(REGISTER_ERROR_MESSAGES[code] ?? "신청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast(
+        REGISTER_ERROR_MESSAGES[code] ?? "신청에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -285,7 +307,8 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
         <div className="bg-bluegrey-1 rounded-xl px-4 py-3.5">
           <p className="text-body-3 font-bold text-grey-11">{event.title}</p>
           <p className="text-body-5 text-grey-6 mt-1">
-            {formatShortDateWithWeekday(event.date)} {formatTimeRange(event.startTime, event.endTime)}
+            {formatShortDateWithWeekday(event.date)}{" "}
+            {formatTimeRange(event.startTime, event.endTime)}
             {event.location && ` · ${event.location}`}
           </p>
         </div>
@@ -343,11 +366,10 @@ function RegistrationForm({ event, church, onCancel, onSubmitted }) {
             className="w-4 h-4 mt-0.5 accent-blue-7 shrink-0"
           />
           <span className="text-caption text-grey-6 leading-relaxed">
-            개인정보 수집 및 이용에 동의합니다. 수집한 정보는 일정 운영과 안내에만 쓰고 일정 종료 후 삭제합니다.
+            개인정보 수집 및 이용에 동의합니다. 수집한 정보는 일정 운영과 안내에만 쓰고 일정 종료 후
+            삭제합니다.
           </span>
         </label>
-
-        {errorMessage && <p className="text-caption text-red-500 text-center">{errorMessage}</p>}
 
         <div
           className="fixed left-0 right-0 z-40 bg-white border-t border-bluegrey-3 px-5 py-3"
@@ -388,7 +410,8 @@ function RegistrationComplete({ event, count, onBackToCalendar }) {
         <div className="flex items-center justify-between py-3">
           <dt className="text-grey-6">일시</dt>
           <dd className="font-semibold text-grey-11">
-            {formatShortDateWithWeekday(event.date)} {formatTimeRange(event.startTime, event.endTime)}
+            {formatShortDateWithWeekday(event.date)}{" "}
+            {formatTimeRange(event.startTime, event.endTime)}
           </dd>
         </div>
         {event.location && (
@@ -410,7 +433,11 @@ function RegistrationComplete({ event, count, onBackToCalendar }) {
       >
         내 신청 내역 보기
       </button>
-      <button type="button" onClick={onBackToCalendar} className="mt-3 text-body-5 text-grey-6 font-medium">
+      <button
+        type="button"
+        onClick={onBackToCalendar}
+        className="mt-3 text-body-5 text-grey-6 font-medium"
+      >
         캘린더로 돌아가기
       </button>
     </div>
@@ -427,7 +454,11 @@ export default function MobileEventDetail({ event, onRegistered }) {
     return (
       <div className="px-5 py-16 text-center">
         <p className="text-body-4 text-grey-6 mb-4">일정을 찾을 수 없습니다.</p>
-        <button type="button" onClick={() => navigate("/교회행사")} className="text-body-5 text-primary font-semibold">
+        <button
+          type="button"
+          onClick={() => navigate("/교회행사")}
+          className="text-body-5 text-primary font-semibold"
+        >
           캘린더로 돌아가기
         </button>
       </div>
@@ -451,7 +482,11 @@ export default function MobileEventDetail({ event, onRegistered }) {
 
   if (step === "complete") {
     return (
-      <RegistrationComplete event={event} count={submittedCount} onBackToCalendar={() => navigate("/교회행사")} />
+      <RegistrationComplete
+        event={event}
+        count={submittedCount}
+        onBackToCalendar={() => navigate("/교회행사")}
+      />
     );
   }
 

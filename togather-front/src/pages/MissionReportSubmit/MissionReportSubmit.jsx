@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getMissionReportInvite, submitMissionReport } from "@/services/missionReportService";
 
@@ -25,7 +26,7 @@ export default function MissionReportSubmit() {
   const [images, setImages] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
+  const pushToast = useToast();
   const fileInputRef = useRef(null);
 
   function handleAddImages(e) {
@@ -48,13 +49,12 @@ export default function MissionReportSubmit() {
   async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
-    setError("");
     try {
       await submitMissionReport(church.id, token, { title, content, images });
       setSubmitted(true);
     } catch (err) {
       console.error("[MissionReportSubmit] 제출 실패:", err);
-      setError("제출에 실패했습니다. 다시 시도해 주세요.");
+      pushToast("제출에 실패했습니다. 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -65,7 +65,9 @@ export default function MissionReportSubmit() {
       <div className="w-full max-w-md">
         {loading ? null : !invite ? (
           <div className="text-center">
-            <h1 className="text-headline-5 font-bold text-grey-11 mb-2">유효하지 않은 링크입니다</h1>
+            <h1 className="text-headline-5 font-bold text-grey-11 mb-2">
+              유효하지 않은 링크입니다
+            </h1>
             <p className="text-body-3 text-grey-6">
               이미 사용되었거나 만료된 제출 링크입니다. 관리자에게 새 링크 발급을 요청해 주세요.
             </p>
@@ -88,7 +90,10 @@ export default function MissionReportSubmit() {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <div>
-                <label htmlFor="report-title" className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                <label
+                  htmlFor="report-title"
+                  className="block text-body-4 font-semibold text-grey-8 mb-1.5"
+                >
                   제목
                 </label>
                 <input
@@ -102,7 +107,10 @@ export default function MissionReportSubmit() {
               </div>
 
               <div>
-                <label htmlFor="report-content" className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                <label
+                  htmlFor="report-content"
+                  className="block text-body-4 font-semibold text-grey-8 mb-1.5"
+                >
                   내용
                 </label>
                 <textarea
@@ -142,7 +150,14 @@ export default function MissionReportSubmit() {
                       onClick={() => fileInputRef.current?.click()}
                       className="w-24 h-24 shrink-0 rounded-xl border-2 border-dashed border-grey-3 hover:border-primary flex flex-col items-center justify-center gap-1 text-grey-5 hover:text-primary transition-colors"
                     >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" />
                       </svg>
                       <span className="text-body-6 font-semibold">사진 추가</span>
@@ -162,8 +177,6 @@ export default function MissionReportSubmit() {
                   최대 {MAX_IMAGES}장까지 올릴 수 있습니다 ({images.length}/{MAX_IMAGES})
                 </p>
               </div>
-
-              {error && <p className="text-body-5 text-red-500">{error}</p>}
 
               <button
                 type="submit"

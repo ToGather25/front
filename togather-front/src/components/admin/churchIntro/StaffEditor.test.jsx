@@ -13,7 +13,15 @@ import api from "@/services/api";
 const CHURCH = {
   staff: {
     filterTags: ["#담임목사"],
-    headPastor: { name: "임재호 목사", tel: "02-1234-5678", email: "", role: "", image: null, education: [], career: [] },
+    headPastor: {
+      name: "임재호 목사",
+      tel: "02-1234-5678",
+      email: "",
+      role: "",
+      image: null,
+      education: [],
+      career: [],
+    },
     clergy: [],
     elders: [],
     associateElders: [],
@@ -51,6 +59,49 @@ describe("StaffEditor", () => {
           headPastor: expect.objectContaining({ name: "임재호 목사" }),
           clergy: [],
           missionaries: [expect.objectContaining({ name: "오범석 선교사" })],
+        }),
+      ),
+    );
+  });
+
+  it("담임목사 이름을 교적부에서 검색해 고르면 memberId가 저장 payload에 포함된다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/members") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [
+                {
+                  id: "m-public-1",
+                  name: "임재호 목사",
+                  birthDate: "",
+                  phone: "",
+                  newcomer: false,
+                  registeredAt: "",
+                },
+              ],
+              pageInfo: { page: 0, size: 10, totalElements: 1, totalPages: 1 },
+            },
+          },
+        });
+      }
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
+    api.put.mockResolvedValue({});
+    const user = userEvent.setup();
+    renderWithChurch(<StaffEditor />, { church: CHURCH });
+
+    // 담임목사·파송선교사 이름 칸 각각이 MemberPicker라 "검색" 버튼이 여럿이다 —
+    // 담임목사 카드가 먼저 렌더되므로 첫 번째가 담임목사 쪽이다.
+    await user.click(screen.getAllByRole("button", { name: "검색" })[0]);
+    await user.click(await screen.findByRole("button", { name: "임재호 목사" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/intro/STAFF",
+        expect.objectContaining({
+          headPastor: expect.objectContaining({ name: "임재호 목사", memberId: "m-public-1" }),
         }),
       ),
     );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices, createNotice, updateNotice, deleteNotice } from "@/services/noticeService";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
@@ -26,18 +27,17 @@ function NoticeModal({ notice, onClose, onSave }) {
     notice ?? { type: "공지", title: "", body: "", author: "", featured: false },
   );
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
+  const pushToast = useToast();
   const { isDirty } = useFormDirty([form]);
   const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   async function handleSubmit() {
     setSaving(true);
-    setError(null);
     try {
       await onSave(form);
       onClose();
     } catch {
-      setError("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -117,7 +117,6 @@ function NoticeModal({ notice, onClose, onSave }) {
             />
             <span className="text-body-5 md:text-body-4 text-grey-8">상단 고정</span>
           </label>
-          {error && <p className="text-body-5 text-red-500">{error}</p>}
         </div>
         <div className="flex gap-3 justify-end mt-6">
           <button
@@ -142,12 +141,12 @@ function NoticeModal({ notice, onClose, onSave }) {
 
 export default function NoticesManage() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [tab, setTab] = useState("전체");
   const [search, setSearch] = useState("");
   const [serverPage, setServerPage] = useState(1);
   const [clientPage, setClientPage] = useState(1);
   const [modal, setModal] = useState(null); // null | "new" | { notice }
-  const [actionError, setActionError] = useState(null);
 
   const isFiltered = tab !== "전체" || search !== "";
   const {
@@ -165,7 +164,9 @@ export default function NoticesManage() {
   const notices = responseData.data;
 
   const filtered = isFiltered
-    ? notices.filter((n) => tab === "전체" || n.type === tab).filter((n) => n.title.includes(search))
+    ? notices
+        .filter((n) => tab === "전체" || n.type === tab)
+        .filter((n) => n.title.includes(search))
     : notices;
   const displayPage = isFiltered ? clientPage : serverPage;
   const paged = isFiltered
@@ -196,12 +197,11 @@ export default function NoticesManage() {
 
   async function handleDelete(id) {
     if (!confirm("삭제하시겠습니까?")) return;
-    setActionError(null);
     try {
       await deleteNotice(church.id, id);
       await refetch();
     } catch {
-      setActionError("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     }
   }
 
@@ -221,22 +221,9 @@ export default function NoticesManage() {
           onClick={() => setModal("new")}
           className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
           공지 등록
         </button>
       </div>
-
-      {actionError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{actionError}</p>}
 
       {/* Filter row */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
@@ -270,7 +257,10 @@ export default function NoticesManage() {
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
           className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{ "--cols-mobile": "var(--grid-admin-notices-mobile)", "--cols-desktop": "var(--grid-admin-notices-desktop)" }}
+          style={{
+            "--cols-mobile": "var(--grid-admin-notices-mobile)",
+            "--cols-desktop": "var(--grid-admin-notices-desktop)",
+          }}
         >
           <span className="text-center">No</span>
           <span className="text-center">구분</span>
@@ -285,13 +275,18 @@ export default function NoticesManage() {
             <BubbleLoader size="sm" />
           </div>
         ) : paged.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">공지사항이 없습니다.</div>
+          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+            공지사항이 없습니다.
+          </div>
         ) : (
           paged.map((n, i) => (
             <div
               key={n.id}
               className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < paged.length - 1 ? "border-b border-grey-2" : ""}`}
-              style={{ "--cols-mobile": "var(--grid-admin-notices-mobile)", "--cols-desktop": "var(--grid-admin-notices-desktop)" }}
+              style={{
+                "--cols-mobile": "var(--grid-admin-notices-mobile)",
+                "--cols-desktop": "var(--grid-admin-notices-desktop)",
+              }}
             >
               <span className="text-body-6 md:text-body-5 text-grey-5 text-center">
                 {(displayPage - 1) * PAGE_SIZE + i + 1}
@@ -330,7 +325,9 @@ export default function NoticesManage() {
               </span>
               <span className="text-center">
                 {n.featured ? (
-                  <span className="text-body-6 md:text-body-5 font-semibold text-primary">고정</span>
+                  <span className="text-body-6 md:text-body-5 font-semibold text-primary">
+                    고정
+                  </span>
                 ) : (
                   <span className="text-body-6 md:text-body-5 text-grey-4">-</span>
                 )}
@@ -341,7 +338,15 @@ export default function NoticesManage() {
                   aria-label="수정"
                   className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="md:hidden"
+                  >
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
                   </svg>
@@ -352,7 +357,15 @@ export default function NoticesManage() {
                   aria-label="삭제"
                   className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="md:hidden"
+                  >
                     <path d="M3 6h18" />
                     <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
                   </svg>

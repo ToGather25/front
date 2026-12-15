@@ -4,6 +4,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { JuboV1SectionBar, JuboV1Footer } from "./shared.v1";
 import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 /** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "성경봉독" 행은 해당
  * 구절로 바로 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
@@ -11,9 +12,11 @@ function OrderColumn({ label, order, sermon }) {
   const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex-1 min-h-0 flex flex-col border border-blue-3 min-w-0">
-      <div className="shrink-0 bg-blue-3 text-white text-[length:var(--size-10)] font-bold text-center py-1.5">{label}</div>
+      <div className="shrink-0 bg-blue-3 text-white text-[length:var(--size-10)] font-bold text-center py-1.5">
+        {label}
+      </div>
       <div className="flex-1 flex flex-col">
-        {(order ?? []).map(({ role, name }, i) => {
+        {(order ?? []).map(({ role, name, memberId }, i) => {
           const isScripture = role?.replace(/\s/g, "") === "성경봉독";
           const scripture = isScripture ? parseScriptureRef(name) : null;
           const isSermon = ["설교", "말씀"].includes(role?.replace(/\s/g, ""));
@@ -25,7 +28,10 @@ function OrderColumn({ label, order, sermon }) {
               ? `${sermon.title} / ${name?.includes("/") ? name.split("/").pop().trim() : name}`
               : name;
           return (
-            <div key={i} className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[length:var(--size-10)]">
+            <div
+              key={i}
+              className="flex-1 flex items-center border-b border-blue-2 last:border-b-0 text-[length:var(--size-10)]"
+            >
               <div className="w-16 h-full shrink-0 bg-blue-1 text-grey-8 font-bold flex items-center justify-center text-center">
                 {role}
               </div>
@@ -37,6 +43,12 @@ function OrderColumn({ label, order, sermon }) {
                 >
                   {name}
                 </Link>
+              ) : !isSermon && memberId && !printMode ? (
+                <MemberNameLink
+                  memberId={memberId}
+                  name={displayName}
+                  className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1 hover:text-primary transition-colors"
+                />
               ) : (
                 <div className="flex-1 flex items-center justify-center text-center whitespace-pre-line px-1">
                   {displayName}
@@ -52,6 +64,7 @@ function OrderColumn({ label, order, sermon }) {
 
 export default function JuboV1Page1({ data }) {
   const { church } = useChurch();
+  const printMode = useContext(JuboPrintModeContext);
   const sections = data?.sections;
   const services = sections?.worshipServices ?? [];
   const orderMap = sections?.worshipOrder ?? {};
@@ -68,7 +81,11 @@ export default function JuboV1Page1({ data }) {
       <div className="relative h-[var(--size-190)] shrink-0 overflow-hidden flex flex-col items-center justify-center text-center text-white px-6 py-4 gap-1.5 bg-primary-darker">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={bgImage ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" } : undefined}
+          style={
+            bgImage
+              ? { backgroundImage: `url('${bgImage}')`, filter: "grayscale(100%) contrast(70%)" }
+              : undefined
+          }
         />
         <div className="absolute inset-0 bg-blue-10/50" />
         <div className="absolute top-0 inset-x-0 flex items-center justify-between px-4 py-2 text-[length:var(--size-10)] opacity-90">
@@ -111,7 +128,12 @@ export default function JuboV1Page1({ data }) {
         ) : (
           <div className="flex-[9] min-h-0 flex gap-2 overflow-hidden text-[length:var(--size-10)]">
             {mainServices.map((s) => (
-              <OrderColumn key={s.label} label={s.label} order={orderMap[s.label]} sermon={sermon} />
+              <OrderColumn
+                key={s.label}
+                label={s.label}
+                order={orderMap[s.label]}
+                sermon={sermon}
+              />
             ))}
           </div>
         )}
@@ -124,12 +146,25 @@ export default function JuboV1Page1({ data }) {
           </p>
         ) : (
           <div className="flex-[1] min-h-0 overflow-hidden flex border border-blue-3 text-[length:var(--size-10)]">
-            {volunteer.map(({ role, part2 }) => (
-              <div key={role} className="flex-1 flex flex-col border-r border-blue-2 last:border-r-0">
-                <div className="shrink-0 bg-blue-1 text-grey-8 font-bold text-center py-1">{role}</div>
-                <div className="flex-1 flex items-center justify-center text-center truncate px-0.5">
-                  {part2 || "-"}
+            {volunteer.map(({ role, part2, part2MemberId }) => (
+              <div
+                key={role}
+                className="flex-1 flex flex-col border-r border-blue-2 last:border-r-0"
+              >
+                <div className="shrink-0 bg-blue-1 text-grey-8 font-bold text-center py-1">
+                  {role}
                 </div>
+                {part2MemberId && !printMode ? (
+                  <MemberNameLink
+                    memberId={part2MemberId}
+                    name={part2 || "-"}
+                    className="flex-1 flex items-center justify-center text-center truncate px-0.5 hover:text-primary transition-colors"
+                  />
+                ) : (
+                  <div className="flex-1 flex items-center justify-center text-center truncate px-0.5">
+                    {part2 || "-"}
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -4,6 +4,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getLiveScreen, extractYoutubeVideoId } from "@/services/sermonService";
 import { getJuboWithSections } from "@/services/juboService";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 function YouTubeIcon({ className }) {
   return (
@@ -91,8 +92,8 @@ function SmartJuboButton({ onClick }) {
 function cleanRole(role) {
   return (role ?? "").replace(/\s/g, "");
 }
-function findRoleName(order, name) {
-  return order?.find((r) => cleanRole(r.role) === name)?.name;
+function findRoleEntry(order, name) {
+  return order?.find((r) => cleanRole(r.role) === name);
 }
 const WEEKDAY_KEYWORDS = ["수요", "금요", "토요", "새벽"];
 function isWeekdayService(label) {
@@ -109,9 +110,9 @@ function JuboPreviewModal({ churchId, onClose, onNavigate }) {
   );
   const order = mainService ? (issue.sections.worshipOrder[mainService.label] ?? []) : [];
   const highlightRoles = [
-    ["사회", findRoleName(order, "사회") ?? "-"],
-    ["대표기도", findRoleName(order, "대표기도") ?? "-"],
-    ["설교", findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-"],
+    ["사회", findRoleEntry(order, "사회")],
+    ["대표기도", findRoleEntry(order, "대표기도")],
+    ["설교", findRoleEntry(order, "설교") ?? findRoleEntry(order, "말씀")],
   ];
 
   return (
@@ -145,12 +146,14 @@ function JuboPreviewModal({ churchId, onClose, onNavigate }) {
               </p>
               {mainService && (
                 <div className="grid grid-cols-3 gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden">
-                  {highlightRoles.map(([role, name]) => (
+                  {highlightRoles.map(([role, entry]) => (
                     <div key={role} className="px-2 py-3 text-center bg-bluegrey-1">
                       <span className="block text-caption text-grey-6">{role}</span>
-                      <span className="block text-body-4 font-bold text-grey-11 mt-0.5">
-                        {name}
-                      </span>
+                      <MemberNameLink
+                        memberId={entry?.memberId}
+                        name={entry?.name ?? "-"}
+                        className="block text-body-4 font-bold text-grey-11 mt-0.5 hover:text-primary transition-colors"
+                      />
                     </div>
                   ))}
                 </div>

@@ -21,34 +21,35 @@ function IconUpload() {
   return <img src={ImgUpload} className="w-4 h-4" alt="" />;
 }
 
-export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept, onProfileSaved }) {
+export default function InfoTab({
+  profile,
+  userForm,
+  setUserForm,
+  onNavigateDept,
+  onProfileSaved,
+}) {
   const [modal, setModal] = useState(null);
   const fileInputRef = useRef(null);
   const { logout } = useAuth();
   const { church } = useChurch();
   const pushToast = useToast();
-  const [withdrawError, setWithdrawError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
-  const [photoError, setPhotoError] = useState("");
 
   // 모바일 "교적 정보" 섹션은 데스크톱의 별도 부서/직책 탭 내용을 병합해 보여준다.
   const { data: groups, loading: groupsLoading } = useFetch(() => getMyGroups(), [church.id], []);
 
   async function handleWithdraw() {
-    setWithdrawError("");
     try {
       await withdrawAccount(church.id);
       setModal("withdraw-done");
     } catch {
-      setWithdrawError("탈퇴 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("탈퇴 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     }
   }
 
   async function handleSave() {
     setSaving(true);
-    setSaveError(false);
     try {
       await updateMyProfile({
         name: userForm.name,
@@ -62,7 +63,7 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 내 정보 저장 실패:", err);
-      setSaveError(true);
+      pushToast("저장 실패, 다시 시도해 주세요.", "error");
     } finally {
       setSaving(false);
     }
@@ -73,17 +74,16 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setPhotoError("이미지 파일만 업로드할 수 있습니다.");
+      pushToast("이미지 파일만 업로드할 수 있습니다.", "error");
       return;
     }
-    setPhotoError("");
     setPhotoUploading(true);
     try {
       await uploadMyProfilePhoto(file);
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 프로필 사진 업로드 실패:", err);
-      setPhotoError("업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setPhotoUploading(false);
     }
@@ -131,8 +131,6 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             </p>
           </div>
         </section>
-        {photoError && <p className="text-body-6 text-red-500">{photoError}</p>}
-
         <section className="bg-white border border-bluegrey-2 rounded-xl p-4">
           <h2 className="text-body-3 font-bold text-grey-11 mb-3.5">기본 정보</h2>
           <div className="space-y-3">
@@ -163,7 +161,10 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             <ReadonlyField label="세례일" value={formatDotDate(profile?.baptismDate) || "-"} />
             <ReadonlyField
               label="직분 및 소속"
-              value={[profile?.role, profile?.region, profile?.smallGroup].filter(Boolean).join(" | ") || "-"}
+              value={
+                [profile?.role, profile?.region, profile?.smallGroup].filter(Boolean).join(" | ") ||
+                "-"
+              }
             />
             <div>
               <label className="block text-body-6 text-grey-7 mb-1">참여 중인 부서</label>
@@ -173,12 +174,17 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
                     <BubbleLoader size="sm" />
                   </div>
                 ) : groups.length === 0 ? (
-                  <EmptyState message="참여 중인 부서 / 모임이 없습니다." className="border-none min-h-0 py-3" />
+                  <EmptyState
+                    message="참여 중인 부서 / 모임이 없습니다."
+                    className="border-none min-h-0 py-3"
+                  />
                 ) : (
                   groups.map((g, i) => (
                     <div key={i} className="flex items-center justify-between px-4 py-2.5">
                       <span className="text-body-5 text-grey-9">{g.name}</span>
-                      <span className="text-body-6 text-grey-5">{GROUP_TYPE_LABEL[g.type] ?? g.type}</span>
+                      <span className="text-body-6 text-grey-5">
+                        {GROUP_TYPE_LABEL[g.type] ?? g.type}
+                      </span>
                     </div>
                   ))
                 )}
@@ -207,7 +213,6 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
           </div>
         </section>
 
-        {saveError && <p className="text-body-6 text-red-500 text-center">저장 실패, 다시 시도해 주세요.</p>}
         <button
           onClick={handleSave}
           disabled={saving}
@@ -225,130 +230,130 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
 
       {/* ── Desktop ── */}
       <div className="hidden md:block space-y-5">
-      {/* 내 프로필 */}
-      <section className="bg-white border border-grey-3 rounded-2xl p-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-sub-tit-4 font-bold text-grey-11">내 프로필</h2>
+        {/* 내 프로필 */}
+        <section className="bg-white border border-grey-3 rounded-2xl p-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-sub-tit-4 font-bold text-grey-11">내 프로필</h2>
+            <button
+              onClick={() => setModal("withdraw-confirm")}
+              className="text-body-5 text-grey-6 border border-grey-4 rounded-full px-4 py-1.5 hover:bg-grey-2 transition-colors"
+            >
+              회원 탈퇴
+            </button>
+          </div>
+          <div className="flex items-center gap-5">
+            <div className="w-20 h-20 rounded-full bg-grey-5 flex items-center justify-center text-headline-5 font-bold text-white shrink-0 overflow-hidden">
+              {profile?.profileImageUrl ? (
+                <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                (profile?.name ?? userForm.name)[0]
+              )}
+            </div>
+            <div>
+              <p className="text-body-3 font-bold text-grey-10 mb-1">
+                {profile?.name ?? userForm.name}
+              </p>
+              <p className="text-body-5 text-grey-6 mb-3">
+                JPG · PNG · 5MB 이하의 정사각형 이미지를 권장합니다.
+              </p>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={photoUploading}
+                className="flex items-center gap-2 bg-primary text-white text-body-5 rounded-lg px-4 py-2 hover:bg-blue-8 transition-colors disabled:opacity-50"
+              >
+                <IconUpload />
+                {photoUploading ? "업로드 중..." : "이미지 업로드"}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 기본 정보 */}
+        <section className="bg-white border border-grey-3 rounded-2xl p-8">
+          <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">기본 정보</h2>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="이름"
+                value={userForm.name}
+                onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
+              />
+              <ReadonlyField
+                label="생년월일"
+                value={formatDotDate(profile?.birthDate) || "-"}
+                note="생년월일은 문의로 변경 가능합니다."
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="휴대폰"
+                value={userForm.phone}
+                onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))}
+              />
+              <ReadonlyField label="이메일" value={profile?.email ?? "-"} />
+            </div>
+            <InputField
+              label="주소"
+              value={userForm.address}
+              onChange={(e) => setUserForm((f) => ({ ...f, address: e.target.value }))}
+            />
+          </div>
+        </section>
+
+        {/* 교적 정보 */}
+        <section className="bg-white border border-grey-3 rounded-2xl p-8">
+          <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">교적 정보</h2>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <ReadonlyField label="등록일" value={formatDotDate(profile?.registeredAt) || "-"} />
+              <ReadonlyField label="세례일" value={formatDotDate(profile?.baptismDate) || "-"} />
+            </div>
+            <p className="text-body-5 text-grey-7">
+              ※ 부서 · 직책 정보는 좌측{" "}
+              <button onClick={onNavigateDept} className="font-semibold text-grey-9 underline">
+                부서 / 직책
+              </button>{" "}
+              메뉴에서 확인하실 수 있습니다.
+            </p>
+          </div>
+        </section>
+
+        {/* 보안 */}
+        <section className="bg-white border border-grey-3 rounded-2xl p-8">
+          <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">보안</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <InputField
+              label="현재 비밀번호"
+              type="password"
+              value={userForm.currentPw}
+              onChange={(e) => setUserForm((f) => ({ ...f, currentPw: e.target.value }))}
+              placeholder="••••••••"
+            />
+            <InputField
+              label="새 비밀번호"
+              type="password"
+              value={userForm.newPw}
+              onChange={(e) => setUserForm((f) => ({ ...f, newPw: e.target.value }))}
+              placeholder="8자 이상"
+            />
+          </div>
+        </section>
+
+        <div className="flex items-center justify-end gap-3">
           <button
-            onClick={() => setModal("withdraw-confirm")}
-            className="text-body-5 text-grey-6 border border-grey-4 rounded-full px-4 py-1.5 hover:bg-grey-2 transition-colors"
+            onClick={resetInfo}
+            className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
           >
-            회원 탈퇴
+            취소
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 font-semibold disabled:opacity-50 hover:bg-blue-8 transition-colors"
+          >
+            {saving ? "저장 중..." : "저장하기"}
           </button>
         </div>
-        <div className="flex items-center gap-5">
-          <div className="w-20 h-20 rounded-full bg-grey-5 flex items-center justify-center text-headline-5 font-bold text-white shrink-0 overflow-hidden">
-            {profile?.profileImageUrl ? (
-              <img src={profile.profileImageUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              (profile?.name ?? userForm.name)[0]
-            )}
-          </div>
-          <div>
-            <p className="text-body-3 font-bold text-grey-10 mb-1">{profile?.name ?? userForm.name}</p>
-            <p className="text-body-5 text-grey-6 mb-3">
-              JPG · PNG · 5MB 이하의 정사각형 이미지를 권장합니다.
-            </p>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={photoUploading}
-              className="flex items-center gap-2 bg-primary text-white text-body-5 rounded-lg px-4 py-2 hover:bg-blue-8 transition-colors disabled:opacity-50"
-            >
-              <IconUpload />
-              {photoUploading ? "업로드 중..." : "이미지 업로드"}
-            </button>
-            {photoError && <p className="text-body-5 text-red-500 mt-2">{photoError}</p>}
-          </div>
-        </div>
-      </section>
-
-      {/* 기본 정보 */}
-      <section className="bg-white border border-grey-3 rounded-2xl p-8">
-        <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">기본 정보</h2>
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <InputField
-              label="이름"
-              value={userForm.name}
-              onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
-            />
-            <ReadonlyField
-              label="생년월일"
-              value={formatDotDate(profile?.birthDate) || "-"}
-              note="생년월일은 문의로 변경 가능합니다."
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <InputField
-              label="휴대폰"
-              value={userForm.phone}
-              onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))}
-            />
-            <ReadonlyField label="이메일" value={profile?.email ?? "-"} />
-          </div>
-          <InputField
-            label="주소"
-            value={userForm.address}
-            onChange={(e) => setUserForm((f) => ({ ...f, address: e.target.value }))}
-          />
-        </div>
-      </section>
-
-      {/* 교적 정보 */}
-      <section className="bg-white border border-grey-3 rounded-2xl p-8">
-        <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">교적 정보</h2>
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <ReadonlyField label="등록일" value={formatDotDate(profile?.registeredAt) || "-"} />
-            <ReadonlyField label="세례일" value={formatDotDate(profile?.baptismDate) || "-"} />
-          </div>
-          <p className="text-body-5 text-grey-7">
-            ※ 부서 · 직책 정보는 좌측{" "}
-            <button onClick={onNavigateDept} className="font-semibold text-grey-9 underline">
-              부서 / 직책
-            </button>{" "}
-            메뉴에서 확인하실 수 있습니다.
-          </p>
-        </div>
-      </section>
-
-      {/* 보안 */}
-      <section className="bg-white border border-grey-3 rounded-2xl p-8">
-        <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">보안</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <InputField
-            label="현재 비밀번호"
-            type="password"
-            value={userForm.currentPw}
-            onChange={(e) => setUserForm((f) => ({ ...f, currentPw: e.target.value }))}
-            placeholder="••••••••"
-          />
-          <InputField
-            label="새 비밀번호"
-            type="password"
-            value={userForm.newPw}
-            onChange={(e) => setUserForm((f) => ({ ...f, newPw: e.target.value }))}
-            placeholder="8자 이상"
-          />
-        </div>
-      </section>
-
-      <div className="flex items-center justify-end gap-3">
-        {saveError && <span className="text-body-5 text-red-500">저장 실패, 다시 시도해 주세요.</span>}
-        <button
-          onClick={resetInfo}
-          className="border border-grey-4 text-grey-8 rounded-full px-6 py-2.5 text-body-4 hover:bg-grey-1 transition-colors"
-        >
-          취소
-        </button>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="bg-primary text-white rounded-full px-6 py-2.5 text-body-4 font-semibold disabled:opacity-50 hover:bg-blue-8 transition-colors"
-        >
-          {saving ? "저장 중..." : "저장하기"}
-        </button>
-      </div>
       </div>
 
       <input
@@ -369,7 +374,6 @@ export default function InfoTab({ profile, userForm, setUserForm, onNavigateDept
             <p className="text-body-5 text-grey-6 leading-relaxed mb-8">
               탈퇴를 진행하면 계정 정보가 즉시 삭제되며, 복구할 수 없습니다.
             </p>
-            {withdrawError && <p className="text-body-5 text-red-500 mb-4">{withdrawError}</p>}
             <div className="flex justify-center gap-3">
               <button
                 onClick={() => setModal(null)}

@@ -63,7 +63,7 @@ const SermonNoteSectionEditor = forwardRef(function SermonNoteSectionEditor(
         />
         <input
           className={inputCls}
-          placeholder="본문 말씀 (전체 구절 + 인용구절, 예: 「...」(로마서 2장 27절))"
+          placeholder="본문 말씀"
           aria-label="본문 말씀"
           value={note.scripture}
           onChange={(e) => updateField("scripture", e.target.value)}

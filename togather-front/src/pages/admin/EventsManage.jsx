@@ -56,7 +56,14 @@ function EventDateField({ label, value, onChange, ariaLabel }) {
           aria-label={`${ariaLabel} 선택`}
           className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
         >
-          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+          <svg
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            viewBox="0 0 24 24"
+          >
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M3 9h18M8 2v4M16 2v4" />
           </svg>
@@ -107,7 +114,14 @@ function EventTimeField({ label, value, onChange, ariaLabel }) {
             aria-label={`${ariaLabel} 선택`}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
           >
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              viewBox="0 0 24 24"
+            >
               <circle cx="12" cy="12" r="9" />
               <path strokeLinecap="round" d="M12 7v5l3 3" />
             </svg>
@@ -376,21 +390,27 @@ function EventRegistrationsModal({ event, onClose }) {
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[70vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">{event.title} 신청자 명단</h3>
+          <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">
+            {event.title} 신청자 명단
+          </h3>
           <button onClick={onClose} className="text-grey-5 hover:text-grey-8" type="button">
             닫기
           </button>
         </div>
         {loading ? (
           <div className="flex justify-center py-8">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : error ? (
           <div className="text-center py-8">
-            <p className="text-body-5 md:text-body-4 text-grey-5 mb-2">신청자 명단을 불러오지 못했습니다.</p>
+            <p className="text-body-5 md:text-body-4 text-grey-5 mb-2">
+              신청자 명단을 불러오지 못했습니다.
+            </p>
           </div>
         ) : registrations.length === 0 ? (
-          <p className="text-body-5 md:text-body-4 text-grey-5 text-center py-8">신청자가 없습니다.</p>
+          <p className="text-body-5 md:text-body-4 text-grey-5 text-center py-8">
+            신청자가 없습니다.
+          </p>
         ) : (
           <ul className="flex flex-col gap-2">
             {registrations.map((r, i) => (
@@ -438,7 +458,6 @@ export default function EventsManage() {
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null); // null | "new" | event
   const [saving, setSaving] = useState(false);
-  const [deleteError, setDeleteError] = useState(null);
   const [registrationsFor, setRegistrationsFor] = useState(null); // null | event
   const pushToast = useToast();
 
@@ -463,15 +482,14 @@ export default function EventsManage() {
 
   async function handleDelete(id) {
     if (!confirm("삭제하시겠습니까?")) return;
-    setDeleteError(null);
     try {
       await deleteEvent(church.id, id);
       await refetch();
     } catch (err) {
       if (err.response?.data?.code === "EV003") {
-        setDeleteError("신청 이력이 있는 일정은 삭제할 수 없습니다.");
+        pushToast("신청 이력이 있는 일정은 삭제할 수 없습니다.", "error");
       } else {
-        setDeleteError("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+        pushToast("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
       }
     }
   }
@@ -500,21 +518,9 @@ export default function EventsManage() {
           onClick={() => setModal("new")}
           className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
           일정 등록
         </button>
       </div>
-      {deleteError && <p className="text-body-5 md:text-body-4 text-red-500 mb-4">{deleteError}</p>}
 
       {/* Filter row */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
@@ -552,7 +558,10 @@ export default function EventsManage() {
       <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
         <div
           className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{ "--cols-mobile": "var(--grid-admin-events-mobile)", "--cols-desktop": GRID_COLS }}
+          style={{
+            "--cols-mobile": "var(--grid-admin-events-mobile)",
+            "--cols-desktop": GRID_COLS,
+          }}
         >
           <span className="text-center">No</span>
           <span className="text-center">부서</span>
@@ -565,10 +574,12 @@ export default function EventsManage() {
 
         {loading ? (
           <div className="flex justify-center py-16">
-          <BubbleLoader size="sm" />
-        </div>
+            <BubbleLoader size="sm" />
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">등록된 일정이 없습니다.</div>
+          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+            등록된 일정이 없습니다.
+          </div>
         ) : (
           filtered.map((e, i) => {
             const ds = getDepartmentStyle(e.department);
@@ -579,11 +590,16 @@ export default function EventsManage() {
                 className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${
                   i < filtered.length - 1 ? "border-b border-grey-2" : ""
                 }`}
-                style={{ "--cols-mobile": "var(--grid-admin-events-mobile)", "--cols-desktop": GRID_COLS }}
+                style={{
+                  "--cols-mobile": "var(--grid-admin-events-mobile)",
+                  "--cols-desktop": GRID_COLS,
+                }}
               >
                 <span className="text-body-6 md:text-body-5 text-grey-5 text-center">{i + 1}</span>
                 <span className="min-w-0 flex justify-center">
-                  <span className={`truncate max-w-full text-body-6 md:text-body-5 font-bold px-1 md:px-2 py-0.5 rounded ${ds.chip}`}>
+                  <span
+                    className={`truncate max-w-full text-body-6 md:text-body-5 font-bold px-1 md:px-2 py-0.5 rounded ${ds.chip}`}
+                  >
                     {e.department}
                   </span>
                 </span>
@@ -626,7 +642,15 @@ export default function EventsManage() {
                     aria-label="신청자"
                     className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-grey-3 disabled:hover:text-grey-7"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="md:hidden"
+                    >
                       <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                       <circle cx="9" cy="7" r="4" />
                     </svg>
@@ -637,7 +661,15 @@ export default function EventsManage() {
                     aria-label="수정"
                     className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="md:hidden"
+                    >
                       <path d="M12 20h9" />
                       <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
                     </svg>
@@ -648,7 +680,15 @@ export default function EventsManage() {
                     aria-label="삭제"
                     className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="md:hidden">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="md:hidden"
+                    >
                       <path d="M3 6h18" />
                       <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
                     </svg>

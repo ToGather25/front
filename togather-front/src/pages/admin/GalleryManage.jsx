@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import {
   getCommunities,
   getPhotos,
@@ -19,21 +20,20 @@ const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const PHOTO_FETCH_LIMIT = 200;
 
 function CommunityModal({ onClose, onSave }) {
+  const pushToast = useToast();
   const [form, setForm] = useState({ name: "", desc: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
   const { isDirty } = useFormDirty([form]);
   const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
 
   async function handleSubmit() {
     if (!form.name.trim()) return;
     setSubmitting(true);
-    setError("");
     try {
       await onSave(form);
       onClose();
     } catch {
-      setError("공동체 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("공동체 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -46,7 +46,9 @@ function CommunityModal({ onClose, onSave }) {
     >
       <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">공동체 등록</h3>
+        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
+          공동체 등록
+        </h3>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>공동체 이름</label>
@@ -67,7 +69,6 @@ function CommunityModal({ onClose, onSave }) {
             />
           </div>
         </div>
-        {error && <p className="text-body-5 text-red-500 mt-3">{error}</p>}
         <div className="flex gap-3 justify-end mt-7">
           <button
             onClick={requestClose}
@@ -92,10 +93,10 @@ function CommunityModal({ onClose, onSave }) {
  * 게시물로 자동으로 묶인다 — 그래서 이 폼은 한 번에 여러 장을 올려 제목/날짜/설명을
  * 공유하는 레코드를 장 수만큼 만든다(백엔드 사진 1건 = 이미지 1장 구조는 그대로 둔 채). */
 function PhotoModal({ onClose, onSave }) {
+  const pushToast = useToast();
   const [form, setForm] = useState({ title: "", date: "", desc: "" });
   const [images, setImages] = useState([]); // [{ id, url, uploading, error }]
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
   const fileInputRef = useRef(null);
   const { isDirty } = useFormDirty([form, images]);
   const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
@@ -116,11 +117,15 @@ function PhotoModal({ onClose, onSave }) {
     newImages.forEach((img) => {
       uploadImage(img.file)
         .then((url) => {
-          setImages((prev) => prev.map((i) => (i.id === img.id ? { ...i, url, uploading: false } : i)));
+          setImages((prev) =>
+            prev.map((i) => (i.id === img.id ? { ...i, url, uploading: false } : i)),
+          );
         })
         .catch(() => {
           setImages((prev) =>
-            prev.map((i) => (i.id === img.id ? { ...i, uploading: false, error: "업로드 실패" } : i)),
+            prev.map((i) =>
+              i.id === img.id ? { ...i, uploading: false, error: "업로드 실패" } : i,
+            ),
           );
         });
     });
@@ -136,7 +141,6 @@ function PhotoModal({ onClose, onSave }) {
   async function handleSubmit() {
     if (!form.title.trim() || uploadedImages.length === 0) return;
     setSubmitting(true);
-    setError("");
     try {
       for (const img of uploadedImages) {
         // oxlint-disable-next-line no-await-in-loop -- 같은 제목/날짜로 묶일 레코드라 순서대로 생성한다.
@@ -144,7 +148,7 @@ function PhotoModal({ onClose, onSave }) {
       }
       onClose();
     } catch {
-      setError("사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -237,7 +241,6 @@ function PhotoModal({ onClose, onSave }) {
             </div>
           </div>
         </div>
-        {error && <p className="text-body-5 text-red-500 mt-3">{error}</p>}
         <div className="flex gap-3 justify-end mt-7">
           <button
             onClick={requestClose}
@@ -247,7 +250,9 @@ function PhotoModal({ onClose, onSave }) {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={submitting || isUploading || uploadedImages.length === 0 || !form.title.trim()}
+            disabled={
+              submitting || isUploading || uploadedImages.length === 0 || !form.title.trim()
+            }
             className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
           >
             {submitting
@@ -318,6 +323,7 @@ function PostCard({ post, deletingId, onDeletePhoto }) {
 
 export default function GalleryManage() {
   const { church } = useChurch();
+  const pushToast = useToast();
   const [communities, setCommunities] = useState([]);
   const [communityError, setCommunityError] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
@@ -327,7 +333,6 @@ export default function GalleryManage() {
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-  const [deleteError, setDeleteError] = useState("");
 
   function fetchCommunities(cancelledRef) {
     setCommunityError(false);
@@ -367,7 +372,6 @@ export default function GalleryManage() {
   useEffect(() => {
     if (!selectedId) return;
     setPhotos([]);
-    setDeleteError("");
     const cancelledRef = { current: false };
     fetchPhotos(selectedId, cancelledRef);
     return () => {
@@ -394,12 +398,11 @@ export default function GalleryManage() {
   async function handleDeletePhoto(photoId) {
     if (!confirm("삭제하시겠습니까?")) return;
     setDeletingId(photoId);
-    setDeleteError("");
     try {
       await deletePhoto(church.id, photoId);
       setPhotos((prev) => prev.filter((p) => p.id !== photoId));
     } catch {
-      setDeleteError("사진 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("사진 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setDeletingId(null);
     }
@@ -411,10 +414,7 @@ export default function GalleryManage() {
   return (
     <div>
       {showCommunityModal && (
-        <CommunityModal
-          onClose={() => setShowCommunityModal(false)}
-          onSave={handleSaveCommunity}
-        />
+        <CommunityModal onClose={() => setShowCommunityModal(false)} onSave={handleSaveCommunity} />
       )}
       {showPhotoModal && (
         <PhotoModal onClose={() => setShowPhotoModal(false)} onSave={handleSavePhoto} />
@@ -445,7 +445,9 @@ export default function GalleryManage() {
                 selectedId === c.id ? "border-primary" : "border-grey-2 hover:border-blue-4"
               }`}
             >
-              <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 truncate">{c.name}</p>
+              <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 truncate">
+                {c.name}
+              </p>
               {c.desc && <p className="text-body-5 text-grey-6 mt-1 truncate">{c.desc}</p>}
             </button>
           ))}
@@ -472,18 +474,20 @@ export default function GalleryManage() {
               </button>
             </div>
 
-            {deleteError && <p className="text-body-5 text-red-500 mb-3">{deleteError}</p>}
-
             {photoLoading ? (
               <div className="flex justify-center py-16">
-          <BubbleLoader size="sm" />
-        </div>
+                <BubbleLoader size="sm" />
+              </div>
             ) : photoError ? (
               <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-                <p className="text-body-5 md:text-body-4 text-grey-7">사진을 불러오지 못했습니다.</p>
+                <p className="text-body-5 md:text-body-4 text-grey-7">
+                  사진을 불러오지 못했습니다.
+                </p>
               </div>
             ) : posts.length === 0 ? (
-              <p className="text-body-5 md:text-body-4 text-grey-6 text-center py-10">등록된 사진이 없습니다.</p>
+              <p className="text-body-5 md:text-body-4 text-grey-6 text-center py-10">
+                등록된 사진이 없습니다.
+              </p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {posts.map((post) => (

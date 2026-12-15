@@ -7,6 +7,7 @@ import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 import ImageFormRows from "@/components/admin/ImageFormRows";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
@@ -24,7 +25,7 @@ function Card({ title, children, description }) {
 }
 
 const STAFF_FIELDS = [
-  { key: "name", placeholder: "성함 (직함 포함)" },
+  { key: "name", placeholder: "성함 (직함 포함)", type: "member", memberIdKey: "memberId" },
   { key: "role", placeholder: "역할/소개" },
   { key: "tel", placeholder: "연락처" },
   { key: "email", placeholder: "이메일" },
@@ -46,7 +47,7 @@ function toSimpleArray(line) {
 // reportImage: 전도·선교 > 선교지 소식 탭의 선교사 카드 배경 사진 — 인물 사진(image)과
 // 별개로 둔다(카드가 가로로 넓은 박스라 인물 사진의 3:4 비율을 그대로 쓰면 어색하다).
 const MISSIONARY_FIELDS = [
-  { key: "name", placeholder: "성함" },
+  { key: "name", placeholder: "성함", type: "member", memberIdKey: "memberId" },
   { key: "location", placeholder: "파송 지역/소속" },
   { key: "tel", placeholder: "연락처" },
   { key: "email", placeholder: "이메일" },
@@ -66,6 +67,7 @@ export default function StaffEditor() {
   const pushToast = useToast();
   const [headPastor, setHeadPastor] = useState({
     name: "",
+    memberId: null,
     tel: "",
     email: "",
     role: "",
@@ -73,7 +75,12 @@ export default function StaffEditor() {
     education: "",
     career: "",
   });
-  const [groups, setGroups] = useState({ clergy: [], elders: [], associateElders: [], retiredElders: [] });
+  const [groups, setGroups] = useState({
+    clergy: [],
+    elders: [],
+    associateElders: [],
+    retiredElders: [],
+  });
   const [missionaries, setMissionaries] = useState([]);
   const [saving, setSaving] = useState(false);
   const { isDirty, markLoaded, markSaved } = useFormDirty([headPastor, groups, missionaries]);
@@ -85,6 +92,7 @@ export default function StaffEditor() {
     const hp = s.headPastor ?? {};
     setHeadPastor({
       name: hp.name ?? "",
+      memberId: hp.memberId ?? null,
       tel: hp.tel ?? "",
       email: hp.email ?? "",
       role: hp.role ?? "",
@@ -92,7 +100,11 @@ export default function StaffEditor() {
       education: (hp.education ?? []).join("\n"),
       career: (hp.career ?? []).join("\n"),
     });
-    const toFormRow = (p) => ({ ...p, education: toSimpleLine(p.education), career: toSimpleLine(p.career) });
+    const toFormRow = (p) => ({
+      ...p,
+      education: toSimpleLine(p.education),
+      career: toSimpleLine(p.career),
+    });
     setGroups({
       clergy: (s.clergy ?? []).map(toFormRow),
       elders: (s.elders ?? []).map(toFormRow),
@@ -117,8 +129,14 @@ export default function StaffEditor() {
   const cleanHeadPastor = {
     ...headPastor,
     image: headPastor.image || null,
-    education: headPastor.education.split("\n").map((s) => s.trim()).filter(Boolean),
-    career: headPastor.career.split("\n").map((s) => s.trim()).filter(Boolean),
+    education: headPastor.education
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    career: headPastor.career
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
   };
 
   async function handleSave() {
@@ -145,7 +163,12 @@ export default function StaffEditor() {
       title="섬기는 사람들"
       description="교회소개 > 섬기는 사람들 탭에 노출됩니다."
       overrides={{
-        staff: { filterTags: church.staff?.filterTags, headPastor: cleanHeadPastor, ...cleanGroups, missionaries: cleanMissionaries },
+        staff: {
+          filterTags: church.staff?.filterTags,
+          headPastor: cleanHeadPastor,
+          ...cleanGroups,
+          missionaries: cleanMissionaries,
+        },
       }}
       preview={<Staff />}
       isDirty={isDirty}
@@ -164,11 +187,11 @@ export default function StaffEditor() {
       <Card title="담임목사님">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>성함 (직함 포함)</label>
-            <input
-              className={inputCls}
+            <MemberPicker
+              churchId={church.id}
+              label="성함 (직함 포함)"
               value={headPastor.name}
-              onChange={(e) => setHeadPastor((p) => ({ ...p, name: e.target.value }))}
+              onChange={(name, memberId) => setHeadPastor((p) => ({ ...p, name, memberId }))}
             />
           </div>
           <div>
@@ -232,22 +255,41 @@ export default function StaffEditor() {
       {GROUPS.map(({ key, label }) => (
         <Card key={key} title={label}>
           <ImageFormRows
+            churchId={church.id}
             rows={groups[key]}
             onChange={(rows) => setGroups((g) => ({ ...g, [key]: rows }))}
             fields={STAFF_FIELDS}
             addLabel={label}
-            emptyRow={{ name: "", role: "", tel: "", email: "", education: "", career: "", image: "" }}
+            emptyRow={{
+              name: "",
+              memberId: null,
+              role: "",
+              tel: "",
+              email: "",
+              education: "",
+              career: "",
+              image: "",
+            }}
           />
         </Card>
       ))}
 
       <Card title="파송 선교사">
         <ImageFormRows
+          churchId={church.id}
           rows={missionaries}
           onChange={setMissionaries}
           fields={MISSIONARY_FIELDS}
           addLabel="파송 선교사"
-          emptyRow={{ name: "", location: "", tel: "", email: "", image: "", reportImage: "" }}
+          emptyRow={{
+            name: "",
+            memberId: null,
+            location: "",
+            tel: "",
+            email: "",
+            image: "",
+            reportImage: "",
+          }}
         />
       </Card>
     </SectionEditorLayout>

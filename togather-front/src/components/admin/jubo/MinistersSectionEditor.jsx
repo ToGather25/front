@@ -1,7 +1,8 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import { useSectionPrefill } from "@/hooks/useSectionPrefill";
-import { getMinisters } from "@/services/juboService";
+import { getMinisters, normalizeMinisterGroups } from "@/services/juboService";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -22,11 +23,13 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
   }, [prefillError, onPrefillError]);
 
   useEffect(() => {
-    if (initial) setGroups(initial);
+    // useSectionPrefill이 draft 경로일 때는 sectionTransforms를 안 거친 원본을 그대로
+    // 주므로(아직 레거시 "역할 | 이름" 문자열일 수 있음), 여기서도 같은 정규화를 거친다.
+    if (initial) setGroups(normalizeMinisterGroups(initial));
   }, [initial]);
 
   function addGroup() {
-    setGroups((prev) => [...prev, { title: "", items: [""] }]);
+    setGroups((prev) => [...prev, { title: "", items: [{ role: "", name: "", memberId: null }] }]);
   }
 
   function updateGroupTitle(gi, value) {
@@ -44,16 +47,29 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
   function addItem(gi) {
     setGroups((prev) => {
       const next = [...prev];
-      next[gi] = { ...next[gi], items: [...next[gi].items, ""] };
+      next[gi] = {
+        ...next[gi],
+        items: [...next[gi].items, { role: "", name: "", memberId: null }],
+      };
       return next;
     });
   }
 
-  function updateItem(gi, ii, value) {
+  function updateItemRole(gi, ii, role) {
     setGroups((prev) => {
       const next = [...prev];
       const items = [...next[gi].items];
-      items[ii] = value;
+      items[ii] = { ...items[ii], role };
+      next[gi] = { ...next[gi], items };
+      return next;
+    });
+  }
+
+  function updateItemMember(gi, ii, name, memberId) {
+    setGroups((prev) => {
+      const next = [...prev];
+      const items = [...next[gi].items];
+      items[ii] = { ...items[ii], name, memberId };
       next[gi] = { ...next[gi], items };
       return next;
     });
@@ -73,11 +89,19 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
     <div>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-3 font-bold text-grey-10">섬기는 분들</h3>
-        <button onClick={addGroup} className="text-caption text-primary font-semibold" type="button">
+        <button
+          onClick={addGroup}
+          className="text-caption text-primary font-semibold"
+          type="button"
+        >
           + 항목 추가
         </button>
       </div>
-      {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
+      {prefillLoading && (
+        <div className="flex justify-center py-2">
+          <BubbleLoader size="sm" />
+        </div>
+      )}
       <div className="flex flex-col gap-4 mb-4">
         {groups.map((group, gi) => (
           <div key={gi} className="border border-grey-2 rounded-xl p-3">
@@ -99,21 +123,29 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
             </div>
             <div className="flex flex-col gap-2 pl-2">
               {group.items.map((item, ii) => (
-                <div key={ii} className="flex items-center gap-2">
-                  <input
-                    className={inputCls}
-                    placeholder="역할 | 이름 (예: 담임목사 | 홍길동)"
-                    aria-label="역할 | 이름"
-                    value={item}
-                    onChange={(e) => updateItem(gi, ii, e.target.value)}
+                <div key={ii} className="flex flex-col gap-2 border border-grey-2 rounded-lg p-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      className={`${inputCls} flex-1`}
+                      placeholder="역할 (예: 담임목사)"
+                      aria-label="역할"
+                      value={item.role}
+                      onChange={(e) => updateItemRole(gi, ii, e.target.value)}
+                    />
+                    <button
+                      onClick={() => removeItem(gi, ii)}
+                      className="shrink-0 text-caption text-grey-5 hover:text-red-500"
+                      type="button"
+                    >
+                      삭제
+                    </button>
+                  </div>
+                  <MemberPicker
+                    churchId={churchId}
+                    label="이름"
+                    value={item.name}
+                    onChange={(name, memberId) => updateItemMember(gi, ii, name, memberId)}
                   />
-                  <button
-                    onClick={() => removeItem(gi, ii)}
-                    className="shrink-0 text-caption text-grey-5 hover:text-red-500"
-                    type="button"
-                  >
-                    삭제
-                  </button>
                 </div>
               ))}
               <button

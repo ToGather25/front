@@ -4,6 +4,7 @@ import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import { useFetch } from "@/hooks/useFetch";
 import { useToast } from "@/contexts/ToastContext";
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText, parseScriptureRef } from "@/utils/bibleVerse";
 import { parseLocalDate } from "@/utils/date";
@@ -45,8 +46,8 @@ function BackButton({ onClick, label = "뒤로" }) {
 function cleanRole(role) {
   return (role ?? "").replace(/\s/g, "");
 }
-function findRoleName(order, name) {
-  return order?.find((r) => cleanRole(r.role) === name)?.name;
+function findRoleEntry(order, name) {
+  return order?.find((r) => cleanRole(r.role) === name);
 }
 function shortDateLabel(dateLabel) {
   return (dateLabel ?? "").replace(/^\d+년\s*/, "");
@@ -70,10 +71,17 @@ function WeekNav({ issue, onOpenWeeks, onCopied }) {
         onClick={onOpenWeeks}
         className="flex items-center gap-1 px-1.5 py-1 rounded-lg"
       >
-        <span className="text-body-3 font-bold text-grey-11">{shortDateLabel(issue?.dateLabel)}</span>
+        <span className="text-body-3 font-bold text-grey-11">
+          {shortDateLabel(issue?.dateLabel)}
+        </span>
         <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
       </button>
-      <button type="button" onClick={handleShare} aria-label="공유" className="w-9 h-9 flex items-center justify-center text-grey-8">
+      <button
+        type="button"
+        onClick={handleShare}
+        aria-label="공유"
+        className="w-9 h-9 flex items-center justify-center text-grey-8"
+      >
         <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />
       </button>
     </div>
@@ -95,7 +103,9 @@ function TabBar({ active, onSelect, tabBarRef }) {
           type="button"
           onClick={() => onSelect(t)}
           className={`px-3.5 pb-2 pt-4 text-body-5 whitespace-nowrap border-b-2 transition-colors font-medium ${
-            t === active ? "border-blue-8 text-blue-8 font-semibold" : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
+            t === active
+              ? "border-blue-8 text-blue-8 font-semibold"
+              : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
           }`}
         >
           {t}
@@ -126,7 +136,7 @@ function Box({ title, note, children }) {
 /** 예배 순서 role/name 행 목록 */
 function OrderRows({ order, sermon, onOpenVerse }) {
   if (order.length === 0) {
-    return <p className="px-4.5 py-3.5 text-body-5 text-grey-6">등록된 예배 순서가 없습니다.</p>;
+    return <EmptyState message="등록된 예배 순서가 없습니다." />;
   }
   return (
     <dl className="mx-4.5 mb-2.5">
@@ -134,13 +144,18 @@ function OrderRows({ order, sermon, onOpenVerse }) {
         const isScripture = cleanRole(r.role).includes("봉독");
         const isSermon = cleanRole(r.role) === "설교" || cleanRole(r.role) === "말씀";
         return (
-          <div key={i} className="grid grid-cols-[var(--grid-jubo-mobile-row)] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5">
+          <div
+            key={i}
+            className="grid grid-cols-[var(--grid-jubo-mobile-row)] gap-3 py-3 border-t border-bluegrey-1 first:border-t-0 text-body-5"
+          >
             <dt className="font-semibold text-grey-11">{r.role}</dt>
             <dd className="text-grey-8">
               {isScripture ? (
                 <button
                   type="button"
-                  onClick={() => onOpenVerse({ scripture: sermon.scripture || r.name, title: sermon.title })}
+                  onClick={() =>
+                    onOpenVerse({ scripture: sermon.scripture || r.name, title: sermon.title })
+                  }
                   className="inline-flex items-center gap-1 text-primary font-semibold underline"
                 >
                   {sermon.scripture || r.name}
@@ -149,7 +164,11 @@ function OrderRows({ order, sermon, onOpenVerse }) {
               ) : isSermon ? (
                 sermon.title || r.name
               ) : (
-                r.name
+                <MemberNameLink
+                  memberId={r.memberId}
+                  name={r.name}
+                  className="hover:text-primary transition-colors"
+                />
               )}
             </dd>
           </div>
@@ -168,8 +187,10 @@ function isWeekdayService(label) {
 
 /** 평일 예배 등 — 기본은 접힌 상태, 누르면 해당 예배 순서를 보여준다. */
 function OtherServiceCard({ service, order, sermon, onOpenVerse, open, onToggle }) {
-  const leader = findRoleName(order, "사회") ?? "-";
-  const preacher = findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-";
+  // 아래 요약은 접이식 카드의 토글 버튼 안에 들어가므로(링크를 버튼 안에 중첩할 수 없어)
+  // 이름만 평문으로 보여준다 — 교적부 링크는 펼쳤을 때 보이는 OrderRows 쪽에서 제공한다.
+  const leader = findRoleEntry(order, "사회")?.name ?? "-";
+  const preacher = findRoleEntry(order, "설교")?.name ?? findRoleEntry(order, "말씀")?.name ?? "-";
 
   return (
     <section className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]">
@@ -216,9 +237,9 @@ function WorshipPane({ issue, onOpenVerse }) {
   }
 
   const highlightRoles = [
-    ["사회", findRoleName(order, "사회") ?? "-"],
-    ["대표기도", findRoleName(order, "대표기도") ?? "-"],
-    ["설교", findRoleName(order, "설교") ?? findRoleName(order, "말씀") ?? "-"],
+    ["사회", findRoleEntry(order, "사회")],
+    ["대표기도", findRoleEntry(order, "대표기도")],
+    ["설교", findRoleEntry(order, "설교") ?? findRoleEntry(order, "말씀")],
   ];
 
   return (
@@ -246,10 +267,14 @@ function WorshipPane({ issue, onOpenVerse }) {
             className="grid gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden"
             style={{ gridTemplateColumns: `repeat(${highlightRoles.length}, 1fr)` }}
           >
-            {highlightRoles.map(([role, name]) => (
+            {highlightRoles.map(([role, entry]) => (
               <div key={role} className="px-2 py-3 text-center bg-bluegrey-1">
                 <span className="block text-caption text-grey-6">{role}</span>
-                <span className="block text-body-4 font-bold text-grey-11 mt-0.5">{name}</span>
+                <MemberNameLink
+                  memberId={entry?.memberId}
+                  name={entry?.name ?? "-"}
+                  className="block text-body-4 font-bold text-grey-11 mt-0.5 hover:text-primary transition-colors"
+                />
               </div>
             ))}
           </div>
@@ -357,7 +382,9 @@ function NewsPane({ news }) {
                         <span className="text-body-4 font-bold text-grey-10">{title}</span>
                       </div>
                     )}
-                    <p className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}>
+                    <p
+                      className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}
+                    >
                       {title ? body : `※ ${body}`}
                     </p>
                   </li>
@@ -397,10 +424,20 @@ function ServePane({ issue }) {
           >
             <div className="flex gap-4 text-body-5 text-grey-8">
               <span>
-                <span className="text-grey-5">1부</span> {r.part1 || "-"}
+                <span className="text-grey-5">1부</span>{" "}
+                <MemberNameLink
+                  memberId={r.part1MemberId}
+                  name={r.part1 || "-"}
+                  className="hover:text-primary transition-colors"
+                />
               </span>
               <span>
-                <span className="text-grey-5">2부</span> {r.part2 || "-"}
+                <span className="text-grey-5">2부</span>{" "}
+                <MemberNameLink
+                  memberId={r.part2MemberId}
+                  name={r.part2 || "-"}
+                  className="hover:text-primary transition-colors"
+                />
               </span>
             </div>
           </NumberedAccordionItem>
@@ -436,7 +473,10 @@ function OfferPane({ church, offering, onCopied }) {
                 aria-label="계좌번호 복사"
                 className="absolute top-3 right-3 text-grey-6"
               >
-                <Icon d="M8.5 8.5h11v11h-11zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" size={18} />
+                <Icon
+                  d="M8.5 8.5h11v11h-11zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"
+                  size={18}
+                />
               </button>
               <button
                 type="button"
@@ -444,10 +484,14 @@ function OfferPane({ church, offering, onCopied }) {
                 className="pr-8 text-left text-primary underline underline-offset-2 decoration-primary/40"
               >
                 <span className="text-caption font-medium">{profile.offeringBankName}</span>{" "}
-                <span className="text-sub-tit-5 font-bold tabular-nums">{profile.offeringAccountNumber}</span>
+                <span className="text-sub-tit-5 font-bold tabular-nums">
+                  {profile.offeringAccountNumber}
+                </span>
               </button>
               <div className="text-body-5 text-grey-7">예금주: {profile.offeringAccountHolder}</div>
-              {profile.offeringNote && <p className="text-caption text-grey-6 mt-1">{profile.offeringNote}</p>}
+              {profile.offeringNote && (
+                <p className="text-caption text-grey-6 mt-1">{profile.offeringNote}</p>
+              )}
             </>
           ) : (
             <p className="text-body-5 text-grey-6">등록된 헌금 계좌 안내가 없습니다.</p>
@@ -539,13 +583,19 @@ function VerseScreen({ issue, override, onBack }) {
           <p className="text-body-5 text-grey-6">{title}</p>
         </div>
         <div className="flex gap-2 px-5 py-3">
-          {[["s", "작게"], ["m", "보통"], ["l", "크게"]].map(([v, label]) => (
+          {[
+            ["s", "작게"],
+            ["m", "보통"],
+            ["l", "크게"],
+          ].map(([v, label]) => (
             <button
               key={v}
               type="button"
               onClick={() => setSize(v)}
               className={`h-8.5 px-3.5 rounded-lg border text-body-5 ${
-                v === size ? "bg-bluegrey-1 border-primary text-primary font-semibold" : "border-bluegrey-3 text-grey-6"
+                v === size
+                  ? "bg-bluegrey-1 border-primary text-primary font-semibold"
+                  : "border-bluegrey-3 text-grey-6"
               }`}
             >
               {label}
@@ -558,7 +608,11 @@ function VerseScreen({ issue, override, onBack }) {
         <div className="px-5 pt-5">
           <button
             type="button"
-            onClick={() => navigate("/말씀/읽기", { state: { ...parseScriptureRef(scripture), skipChoose: true } })}
+            onClick={() =>
+              navigate("/말씀/읽기", {
+                state: { ...parseScriptureRef(scripture), skipChoose: true },
+              })
+            }
             className="w-full h-12 rounded-full bg-primary text-white text-body-4 font-bold"
           >
             성경 읽기로 이동
@@ -575,12 +629,16 @@ function weekOfMonth(day) {
 }
 
 function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
-  const parsed = issues.map((i) => ({ issue: i, date: parseLocalDate(i.date) })).filter((x) => x.date);
+  const parsed = issues
+    .map((i) => ({ issue: i, date: parseLocalDate(i.date) }))
+    .filter((x) => x.date);
   const current = parsed.find((x) => String(x.issue.id) === String(currentId));
   const [y, setY] = useState(current?.date.getFullYear() ?? new Date().getFullYear());
   const [m, setM] = useState(current?.date.getMonth() ?? new Date().getMonth());
 
-  const monthsWithIssue = new Set(parsed.filter((x) => x.date.getFullYear() === y).map((x) => x.date.getMonth()));
+  const monthsWithIssue = new Set(
+    parsed.filter((x) => x.date.getFullYear() === y).map((x) => x.date.getMonth()),
+  );
 
   const weeksInMonth = parsed
     .filter((x) => x.date.getFullYear() === y && x.date.getMonth() === m)
@@ -591,7 +649,12 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[60]">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-grey-12/45" />
+      <button
+        type="button"
+        aria-label="닫기"
+        onClick={onClose}
+        className="absolute inset-0 bg-grey-12/45"
+      />
       <div className="absolute left-0 right-0 bottom-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-[var(--size-22)] pt-2.5 px-5 pb-6">
         <div className="w-10 h-1 rounded-full bg-bluegrey-3 mx-auto mb-3.5" />
         <h3 className="text-body-3 font-bold text-grey-11 mb-3">지난 주보</h3>
@@ -627,7 +690,9 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
                 disabled={!has}
                 onClick={() => setM(i)}
                 className={`h-13 rounded-lg border text-body-4 disabled:opacity-35 disabled:text-grey-4 ${
-                  on ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+                  on
+                    ? "bg-primary border-primary text-white font-bold"
+                    : "border-bluegrey-3 text-grey-9"
                 }`}
               >
                 {i + 1}월
@@ -648,7 +713,9 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
                 disabled={!matched}
                 onClick={() => matched && onSelect(matched.id)}
                 className={`h-11 rounded-lg border text-body-4 disabled:opacity-35 disabled:text-grey-4 ${
-                  active ? "bg-primary border-primary text-white font-bold" : "border-bluegrey-3 text-grey-9"
+                  active
+                    ? "bg-primary border-primary text-white font-bold"
+                    : "border-bluegrey-3 text-grey-9"
                 }`}
               >
                 {w}주
@@ -673,7 +740,8 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
     const el = document.getElementById(`jubo-section-${label}`);
     if (!el) return;
     const headerOffset =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-offset")) || 0;
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-offset")) ||
+      0;
     const tabBarHeight = tabBarRef.current?.offsetHeight ?? 0;
     const top = el.getBoundingClientRect().top + window.scrollY - headerOffset - tabBarHeight;
     window.scrollTo({ top, behavior });
@@ -699,7 +767,9 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
     let ticking = false;
     function syncActiveTab() {
       const headerOffset =
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-offset")) || 0;
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--header-offset"),
+        ) || 0;
       const tabBarHeight = tabBarRef.current?.offsetHeight ?? 0;
       const line = headerOffset + tabBarHeight + 1;
       let current = TABS[0];

@@ -74,7 +74,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [prayerWriteMode, setPrayerWriteMode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [addError, setAddError] = useState("");
   // 문의 내역과 동일하게, 카드를 누르면 제목·내용 전체를 바텀시트로 보여준다(조회 전용).
   const [detailItem, setDetailItem] = useState(null);
 
@@ -88,7 +87,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
       return;
     }
     setSubmitting(true);
-    setAddError("");
     try {
       const created = await addMyPrayer(church.id, prayerForm);
       setPrayers((prev) => [created, ...prev]);
@@ -97,7 +95,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
       setMobileModalOpen(false);
       setPrayerWriteMode(false);
     } catch {
-      setAddError("기도/상담 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("기도/상담 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -213,7 +211,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
             <PrayerForm
               form={prayerForm}
               setForm={setPrayerForm}
-              addError={addError}
               submitting={submitting}
               onSubmit={handleAddPrayer}
               submitLabel="신청하기"
@@ -244,7 +241,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                 onClick={() => {
                   setPrayerWriteMode(true);
                   setPrayerForm({ type: "기도", title: "", content: "" });
-                  setAddError("");
                 }}
                 className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
               >
@@ -361,7 +357,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
             <PrayerForm
               form={prayerForm}
               setForm={setPrayerForm}
-              addError={addError}
               submitting={submitting}
               onSubmit={handleAddPrayer}
               onCancel={() => setPrayerWriteMode(false)}
@@ -378,7 +373,6 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
 function PrayerForm({
   form,
   setForm,
-  addError,
   submitting,
   onSubmit,
   onCancel,
@@ -428,7 +422,6 @@ function PrayerForm({
           />
         </div>
       </div>
-      {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
       {submitLabel ? (
         <button onClick={onSubmit} disabled={submitting} className={submitClassName}>
           {submitting ? "신청 중..." : submitLabel}

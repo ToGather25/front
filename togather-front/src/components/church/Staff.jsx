@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import FallbackImage from "./FallbackImage";
 import EmptyState from "@/components/common/EmptyState";
@@ -20,9 +21,18 @@ function StaffAvatar({ image, name, className }) {
   );
 }
 
-function StaffCard({ name, role, image, titleLabel, highlight, education, career }) {
+function StaffCard({ name, memberId, role, image, titleLabel, highlight, education, career }) {
+  // memberId가 있으면 카드 전체를 교적부 상세 링크로 만든다(이름 글자만이 아니라 카드 아무
+  // 곳에 올려도 손모양 커서 + 클릭이 되도록) — 없으면 그냥 정보 카드로 둔다.
+  const Wrapper = memberId ? Link : "div";
+  const wrapperProps = memberId ? { to: `/교적부/${memberId}` } : {};
   return (
-    <div className="border border-bluegrey-3 rounded-2xl p-5 md:p-6 flex gap-5 md:gap-6">
+    <Wrapper
+      {...wrapperProps}
+      className={`group border border-bluegrey-3 rounded-2xl p-5 md:p-6 flex gap-5 md:gap-6 transition-all ${
+        memberId ? "hover:border-primary hover:bg-blue-1" : ""
+      }`}
+    >
       <StaffAvatar
         image={image}
         name={name}
@@ -30,19 +40,23 @@ function StaffCard({ name, role, image, titleLabel, highlight, education, career
       />
       <div className="flex flex-col gap-3 py-1 min-w-0">
         <div>
-          <p
-            className={`text-body-3 font-bold mb-1 ${highlight ? "text-blue-12" : "text-blue-4"}`}
-          >
+          <p className={`text-body-3 font-bold mb-1 ${highlight ? "text-blue-12" : "text-blue-4"}`}>
             {titleLabel}
           </p>
-          <p className="text-sub-tit-3 font-bold text-grey-12 truncate">{name}</p>
+          <p
+            className={`text-sub-tit-3 font-bold text-grey-12 truncate ${memberId ? "group-hover:text-primary transition-colors" : ""}`}
+          >
+            {name}
+          </p>
         </div>
         {role && <p className="text-body-4 text-grey-7 leading-relaxed">{role}</p>}
         {education?.length > 0 && (
           <div>
             <p className="text-body-5 font-semibold text-grey-9">[학력]</p>
             {education.map((e, i) => (
-              <p key={i} className="text-body-5 text-grey-6">{e}</p>
+              <p key={i} className="text-body-5 text-grey-6">
+                {e}
+              </p>
             ))}
           </div>
         )}
@@ -50,24 +64,25 @@ function StaffCard({ name, role, image, titleLabel, highlight, education, career
           <div>
             <p className="text-body-5 font-semibold text-grey-9">[약력]</p>
             {career.map((c, i) => (
-              <p key={i} className="text-body-5 text-grey-6">{c}</p>
+              <p key={i} className="text-body-5 text-grey-6">
+                {c}
+              </p>
             ))}
           </div>
         )}
       </div>
-    </div>
+    </Wrapper>
   );
 }
 
 export default function Staff() {
   const { church } = useChurch();
-  const { headPastor, clergy, elders, associateElders, retiredElders, missionaries } =
-    church.staff;
+  const { headPastor, clergy, elders, associateElders, retiredElders, missionaries } = church.staff;
 
   const GROUPS = {
     교역자: clergy,
     시무장로: elders,
-    "협동·사역장로": associateElders,
+    협동·사역장로: associateElders,
     은퇴장로: retiredElders,
     파송선교사: missionaries,
   };
@@ -159,14 +174,14 @@ export default function Staff() {
               <button
                 onClick={() => setActiveChip(chip)}
                 className={`w-full px-4 py-2.5 rounded-xl text-body-3 font-semibold text-left transition-colors ${
-                  activeChip === chip
-                    ? "bg-primary text-white"
-                    : "text-grey-9 hover:text-primary"
+                  activeChip === chip ? "bg-primary text-white" : "text-grey-9 hover:text-primary"
                 }`}
               >
                 {chip}
               </button>
-              {idx !== STAFF_CHIPS.length - 1 && <div className="bg-grey-2 mx-4" style={{ height: 'var(--size-0-5)' }} />}
+              {idx !== STAFF_CHIPS.length - 1 && (
+                <div className="bg-grey-2 mx-4" style={{ height: "var(--size-0-5)" }} />
+              )}
             </div>
           ))}
         </div>

@@ -294,9 +294,9 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
       {/* 2열 가로 배치 */}
       <div className="mb-5 grid grid-cols-2 gap-4">
         {/* 전체 완독률 */}
-        <div className="border border-bluegrey-3 rounded-2xl px-5 py-4">
+        <div className="border border-bluegrey-3 rounded-2xl p-3 md:px-5 md:py-4">
           <p className="text-body-5 text-grey-6 mb-2.5">전체 완독률</p>
-          <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">{totalPct}%</p>
+          <p className="text-sub-tit-4 md:text-sub-tit-3 font-bold text-grey-11 mb-3">{totalPct}%</p>
           <div className="h-1.5 bg-grey-3 rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-7 rounded-full transition-all duration-500"
@@ -306,7 +306,7 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
         </div>
 
         {/* 이번 달 목표 */}
-        <div className="border border-bluegrey-3 rounded-2xl px-5 py-4">
+        <div className="border border-bluegrey-3 rounded-2xl p-3 md:px-5 md:py-4">
           <div className="flex items-center justify-between mb-2">
             <p className="text-body-5 text-grey-6">이번 달 목표</p>
             <button
@@ -318,7 +318,7 @@ function GoalBanner({ totalPct, monthGoalPct, goal, onSaveGoal }) {
               <img src={IcoSettings} className="w-3 h-3" alt="" />
             </button>
           </div>
-          <p className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+          <p className="text-sub-tit-4 md:text-sub-tit-3 font-bold text-grey-11 mb-3">
             {(goal?.totalVerses ?? 0).toLocaleString()}절
           </p>
           {goal ? (
@@ -394,7 +394,7 @@ function StreakCalendar({ readDates = [], calDate, setCalDate, mode }) {
   const hasRight = (d, weekArr, di) => di < 6 && isRead(weekArr[di + 1]);
 
   return (
-    <div className="border border-bluegrey-3 rounded-2xl p-6">
+    <div className="border border-bluegrey-3 rounded-2xl p-4 md:p-6">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-baseline gap-2">
           <p className="text-body-4 font-bold text-grey-11">{yr}년 {mo + 1}월</p>
@@ -793,19 +793,19 @@ export default function BibleStatusView({
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto px-8 py-6">
+    <div className="flex-1 overflow-y-auto px-4 py-3 md:px-8 md:py-6">
       <GoalBanner
         totalPct={totalPct}
         monthGoalPct={monthGoalPct}
         goal={status?.goal ?? null}
-        onSaveGoal={onSaveGoal}
+        onSaveGoal={onSaveGoal}border border-bluegrey-3 rounded-2xl p-3 md:px-5 md:py-4
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             {statCards.map(({ label, value }) => (
-              <div key={label} className="border border-bluegrey-3 rounded-xl px-4 py-4">
+              <div key={label} className="border border-bluegrey-3 rounded-xl p-3 md:p-4">
                 <p className="text-sub-tit-4 font-bold text-grey-11 leading-tight">{value}</p>
                 <p className="text-body-5 text-grey-5 mt-1">{label}</p>
               </div>

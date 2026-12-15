@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
+import { useToast } from "@/contexts/ToastContext";
 import { getErrorMessage } from "@/utils/apiErrors";
 
 const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
@@ -12,6 +13,7 @@ export default function SignupNext() {
   const token = searchParams.get("token");
   const { church } = useChurch();
   const { completeRegistration, login } = useAuth();
+  const pushToast = useToast();
 
   const memberName = searchParams.get("name") ?? null;
 
@@ -90,7 +92,7 @@ export default function SignupNext() {
       setStatus("done");
       setShowModal(true);
     } catch (err) {
-      setErrors({ submit: getErrorMessage(err) });
+      pushToast(getErrorMessage(err), "error");
       setStatus("idle");
     }
   };
@@ -250,7 +252,9 @@ export default function SignupNext() {
                   placeholder="이메일 형식으로 입력해 주세요 (예: hong@example.com)"
                   className={inputCls("username")}
                 />
-                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.username}</p>
+                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">
+                  {errors.username}
+                </p>
               </div>
 
               {/* 비밀번호 */}
@@ -267,7 +271,9 @@ export default function SignupNext() {
                   placeholder="영문·숫자·특수문자 조합 8자 이상"
                   className={inputCls("password")}
                 />
-                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.password}</p>
+                <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">
+                  {errors.password}
+                </p>
               </div>
 
               {/* 비밀번호 확인 */}
@@ -286,12 +292,6 @@ export default function SignupNext() {
                 />
                 <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">{errors.confirm}</p>
               </div>
-
-              {errors.submit && (
-                <p className="text-body-4 text-red-500 bg-red-50 rounded-xl px-4 py-3">
-                  {errors.submit}
-                </p>
-              )}
 
               <button
                 type="submit"

@@ -64,4 +64,25 @@ describe("Worship — 예배", () => {
     expect(await screen.findByText("아직 발행된 주보가 없습니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
   });
+
+  it("담당자에 memberId가 있으면 교적부 상세로 링크된다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("worship-services")) return Promise.resolve({ data: { data: SERVICES } });
+      if (url.includes("worship-order")) {
+        return Promise.resolve({
+          data: {
+            data: {
+              "주일 오전예배": [{ role: "말씀", name: "김영수 목사", memberId: "m-public-1" }],
+            },
+          },
+        });
+      }
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
+    renderWithChurch(<Worship />, { withRouter: true });
+    expect((await screen.findByText("김영수 목사")).closest("a")).toHaveAttribute(
+      "href",
+      "/교적부/m-public-1",
+    );
+  });
 });

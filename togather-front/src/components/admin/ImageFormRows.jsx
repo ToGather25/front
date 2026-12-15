@@ -1,4 +1,5 @@
 import ImageUploadField from "./ImageUploadField";
+import MemberPicker from "./common/MemberPicker";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -9,11 +10,19 @@ const inputCls =
  * 사진을 왼쪽에 크게(비압축 ImageUploadField), 나머지 텍스트 필드를 오른쪽 2열 그리드로 배치하고
  * 삭제(X) 버튼은 카드 오른쪽 위에 고정한다. 이미지 필드가 여러 개면(예: 선교사의 인물
  * 사진 + 선교 카드 배경 사진) 나란히 보여주고 각각에 라벨을 붙인다.
+ * 필드에 `type: "member"`(+ `memberIdKey`)를 주면 일반 입력 대신 교적부 연결용
+ * MemberPicker를 렌더한다(섬기는 사람들의 이름 필드).
  */
-export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyRow }) {
+export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyRow, churchId }) {
   const imageFields = fields.filter((f) => f.type === "image");
-  const textFields = fields.filter((f) => f.type !== "image");
-  const update = (i, key, val) => onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
+  const memberFields = fields.filter((f) => f.type === "member");
+  const textFields = fields.filter((f) => f.type !== "image" && f.type !== "member");
+  const update = (i, key, val) =>
+    onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
+  const updateMember = (i, f, name, memberId) =>
+    onChange(
+      rows.map((r, idx) => (idx === i ? { ...r, [f.key]: name, [f.memberIdKey]: memberId } : r)),
+    );
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
   const add = () => onChange([...rows, emptyRow]);
 
@@ -27,7 +36,14 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
             aria-label={`${addLabel} ${i + 1} 삭제`}
             className="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
           >
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
@@ -49,6 +65,15 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
               </div>
             )}
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {memberFields.map((f) => (
+                <MemberPicker
+                  key={f.key}
+                  churchId={churchId}
+                  label={f.placeholder}
+                  value={row[f.key] ?? ""}
+                  onChange={(name, memberId) => updateMember(i, f, name, memberId)}
+                />
+              ))}
               {textFields.map((f) => (
                 <input
                   key={f.key}
@@ -68,7 +93,14 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
         onClick={add}
         className="flex items-center gap-2 text-body-4 text-primary font-medium hover:underline w-fit"
       >
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>

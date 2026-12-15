@@ -3,6 +3,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getVolunteer } from "@/services/juboService";
 import { SectionTitle } from "./shared";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 export default function Service() {
   const { church } = useChurch();
@@ -51,17 +52,31 @@ export default function Service() {
             </tr>
           </thead>
           <tbody>
-            {serviceRoles.map(({ role, part1, part2 }) => (
+            {serviceRoles.map(({ role, part1, part2, part1MemberId, part2MemberId }) => (
               <tr key={role} className="border-b border-grey-3">
                 <td className="py-3 px-4 text-grey-8">{role}</td>
-                <td className="py-3 px-4 text-center text-grey-9">{part1}</td>
-                <td className="py-3 px-4 text-center text-grey-9">{part2}</td>
+                <td className="py-3 px-4 text-center text-grey-9">
+                  <MemberNameLink
+                    memberId={part1MemberId}
+                    name={part1}
+                    className="hover:text-primary transition-colors"
+                  />
+                </td>
+                <td className="py-3 px-4 text-center text-grey-9">
+                  <MemberNameLink
+                    memberId={part2MemberId}
+                    name={part2}
+                    className="hover:text-primary transition-colors"
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p className="text-center text-caption text-grey-5 py-10">봉사 안내 데이터를 불러올 수 없습니다.</p>
+        <p className="text-center text-caption text-grey-5 py-10">
+          봉사 안내 데이터를 불러올 수 없습니다.
+        </p>
       )}
     </>
   );

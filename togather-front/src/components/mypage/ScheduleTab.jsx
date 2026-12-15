@@ -123,11 +123,9 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
   const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
   const [modal, setModal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [addError, setAddError] = useState("");
 
   const [editingItem, setEditingItem] = useState(null);
   const [editForm, setEditForm] = useState(EMPTY_SCHEDULE_FORM);
-  const [editError, setEditError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
   const today = new Date();
@@ -163,7 +161,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   function openAdd(prefillDate) {
     setScheduleForm({ ...EMPTY_SCHEDULE_FORM, date: prefillDate || "" });
-    setAddError("");
     setModal("add-schedule");
   }
 
@@ -174,13 +171,12 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       return;
     }
     setSubmitting(true);
-    setAddError("");
     try {
       const created = await addMySchedule(church.id, payload);
       setSchedules((prev) => [...prev, created]);
       setModal(null);
     } catch {
-      setAddError("일정 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("일정 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -197,12 +193,10 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       location: item.location ?? "",
       memo: item.memo ?? "",
     });
-    setEditError("");
   }
 
   function closeEdit() {
     setEditingItem(null);
-    setEditError("");
   }
 
   async function handleUpdateSchedule() {
@@ -212,7 +206,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       return;
     }
     setSubmitting(true);
-    setEditError("");
     try {
       const updated = await updateMySchedule(church.id, editingItem.id, payload);
       setSchedules((prev) =>
@@ -220,7 +213,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
       );
       closeEdit();
     } catch {
-      setEditError("일정 수정에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("일정 수정에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -228,14 +221,13 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
   async function handleDeleteSchedule() {
     if (!confirm("삭제하시겠습니까?")) return;
-    setEditError("");
     setDeletingId(editingItem.id);
     try {
       await deleteMySchedule(church.id, editingItem.id);
       setSchedules((prev) => prev.filter((s) => s.id !== editingItem.id));
       closeEdit();
     } catch {
-      setEditError("일정 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("일정 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setDeletingId(null);
     }
@@ -577,7 +569,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
           <div className="md:hidden">
             <MobileBottomSheet title="일정 추가" onClose={() => setModal(null)}>
               <ScheduleForm form={scheduleForm} setForm={setScheduleForm} />
-              {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
               <button
                 onClick={handleAddSchedule}
                 disabled={submitting}
@@ -592,7 +583,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             <ModalOverlay onClose={() => setModal(null)}>
               <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 추가</h3>
               <ScheduleForm form={scheduleForm} setForm={setScheduleForm} />
-              {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setModal(null)}
@@ -619,7 +609,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
           <div className="md:hidden">
             <MobileBottomSheet title="일정 수정" onClose={closeEdit}>
               <ScheduleForm form={editForm} setForm={setEditForm} />
-              {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
               <div className="flex gap-2.5 mt-6">
                 <button
                   onClick={handleDeleteSchedule}
@@ -643,7 +632,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
             <ModalOverlay onClose={closeEdit}>
               <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-6">일정 수정</h3>
               <ScheduleForm form={editForm} setForm={setEditForm} />
-              {editError && <p className="text-body-5 text-red-500 mt-3">{editError}</p>}
               <div className="flex justify-center gap-3 mt-6">
                 <button
                   onClick={handleUpdateSchedule}

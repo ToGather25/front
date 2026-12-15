@@ -17,17 +17,47 @@ const STAFF_FIXTURE = {
     career: [],
   },
   clergy: [
-    { name: "이교역 목사", tel: "02-1111-1111", email: "a@example.com", role: "교육목사", image: null },
-    { name: "박부목 목사", tel: "02-2222-2222", email: "b@example.com", role: "부목사", image: null },
+    {
+      name: "이교역 목사",
+      tel: "02-1111-1111",
+      email: "a@example.com",
+      role: "교육목사",
+      image: null,
+    },
+    {
+      name: "박부목 목사",
+      tel: "02-2222-2222",
+      email: "b@example.com",
+      role: "부목사",
+      image: null,
+    },
   ],
   elders: [
-    { name: "최장로 장로", tel: "02-3333-3333", email: "c@example.com", role: "시무장로", image: null },
+    {
+      name: "최장로 장로",
+      tel: "02-3333-3333",
+      email: "c@example.com",
+      role: "시무장로",
+      image: null,
+    },
   ],
   associateElders: [
-    { name: "정협동 장로", tel: "02-4444-4444", email: "d@example.com", role: "협동장로", image: null },
+    {
+      name: "정협동 장로",
+      tel: "02-4444-4444",
+      email: "d@example.com",
+      role: "협동장로",
+      image: null,
+    },
   ],
   retiredElders: [
-    { name: "한은퇴 장로", tel: "02-5555-5555", email: "e@example.com", role: "은퇴장로", image: null },
+    {
+      name: "한은퇴 장로",
+      tel: "02-5555-5555",
+      email: "e@example.com",
+      role: "은퇴장로",
+      image: null,
+    },
   ],
   missionaries: [
     {
@@ -112,9 +142,7 @@ describe("Staff", () => {
   it("담임목사 카드에 전화번호·이메일 링크를 노출하지 않는다", () => {
     renderWithChurch(<Staff />, { withRouter: true, church: { staff: STAFF_FIXTURE } });
     expect(screen.queryByRole("link", { name: STAFF_FIXTURE.headPastor.tel })).toBeNull();
-    expect(
-      document.querySelector(`a[href^="tel:${STAFF_FIXTURE.headPastor.tel}"]`),
-    ).toBeNull();
+    expect(document.querySelector(`a[href^="tel:${STAFF_FIXTURE.headPastor.tel}"]`)).toBeNull();
     expect(
       document.querySelector(`a[href^="mailto:${STAFF_FIXTURE.headPastor.email}"]`),
     ).toBeNull();
@@ -124,6 +152,23 @@ describe("Staff", () => {
     renderWithChurch(<Staff />, { withRouter: true, church: { staff: STAFF_FIXTURE } });
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+  });
+
+  it("memberId가 있는 사람 이름은 교적부 상세로 링크되고, 없으면 평문이다", () => {
+    renderWithChurch(<Staff />, {
+      withRouter: true,
+      church: {
+        staff: {
+          ...STAFF_FIXTURE,
+          headPastor: { ...STAFF_FIXTURE.headPastor, memberId: "m-public-1" },
+        },
+      },
+    });
+    expect(screen.getByText(STAFF_FIXTURE.headPastor.name).closest("a")).toHaveAttribute(
+      "href",
+      "/교적부/m-public-1",
+    );
+    expect(screen.getByText(STAFF_FIXTURE.clergy[0].name).closest("a")).toBeNull();
   });
 
   it("인원이 한 명도 없는 카테고리는 칩 목록에서 아예 빠진다", () => {

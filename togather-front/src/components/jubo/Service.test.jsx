@@ -42,4 +42,18 @@ describe("Service — 봉사", () => {
     expect(await screen.findByText("아직 발행된 주보가 없습니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
   });
+
+  it("part1/part2에 memberId가 있으면 교적부 상세로 링크되고, 없으면 평문이다", async () => {
+    api.get.mockResolvedValue({
+      data: {
+        data: [{ role: "예배인도", part1: "홍길동", part1MemberId: "m-public-1", part2: "이철수" }],
+      },
+    });
+    renderWithChurch(<Service />, { withRouter: true });
+    expect((await screen.findByText("홍길동")).closest("a")).toHaveAttribute(
+      "href",
+      "/교적부/m-public-1",
+    );
+    expect(screen.getByText("이철수").closest("a")).toBeNull();
+  });
 });

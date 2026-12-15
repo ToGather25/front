@@ -81,7 +81,6 @@ export default function InquiryTab({
   const [inquiryWriteMode, setInquiryWriteMode] = useState(false);
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [addError, setAddError] = useState("");
   // 모바일 카드엔 제목만 보여서, 눌렀을 때 제목·내용 전체를 바텀시트로 보여준다 —
   // 수정 API가 없어(백엔드에 PATCH/PUT 없음) 조회 전용이다.
   const [detailItem, setDetailItem] = useState(null);
@@ -92,7 +91,6 @@ export default function InquiryTab({
       return;
     }
     setSubmitting(true);
-    setAddError("");
     try {
       const created = await addMyInquiry(church.id, inquiryForm);
       setInquiries((prev) => [created, ...prev]);
@@ -101,7 +99,7 @@ export default function InquiryTab({
       setMobileModalOpen(false);
       setInquiryPage(1);
     } catch {
-      setAddError("문의 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      pushToast("문의 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -119,7 +117,6 @@ export default function InquiryTab({
             type="button"
             onClick={() => {
               setInquiryForm({ title: "", content: "" });
-              setAddError("");
               setMobileModalOpen(true);
             }}
             className="bg-primary text-white text-body-5 font-semibold rounded-full px-4 py-2"
@@ -195,7 +192,6 @@ export default function InquiryTab({
                 />
               </div>
             </div>
-            {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
             <button
               onClick={handleAddInquiry}
               disabled={submitting}
@@ -225,7 +221,6 @@ export default function InquiryTab({
                 onClick={() => {
                   setInquiryWriteMode(true);
                   setInquiryForm({ title: "", content: "" });
-                  setAddError("");
                 }}
                 className="bg-primary text-white text-body-5 rounded-full px-5 py-2 hover:bg-blue-8 transition-colors"
               >
@@ -323,7 +318,6 @@ export default function InquiryTab({
                 />
               </div>
             </div>
-            {addError && <p className="text-body-5 text-red-500 mt-3">{addError}</p>}
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setInquiryWriteMode(false)}
