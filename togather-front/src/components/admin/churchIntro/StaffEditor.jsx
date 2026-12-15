@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Staff from "@/components/church/Staff";
+import { StaffTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
 import ImageFormRows from "@/components/admin/ImageFormRows";
@@ -170,7 +172,7 @@ export default function StaffEditor() {
           missionaries: cleanMissionaries,
         },
       }}
-      preview={<Staff />}
+      preview={<ResponsivePreview mobile={StaffTab} desktop={Staff} />}
       isDirty={isDirty}
       actions={
         <>

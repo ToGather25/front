@@ -225,7 +225,7 @@ function NoticeAlertSection({ notices }) {
 function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
   return (
     <section className="px-5 py-10 bg-bluegrey-2">
-      <SectionHeader title="예배 영상" live={isLive} to="/말씀/설교" />
+      <SectionHeader title="예배 목록" live={isLive} to="/말씀/설교" />
       <a href={youtubeUrl || "#"} target="_blank" rel="noopener noreferrer" className="block">
         <div className="aspect-video rounded-xl overflow-hidden bg-primary-darker relative">
           {thumbnail && (
@@ -233,7 +233,7 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
             // 있다 — 컨테이너보다 10%씩 크게 깔아 그 여백이 밖으로 밀려나게 한다.
             <img
               src={thumbnail}
-              alt="예배 영상"
+              alt="예배 목록"
               className="absolute -inset-[10%] w-[120%] h-[120%] max-w-none object-cover"
             />
           )}

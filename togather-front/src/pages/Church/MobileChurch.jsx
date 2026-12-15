@@ -42,7 +42,7 @@ function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
 }
 
 /** ────────── 인사말 ────────── */
-function GreetingTab({ church }) {
+export function GreetingTab({ church }) {
   const { title, paragraphs, signature } = church.greeting;
   const { image: pastorImage } = church.staff.headPastor;
 
@@ -80,7 +80,7 @@ function GreetingTab({ church }) {
 }
 
 /** ────────── 교회 비전 ────────── */
-function VisionTab({ church }) {
+export function VisionTab({ church }) {
   const { mainTitle, mainVerse, items } = church.vision;
   const [openIndex, setOpenIndex] = useState(null);
   const displayItems = (items ?? []).filter((item) => item?.title && item?.desc).slice(0, 4);
@@ -154,7 +154,7 @@ function VisionTab({ church }) {
 /** ────────── 교회 연혁 ────────── 데스크톱(History.jsx)과 같은 "스크롤에 따라 점이
  * 타임라인을 따라 내려가는" 효과 — window 스크롤 기준으로 진행률을 계산해 점/채워진
  * 선의 위치를 갱신한다. */
-function HistoryTab({ church }) {
+export function HistoryTab({ church }) {
   const { description, foundedYear, items = [] } = church.history ?? {};
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -300,7 +300,7 @@ function StaffCardMobile({ person, highlight = false }) {
   );
 }
 
-function StaffTab({ church }) {
+export function StaffTab({ church }) {
   const {
     headPastor,
     clergy = [],
@@ -403,7 +403,7 @@ function FloorOverviewTable({ floors }) {
 }
 
 /** ────────── 층별 안내 ────────── */
-function FloorTab({ church }) {
+export function FloorTab({ church }) {
   const floorGuide = church.floorGuide ?? [];
   const [selectedIdx, setSelectedIdx] = useState(0); // -1 = 전체
   const [query, setQuery] = useState("");
@@ -531,7 +531,7 @@ function parseSubway(subway) {
 }
 
 /** ────────── 오시는 길 ────────── */
-function DirectionTab({ church }) {
+export function DirectionTab({ church }) {
   const lots = church.parking?.lots ?? [];
   const [selectedLot, setSelectedLot] = useState(0);
   const pushToast = useToast();
@@ -760,7 +760,7 @@ function RouteCard({ route, index, open, onToggle }) {
   );
 }
 
-function TransportTab({ church }) {
+export function TransportTab({ church }) {
   const { routes = [], notes = [], contact } = church.transportGuide ?? {};
   const validRoutes = routes.filter((r) => r.waypoints?.length > 0);
   const [openIdx, setOpenIdx] = useState(0);

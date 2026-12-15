@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import FloorGuide from "@/components/church/FloorGuide";
+import { FloorTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import ImageFormRows from "@/components/admin/ImageFormRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
@@ -27,7 +29,10 @@ export default function FloorGuideEditor() {
     setRows(church.floorGuide);
   }, [church.floorGuide]);
 
-  const cleanRows = filterBlankRows(rows, FLOOR_FIELDS).map((r) => ({ ...r, image: r.image || null }));
+  const cleanRows = filterBlankRows(rows, FLOOR_FIELDS).map((r) => ({
+    ...r,
+    image: r.image || null,
+  }));
 
   async function handleSave() {
     setSaving(true);
@@ -48,7 +53,7 @@ export default function FloorGuideEditor() {
       title="층별 안내"
       description="교회소개 > 층별 안내 탭에 노출됩니다. 위에서부터 입력한 순서대로 표시됩니다."
       overrides={{ floorGuide: cleanRows }}
-      preview={<FloorGuide />}
+      preview={<ResponsivePreview mobile={FloorTab} desktop={FloorGuide} />}
       isDirty={isDirty}
       actions={
         <>

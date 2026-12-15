@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection, patchChurchIntroSection } from "@/services/churchIntroService";
 import History from "@/components/church/History";
+import { HistoryTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import ImageUploadField from "@/components/admin/ImageUploadField";
@@ -61,7 +63,14 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
           aria-label="날짜 선택"
           className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
         >
-          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+          <svg
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            viewBox="0 0 24 24"
+          >
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M3 9h18M8 2v4M16 2v4" />
           </svg>
@@ -86,7 +95,9 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
           value={event.content}
           onChange={(e) => onUpdate("content", e.target.value)}
         />
-        <p className={`mt-1 text-caption ${contentLen >= EVENT_CONTENT_MAX ? "text-red-500" : "text-grey-5"}`}>
+        <p
+          className={`mt-1 text-caption ${contentLen >= EVENT_CONTENT_MAX ? "text-red-500" : "text-grey-5"}`}
+        >
           {contentLen}/{EVENT_CONTENT_MAX}자
         </p>
       </div>
@@ -96,7 +107,14 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
         aria-label="연혁 항목 삭제"
         className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
       >
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -284,8 +302,10 @@ export default function HistoryEditor() {
     <SectionEditorLayout
       title="교회 연혁"
       description="교회소개 > 교회 연혁 탭에 노출됩니다."
-      overrides={{ history: { description, foundedYear: Number(foundedYear) || null, items: cleanItems } }}
-      preview={<History />}
+      overrides={{
+        history: { description, foundedYear: Number(foundedYear) || null, items: cleanItems },
+      }}
+      preview={<ResponsivePreview mobile={HistoryTab} desktop={History} />}
       isDirty={isDirty}
       actions={
         <>
@@ -340,8 +360,8 @@ export default function HistoryEditor() {
 
       <Card title="연혁 박스">
         <p className="text-body-5 text-grey-5 mb-3">
-          박스 하나가 공개 화면의 타임라인 한 칸(대표 이미지 + 시대 구분 + 연혁 항목들)이
-          됩니다. 위/아래 버튼으로 노출 순서를 바꿀 수 있습니다.
+          박스 하나가 공개 화면의 타임라인 한 칸(대표 이미지 + 시대 구분 + 연혁 항목들)이 됩니다.
+          위/아래 버튼으로 노출 순서를 바꿀 수 있습니다.
         </p>
         <div className="flex flex-col gap-4">
           {boxes.map((box, i) => (

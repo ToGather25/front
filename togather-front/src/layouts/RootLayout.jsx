@@ -860,18 +860,20 @@ function Layout() {
       {/* 모바일 드로어 */}
       <MobileDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
-      {/* 페이지 컨텐츠 — 푸터가 보이는 화면은 마지막 콘텐츠와 푸터 사이에 60px(pb-15) 여백을
-          둔다(너무 붙어 보인다는 피드백). 푸터가 모바일에서만 숨는 화면(로그인 등)은
-          모바일에서 이 여백도 함께 뺀다 — 거기선 어차피 보여줄 푸터가 없다. */}
+      {/* 페이지 컨텐츠 — 푸터가 보이는 화면은 마지막 콘텐츠와 푸터 사이에 여백을 둔다(너무
+          붙어 보인다는 피드백) — 모바일은 60px(pb-15), 데스크톱은 80px(md:pb-20). 홈은
+          이미 섹션 구조 자체로 간격을 맞춰둬서 이 여백이 필요 없다(오히려 중복). 푸터가
+          모바일에서만 숨는 화면(로그인 등)은 모바일에서 이 여백도 함께 뺀다 — 거기선
+          어차피 보여줄 푸터가 없다. */}
       <main
         className={`flex-1 ${
           showBottomNav && !footerVisibleOnMobile
             ? "pb-[var(--bottom-nav-h)] md:pb-0"
-            : isBiblePage
+            : isBiblePage || isHome
               ? ""
               : footerVisibleOnMobile
-                ? "pb-15"
-                : "max-md:pb-0 md:pb-15"
+                ? "pb-15 md:pb-20"
+                : "max-md:pb-0 md:pb-20"
         }`}
       >
         <MobileDrawerProvider openDrawer={() => setDrawerOpen(true)}>

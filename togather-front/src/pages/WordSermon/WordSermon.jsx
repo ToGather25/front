@@ -40,14 +40,14 @@ export default function WordSermon() {
   const enabledTabs = useEnabledTabs("예배·방송", [
     "예배 안내",
     "라이브 방송",
-    "예배 영상",
+    "예배 목록",
     "스마트 주보",
   ]);
-  // 기본 탭은 "라이브 방송"(지금 예배 상태) — 없으면 기존처럼 "예배 영상", 쿼리가 없거나
+  // 기본 탭은 "라이브 방송"(지금 예배 상태) — 없으면 기존처럼 "예배 목록", 쿼리가 없거나
   // 숨겨진 탭을 가리킬 때의 기본값이다.
   const activeTab = enabledTabs.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (enabledTabs.find((t) => t === "라이브 방송" || t === "예배 영상") ?? enabledTabs[0]);
+    : (enabledTabs.find((t) => t === "라이브 방송" || t === "예배 목록") ?? enabledTabs[0]);
 
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
@@ -161,7 +161,7 @@ export default function WordSermon() {
 
       {activeTab === "라이브 방송" && <LiveTab />}
 
-      {activeTab === "예배 영상" && (
+      {activeTab === "예배 목록" && (
         <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
           {/* 검색바 */}
           <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">

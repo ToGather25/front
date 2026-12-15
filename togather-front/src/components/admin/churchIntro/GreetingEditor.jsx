@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Greeting from "@/components/church/Greeting";
+import { GreetingTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import { useFormDirty } from "@/hooks/useFormDirty";
@@ -25,7 +27,12 @@ export default function GreetingEditor() {
   const pushToast = useToast();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState(""); // 문단은 빈 줄로 구분해 하나의 텍스트로 편집한다
-  const [signature, setSignature] = useState({ church: "", title: "", name: "", signatureImage: "" });
+  const [signature, setSignature] = useState({
+    church: "",
+    title: "",
+    name: "",
+    signatureImage: "",
+  });
   const [saving, setSaving] = useState(false);
   const { isDirty, markLoaded, markSaved } = useFormDirty([title, body, signature]);
 
@@ -72,7 +79,7 @@ export default function GreetingEditor() {
       title="인사말"
       description="교회소개 > 인사말 탭에 노출됩니다."
       overrides={{ greeting: { title, paragraphs, signature } }}
-      preview={<Greeting />}
+      preview={<ResponsivePreview mobile={GreetingTab} desktop={Greeting} />}
       isDirty={isDirty}
       actions={
         <>

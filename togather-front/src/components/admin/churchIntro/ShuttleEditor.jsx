@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import TransportGuide from "@/components/church/TransportGuide";
+import { TransportTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import TimePicker from "@/components/admin/TimePicker";
@@ -78,7 +80,14 @@ function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddre
           aria-label="경유지 삭제"
           className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
         >
-          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <svg
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -119,7 +128,10 @@ export default function ShuttleEditor() {
   const cleanRoutes = routes
     .filter((r) => r.name.trim())
     .map((r) => ({ ...r, waypoints: filterBlankRows(r.waypoints, WAYPOINT_FIELDS) }));
-  const cleanNotes = notes.split("\n").map((s) => s.trim()).filter(Boolean);
+  const cleanNotes = notes
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   function updateRoute(i, patch) {
     setRoutes((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -129,7 +141,10 @@ export default function ShuttleEditor() {
       prev.map((r, ri) =>
         ri !== routeIdx
           ? r
-          : { ...r, waypoints: r.waypoints.map((w, wi) => (wi === wpIdx ? { ...w, ...patch } : w)) },
+          : {
+              ...r,
+              waypoints: r.waypoints.map((w, wi) => (wi === wpIdx ? { ...w, ...patch } : w)),
+            },
       ),
     );
   }
@@ -154,7 +169,9 @@ export default function ShuttleEditor() {
   }
   function addWaypoint(routeIdx) {
     setRoutes((prev) =>
-      prev.map((r, ri) => (ri !== routeIdx ? r : { ...r, waypoints: [...r.waypoints, emptyWaypoint()] })),
+      prev.map((r, ri) =>
+        ri !== routeIdx ? r : { ...r, waypoints: [...r.waypoints, emptyWaypoint()] },
+      ),
     );
   }
 
@@ -177,7 +194,7 @@ export default function ShuttleEditor() {
       title="차량 운행 안내"
       description="교회소개 > 차량운행 안내 탭에 노출됩니다. 노선이 없으면 교회소개 탭에서 비워두셔도 됩니다."
       overrides={{ transportGuide: { routes: cleanRoutes, notes: cleanNotes } }}
-      preview={<TransportGuide />}
+      preview={<ResponsivePreview mobile={TransportTab} desktop={TransportGuide} />}
       isDirty={isDirty}
       actions={
         <>

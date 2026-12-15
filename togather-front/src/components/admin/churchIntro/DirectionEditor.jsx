@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Direction from "@/components/church/Direction";
+import { DirectionTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
@@ -53,8 +55,18 @@ function Card({ title, children }) {
 
 function PinSearchIcon({ className }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+      />
       <circle cx="12" cy="10.5" r="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -62,7 +74,13 @@ function PinSearchIcon({ className }) {
 
 function ChevronIcon() {
   return (
-    <svg className="w-4 h-4 text-grey-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4 text-grey-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
     </svg>
   );
@@ -95,7 +113,15 @@ function LegInput({ value, onChange, onPickAddress, ariaLabel }) {
 /** 대중교통 한 줄 — 구간(지하철/버스/하차 등)이 교회마다 다를 수 있어 고정 3칸이 아니라
  * 자유롭게 추가·삭제 가능한 구간 목록으로 구성한다. 구간 사이에는 공개 화면과 같은
  * ">" 아이콘을 넣어 이동 순서를 보여준다. */
-function TransitRow({ row, index, onUpdateLeg, onAddLeg, onRemoveLeg, onRemoveRow, onPickAddress }) {
+function TransitRow({
+  row,
+  index,
+  onUpdateLeg,
+  onAddLeg,
+  onRemoveLeg,
+  onRemoveRow,
+  onPickAddress,
+}) {
   return (
     <div className="relative border border-grey-2 rounded-xl p-3 pt-9">
       <button
@@ -104,7 +130,14 @@ function TransitRow({ row, index, onUpdateLeg, onAddLeg, onRemoveLeg, onRemoveRo
         aria-label={`대중교통 ${index + 1} 삭제`}
         className="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
       >
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <svg
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -227,7 +260,7 @@ export default function DirectionEditor() {
       title="오시는 길"
       description="교회소개 > 오시는 길 탭에 노출됩니다. 주소·지도는 사이트 기본 설정 값을 그대로 씁니다."
       overrides={{ publicTransit: cleanTransit, parking: { lots: cleanLots } }}
-      preview={<Direction />}
+      preview={<ResponsivePreview mobile={DirectionTab} desktop={Direction} />}
       isDirty={isDirty}
       actions={
         <>
@@ -243,8 +276,8 @@ export default function DirectionEditor() {
     >
       <Card title="대중교통 안내">
         <p className="text-body-5 text-grey-5 mb-3">
-          구간을 자유롭게 추가·삭제할 수 있습니다. 
-          핀 아이콘을 누르면 주소를 검색해 좌표를 저장할 수 있습니다.
+          구간을 자유롭게 추가·삭제할 수 있습니다. 핀 아이콘을 누르면 주소를 검색해 좌표를 저장할 수
+          있습니다.
         </p>
         <div className="flex flex-col gap-3">
           {transit.map((row, i) => (

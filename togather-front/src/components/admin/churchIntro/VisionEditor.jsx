@@ -3,6 +3,8 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
 import Vision from "@/components/church/Vision";
+import { VisionTab } from "@/pages/Church/MobileChurch";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
@@ -58,7 +60,10 @@ export default function VisionEditor() {
 
   const cleanItems = items
     .filter((it) => it.title.trim() || it.desc.trim())
-    .map((it) => ({ ...it, detailedDescription: filterBlankRows(it.detailedDescription, DETAIL_FIELDS) }));
+    .map((it) => ({
+      ...it,
+      detailedDescription: filterBlankRows(it.detailedDescription, DETAIL_FIELDS),
+    }));
 
   function updateItem(i, patch) {
     setItems((prev) => prev.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
@@ -83,7 +88,7 @@ export default function VisionEditor() {
       title="교회 비전"
       description="교회소개 > 교회 비전 탭에 노출됩니다. 핵심 가치는 앞에서부터 최대 4개까지 화면에 표시됩니다."
       overrides={{ vision: { mainTitle, mainVerse, items: cleanItems } }}
-      preview={<Vision />}
+      preview={<ResponsivePreview mobile={VisionTab} desktop={Vision} />}
       isDirty={isDirty}
       actions={
         <>

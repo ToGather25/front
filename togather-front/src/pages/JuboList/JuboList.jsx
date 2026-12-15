@@ -52,11 +52,11 @@ function startOfWeek(date) {
 export default function JuboList({ hideHeader = false }) {
   const { church } = useChurch();
   const navigate = useNavigate();
-  const { data: issues, loading, error } = useFetch(
-    () => getJuboIssues(church.id),
-    [church.id],
-    [],
-  );
+  const {
+    data: issues,
+    loading,
+    error,
+  } = useFetch(() => getJuboIssues(church.id), [church.id], []);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   // 목록에는 템플릿 버전이 다른 이슈가 섞여 있을 수 있어, 다운로드를 누른 이슈의
@@ -72,7 +72,7 @@ export default function JuboList({ hideHeader = false }) {
   }
 
   const filtered = (issues ?? []).filter(
-    (issue) => (issue.sermonTitle ?? '').includes(query) || (issue.verse ?? '').includes(query),
+    (issue) => (issue.sermonTitle ?? "").includes(query) || (issue.verse ?? "").includes(query),
   );
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -80,14 +80,14 @@ export default function JuboList({ hideHeader = false }) {
     <div>
       {!hideHeader && (
         <>
-      <div className="relative h-[var(--size-150)] bg-blue-9 flex items-end overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
-          <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
-        </div>
-      </div>
+          <div className="relative h-[var(--size-150)] bg-blue-9 flex items-end overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
+            <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
+              <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
+            </div>
+          </div>
 
-      <WordTabBar />
+          <WordTabBar />
         </>
       )}
 
@@ -113,7 +113,10 @@ export default function JuboList({ hideHeader = false }) {
         {loading && (
           <div className="md:hidden flex flex-col animate-pulse">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
-              <div key={i} className="py-3.5 border-b border-bluegrey-2 last:border-b-0 flex items-center">
+              <div
+                key={i}
+                className="py-3.5 border-b border-bluegrey-2 last:border-b-0 flex items-center"
+              >
                 <div className="h-3.5 bg-grey-2 rounded w-2/5" />
               </div>
             ))}
@@ -122,7 +125,10 @@ export default function JuboList({ hideHeader = false }) {
         {loading && (
           <div className="hidden md:block border-t border-b border-grey-3 mb-10 animate-pulse">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
-              <div key={i} className="h-[var(--size-87)] border-b border-grey-3 last:border-b-0 px-6 flex items-center">
+              <div
+                key={i}
+                className="h-[var(--size-87)] border-b border-grey-3 last:border-b-0 px-6 flex items-center"
+              >
                 <div className="h-4 bg-grey-2 rounded w-2/5" />
               </div>
             ))}
@@ -130,7 +136,10 @@ export default function JuboList({ hideHeader = false }) {
         )}
 
         {!loading && error && (
-          <EmptyState message="데이터를 불러오지 못했습니다." className="min-h-60 md:min-h-[60vh]" />
+          <EmptyState
+            message="데이터를 불러오지 못했습니다."
+            className="min-h-60 md:min-h-[60vh]"
+          />
         )}
 
         {!loading && !error && filtered.length === 0 && query && (
@@ -146,7 +155,7 @@ export default function JuboList({ hideHeader = false }) {
 
         {!loading && !error && filtered.length > 0 && (
           <>
-            {/* 모바일: 한 줄짜리 리스트 — 예배 영상과 같은 톤 */}
+            {/* 모바일: 한 줄짜리 리스트 — 예배 목록과 같은 톤 */}
             <div className="md:hidden flex flex-col mb-6">
               {pageItems.map((issue, idx) => (
                 <div
@@ -166,7 +175,7 @@ export default function JuboList({ hideHeader = false }) {
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-body-5 font-bold text-grey-11 truncate">
-                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보` }
+                      {issue.sermonTitle?.trim() || `${issue.dateLabel} 주보`}
                     </p>
                     <p className="text-caption text-grey-6 mt-0.5">{issue.dateLabel}</p>
                   </div>
@@ -179,11 +188,27 @@ export default function JuboList({ hideHeader = false }) {
                     aria-label="PDF 다운로드"
                     className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full border border-bluegrey-3 text-grey-7"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                      />
                     </svg>
                   </button>
-                  <svg className="w-4 h-4 shrink-0 text-grey-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4 shrink-0 text-grey-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
                   </svg>
                 </div>
@@ -222,8 +247,18 @@ export default function JuboList({ hideHeader = false }) {
                       onClick={() => download(issue)}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-3xl border border-bluegrey-4 text-body-5 font-semibold text-grey-8 hover:border-blue-6 hover:bg-blue-6 hover:text-white transition-colors"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                        />
                       </svg>
                       PDF
                     </button>
@@ -273,7 +308,11 @@ function DateJumpPicker({ issues, onSelectWeek }) {
     const weekStart = startOfWeek(clicked);
     setSelectedWeekStart(weekStart);
     setSelectedRowIndex(rowIndex);
-    const weekStartKey = toDateKey(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate());
+    const weekStartKey = toDateKey(
+      weekStart.getFullYear(),
+      weekStart.getMonth(),
+      weekStart.getDate(),
+    );
     const match = issues.find((i) => i.date === weekStartKey);
     if (match) {
       setNotFound(false);
@@ -357,7 +396,7 @@ function DateJumpPicker({ issues, onSelectWeek }) {
                   className="absolute inset-x-0 rounded-full bg-blue-2 z-0"
                   style={{
                     top: `calc(${selectedRowIndex} * var(--size-40) + ${selectedRowIndex} * var(--size-5))`,
-                    height: "var(--size-36)"
+                    height: "var(--size-36)",
                   }}
                 />
               )}

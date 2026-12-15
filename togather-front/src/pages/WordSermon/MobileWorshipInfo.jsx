@@ -54,7 +54,9 @@ function ScheduleGroup({ title, items, onSelect }) {
       <ul className="relative flex flex-col gap-3">
         {/* 카드들을 잇는 연속된 선 — 각 점은 카드 세로 중앙에 오므로, 선이 리스트의
          * 첫/마지막 카드 범위를 살짝 벗어나는 것은 의도된 모양이다. */}
-        {items.length > 1 && <div className="absolute left-[var(--size-2-5)] top-0 bottom-0 w-px bg-bluegrey-2" />}
+        {items.length > 1 && (
+          <div className="absolute left-[var(--size-2-5)] top-0 bottom-0 w-px bg-bluegrey-2" />
+        )}
         {items.map((w) => (
           <li key={w.name} className="relative flex items-center gap-3">
             <span className="w-1.5 h-1.5 rounded-full bg-grey-5 shrink-0" />
@@ -64,9 +66,11 @@ function ScheduleGroup({ title, items, onSelect }) {
               className="flex-1 flex items-center justify-between p-4 rounded-xl border border-bluegrey-2 shadow-[var(--shadow-card-sm)] text-left"
             >
               <p className="text-body-5 text-grey-8">
-                <span className="text-body-4 font-bold text-grey-11 mr-2">{w.name}</span> 
+                <span className="text-body-4 font-bold text-grey-11 mr-2">{w.name}</span>
                 <span className="font-semibold">{w.time}</span>
-                {w.location && <span className="block text-caption text-grey-6 mt-0.5">장소: {w.location}</span>}
+                {w.location && (
+                  <span className="block text-caption text-grey-6 mt-0.5">장소: {w.location}</span>
+                )}
               </p>
               <Icon d="M9 6l6 6-6 6" size={18} className="shrink-0 text-grey-5" />
             </button>
@@ -85,17 +89,17 @@ export default function MobileWorshipInfo() {
   // WorshipInfo.jsx(데스크톱)와 같은 분류 기준(splitWorshipByDay) 공유.
   const { sundayWorship, weekdayWorship } = splitWorshipByDay(regular);
 
-  // 예배 카드를 누르면 새 화면을 띄우는 대신, 실제 "예배 영상" 탭으로 이동해 해당
+  // 예배 카드를 누르면 새 화면을 띄우는 대신, 실제 "예배 목록" 탭으로 이동해 해당
   // 예배가 위로 정렬되어 보이게 한다(같은 라우트라 WordSermon이 state 변화를 감지해 반영).
   function handleSelect(worshipType) {
-    void navigate("/말씀?tab=예배 영상", { state: { worshipType } });
+    void navigate("/말씀?tab=예배 목록", { state: { worshipType } });
   }
 
   // worshipSchedule.departments와 sundaySchool은 부서명을 다르게 쓰는 경우가 있다
   // (예: "중등부" vs "중·고등부") — SundaySchool.jsx의 GALLERY_COMMUNITY_MAP과 같은 자리.
   const SUNDAY_SCHOOL_KEY_MAP = { 중등부: "중·고등부" };
 
-  // 주일학교 카드는 예배 영상이 아니라 각 부서 소개 페이지로 보낸다.
+  // 주일학교 카드는 예배 목록이 아니라 각 부서 소개 페이지로 보낸다.
   function handleSelectDepartment(name) {
     void navigate(`/주일학교?tab=${encodeURIComponent(SUNDAY_SCHOOL_KEY_MAP[name] ?? name)}`);
   }
