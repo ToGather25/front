@@ -17,7 +17,7 @@ export default function Home() {
         <div data-home-section data-dot="dark">
           <MainBanner />
         </div>
-        <div data-home-section className="flex flex-col justify-center">
+        <div data-home-section className="min-h-screen flex flex-col justify-center">
           <MenuCards />
           <FirstVisitSection />
         </div>
@@ -27,7 +27,11 @@ export default function Home() {
         <div data-home-section className="min-h-screen flex flex-col justify-center">
           <NotificationSection />
         </div>
-        <div data-home-section data-dot="dark" className="min-h-screen flex flex-col justify-center">
+        <div
+          data-home-section
+          data-dot="dark"
+          className="min-h-screen flex flex-col justify-center"
+        >
           <Direction />
         </div>
         <SectionDots />

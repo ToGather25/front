@@ -2,12 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import {
-  getJuboInfo,
   createJuboIssue,
   publishJubo,
   getJuboDraft,
   getJuboSettings,
   saveJuboDraft,
+  getJuboIssuesAdmin,
+  getJuboDetailForAdmin,
+  updateJuboMeta,
+  updateJuboSection,
+  deleteJuboIssue,
 } from "@/services/juboService";
 import { saveJuboDraftLocal, clearJuboDraftLocal } from "@/utils/juboDraftStorage";
 import WorshipSectionEditor from "@/components/admin/jubo/WorshipSectionEditor";
@@ -35,13 +39,107 @@ function SectionCard({ title, children }) {
   );
 }
 
+function StatusBadge({ published, current }) {
+  const label = current ? "현재 발행중" : published ? "발행됨" : "작성중";
+  const colorCls = current
+    ? "bg-blue-1 text-primary"
+    : published
+      ? "bg-[#e0f5eb] text-[#008848]"
+      : "bg-bluegrey-1 text-grey-7";
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-md text-body-5 font-semibold ${colorCls}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+/** 주보 목록(표) — 클릭하면 그 호를 수정 화면으로 연다. 발행본 중 가장 최신 호(목록은
+ * 최신순이라 맨 처음 만나는 발행본)가 지금 공개 화면에 떠 있는 "현재 발행된 주보"다 —
+ * 별도 조회 박스 없이 이 목록 안에서 바로 표시한다. */
+function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingIssueId }) {
+  const currentIssueId = issues.find((issue) => issue.published)?.id;
+  return (
+    <div className="bg-white rounded-2xl border border-grey-2 p-6">
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-sub-tit-5 md:text-sub-tit-3 font-bold text-grey-10">주보 목록</h2>
+      </div>
+      {loading ? (
+        <div className="flex justify-center py-10">
+          <BubbleLoader size="sm" />
+        </div>
+      ) : issues.length === 0 ? (
+        <p className="text-center text-body-5 text-grey-5 py-10">작성된 주보가 없습니다.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse min-w-[var(--size-500)]">
+            <thead>
+              <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">
+                <th className="text-left px-4 py-3">호수</th>
+                <th className="text-left px-4 py-3">날짜</th>
+                <th className="text-center px-4 py-3 w-32">상태</th>
+                <th className="text-center px-4 py-3 w-36">관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {issues.map((issue, i) => (
+                <tr
+                  key={issue.id}
+                  onClick={() => onOpenIssue(issue)}
+                  className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < issues.length - 1 ? "border-b border-grey-2" : ""}`}
+                >
+                  <td className="text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
+                    {issue.issueNo}
+                  </td>
+                  <td className="text-body-5 text-grey-6 px-4 py-3.5">{issue.juboDate}</td>
+                  <td className="text-center px-4 py-3.5">
+                    <StatusBadge
+                      published={issue.published}
+                      current={issue.id === currentIssueId}
+                    />
+                  </td>
+                  <td className="text-center px-4 py-3.5">
+                    <div className="flex items-center justify-center gap-2 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenIssue(issue);
+                        }}
+                        className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                      >
+                        수정
+                      </button>
+                      {/* 이미 발행된 호는 백엔드가 삭제를 거부하므로(409 JB003) 작성중(초안)인
+                          호에만 삭제 버튼을 보여준다. */}
+                      {!issue.published && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteIssue(issue);
+                          }}
+                          disabled={deletingIssueId === issue.id}
+                          className="px-2.5 py-1 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                        >
+                          {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function JuboManage() {
   const { church } = useChurch();
-  const {
-    data: currentInfo,
-    loading: infoLoading,
-    refetch: refetchInfo,
-  } = useFetch(() => getJuboInfo(church.id), [church.id], null);
 
   // 미발행 초안이 있으면 새로고침 후에도 같은 juboId로 편집을 이어간다 — 작성 폼을
   // 처음부터 다시 보여주지 않는다.
@@ -52,18 +150,36 @@ export default function JuboManage() {
   );
   const { data: defaultVersion } = useFetch(() => getJuboSettings(), [church.id], null);
 
+  // 주보 목록(발행/초안 전체) — juboId가 없을 때(= 편집 화면이 아닐 때) 기본으로 보여준다.
+  const {
+    data: issues,
+    loading: issuesLoading,
+    refetch: refetchIssues,
+  } = useFetch(() => getJuboIssuesAdmin(), [church.id], []);
+
   const [juboId, setJuboId] = useState(null);
   const [issueNo, setIssueNo] = useState("");
   const [juboDate, setJuboDate] = useState("");
   const [version, setVersion] = useState("v1");
   const [coverImageUrl, setCoverImageUrl] = useState(null);
   const [creating, setCreating] = useState(false);
+  // juboId가 null일 때 "새 주보 발행" 폼을 보여줄지(목록 대신) 여부.
+  const [creatingNew, setCreatingNew] = useState(false);
 
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState(false);
 
   const [draftSaving, setDraftSaving] = useState(false);
   const [secondsUntilAutoSave, setSecondsUntilAutoSave] = useState(AUTO_SAVE_INTERVAL_SEC);
+
+  // 목록에서 골라 연 "이미 발행된" 호 — 섹션 프리필용 원본 데이터와, 저장 방식을
+  // 가르는 기준(발행 전 초안은 임시저장/완료, 발행된 호는 바로 반영되는 저장 하나)으로 쓴다.
+  const [openedIssue, setOpenedIssue] = useState(null); // { id, sections, published } | null
+  const [savingEdits, setSavingEdits] = useState(false);
+  const [issueOpening, setIssueOpening] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deletingIssueId, setDeletingIssueId] = useState(null);
+  const isReeditingPublished = openedIssue?.id === juboId && openedIssue?.published;
 
   const sectionRefs = useRef({});
   const pushToast = useToast();
@@ -76,8 +192,13 @@ export default function JuboManage() {
     pushToast("직전 발행본을 불러오지 못했습니다. 다시 시도해 주세요.", "error");
   }
 
+  // 초안 자동 복원은 처음 한 번만 — draftResumedRef가 없으면, 취소로 juboId를 다시
+  // null로 돌려도 draft 응답 자체는 그대로 남아있어 이 effect가 곧장 다시 열어버려
+  // "취소를 눌러도 아무 반응이 없는 것처럼" 보였다.
+  const draftResumedRef = useRef(false);
   useEffect(() => {
-    if (draft && juboId === null) {
+    if (draft && juboId === null && !draftResumedRef.current) {
+      draftResumedRef.current = true;
       setJuboId(draft.id);
       setIssueNo(draft.issueNo);
       setJuboDate(draft.juboDate);
@@ -86,10 +207,16 @@ export default function JuboManage() {
     }
   }, [draft, juboId]);
 
-  // 지금 편집 중인 호가 그 초안 조회 응답과 같을 때만 섹션 본문을 각 에디터에 넘긴다 —
-  // "새 주보 작성"으로 만든 호(juboId가 draft.id와 다름)는 아직 저장한 섹션이 없으니
+  // 지금 편집 중인 호가 그 초안 조회 응답과 같을 때만(이어서 편집하기), 또는 목록에서
+  // 직접 연 호일 때만 섹션 본문을 각 에디터에 넘긴다 — "새 주보 발행"으로 막 만든
+  // 호(juboId가 draft.id와도, openedIssue.id와도 다름)는 아직 저장한 섹션이 없으니
   // 각 에디터가 기존처럼 직전 발행본에서 시작 템플릿을 가져오게 둔다.
-  const initialSections = draft && draft.id === juboId ? draft.sections : null;
+  const initialSections =
+    draft && draft.id === juboId
+      ? draft.sections
+      : openedIssue?.id === juboId
+        ? openedIssue.sections
+        : null;
 
   // 교회 기본 버전은 "새 호 작성" 폼의 초깃값으로만 쓴다 — juboId가 이미 정해졌다면
   // (초안 복원 또는 생성 완료) 그 호의 버전이 우선이므로, 이 응답이 늦게 와도 덮어쓰지 않는다.
@@ -110,6 +237,8 @@ export default function JuboManage() {
       setJuboId(created.id);
       setCoverImageUrl(created.coverImageUrl ?? null);
       setPublished(false);
+      setOpenedIssue(null);
+      setCreatingNew(false);
     } catch (err) {
       console.error("[JuboManage] 주보 생성 실패:", err);
       pushToast("주보 생성에 실패했습니다. 다시 시도해 주세요.", "error");
@@ -119,13 +248,89 @@ export default function JuboManage() {
   }
 
   function handleCancelDraft() {
-    if (!window.confirm("작성 중인 주보를 닫으시겠습니까? 저장하지 않은 섹션 내용은 사라집니다."))
+    if (!window.confirm("작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다."))
       return;
     clearJuboDraftLocal(juboId);
     setJuboId(null);
     setIssueNo("");
     setJuboDate("");
     setPublished(false);
+    setCreatingNew(false);
+    setOpenedIssue(null);
+    refetchIssues();
+  }
+
+  // 작성 중(미발행)인 호 자체를 영구 삭제한다 — 백엔드가 이미 발행된 호는 409(JB003)로
+  // 거부하므로 isReeditingPublished일 때는 버튼 자체를 숨긴다.
+  async function handleDeleteDraft() {
+    if (
+      !window.confirm(
+        "이 주보를 완전히 삭제하시겠습니까? 작성한 내용이 모두 사라지고 되돌릴 수 없습니다.",
+      )
+    )
+      return;
+    setDeleting(true);
+    try {
+      await deleteJuboIssue(juboId);
+      clearJuboDraftLocal(juboId);
+      setJuboId(null);
+      setIssueNo("");
+      setJuboDate("");
+      setPublished(false);
+      setCreatingNew(false);
+      setOpenedIssue(null);
+      pushToast("삭제되었습니다");
+      refetchIssues();
+    } catch (err) {
+      console.error("[JuboManage] 주보 삭제 실패:", err);
+      pushToast("삭제에 실패했습니다. 다시 시도해 주세요.", "error");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  // 목록(표)에서 바로 삭제 — 편집 화면을 열지 않고 해당 호만 지운다. 발행된 호는
+  // 목록에 삭제 버튼 자체가 없으니(IssueListTable) 여기서는 항상 초안이다.
+  async function handleDeleteIssueRow(issue) {
+    if (
+      !window.confirm(
+        `"${issue.issueNo}" 주보를 완전히 삭제하시겠습니까? 작성한 내용이 모두 사라지고 되돌릴 수 없습니다.`,
+      )
+    )
+      return;
+    setDeletingIssueId(issue.id);
+    try {
+      await deleteJuboIssue(issue.id);
+      clearJuboDraftLocal(issue.id);
+      pushToast("삭제되었습니다");
+      refetchIssues();
+    } catch (err) {
+      console.error("[JuboManage] 주보 삭제 실패:", err);
+      pushToast("삭제에 실패했습니다. 다시 시도해 주세요.", "error");
+    } finally {
+      setDeletingIssueId(null);
+    }
+  }
+
+  // 목록에서 호를 골라 연다 — 발행/초안 여부와 무관하게 전체 섹션을 그대로 불러와
+  // 프리필한다(발행된 호도 수정 화면이 똑같이 뜨되, 저장 버튼 동작만 달라진다).
+  async function handleOpenIssue(issue) {
+    setIssueOpening(true);
+    try {
+      const detail = await getJuboDetailForAdmin(issue.id);
+      setOpenedIssue({ id: detail.id, sections: detail.sections, published: issue.published });
+      setJuboId(detail.id);
+      setIssueNo(detail.issueNo);
+      setJuboDate(detail.juboDate);
+      setVersion(detail.juboTemplateVersion ?? "");
+      setCoverImageUrl(detail.coverImageUrl ?? null);
+      setPublished(false);
+    } catch (err) {
+      console.error("[JuboManage] 주보 상세 조회 실패:", err);
+      pushToast("주보 정보를 불러오지 못했습니다. 다시 시도해 주세요.", "error");
+    } finally {
+      setIssueOpening(false);
+    }
   }
 
   async function handlePublish() {
@@ -135,7 +340,7 @@ export default function JuboManage() {
       await publishJubo(church.id, juboId);
       clearJuboDraftLocal(juboId);
       setPublished(true);
-      refetchInfo();
+      refetchIssues();
     } catch (err) {
       console.error("[JuboManage] 주보 발행 실패:", err);
       pushToast("발행에 실패했습니다. 다시 시도해 주세요.", "error");
@@ -144,15 +349,50 @@ export default function JuboManage() {
     }
   }
 
+  // 각 섹션 에디터가 ref로 노출하는 getDraft()를 모아 지금 화면에 입력된 섹션 전체를
+  // 하나의 맵으로 합친다 — 임시저장(초안)과 발행된 호 수정 저장이 공유한다.
+  function collectSectionDrafts() {
+    return Object.values(sectionRefs.current).reduce(
+      (acc, sectionRef) => (sectionRef?.getDraft ? { ...acc, ...sectionRef.getDraft() } : acc),
+      {},
+    );
+  }
+
+  // 이미 발행된 호를 다시 열어 고친 경우 — saveJuboDraft(임시저장 엔드포인트)는 발행된
+  // 호를 400으로 거부하므로, 메타는 PATCH로, 섹션은 upsertSection으로 각각 저장한다.
+  // 발행 자체는 이미 끝난 상태라 별도 "완료" 단계가 없다.
+  async function handleSaveEdits() {
+    setSavingEdits(true);
+    try {
+      await updateJuboMeta(juboId, {
+        issueNo,
+        juboDate,
+        coverImageUrl,
+        juboTemplateVersion: version || undefined,
+      });
+      const sections = collectSectionDrafts();
+      await Promise.all(
+        Object.entries(sections).map(([type, content]) =>
+          updateJuboSection(church.id, juboId, type, content),
+        ),
+      );
+      setPublished(true);
+      pushToast("저장되었습니다");
+      refetchIssues();
+    } catch (err) {
+      console.error("[JuboManage] 주보 수정 저장 실패:", err);
+      pushToast("저장에 실패했습니다. 다시 시도해 주세요.", "error");
+    } finally {
+      setSavingEdits(false);
+    }
+  }
+
   // 섹션별 "저장"과는 별개로, 전체 호를 한 번에 임시저장한다(자소서 사이트의 우측 하단
   // 고정 임시저장 버튼과 같은 패턴) — 각 섹션 에디터의 getDraft()로 지금 화면에 입력된
   // 값을 모아 트랜잭션 하나로 보내고, 네트워크 성공 여부와 무관하게 로컬에도 백업한다.
   async function handleSaveDraft() {
     setDraftSaving(true);
-    const sections = Object.values(sectionRefs.current).reduce(
-      (acc, sectionRef) => (sectionRef?.getDraft ? { ...acc, ...sectionRef.getDraft() } : acc),
-      {},
-    );
+    const sections = collectSectionDrafts();
     const payload = {
       issueNo,
       juboDate,
@@ -182,7 +422,9 @@ export default function JuboManage() {
   });
 
   useEffect(() => {
-    if (!juboId) return;
+    // 이미 발행된 호를 수정하는 중에는 임시저장이라는 개념이 없다(저장 버튼이 바로
+    // 반영) — 자동저장 타이머는 "발행 전 초안" 작성/이어쓰기에만 돈다.
+    if (!juboId || isReeditingPublished) return;
     const tick = setInterval(() => {
       setSecondsUntilAutoSave((prev) => {
         if (prev <= 1) {
@@ -193,7 +435,7 @@ export default function JuboManage() {
       });
     }, 1000);
     return () => clearInterval(tick);
-  }, [juboId]);
+  }, [juboId, isReeditingPublished]);
 
   const autoSaveLabel = `${String(Math.floor(secondsUntilAutoSave / 60)).padStart(2, "0")}:${String(
     secondsUntilAutoSave % 60,
@@ -209,19 +451,17 @@ export default function JuboManage() {
     <div>
       {leaveGuardModal}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">스마트 주보 관리</h1>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-grey-2 p-5 mb-5">
-        <span className="text-body-5 md:text-body-4 font-semibold text-grey-8">현재 발행된 주보</span>
-        {infoLoading ? (
-          <div className="mt-2">
-            <BubbleLoader size="sm" />
-          </div>
-        ) : (
-          <p className="mt-1 text-body-5 md:text-body-4 text-grey-9">
-            {currentInfo ? `${currentInfo.issueNo} · ${currentInfo.date}` : "발행된 주보가 없습니다."}
-          </p>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
+          스마트 주보 관리
+        </h1>
+        {juboId === null && !creatingNew && !issueOpening && (
+          <button
+            type="button"
+            onClick={() => setCreatingNew(true)}
+            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold transition-colors"
+          >
+            새 주보 발행
+          </button>
         )}
       </div>
 
@@ -229,9 +469,30 @@ export default function JuboManage() {
         <div className="flex justify-center py-10">
           <BubbleLoader size="sm" />
         </div>
+      ) : juboId === null && issueOpening ? (
+        <div className="flex justify-center py-10">
+          <BubbleLoader size="sm" />
+        </div>
+      ) : juboId === null && !creatingNew ? (
+        <IssueListTable
+          issues={issues}
+          loading={issuesLoading}
+          onOpenIssue={handleOpenIssue}
+          onDeleteIssue={handleDeleteIssueRow}
+          deletingIssueId={deletingIssueId}
+        />
       ) : !juboId ? (
         <div className="bg-white rounded-2xl border border-grey-2 p-6">
-          <h2 className="text-sub-tit-5 font-bold text-grey-10 mb-4">새 주보 작성</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sub-tit-5 font-bold text-grey-10">새 주보 작성</h2>
+            <button
+              type="button"
+              onClick={() => setCreatingNew(false)}
+              className="text-body-5 text-grey-5 hover:text-grey-8 transition-colors"
+            >
+              ← 목록으로
+            </button>
+          </div>
           <form onSubmit={handleCreate} className="flex items-end gap-3 flex-wrap">
             <div>
               <label className="block text-caption text-grey-6 mb-1" htmlFor="jubo-issue-no">
@@ -282,6 +543,14 @@ export default function JuboManage() {
         </div>
       ) : (
         <>
+          {isReeditingPublished && (
+            <div className="flex items-center gap-2 bg-white rounded-2xl border border-grey-2 p-4 mb-5">
+              <StatusBadge published />
+              <span className="text-body-5 text-grey-7">
+                이미 발행된 주보를 수정하는 중입니다. 저장하면 공개 화면에 바로 반영됩니다.
+              </span>
+            </div>
+          )}
           <div className="grid gap-5 pb-20">
             <SectionCard title="표지">
               <CoverSectionEditor
@@ -400,39 +669,70 @@ export default function JuboManage() {
               position:sticky가 뷰포트가 아니라 <main> 기준으로 묶여 사실상 안 붙는다.
               화면 하단에 고정되는 다른 관리자 화면들(SectionEditorLayout, MainManage)과
               같은 fixed 패턴을 쓴다. */}
-          <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-md)]">
-            <div className="flex items-center justify-end gap-3 px-4 md:px-8 py-3">
-              <button
-                onClick={handleCancelDraft}
-                className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
-                type="button"
-              >
-                취소
-              </button>
-              <div className="flex items-center gap-2 rounded-xl border border-grey-3 px-4 py-2.5">
+          <div
+            data-testid="jubo-action-bar"
+            className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-md)]"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 md:px-8 py-3">
+              {!isReeditingPublished ? (
                 <button
                   type="button"
-                  onClick={handleSaveDraft}
-                  disabled={draftSaving}
-                  className="text-body-5 md:text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
+                  onClick={handleDeleteDraft}
+                  disabled={deleting}
+                  className="px-5 py-2.5 rounded-xl border border-red-300 text-red-500 text-body-5 md:text-body-4 font-semibold hover:bg-red-50 disabled:opacity-50 transition-colors"
                 >
-                  {draftSaving ? "저장 중..." : "임시저장"}
+                  {deleting ? "삭제 중..." : "삭제"}
                 </button>
-                <span className="text-grey-3">|</span>
-                <span className="text-body-5 md:text-body-4 text-grey-5 tabular-nums">{autoSaveLabel}</span>
+              ) : (
+                <span />
+              )}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleCancelDraft}
+                  className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
+                  type="button"
+                >
+                  취소
+                </button>
+                {isReeditingPublished ? (
+                  <button
+                    type="button"
+                    onClick={handleSaveEdits}
+                    disabled={savingEdits}
+                    className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
+                  >
+                    {savingEdits ? "저장 중..." : "저장"}
+                  </button>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 rounded-xl border border-grey-3 px-4 py-2.5">
+                      <button
+                        type="button"
+                        onClick={handleSaveDraft}
+                        disabled={draftSaving}
+                        className="text-body-5 md:text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
+                      >
+                        {draftSaving ? "저장 중..." : "임시저장"}
+                      </button>
+                      <span className="text-grey-3">|</span>
+                      <span className="text-body-5 md:text-body-4 text-grey-5 tabular-nums">
+                        {autoSaveLabel}
+                      </span>
+                    </div>
+                    <button
+                      onClick={handlePublish}
+                      disabled={publishing || published}
+                      className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
+                    >
+                      {published ? "완료됨" : publishing ? "처리 중..." : "완료"}
+                    </button>
+                  </>
+                )}
               </div>
-              <button
-                onClick={handlePublish}
-                disabled={publishing || published}
-                className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
-              >
-                {published ? "완료됨" : publishing ? "처리 중..." : "완료"}
-              </button>
             </div>
           </div>
         </>
       )}
-
     </div>
   );
 }

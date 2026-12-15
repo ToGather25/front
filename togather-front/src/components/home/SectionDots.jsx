@@ -10,12 +10,31 @@ const SECTION_SELECTOR = "[data-home-section]";
 const DETECTION_BUFFER = 24;
 
 /** 데스크톱 헤더가 지금 실제로 차지하는 높이(숨김 상태면 0) — RootLayout이 실측해
- * 내려주는 --header-offset을 그대로 읽는다. 스크롤 목적지 계산에 고정값(예: 72px)을
- * 쓰면 헤더가 스크롤 방향에 따라 숨겨졌다 나타났다 할 때 그만큼 어긋난다. */
+ * 내려주는 --header-offset을 그대로 읽는다. "지금 몇 번째 섹션인지" 판정처럼 현재
+ * 순간의 상태가 필요한 곳에 쓴다. */
 function getHeaderOffset() {
   const el = document.querySelector(SECTION_SELECTOR);
   if (!el) return 0;
   return parseFloat(getComputedStyle(el).getPropertyValue("--header-offset")) || 0;
+}
+
+/** 헤더의 실제 높이(보이든 숨겨져 있든 고정값) — useHideHeaderOnScroll 기준 헤더가
+ * "항상 보이는" 상태를 예측할 때 쓴다. */
+function getHeaderHeight() {
+  const el = document.querySelector(SECTION_SELECTOR);
+  if (!el) return 0;
+  return parseFloat(getComputedStyle(el).getPropertyValue("--header-height")) || 0;
+}
+
+/** 스크롤 목적지에 도착했을 때 헤더가 보여질지 예측한다. useHideHeaderOnScroll은
+ * "맨 위 근처"거나 "위로 스크롤 중"이면 헤더를 보여준다 — 하지만 보정은 맨 위(배너)
+ * 섹션일 때만 한다. 배너는 애초에 헤더가 그 위에 얹히도록 자기 높이에 헤더 높이를
+ * 더해 설계돼 있어 이 보정이 꼭 필요하다. 반면 중간 섹션들은 정확히 1뷰포트 높이라,
+ * 여기에도 헤더 높이를 빼버리면(이전 시도) 스크롤이 그만큼 덜 내려가 섹션 "아래쪽"이
+ * 화면 밖으로 밀려 잘린다 — 콘텐츠가 통째로 안 보이는 쪽이 훨씬 나쁜 문제라, 중간
+ * 섹션은 헤더가 다시 나타나며 맨 위 일부를 잠깐 덮는(흔한 UX) 쪽을 택한다. */
+function predictedHeaderOffset(targetIndex) {
+  return targetIndex === 0 ? getHeaderHeight() : 0;
 }
 
 export default function SectionDots() {
@@ -30,7 +49,10 @@ export default function SectionDots() {
     const target = sections[index];
     if (!target) return;
     isScrollingRef.current = true;
-    window.scrollTo({ top: target.offsetTop - getHeaderOffset(), behavior: "smooth" });
+    window.scrollTo({
+      top: target.offsetTop - predictedHeaderOffset(index),
+      behavior: "smooth",
+    });
     setTimeout(() => {
       isScrollingRef.current = false;
     }, 800);
@@ -68,11 +90,6 @@ export default function SectionDots() {
 
     function onWheel(e) {
       if (window.innerWidth < 768) return;
-      const now = Date.now();
-      if (now - lastWheelTimeRef.current < 600) return;
-      lastWheelTimeRef.current = now;
-
-      if (isScrollingRef.current) return;
 
       const sections = Array.from(document.querySelectorAll(SECTION_SELECTOR));
       if (sections.length === 0) return;
@@ -84,16 +101,25 @@ export default function SectionDots() {
         if (sections[i].offsetTop <= scrollPos) currentIdx = i;
       }
 
-      let nextIndex = currentIdx;
-      if (e.deltaY > 0) {
-        if (currentIdx < sections.length - 1) nextIndex = currentIdx + 1;
-        else return;
-      } else if (e.deltaY < 0) {
-        if (currentIdx > 0) nextIndex = currentIdx - 1;
-        else return;
-      }
+      // 맨 처음/맨 끝 경계에서는 기본 스크롤에 맡긴다(끝 섹션 아래 푸터로 더
+      // 내려가거나, 맨 위에서 더 위로 당기는 동작은 막을 이유가 없다).
+      const atTopBoundary = e.deltaY < 0 && currentIdx === 0;
+      const atBottomBoundary = e.deltaY > 0 && currentIdx === sections.length - 1;
+      if (atTopBoundary || atBottomBoundary) return;
 
+      // 쓰로틀/전환 중에도 항상 preventDefault를 호출해 기본 스크롤을 막는다 —
+      // 전에는 쓰로틀 구간(600ms)과 전환 중(800ms)에 그냥 return만 해서, 트랙패드
+      // 관성 스크롤처럼 짧은 간격으로 휠 이벤트가 몰아칠 때 그 구간의 이벤트들이
+      // 기본 스크롤로 새어나가 smooth-scroll 애니메이션과 겹치며 섹션 경계가 아닌
+      // 엉뚱한 위치에 멈추는 원인이었다.
       e.preventDefault();
+
+      const now = Date.now();
+      if (now - lastWheelTimeRef.current < 600) return;
+      lastWheelTimeRef.current = now;
+      if (isScrollingRef.current) return;
+
+      const nextIndex = e.deltaY > 0 ? currentIdx + 1 : currentIdx - 1;
       scrollToSectionRef(nextIndex);
     }
 
@@ -122,9 +148,11 @@ export default function SectionDots() {
 
   return (
     <>
-      <div className={`hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-4 transition-opacity ${
-        dotVariant === "footer" ? "opacity-60 hover:opacity-100" : "opacity-70 hover:opacity-100"
-      }`}>
+      <div
+        className={`hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-4 transition-opacity ${
+          dotVariant === "footer" ? "opacity-60 hover:opacity-100" : "opacity-70 hover:opacity-100"
+        }`}
+      >
         {Array.from({ length: sectionCount }).map((_, idx) => (
           <button
             key={idx}

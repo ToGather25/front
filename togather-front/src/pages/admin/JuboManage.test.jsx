@@ -1,25 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import JuboManage from "./JuboManage";
 
 vi.mock("@/services/api", () => ({
-  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 import api from "@/services/api";
 
 function mockPrefillGets() {
   api.get.mockImplementation((url) => {
+    if (url === "/church/admin/jubo") {
+      return Promise.resolve({ data: { data: [] } });
+    }
     if (url.includes("/draft")) {
       return Promise.reject({ response: { status: 404 } });
     }
     if (url.includes("/settings")) {
       return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
-    }
-    if (url.includes("/current")) {
-      return Promise.resolve({ data: { data: { issueNo: "제10-7", date: "2026년 2월 15일" } } });
     }
     if (url.includes("worship-services")) {
       return Promise.resolve({ data: { data: [{ label: "주일 오전예배", time: "오전 9:00" }] } });
@@ -62,12 +62,16 @@ function mockPrefillGets() {
     }
     if (url.includes("prayer-topics")) {
       return Promise.resolve({
-        data: { data: [{ title: "다음 세대를 위한 기도", subtitle: "교사 헌신자", category: "사역" }] },
+        data: {
+          data: [{ title: "다음 세대를 위한 기도", subtitle: "교사 헌신자", category: "사역" }],
+        },
       });
     }
     if (url.includes("sermon-note")) {
       return Promise.resolve({
-        data: { data: { title: "은혜 위에 은혜러라", scripture: "요한복음 1장 16절", outline: [] } },
+        data: {
+          data: { title: "은혜 위에 은혜러라", scripture: "요한복음 1장 16절", outline: [] },
+        },
       });
     }
     return Promise.reject(new Error(`unexpected GET url: ${url}`));
@@ -92,11 +96,10 @@ const SECTION_URL_FRAGMENTS = [
  * 안내가 뜨지 않고 토스트 하나만 뜨는지 확인하기 위함. */
 function mockPrefillGetsAllFail() {
   api.get.mockImplementation((url) => {
+    if (url === "/church/admin/jubo") return Promise.resolve({ data: { data: [] } });
     if (url.includes("/draft")) return Promise.reject({ response: { status: 404 } });
-    if (url.includes("/settings")) return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
-    if (url.includes("/current")) {
-      return Promise.resolve({ data: { data: { issueNo: "제10-7", date: "2026년 2월 15일" } } });
-    }
+    if (url.includes("/settings"))
+      return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
     if (SECTION_URL_FRAGMENTS.some((frag) => url.includes(frag))) {
       return Promise.reject(new Error("network error"));
     }
@@ -111,6 +114,7 @@ function mockCreateOnce() {
 }
 
 async function createIssue(user) {
+  await user.click(await screen.findByRole("button", { name: "새 주보 발행" }));
   await user.type(screen.getByLabelText("호수"), "제10-8");
   fireEvent.change(screen.getByLabelText("날짜"), { target: { value: "2026-06-01" } });
   await user.click(screen.getByRole("button", { name: "작성 시작" }));
@@ -119,20 +123,14 @@ async function createIssue(user) {
 
 describe("JuboManage — 주보 관리", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     mockPrefillGets();
-  });
-
-  it("마운트 시 현재 발행된 주보 정보를 보여준다", async () => {
-    renderWithChurch(<JuboManage />);
-    expect(await screen.findByText("제10-7 · 2026년 2월 15일")).toBeInTheDocument();
   });
 
   it("호수/날짜를 입력해 작성 시작하면 createJuboIssue를 호출하고 섹션 에디터가 나타난다", async () => {
     mockCreateOnce();
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
 
     await createIssue(user);
 
@@ -150,7 +148,6 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
 
     await createIssue(user);
 
@@ -161,6 +158,7 @@ describe("JuboManage — 주보 관리", () => {
 
   it("미발행 초안이 있으면 새로고침 후에도 작성 폼 대신 같은 초안의 섹션 에디터를 바로 보여준다", async () => {
     api.get.mockImplementation((url) => {
+      if (url === "/church/admin/jubo") return Promise.resolve({ data: { data: [] } });
       if (url.includes("/draft")) {
         return Promise.resolve({
           data: { data: { id: 99, issueNo: "제10-9", juboDate: "2026-07-01", published: false } },
@@ -168,9 +166,6 @@ describe("JuboManage — 주보 관리", () => {
       }
       if (url.includes("/settings")) {
         return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
-      }
-      if (url.includes("/current")) {
-        return Promise.resolve({ data: { data: { issueNo: "제10-7", date: "2026년 2월 15일" } } });
       }
       return Promise.resolve({ data: { data: [] } });
     });
@@ -180,8 +175,36 @@ describe("JuboManage — 주보 관리", () => {
     expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
   });
 
+  it("자동 복원된 초안에서 취소를 확인하면 목록으로 돌아가고, 다시 자동으로 열리지 않는다", async () => {
+    // mockPrefillGets()로 섹션 10개의 직전 발행본 모양을 전부 정상 세팅해두고, /draft
+    // 응답만 "미발행 초안이 있음"으로 덮어쓴다 — 그래야 각 SectionEditor가 엉뚱한
+    // 모양의 응답을 받아 렌더 중 터지지 않는다.
+    mockPrefillGets();
+    const defaultImpl = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => {
+      if (url.includes("/draft")) {
+        return Promise.resolve({
+          data: { data: { id: 99, issueNo: "제10-9", juboDate: "2026-07-01", published: false } },
+        });
+      }
+      return defaultImpl(url);
+    });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("예배");
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    // draft 조회 응답은 그대로 남아있어도(같은 juboId=99), 한 번 취소한 뒤에는
+    // useEffect가 다시 자동으로 열어버리면 안 된다 — 목록으로 완전히 빠져나와야 한다.
+    expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
+    expect(screen.queryByText("예배")).not.toBeInTheDocument();
+  });
+
   it("초안에 저장된 섹션 본문이 있으면 공개 발행본 조회 없이 그 내용으로 복원한다(발행본이 아예 없어 404여도)", async () => {
     api.get.mockImplementation((url) => {
+      if (url === "/church/admin/jubo") return Promise.resolve({ data: { data: [] } });
       if (url.includes("/draft")) {
         return Promise.resolve({
           data: {
@@ -194,7 +217,9 @@ describe("JuboManage — 주보 관리", () => {
               sections: {
                 WORSHIP_SERVICES: [{ label: "새벽예배", time: "오전 5:00" }],
                 WORSHIP_ORDER: { 새벽예배: [{ role: "기도", name: "김집사" }] },
-                DISTRICTS: [{ name: "3구역", location: "경로당", time: "저녁 7시", leader: "박집사" }],
+                DISTRICTS: [
+                  { name: "3구역", location: "경로당", time: "저녁 7시", leader: "박집사" },
+                ],
                 VOLUNTEER: [],
                 OFFERING: [],
                 SUPPORT: [],
@@ -211,7 +236,6 @@ describe("JuboManage — 주보 관리", () => {
       if (url.includes("/settings")) {
         return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
       }
-      if (url.includes("/current")) return Promise.resolve({ data: { data: null } });
       // 운영에 발행본이 아예 없는 상황 — 공개 섹션 조회는 전부 404.
       if (SECTION_URL_FRAGMENTS.some((frag) => url.includes(frag))) {
         return Promise.reject({ response: { status: 404 } });
@@ -234,6 +258,7 @@ describe("JuboManage — 주보 관리", () => {
   it("교회 기본 버전 조회가 늦게 와도 이미 복원된 초안의 버전을 바꾸지 않는다", async () => {
     let resolveSettings;
     api.get.mockImplementation((url) => {
+      if (url === "/church/admin/jubo") return Promise.resolve({ data: { data: [] } });
       if (url.includes("/draft")) {
         return Promise.resolve({
           data: {
@@ -253,7 +278,6 @@ describe("JuboManage — 주보 관리", () => {
           resolveSettings = () => resolve({ data: { data: { juboTemplateVersion: "v1" } } });
         });
       }
-      if (url.includes("/current")) return Promise.resolve({ data: { data: null } });
       return Promise.reject({ response: { status: 404 } });
     });
     api.put.mockResolvedValue({ data: null });
@@ -280,8 +304,8 @@ describe("JuboManage — 주보 관리", () => {
     api.post.mockRejectedValueOnce(new Error("network error"));
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
 
+    await user.click(await screen.findByRole("button", { name: "새 주보 발행" }));
     await user.type(screen.getByLabelText("호수"), "제10-8");
     fireEvent.change(screen.getByLabelText("날짜"), { target: { value: "2026-06-01" } });
     await user.click(screen.getByRole("button", { name: "작성 시작" }));
@@ -297,7 +321,6 @@ describe("JuboManage — 주보 관리", () => {
     api.put.mockResolvedValue({ data: null });
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
     await waitFor(() =>
       expect(document.querySelector('img[src="https://example.com/church.jpg"]')).toBeTruthy(),
@@ -332,7 +355,6 @@ describe("JuboManage — 주보 관리", () => {
     api.put.mockRejectedValueOnce(new Error("network error"));
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
     await waitFor(() =>
       expect(document.querySelector('img[src="https://example.com/church.jpg"]')).toBeTruthy(),
@@ -340,7 +362,9 @@ describe("JuboManage — 주보 관리", () => {
 
     await user.click(screen.getByRole("button", { name: "임시저장" }));
 
-    expect(await screen.findByText("임시저장 실패 — 이 기기에는 백업해 두었습니다")).toBeInTheDocument();
+    expect(
+      await screen.findByText("임시저장 실패 — 이 기기에는 백업해 두었습니다"),
+    ).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("jubo-draft-42")).issueNo).toBe("제10-8");
   });
 
@@ -349,7 +373,6 @@ describe("JuboManage — 주보 관리", () => {
     const setIntervalSpy = vi.spyOn(window, "setInterval");
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
 
     expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 1000);
@@ -374,7 +397,6 @@ describe("JuboManage — 주보 관리", () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
 
     expect(
@@ -383,7 +405,7 @@ describe("JuboManage — 주보 관리", () => {
 
     await user.click(screen.getByRole("button", { name: "취소" }));
     expect(window.confirm).toHaveBeenCalledWith(
-      "작성 중인 주보를 닫으시겠습니까? 저장하지 않은 섹션 내용은 사라집니다.",
+      "작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다.",
     );
     // 취소를 확인하지 않았으므로(window.confirm → false) 섹션 에디터가 그대로 남아있어야 한다.
     expect(screen.getByText("예배")).toBeInTheDocument();
@@ -397,7 +419,6 @@ describe("JuboManage — 주보 관리", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "완료" }));
@@ -409,20 +430,19 @@ describe("JuboManage — 주보 관리", () => {
     expect(await screen.findByRole("button", { name: "완료됨" })).toBeInTheDocument();
   });
 
-  it("작성 취소를 확인하면 새 주보 작성 폼으로 돌아간다", async () => {
+  it("작성 취소를 확인하면 목록 화면으로 돌아간다", async () => {
     mockCreateOnce();
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "취소" }));
 
     expect(window.confirm).toHaveBeenCalledWith(
-      "작성 중인 주보를 닫으시겠습니까? 저장하지 않은 섹션 내용은 사라집니다.",
+      "작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다.",
     );
-    expect(screen.getByRole("button", { name: "작성 시작" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByText("예배")).not.toBeInTheDocument();
   });
 
@@ -431,7 +451,6 @@ describe("JuboManage — 주보 관리", () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-7 · 2026년 2월 15일");
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "완료" }));
@@ -439,5 +458,176 @@ describe("JuboManage — 주보 관리", () => {
     expect(window.confirm).toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalledWith("/church/admin/jubo/42/publish");
     expect(screen.getByRole("button", { name: "완료" })).toBeInTheDocument();
+  });
+
+  it("작성 중인 초안을 삭제하면 deleteJuboIssue를 호출하고 목록으로 돌아간다", async () => {
+    mockCreateOnce();
+    api.delete.mockResolvedValue({ data: null });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await createIssue(user);
+
+    // 섹션 에디터 안의 행별 "삭제" 버튼과 겹치니(같은 이름) 하단 액션 바로 범위를 좁힌다.
+    await user.click(
+      within(screen.getByTestId("jubo-action-bar")).getByRole("button", { name: "삭제" }),
+    );
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      "이 주보를 완전히 삭제하시겠습니까? 작성한 내용이 모두 사라지고 되돌릴 수 없습니다.",
+    );
+    await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/church/admin/jubo/42"));
+    expect(await screen.findByText("삭제되었습니다")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
+    expect(screen.queryByText("예배")).not.toBeInTheDocument();
+  });
+
+  it("삭제 확인을 취소하면 deleteJuboIssue를 호출하지 않는다", async () => {
+    mockCreateOnce();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await createIssue(user);
+
+    await user.click(
+      within(screen.getByTestId("jubo-action-bar")).getByRole("button", { name: "삭제" }),
+    );
+
+    expect(api.delete).not.toHaveBeenCalled();
+    expect(screen.getByText("예배")).toBeInTheDocument();
+  });
+});
+
+describe("JuboManage — 이전 주보 목록 / 재수정", () => {
+  function mockIssueListAndDetail() {
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/jubo") {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                id: 42,
+                issueNo: "제10-8",
+                juboDate: "2026-06-01",
+                published: true,
+                coverImageUrl: null,
+                juboTemplateVersion: "v1",
+              },
+            ],
+          },
+        });
+      }
+      if (url === "/church/admin/jubo/42") {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 42,
+              issueNo: "제10-8",
+              juboDate: "2026-06-01",
+              coverImageUrl: null,
+              juboTemplateVersion: "v1",
+              sections: {
+                WORSHIP_SERVICES: [{ label: "새벽예배", time: "오전 5:00" }],
+                WORSHIP_ORDER: {},
+                VOLUNTEER: [],
+                OFFERING: [],
+                SUPPORT: [],
+                DISTRICTS: [],
+                MINISTERS: [],
+                COVER: { photos: {} },
+                NEWS: [],
+                PRAYER_TOPICS: [],
+                SERMON_NOTE: { title: "", scripture: "", outline: [] },
+              },
+            },
+          },
+        });
+      }
+      if (url.includes("/draft")) return Promise.reject({ response: { status: 404 } });
+      if (url.includes("/settings")) {
+        return Promise.resolve({ data: { data: { juboTemplateVersion: "v1" } } });
+      }
+      return Promise.reject(new Error(`unexpected GET url: ${url}`));
+    });
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("기본 화면은 작성 폼이 아니라 주보 목록(표)이고, 발행본 중 최신 호를 '현재 발행중'으로 표시한다", async () => {
+    mockIssueListAndDetail();
+    renderWithChurch(<JuboManage />);
+
+    expect(await screen.findByText("제10-8")).toBeInTheDocument();
+    expect(screen.getByText("현재 발행중")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
+  });
+
+  it("목록에서 호를 클릭하면 그 호의 섹션 내용을 그대로 불러온 수정 화면이 뜬다", async () => {
+    mockIssueListAndDetail();
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("제10-8");
+
+    await user.click(screen.getByRole("button", { name: "수정" }));
+
+    expect(await screen.findByDisplayValue("새벽예배")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "이미 발행된 주보를 수정하는 중입니다. 저장하면 공개 화면에 바로 반영됩니다.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("이미 발행된 호를 수정하고 저장하면 임시저장/완료 대신, 메타는 PATCH로 섹션은 upsertSection으로 각각 저장한다", async () => {
+    mockIssueListAndDetail();
+    api.patch.mockResolvedValue({ data: null });
+    api.put.mockResolvedValue({ data: null });
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("제10-8");
+    await user.click(screen.getByRole("button", { name: "수정" }));
+    await screen.findByDisplayValue("새벽예배");
+
+    expect(screen.queryByRole("button", { name: "임시저장" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "완료" })).not.toBeInTheDocument();
+    // 이미 발행된 호는 삭제할 수 없으니(백엔드 409) 하단 액션 바에 삭제 버튼 자체를
+    // 숨긴다 — "삭제"라는 이름의 버튼은 섹션 에디터 안의 행 삭제 버튼에도 있으니
+    // 액션 바로 범위를 좁혀서 확인한다.
+    expect(
+      within(screen.getByTestId("jubo-action-bar")).queryByRole("button", { name: "삭제" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith(
+        "/church/admin/jubo/42",
+        expect.objectContaining({ issueNo: "제10-8", juboDate: "2026-06-01" }),
+      ),
+    );
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/jubo/42/sections/WORSHIP_SERVICES",
+        expect.any(Array),
+      ),
+    );
+    expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
+  });
+
+  it("발행된 호를 재수정하다가 취소를 확인하면 목록으로 돌아간다", async () => {
+    mockIssueListAndDetail();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />);
+    await screen.findByText("제10-8");
+    await user.click(screen.getByRole("button", { name: "수정" }));
+    await screen.findByDisplayValue("새벽예배");
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
   });
 });
