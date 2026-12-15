@@ -140,7 +140,7 @@ export default function Footer({ isHome = false }) {
         <div className="flex flex-col items-start gap-4 px-6 py-4">
           {/* 로고 */}
           <Link to="/">
-            <ChurchLogo className="h-4 w-auto object-contain" alt={`${church.name} 로고`} />
+            <ChurchLogo className="h-6 w-auto object-contain" alt={`${church.name} 로고`} />
           </Link>
 
           {/* 약관 */}
