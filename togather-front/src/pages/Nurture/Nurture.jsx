@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import { getNotices } from "@/services/noticeService";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import TabBar from "@/components/common/TabBar";
 import EmptyState from "@/components/common/EmptyState";
 import SearchInput from "@/components/common/SearchInput";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
@@ -94,28 +95,14 @@ export default function Nurture() {
         </div>
       </div>
 
-      {/* Tab Navigation — 모바일 루트 헤더는 더 이상 떠 있지 않으므로 모바일에서는
-          top-0로 그냥 고정(애니메이션 없음). 데스크톱 헤더는 여전히 sticky+슬라이드라
-          md 이상에서만 그 높이에 맞춰 top을 고정하고 transform만 애니메이션한다. */}
-      <div className="border-b border-bluegrey-3 bg-white sticky top-0 z-40 md:top-[var(--header-height)] md:transition-transform md:duration-300 md:ease-in-out md:translate-y-[calc(var(--header-offset)-var(--header-height))]">
-        <div className="max-w-[var(--size-1400)] mx-auto px-5 md:px-8">
-          <div className="flex overflow-x-auto touch-pan-x">
-            {enabledTabs.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setSearchParams({ tab }, { replace: true })}
-                className={`px-3.5 py-2 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-                  activeTab === tab
-                    ? "border-blue-8 text-blue-8 font-semibold"
-                    : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <TabBar
+        tabs={enabledTabs.map((tab) => ({ key: tab, label: tab }))}
+        activeKey={activeTab}
+        onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
+        mobileOnly={false}
+        borderColor="border-bluegrey-3"
+        containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8"
+      />
 
       {/* Content */}
       <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
