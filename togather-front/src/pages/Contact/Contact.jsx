@@ -189,11 +189,11 @@ export default function Contact() {
                   <div className="w-10 h-10 rounded-xl bg-white border border-bluegrey-3 flex items-center justify-center shrink-0">
                     <img src={IcoPhone} className="w-5 h-5" alt="" />
                   </div>
-                  <div className="pt-1">
+                  <div className="pt-1 min-w-0">
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       전화
                     </p>
-                    <p className="text-body-3 text-grey-9 mt-0.5">{church.tel}</p>
+                    <p className="text-body-3 text-grey-9 mt-0.5 break-words">{church.tel}</p>
                     {church.fax && (
                       <p className="text-body-4 text-grey-6 mt-0.5">FAX {church.fax}</p>
                     )}
@@ -213,11 +213,11 @@ export default function Contact() {
                       <path d="M4 8l8 5 8-5" />
                     </svg>
                   </div>
-                  <div className="pt-1">
+                  <div className="pt-1 min-w-0">
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       이메일
                     </p>
-                    <p className="text-body-3 text-grey-9 mt-0.5">{church.email}</p>
+                    <p className="text-body-3 text-grey-9 mt-0.5 break-words">{church.email}</p>
                   </div>
                 </div>
 
@@ -234,7 +234,7 @@ export default function Contact() {
                       <path d="M12 6v6l4 2" />
                     </svg>
                   </div>
-                  <div className="pt-1">
+                  <div className="pt-1 min-w-0">
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       운영 시간
                     </p>
@@ -256,7 +256,7 @@ export default function Contact() {
                       <circle cx="12" cy="12" r="2.5" />
                     </svg>
                   </div>
-                  <div className="pt-1">
+                  <div className="pt-1 min-w-0">
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       주소
                     </p>

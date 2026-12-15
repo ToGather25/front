@@ -8,6 +8,7 @@ import MemberNameLink from "@/components/common/MemberNameLink";
 import { getJuboIssues } from "@/services/juboService";
 import { lookupVerseText, parseScriptureRef } from "@/utils/bibleVerse";
 import { parseLocalDate } from "@/utils/date";
+import CopyIcon from "@/assets/mob-icon/copy-02.svg";
 
 const TABS = ["예배", "소식", "봉사", "예물", "후원"];
 
@@ -92,10 +93,12 @@ function WeekNav({ issue, onOpenWeeks, onCopied }) {
 // 화면을 바꾸는 대신, 같은 페이지 안에서 해당 섹션으로 스크롤만 이동한다.
 function TabBar({ active, onSelect, tabBarRef }) {
   return (
+    // 이 화면은 항상 모바일 너비에서만 렌더된다(Jubo.jsx가 md:hidden으로 감쌈) — 모바일
+    // 루트 헤더는 더 이상 떠 있지 않으므로(RootLayout의 MobileHeader) top-0로 그냥
+    // 고정한다(애니메이션 없음).
     <div
       ref={tabBarRef}
-      className="flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-      style={{ top: "var(--header-offset)" }}
+      className="flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky top-0 z-40"
     >
       {TABS.map((t) => (
         <button
@@ -467,27 +470,27 @@ function OfferPane({ church, offering, onCopied }) {
         <div className="relative mx-4.5 mb-4 p-4 rounded-xl bg-bluegrey-1 flex flex-col gap-1.5">
           {profile?.offeringAccountNumber ? (
             <>
-              <button
-                type="button"
-                onClick={handleCopy}
-                aria-label="계좌번호 복사"
-                className="absolute top-3 right-3 text-grey-6"
-              >
-                <Icon
-                  d="M8.5 8.5h11v11h-11zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"
-                  size={18}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="pr-8 text-left text-primary underline underline-offset-2 decoration-primary/40"
-              >
-                <span className="text-caption font-medium">{profile.offeringBankName}</span>{" "}
-                <span className="text-sub-tit-5 font-bold tabular-nums">
-                  {profile.offeringAccountNumber}
-                </span>
-              </button>
+              <div className="flex justify-between">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="text-primary underline underline-offset-2 decoration-primary/40"
+                >
+                  <span className="text-caption font-medium">{profile.offeringBankName}</span>{" "}
+                  <span className="text-sub-tit-5 font-bold tabular-nums">
+                    {profile.offeringAccountNumber}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label="계좌번호 복사"
+                  className="shrink-0 pl-2"
+                >
+                  <img src={CopyIcon} className="w-3 h-3 shrink-0" alt="" />
+                </button>
+              </div>
               <div className="text-body-5 text-grey-7">예금주: {profile.offeringAccountHolder}</div>
               {profile.offeringNote && (
                 <p className="text-caption text-grey-6 mt-1">{profile.offeringNote}</p>

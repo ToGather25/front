@@ -36,11 +36,28 @@ function Icon({ d, size = 20, strokeWidth = 1.8, className = "" }) {
   );
 }
 
-function FilterChips({ categories, enabled, onToggle }) {
+/** 체크서클 배지 — check-circle.svg와 같은 모양이되, 원 배경색만 카테고리별로 바꿔 넣는다. */
+function CheckCircleIcon({ color, size = 16 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto">
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="5.83" style={{ fill: color }} />
+      <path
+        d="M4.375 7L6.125 8.75L9.625 5.25"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        stroke="white"
+      />
+    </svg>
+  );
+}
+
+function FilterChips({ categories, enabled, onToggle }) {
+  const extras = categories.slice(2);
+  return (
+    <div className="flex gap-1.5 overflow-x-auto">
       {categories.map((cat) => {
-        const ds = getDepartmentStyle(cat);
+        const ds = getDepartmentStyle(cat, extras);
         const on = enabled.includes(cat);
         return (
           <button
@@ -48,13 +65,15 @@ function FilterChips({ categories, enabled, onToggle }) {
             type="button"
             onClick={() => onToggle(cat)}
             aria-pressed={on}
-            className={`shrink-0 h-5 px-1.5 rounded-full border border-transparent flex items-center gap-0.5 text-[length:var(--size-10)] ${
-              on ? ds.chip : "text-grey-5"
+            className={`shrink-0 h-7 pl-1.5 pr-2.5 rounded-full flex items-center gap-1 text-body-5 transition-colors ${
+              on ? `${ds.chipBg} text-grey-11` : "text-grey-4"
             }`}
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? ds.dot : "bg-bluegrey-5"}`}
-            />
+            {on ? (
+              <CheckCircleIcon color={ds.vivid} />
+            ) : (
+              <span className="w-4 h-4 rounded-full border border-bluegrey-3 shrink-0" />
+            )}
             {cat}
           </button>
         );
@@ -85,8 +104,8 @@ function ViewToggleButton({ view, onToggle }) {
   );
 }
 
-function EventCard({ event }) {
-  const ds = getDepartmentStyle(event.department);
+function EventCard({ event, extras }) {
+  const ds = getDepartmentStyle(event.department, extras);
   return (
     <article className="border border-bluegrey-2 rounded-xl bg-white p-4 flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-caption text-grey-6">
@@ -162,8 +181,11 @@ export default function MobileEvents({ church }) {
   const myDepartment = myGroups.find((g) => g.type === "DEPARTMENT")?.name;
   const myRegion = myGroups.find((g) => g.type === "REGION")?.name;
   const categories = buildVisibleCategories({ department: myDepartment, region: myRegion });
+  // 예배/교회 행사 고정 분류 2개를 뺀 나머지(내 부서/구역) — getDepartmentStyle에 넘겨
+  // DEFAULT_DEPARTMENT_STYLE(회색) 대신 COMMUNITY_PALETTE 색을 순서대로 배정받게 한다.
+  const extraCategories = categories.slice(2);
   // 로그인 상태(내 부서/구역 칩 등장 여부)가 바뀌면 전부 켠 상태로 다시 맞춘다 — 로그인
-  // 전엔 예배/교회 전체만 있던 칩에 내 부서/구역이 추가돼도 기본으로 켜져 있어야 하므로.
+  // 전엔 예배/교회 행사만 있던 칩에 내 부서/구역이 추가돼도 기본으로 켜져 있어야 하므로.
   useEffect(() => {
     setEnabledCategories(categories);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -299,7 +321,7 @@ export default function MobileEvents({ church }) {
                       {dayEvents.slice(0, 2).map((e) => (
                         <span
                           key={e.id}
-                          className={`block w-full truncate rounded-xs px-1 text-[length:var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department).chip}`}
+                          className={`block w-full truncate rounded-xs px-1 text-[length:var(--size-8)] leading-[var(--size-13)] ${getDepartmentStyle(e.department, extraCategories).chip}`}
                         >
                           {e.title}
                         </span>
@@ -327,7 +349,7 @@ export default function MobileEvents({ church }) {
                   {formatKoreanDate(g.dateStr)} 일정
                 </div>
                 {g.events.map((e) => (
-                  <EventCard key={e.id} event={e} />
+                  <EventCard key={e.id} event={e} extras={extraCategories} />
                 ))}
               </div>
             ))
@@ -343,7 +365,9 @@ export default function MobileEvents({ church }) {
           />
           <div className="flex-1 overflow-y-auto px-5 flex flex-col gap-3 py-5">
             {eventsForDate(dayDetailDate).length > 0 ? (
-              eventsForDate(dayDetailDate).map((e) => <EventCard key={e.id} event={e} />)
+              eventsForDate(dayDetailDate).map((e) => (
+                <EventCard key={e.id} event={e} extras={extraCategories} />
+              ))
             ) : (
               <EmptyState message="이 날은 등록된 일정이 없어요." />
             )}

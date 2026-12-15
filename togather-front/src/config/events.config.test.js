@@ -7,7 +7,7 @@ import {
 } from "./events.config";
 
 describe("buildEventCategories", () => {
-  it("예배/교회 전체 고정 분류 뒤에 공동체 이름들을 이어 붙인다", () => {
+  it("예배/교회 행사 고정 분류 뒤에 공동체 이름들을 이어 붙인다", () => {
     const communities = [
       { id: 1, name: "청년부" },
       { id: 2, name: "선교회" },
@@ -26,7 +26,7 @@ describe("buildEventCategories", () => {
 });
 
 describe("buildVisibleCategories", () => {
-  it("비로그인/교적부 미연결이면 예배/교회 전체만 보인다", () => {
+  it("비로그인/교적부 미연결이면 예배/교회 행사만 보인다", () => {
     expect(buildVisibleCategories()).toEqual([WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY]);
     expect(buildVisibleCategories({})).toEqual([WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY]);
   });

@@ -194,7 +194,7 @@ export default function Events() {
                     </span>
                     <div className="mt-1 flex flex-col gap-0.5">
                       {dayEvents.slice(0, 2).map((evt) => {
-                        const ds = getDepartmentStyle(evt.department);
+                        const ds = getDepartmentStyle(evt.department, categories.slice(2));
                         return (
                           <button
                             key={evt.id}
@@ -264,7 +264,7 @@ export default function Events() {
                   />
                 ) : (
                   selectedEvents.map((evt) => {
-                    const ds = getDepartmentStyle(evt.department);
+                    const ds = getDepartmentStyle(evt.department, categories.slice(2));
                     return (
                       <div
                         key={evt.id}

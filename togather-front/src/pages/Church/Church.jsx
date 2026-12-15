@@ -55,9 +55,15 @@ export default function Church() {
           </div>
         </div>
 
+        {/* top은 --header-height로 고정하고 transform만 애니메이션한다 — top 자체를
+            transition시키면 sticky 위치 계산과 애니메이션이 간섭해 스크롤 중 탭바가 헤더에서
+            떨어진 채로 붕 뜨는 프레임이 생긴다(TabBar.jsx와 동일한 수정). */}
         <div
-          className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-          style={{ top: "var(--header-offset)" }}
+          className="border-b border-bluegrey-3 bg-white sticky z-40 transition-transform duration-300 ease-in-out"
+          style={{
+            top: "var(--header-height)",
+            transform: "translateY(calc(var(--header-offset) - var(--header-height)))",
+          }}
         >
           <div className="max-w-[var(--size-1400)] mx-auto px-8">
             <div className="flex overflow-x-auto">

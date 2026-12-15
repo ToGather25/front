@@ -20,11 +20,15 @@ export default function EventRegistrationModal({ event, submitting, onConfirm, o
         <dl className="flex flex-col gap-3 bg-grey-1 rounded-xl p-5 text-body-4">
           <div className="flex gap-3">
             <dt className="text-grey-5 font-medium w-14 shrink-0">이름</dt>
-            <dd className="text-grey-9 font-medium">{currentUser?.name ?? "-"}</dd>
+            <dd className="min-w-0 break-words text-grey-9 font-medium">
+              {currentUser?.name ?? "-"}
+            </dd>
           </div>
           <div className="flex gap-3">
             <dt className="text-grey-5 font-medium w-14 shrink-0">이메일</dt>
-            <dd className="text-grey-9 font-medium">{currentUser?.email ?? "-"}</dd>
+            <dd className="min-w-0 break-words text-grey-9 font-medium">
+              {currentUser?.email ?? "-"}
+            </dd>
           </div>
         </dl>
 

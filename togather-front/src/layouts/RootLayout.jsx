@@ -2,6 +2,7 @@ import { Outlet, Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AuthProvider, useAuth } from "@/contexts/auth";
 import { ChurchProvider, useChurch } from "@/contexts/ChurchContext";
+import { MobileDrawerProvider } from "@/contexts/MobileDrawerContext";
 import ChurchLogo from "@/components/common/ChurchLogo";
 import Footer from "@/components/common/Footer";
 import SplashScreen from "@/components/common/SplashScreen";
@@ -443,12 +444,12 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
 // ─────────────────────────────────────────────────────
 // Mobile Header (md 미만에서만 표시)
 // ─────────────────────────────────────────────────────
-function MobileHeader({ title, onMenuOpen, visible, barRef }) {
+function MobileHeader({ title, onMenuOpen, barRef }) {
   return (
-    <header
-      className={`sticky top-0 z-50 overflow-hidden transition-transform duration-300 ease-in-out md:hidden ${visible ? "" : "pointer-events-none"}`}
-      style={{ transform: visible ? "translateY(0)" : "translateY(-100%)" }}
-    >
+    // 스크롤 시 숨는 애니메이션 없이 그냥 평범한 콘텐츠처럼 스크롤과 함께 지나간다
+    // (sticky 아님) — z-50은 아래 MainBanner(Home)가 음수 마진으로 끌어올려져 겹치는
+    // 구간에서 이 헤더가 항상 위에 그려지게 유지한다.
+    <header className="relative z-50 md:hidden">
       {/* PWA 홈화면 설치(standalone) 시 viewport-fit=cover라 콘텐츠가 노치/상태바 아래까지
           깔린다 — barRef(측정 대상)에 safe-area 패딩을 둬서 흰 배경은 상태바까지 덮고,
           실제 로고/버튼은 그 아래 h-14 안에서 원래 높이 그대로 그려지게 한다. 이 div가
@@ -466,7 +467,7 @@ function MobileHeader({ title, onMenuOpen, visible, barRef }) {
             <h1 className="text-sub-tit-3 font-bold text-grey-11 truncate">{title}</h1>
           ) : (
             <Link to="/" className="flex items-center gap-2">
-              <ChurchLogo className="h-24 w-25 object-contain" alt="" align="start" />
+              <ChurchLogo className="h-8 object-contain" alt="" align="start" />
             </Link>
           )}
           <div className="flex items-center">
@@ -852,7 +853,6 @@ function Layout() {
         <MobileHeader
           title={mobileMainTitle}
           onMenuOpen={() => setDrawerOpen(true)}
-          visible={headerVisible}
           barRef={mobileBarRef}
         />
       )}
@@ -874,7 +874,9 @@ function Layout() {
                 : "max-md:pb-0 md:pb-15"
         }`}
       >
-        <Outlet />
+        <MobileDrawerProvider openDrawer={() => setDrawerOpen(true)}>
+          <Outlet />
+        </MobileDrawerProvider>
       </main>
 
       {/* 푸터 (bible 전체화면 페이지 제외, 로그인은 모바일에서만 숨김) */}

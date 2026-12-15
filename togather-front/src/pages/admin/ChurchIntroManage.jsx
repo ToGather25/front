@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import AdminTabBar from "@/components/admin/AdminTabBar";
 import GreetingEditor from "@/components/admin/churchIntro/GreetingEditor";
 import VisionEditor from "@/components/admin/churchIntro/VisionEditor";
 import StaffEditor from "@/components/admin/churchIntro/StaffEditor";
@@ -54,21 +55,7 @@ export default function ChurchIntroManage() {
 
   return (
     <div>
-      <div className="flex overflow-x-auto gap-1 mb-6 border-b border-grey-2">
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setSearchParams({ tab })}
-            className={`px-4 py-3 text-body-5 md:text-body-4 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              activeTab === tab
-                ? "border-primary text-primary font-semibold"
-                : "border-transparent text-grey-6 hover:text-grey-9"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+      <AdminTabBar tabs={TABS} activeTab={activeTab} onSelect={(tab) => setSearchParams({ tab })} />
 
       {TAB_CONTENT[activeTab]}
     </div>

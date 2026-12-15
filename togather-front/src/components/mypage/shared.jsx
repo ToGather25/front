@@ -22,7 +22,7 @@ export function ReadonlyField({ label, value, note }) {
   return (
     <div>
       <label className="block text-body-5 text-grey-7 mb-1">{label}</label>
-      <div className="border border-grey-3 rounded-lg px-4 py-3 text-body-4 text-grey-8 bg-bluegrey-1 cursor-not-allowed select-none">
+      <div className="border border-grey-3 rounded-lg px-4 py-3 text-body-4 text-grey-8 bg-bluegrey-1 cursor-not-allowed select-none break-words">
         {value}
       </div>
       {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}

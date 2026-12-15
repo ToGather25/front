@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import TabBar from "@/components/common/TabBar";
 import EmptyState from "@/components/common/EmptyState";
 import KakaoMap from "@/components/common/KakaoMap";
 import { useToast } from "@/contexts/ToastContext";
@@ -86,7 +87,6 @@ function VisionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      {/* 홈 "이번 주 말씀" 카드와 같은 회색 그라데이션(아래로 fadeout) 스타일 */}
       <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-4">
         <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">
           {mainTitle}
@@ -845,25 +845,12 @@ export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
   return (
     <div className="w-full">
       <MobilePageHeader title="교회 소개" />
-      <div
-        className="flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-        style={{ top: "var(--header-offset)" }}
-      >
-        {TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => onSelectTab(t)}
-            className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              t === activeTab
-                ? "border-blue-8 text-blue-8 font-semibold"
-                : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
-            }`}
-          >
-            {TAB_LABELS[t] ?? t}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        tabs={TABS.map((t) => ({ key: t, label: TAB_LABELS[t] ?? t }))}
+        activeKey={activeTab}
+        onSelect={onSelectTab}
+        mobileOnly={false}
+      />
       <ActiveContent church={church} />
     </div>
   );

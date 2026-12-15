@@ -18,13 +18,7 @@ const TABS = [
   "성경읽기/쓰기",
 ];
 
-
-
 const QT_URL = "https://www.qtland.com/quiet/quiet.php?cate=A";
-
-
-
-
 
 const BOARD_PAGE_SIZE = 10;
 
@@ -43,7 +37,9 @@ export default function Nurture() {
 
   const activeTab = enabledTabs.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (enabledTabs.includes("성경읽기/쓰기") ? "성경읽기/쓰기" : enabledTabs[0]);
+    : enabledTabs.includes("성경읽기/쓰기")
+      ? "성경읽기/쓰기"
+      : enabledTabs[0];
 
   // "성경읽기/쓰기" 탭은 이 페이지 안에 전용 모바일 화면이 없다 — 모바일에서는
   // 실제 모바일 화면(MobileBible)을 가진 /말씀/읽기로 바로 보낸다.
@@ -98,11 +94,10 @@ export default function Nurture() {
         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div
-        className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-        style={{ top: "var(--header-offset)" }}
-      >
+      {/* Tab Navigation — 모바일 루트 헤더는 더 이상 떠 있지 않으므로 모바일에서는
+          top-0로 그냥 고정(애니메이션 없음). 데스크톱 헤더는 여전히 sticky+슬라이드라
+          md 이상에서만 그 높이에 맞춰 top을 고정하고 transform만 애니메이션한다. */}
+      <div className="border-b border-bluegrey-3 bg-white sticky top-0 z-40 md:top-[var(--header-height)] md:transition-transform md:duration-300 md:ease-in-out md:translate-y-[calc(var(--header-offset)-var(--header-height))]">
         <div className="max-w-[var(--size-1400)] mx-auto px-5 md:px-8">
           <div className="flex overflow-x-auto touch-pan-x">
             {enabledTabs.map((tab) => (
@@ -136,8 +131,13 @@ export default function Nurture() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {ZONES.map((zone) => (
-                <div key={zone.name} className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white">
-                  <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{zone.name}</h3>
+                <div
+                  key={zone.name}
+                  className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white"
+                >
+                  <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">
+                    {zone.name}
+                  </h3>
                   <dl className="space-y-2 md:space-y-3 text-body-5 md:text-body-4">
                     {zone.leader && (
                       <div className="flex gap-3">
@@ -283,7 +283,9 @@ export default function Nurture() {
                         <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-1 transition-colors group-hover:text-primary">
                           {name}
                         </h3>
-                        {desc && <p className="text-body-5 md:text-body-4 text-grey-6 mb-2">{desc}</p>}
+                        {desc && (
+                          <p className="text-body-5 md:text-body-4 text-grey-6 mb-2">{desc}</p>
+                        )}
                         {(schedule || location) && (
                           <p className="text-body-6 md:text-body-5 text-grey-5">
                             {[schedule, location].filter(Boolean).join(" · ")}
@@ -313,8 +315,13 @@ export default function Nurture() {
             {NURTURE_PROGRAMS.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
                 {NURTURE_PROGRAMS.map((prog) => (
-                  <div key={prog.title} className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white">
-                    <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">{prog.title}</h3>
+                  <div
+                    key={prog.title}
+                    className="border border-bluegrey-2 shadow-[var(--shadow-card-sm)] rounded-2xl p-4 md:p-6 bg-white"
+                  >
+                    <h3 className="text-body-3 md:text-sub-tit-5 font-bold text-grey-11 mb-3 md:mb-4">
+                      {prog.title}
+                    </h3>
                     <dl className="space-y-2 text-body-5 md:text-body-4">
                       {prog.level && (
                         <div className="flex gap-3">
@@ -358,7 +365,11 @@ export default function Nurture() {
                   onClick={() => setSelectedPost(null)}
                   className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
                 >
-                  <img src={ArrowLeft} alt="" className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
+                  <img
+                    src={ArrowLeft}
+                    alt=""
+                    className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity"
+                  />
                   목록으로
                 </button>
                 <div className="border-b border-bluegrey-3 mb-6" />
@@ -373,7 +384,9 @@ export default function Nurture() {
                         {selectedPost.category}
                       </span>
                     </div>
-                    <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">{selectedPost.title}</h2>
+                    <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+                      {selectedPost.title}
+                    </h2>
                     <div className="flex items-center gap-4 text-body-5 text-grey-6">
                       <span>{selectedPost.author}</span>
                       <span>·</span>
@@ -428,9 +441,15 @@ export default function Nurture() {
                               {post.category}
                             </span>
                           </div>
-                          <span className="text-body-5 md:text-body-3 text-grey-10 px-2 md:px-3 truncate text-left">{post.title}</span>
-                          <span className="text-body-6 md:text-body-5 text-grey-6 text-center">{post.author}</span>
-                          <span className="text-body-6 md:text-body-5 text-grey-5 text-center">{post.date}</span>
+                          <span className="text-body-5 md:text-body-3 text-grey-10 px-2 md:px-3 truncate text-left">
+                            {post.title}
+                          </span>
+                          <span className="text-body-6 md:text-body-5 text-grey-6 text-center">
+                            {post.author}
+                          </span>
+                          <span className="text-body-6 md:text-body-5 text-grey-5 text-center">
+                            {post.date}
+                          </span>
                         </button>
                       ))}
                     </div>

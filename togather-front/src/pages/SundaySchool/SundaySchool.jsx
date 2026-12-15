@@ -10,7 +10,6 @@ const GALLERY_COMMUNITY_MAP = {
   대학·청년부: "청년부",
 };
 
-
 function DeptContent({ dept }) {
   const hasWorship = dept.worship?.time || dept.worship?.location;
   const hasPastor = Boolean(dept.pastor?.name);
@@ -26,9 +25,7 @@ function DeptContent({ dept }) {
           </div>
         )}
         <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">{dept.key}</h2>
-        {dept.vision && (
-          <p className="text-body-2 text-blue-6 font-medium mb-4">"{dept.vision}"</p>
-        )}
+        {dept.vision && <p className="text-body-2 text-blue-6 font-medium mb-4">"{dept.vision}"</p>}
         {dept.description && (
           <div className="text-body-3 text-grey-7 whitespace-pre-line leading-relaxed max-w-2xl">
             {dept.description}
@@ -77,7 +74,9 @@ function DeptContent({ dept }) {
                 />
                 <div>
                   <p className="text-body-3 font-semibold text-grey-11 py-2">{dept.pastor.name}</p>
-                  {dept.pastor.role && <p className="text-body-5 text-grey-6">{dept.pastor.role}</p>}
+                  {dept.pastor.role && (
+                    <p className="text-body-5 text-grey-6">{dept.pastor.role}</p>
+                  )}
                   {dept.pastor.tel && <p className="text-body-5 text-grey-6">{dept.pastor.tel}</p>}
                 </div>
               </div>
@@ -144,75 +143,81 @@ export default function SundaySchool() {
       </div>
 
       <div className="hidden md:block">
-      <div
-        className="relative h-[var(--size-250)] bg-blue-9 flex flex-col justify-end overflow-hidden"
-        style={
-          dept.bgImage
-            ? {
-                // oxlint-disable-next-line typescript/restrict-template-expressions -- bgImage는 현재 목업 데이터가 모두 null이라 발생하는 오탐, 추후 이미지 연동 시 string이 됨
-                backgroundImage: `url(${dept.bgImage})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 md:px-8 pb-6 md:pb-8 w-full flex items-end justify-between gap-4">
-          <div>
-            <h1 className="text-headline-4 font-bold text-white">{dept.key}</h1>
-          </div>
-          <Link
-            to={`/갤러리?community=${encodeURIComponent(GALLERY_COMMUNITY_MAP[dept.key] ?? dept.key)}`}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-body-4 font-medium transition-colors border border-white/30 backdrop-blur-sm"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <div
+          className="relative h-[var(--size-250)] bg-blue-9 flex flex-col justify-end overflow-hidden"
+          style={
+            dept.bgImage
+              ? {
+                  // oxlint-disable-next-line typescript/restrict-template-expressions -- bgImage는 현재 목업 데이터가 모두 null이라 발생하는 오탐, 추후 이미지 연동 시 string이 됨
+                  backgroundImage: `url(${dept.bgImage})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+          }
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
+          <div className="relative max-w-[var(--size-1400)] mx-auto px-4 md:px-8 pb-6 md:pb-8 w-full flex items-end justify-between gap-4">
+            <div>
+              <h1 className="text-headline-4 font-bold text-white">{dept.key}</h1>
+            </div>
+            <Link
+              to={`/갤러리?community=${encodeURIComponent(GALLERY_COMMUNITY_MAP[dept.key] ?? dept.key)}`}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-body-4 font-medium transition-colors border border-white/30 backdrop-blur-sm"
             >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            부서 사진 보러가기
-          </Link>
-        </div>
-      </div>
-
-      {/* Sub-tab Navigation */}
-      <div
-        className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-        style={{ top: "var(--header-offset)" }}
-      >
-        <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8">
-          <div className="flex overflow-x-auto">
-            {DEPARTMENTS.map((d) => (
-              <button
-                key={d.key}
-                onClick={() => setSearchParams({ tab: d.key }, { replace: true })}
-                className={`px-3.5 py-3 text-body-5 md:px-6 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-                  activeTab === d.key
-                    ? "border-blue-8 text-blue-8"
-                    : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
-                }`}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                {d.key}
-              </button>
-            ))}
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              부서 사진 보러가기
+            </Link>
           </div>
         </div>
-      </div>
 
-      {/* Content */}
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40">
-        <DeptContent dept={dept} />
-      </div>
+        {/* Sub-tab Navigation */}
+        {/* top은 --header-height로 고정하고 transform만 애니메이션한다 — top 자체를
+          transition시키면 sticky 위치 계산과 애니메이션이 간섭해 스크롤 중 탭바가 헤더에서
+          떨어진 채로 붕 뜨는 프레임이 생긴다. */}
+        <div
+          className="border-b border-bluegrey-3 bg-white sticky z-40 transition-transform duration-300 ease-in-out"
+          style={{
+            top: "var(--header-height)",
+            transform: "translateY(calc(var(--header-offset) - var(--header-height)))",
+          }}
+        >
+          <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8">
+            <div className="flex overflow-x-auto">
+              {DEPARTMENTS.map((d) => (
+                <button
+                  key={d.key}
+                  onClick={() => setSearchParams({ tab: d.key }, { replace: true })}
+                  className={`px-3.5 py-3 text-body-5 md:px-6 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
+                    activeTab === d.key
+                      ? "border-blue-8 text-blue-8"
+                      : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
+                  }`}
+                >
+                  {d.key}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40">
+          <DeptContent dept={dept} />
+        </div>
       </div>
     </div>
   );

@@ -172,7 +172,7 @@ export default function MainManage() {
         </Card>
 
         <Card title="푸터" description="화면 하단 푸터에 노출되는 SNS 링크입니다.">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelCls} htmlFor="banner-instagram">
                 인스타그램 URL
@@ -187,7 +187,7 @@ export default function MainManage() {
             </div>
             <div>
               <label className={labelCls}>유튜브 채널</label>
-              <p className="text-body-5 md:text-body-3 text-grey-10 py-3">
+              <p className="text-body-5 md:text-body-3 text-grey-10 pb-2 break-words">
                 {church.social?.youtube || "-"}
               </p>
               <p className="text-body-5 text-grey-5">* 수정은 사이트 기본 설정에서 합니다.</p>

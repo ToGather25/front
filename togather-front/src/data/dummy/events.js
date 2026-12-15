@@ -214,7 +214,7 @@ export const DUMMY_EVENTS = [
   {
     id: 11,
     title: "전 교인 체육대회",
-    department: "교회 전체",
+    department: "교회 행사",
     date: d(0, futureDay(9)),
     startTime: "10:00",
     endTime: "17:00",
@@ -283,7 +283,7 @@ export const DUMMY_EVENTS = [
   {
     id: 15,
     title: "구역장 연합 모임",
-    department: "교회 전체",
+    department: "교회 행사",
     date: d(1, 20),
     startTime: "15:00",
     endTime: "18:00",
@@ -352,7 +352,7 @@ export const DUMMY_EVENTS = [
   {
     id: 19,
     title: "구역 모임의 날",
-    department: "교회 전체",
+    department: "교회 행사",
     date: d(2, 17),
     startTime: "14:00",
     endTime: "17:00",

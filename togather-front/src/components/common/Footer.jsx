@@ -159,7 +159,7 @@ export default function Footer({ isHome = false }) {
 
           {/* 교회 정보 + SNS 아이콘 (2열) */}
           <div className="w-full flex items-start justify-between gap-4">
-            <div className="flex flex-col items-start gap-1.5 text-[length:var(--size-12)] text-grey-6 text-left">
+            <div className="min-w-0 flex flex-col items-start gap-1.5 text-[length:var(--size-12)] text-grey-6 text-left break-words">
               <span>{church.address}</span>
               <span>
                 TEL {church.tel}

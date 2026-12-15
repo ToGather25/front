@@ -12,6 +12,7 @@ import {
   endBroadcast,
 } from "@/services/sermonService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import AdminTabBar from "@/components/admin/AdminTabBar";
 import WorshipTypesEditor from "@/components/admin/worship/WorshipTypesEditor";
 import PendingWorshipTab from "@/components/admin/worship/PendingWorshipTab";
 import RegisterMethodModal from "@/components/admin/worship/RegisterMethodModal";
@@ -612,21 +613,7 @@ export default function WorshipManage() {
         )}
       </div>
 
-      <div className="flex overflow-x-auto gap-1 mb-6 border-b border-grey-2">
-        {ADMIN_TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => setAdminTab(t)}
-            className={`px-4 py-3 text-body-5 md:text-body-4 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              t === adminTab
-                ? "border-primary text-primary font-semibold"
-                : "border-transparent text-grey-6 hover:text-grey-9"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <AdminTabBar tabs={ADMIN_TABS} activeTab={adminTab} onSelect={setAdminTab} />
 
       {adminTab === "등록 예정" && (
         <div className="bg-white rounded-2xl border border-grey-2 p-6">

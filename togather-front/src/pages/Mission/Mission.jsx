@@ -32,12 +32,7 @@ function ReportMedia({ news, className = "" }) {
   return (
     <div className={`flex gap-2 overflow-x-auto ${className}`}>
       {images.map((url) => (
-        <img
-          key={url}
-          src={url}
-          alt=""
-          className="w-28 h-28 shrink-0 rounded-xl object-cover"
-        />
+        <img key={url} src={url} alt="" className="w-28 h-28 shrink-0 rounded-xl object-cover" />
       ))}
     </div>
   );
@@ -100,7 +95,8 @@ export default function Mission() {
     setReportPage(1);
   }
 
-  const activeMissionaryGroup = missionaryGroups.find((g) => g.author === selectedMissionary) ?? null;
+  const activeMissionaryGroup =
+    missionaryGroups.find((g) => g.author === selectedMissionary) ?? null;
   const pagedReports = (activeMissionaryGroup?.reports ?? []).slice(
     (reportPage - 1) * REPORT_PAGE_SIZE,
     reportPage * REPORT_PAGE_SIZE,
@@ -156,11 +152,10 @@ export default function Mission() {
         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div
-        className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-        style={{ top: "var(--header-offset)" }}
-      >
+      {/* Tab Navigation — 모바일 루트 헤더는 더 이상 떠 있지 않으므로 모바일에서는
+          top-0로 그냥 고정(애니메이션 없음). 데스크톱 헤더는 여전히 sticky+슬라이드라
+          md 이상에서만 그 높이에 맞춰 top을 고정하고 transform만 애니메이션한다. */}
+      <div className="border-b border-bluegrey-3 bg-white sticky top-0 z-40 md:top-[var(--header-height)] md:transition-transform md:duration-300 md:ease-in-out md:translate-y-[calc(var(--header-offset)-var(--header-height))]">
         <div className="max-w-[var(--size-1400)] mx-auto px-5 md:px-8">
           <div className="flex overflow-x-auto touch-pan-x">
             {TABS.map((tab) => (
@@ -187,7 +182,9 @@ export default function Mission() {
           <div>
             {EVANGELISM_INFO?.description && (
               <>
-                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">전도회 소개</h2>
+                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">
+                  전도회 소개
+                </h2>
                 <p className="hidden md:block text-body-3 text-grey-7 mb-8 whitespace-pre-line">
                   {EVANGELISM_INFO.description}
                 </p>
@@ -199,7 +196,11 @@ export default function Mission() {
                 {EVANGELISM_INFO.leader?.name && (
                   <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
                     <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                      <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
                       </svg>
                     </div>
@@ -217,7 +218,11 @@ export default function Mission() {
                 {EVANGELISM_INFO.schedule && (
                   <div className="border border-bluegrey-3 rounded-2xl p-3 flex flex-col items-center text-center gap-2 md:p-5 md:flex-row md:items-start md:text-left md:gap-3">
                     <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-blue-1 flex items-center justify-center shrink-0">
-                      <svg className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7" fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        className="w-4.5 h-4.5 md:w-5 md:h-5 text-blue-7"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path
                           fillRule="evenodd"
                           d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
@@ -238,7 +243,9 @@ export default function Mission() {
 
             {EVANGELISM_INFO?.activities?.length > 0 ? (
               <>
-                <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">주요 사역</h3>
+                <h3 className="text-body-4 md:text-sub-tit-5 font-semibold text-grey-10 mb-3 md:mb-4">
+                  주요 사역
+                </h3>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-4">
                   {EVANGELISM_INFO.activities.map(({ name, schedule, location }) => (
                     <div
@@ -261,7 +268,9 @@ export default function Mission() {
                         </svg>
                       </div>
                       <div className="w-full min-w-0 md:flex-1">
-                        <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                        <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 mb-1 line-clamp-2">
+                          {name}
+                        </p>
                         {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
                         {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
                       </div>
@@ -285,7 +294,9 @@ export default function Mission() {
                   type="button"
                   onClick={() => setMissionType(type)}
                   className={`h-9 rounded-md text-body-5 ${
-                    type === missionType ? "bg-white text-primary font-bold shadow-sm" : "text-grey-6"
+                    type === missionType
+                      ? "bg-white text-primary font-bold shadow-sm"
+                      : "text-grey-6"
                   }`}
                 >
                   {type}선교
@@ -350,9 +361,13 @@ export default function Mission() {
                               </svg>
                             </div>
                             <div className="w-full min-w-0 md:flex-1">
-                              <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">{name}</p>
+                              <p className="text-body-4 font-semibold text-grey-11 mb-1 line-clamp-2">
+                                {name}
+                              </p>
                               {schedule && <p className="text-body-5 text-grey-6">{schedule}</p>}
-                              {location && <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>}
+                              {location && (
+                                <p className="text-body-5 text-grey-7 mt-0.5">{location}</p>
+                              )}
                             </div>
                           </div>
                         ))}
@@ -373,7 +388,9 @@ export default function Mission() {
           <div>
             {!selectedMissionary ? (
               <>
-                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">선교지 소식</h2>
+                <h2 className="hidden md:block text-sub-tit-3 font-bold text-grey-11 mb-2">
+                  선교지 소식
+                </h2>
                 <p className="hidden md:block text-body-3 text-grey-7 mb-8">
                   현지에서 전해오는 생생한 선교 소식을 전합니다.
                 </p>
@@ -409,8 +426,12 @@ export default function Mission() {
                             )}
                           </div>
                           <div className="flex items-center justify-between gap-2 mt-2">
-                            <span className="text-body-5 text-grey-6 truncate">{group.reports[0]?.title}</span>
-                            <span className="shrink-0 text-body-5 text-grey-5">총 {group.reports.length}건</span>
+                            <span className="text-body-5 text-grey-6 truncate">
+                              {group.reports[0]?.title}
+                            </span>
+                            <span className="shrink-0 text-body-5 text-grey-5">
+                              총 {group.reports.length}건
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -428,7 +449,13 @@ export default function Mission() {
                   onClick={() => setSelectedNews(null)}
                   className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                   </svg>
                   목록으로
@@ -436,7 +463,9 @@ export default function Mission() {
 
                 <div className="border border-grey-3 rounded-2xl overflow-hidden">
                   <div className="border-b border-grey-3 px-8 py-6">
-                    <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">{selectedNews.title}</h2>
+                    <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+                      {selectedNews.title}
+                    </h2>
                     <div className="flex items-center gap-1 text-body-5 text-grey-6">
                       <span>{selectedNews.author}</span>
                       <span>|</span>
@@ -457,7 +486,13 @@ export default function Mission() {
                   onClick={() => setSelectedMissionary(null)}
                   className="flex items-center gap-3 text-bluegrey-8 hover:text-primary transition-colors text-body-4 mb-4 group"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                   </svg>
                   목록으로
@@ -481,7 +516,9 @@ export default function Mission() {
                     <span className="text-center">보고일</span>
                   </div>
                   {pagedReports.length === 0 ? (
-                    <div className="py-12 text-center text-body-5 text-grey-5">등록된 선교 보고가 없습니다.</div>
+                    <div className="py-12 text-center text-body-5 text-grey-5">
+                      등록된 선교 보고가 없습니다.
+                    </div>
                   ) : (
                     pagedReports.map((news, i) => (
                       <button
@@ -491,7 +528,8 @@ export default function Mission() {
                         className="w-full grid grid-cols-[var(--grid-mission-mobile)] md:grid-cols-[var(--grid-mission-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors text-left"
                       >
                         <span className="text-center text-body-6 md:text-body-4 text-grey-6">
-                          {activeMissionaryGroup.reports.length - ((reportPage - 1) * REPORT_PAGE_SIZE + i)}
+                          {activeMissionaryGroup.reports.length -
+                            ((reportPage - 1) * REPORT_PAGE_SIZE + i)}
                         </span>
                         <span className="px-2 py-3 md:px-4 md:py-5 min-w-0 truncate text-center text-body-5 md:text-body-3 font-medium text-grey-10">
                           {news.title}

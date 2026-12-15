@@ -177,7 +177,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(screen.getByText("010-1234-5678")).toBeInTheDocument();
   });
 
-  it("주최 부서 선택지는 고정 분류(예배/교회 전체) 뒤에 실제 공동체 목록을 이어 보여준다", async () => {
+  it("주최 부서 선택지는 고정 분류(예배/교회 행사) 뒤에 실제 공동체 목록을 이어 보여준다", async () => {
     api.get.mockImplementation((url) => {
       if (url.includes("/communities")) {
         return Promise.resolve({
@@ -199,7 +199,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     const departmentSelect = screen.getByRole("combobox");
     const optionLabels = [...departmentSelect.options].map((o) => o.value);
 
-    expect(optionLabels).toEqual(["예배", "교회 전체", "청년부", "선교회"]);
+    expect(optionLabels).toEqual(["예배", "교회 행사", "청년부", "선교회"]);
   });
 
   it("location이 null인 일정이 있어도 검색 시 크래시하지 않고 정상 렌더링된다", async () => {

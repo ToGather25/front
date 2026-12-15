@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
+import TabBar from "@/components/common/TabBar";
 
 const ALL_TABS = ["예배 안내", "라이브 방송", "예배 영상", "스마트 주보"];
 
@@ -13,27 +14,13 @@ export default function WordTabBar() {
     : (TABS.find((t) => t === "라이브 방송" || t === "예배 영상") ?? TABS[0]);
 
   return (
-    <div
-      className="border-b border-bluegrey-3 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-      style={{ top: "var(--header-offset)" }}
-    >
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8">
-        <div className="flex overflow-x-auto touch-pan-x">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setSearchParams({ tab }, { replace: true })}
-              className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-6 ${
-                activeTab === tab
-                  ? "border-blue-8 text-blue-8 font-semibold"
-                  : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+    <TabBar
+      tabs={TABS.map((tab) => ({ key: tab, label: tab }))}
+      activeKey={activeTab}
+      onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
+      mobileOnly={false}
+      borderColor="border-bluegrey-3"
+      containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8"
+    />
   );
 }

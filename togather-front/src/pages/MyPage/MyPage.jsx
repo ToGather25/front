@@ -3,8 +3,14 @@ import { useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { getMySchedules, getMyPrayers, getMyInquiries, getMyProfile } from "@/services/myPageService";
+import {
+  getMySchedules,
+  getMyPrayers,
+  getMyInquiries,
+  getMyProfile,
+} from "@/services/myPageService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
+import TabBar from "@/components/common/TabBar";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import UserBlue from "@/assets/web-icon/mypage-user-blue.svg";
 import UserWhite from "@/assets/web-icon/mypage-user-white.svg";
@@ -183,25 +189,11 @@ export default function MyPage() {
           탭바의 containing block이 짧으면(헤더만 감싸는 wrapper) sticky가 그 높이만큼만
           유지되고 사라진다 — 콘텐츠와 같은 긴 부모(min-h-screen 루트) 아래 형제로 둬야
           스크롤 내내 고정된다. */}
-      <div
-        className="md:hidden flex px-5 overflow-x-auto touch-pan-x border-b border-bluegrey-2 bg-white sticky z-40 transition-[top] duration-300 ease-in-out"
-        style={{ top: "var(--header-offset)" }}
-      >
-        {MOBILE_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setActiveTab(t.key)}
-            className={`px-3.5 pb-2 pt-4 text-body-5 md:px-5 md:py-5 md:text-body-2 whitespace-nowrap border-b-2 transition-colors font-medium ${
-              activeTab === t.key || (t.key === "info" && activeTab === "dept")
-                ? "border-blue-8 text-blue-8 font-semibold"
-                : "border-transparent text-bluegrey-6 hover:text-bluegrey-10"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        tabs={MOBILE_TABS}
+        activeKey={(key) => activeTab === key || (key === "info" && activeTab === "dept")}
+        onSelect={setActiveTab}
+      />
 
       <div className="max-w-6xl mx-auto px-4 pt-7 pb-36 md:px-8 md:pt-10 md:pb-40">
         <h1 className="hidden md:block text-headline-4 font-bold text-grey-11 mb-8">마이페이지</h1>

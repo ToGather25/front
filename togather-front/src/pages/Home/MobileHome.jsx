@@ -155,7 +155,7 @@ function ThisWeekMessageSection({ sermon }) {
   return (
     <section className="px-5 py-6">
       <SectionHeader title="이번 주 말씀" />
-      <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 my-5 px-4">
+      <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-2 my-4 px-3">
         {sermon ? (
           <>
             <p
@@ -167,7 +167,7 @@ function ThisWeekMessageSection({ sermon }) {
             <p className="text-body-5 text-bluegrey-7 text-right">— {sermon.scripture}</p>
           </>
         ) : (
-          <p className="text-[length:var(--size-13)] text-bluegrey-7 text-center py-4">
+          <p className="text-[length:var(--size-13)] text-bluegrey-7 text-center py-8">
             아직 준비된 말씀이 없습니다
           </p>
         )}
