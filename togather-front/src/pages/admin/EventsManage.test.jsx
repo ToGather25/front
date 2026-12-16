@@ -114,6 +114,19 @@ describe("EventsManage — 관리자 CRUD", () => {
     );
   });
 
+  it("날짜/시간을 숫자만 입력해도 구분자가 자동으로 채워진다", async () => {
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    await screen.findByText("여름 수련회");
+
+    await user.click(screen.getByRole("button", { name: "일정 등록" }));
+    await user.type(screen.getByLabelText("일정 날짜"), "20261005");
+    await user.type(screen.getByLabelText("시작 시간"), "1400");
+
+    expect(screen.getByLabelText("일정 날짜")).toHaveValue("2026-10-05");
+    expect(screen.getByLabelText("시작 시간")).toHaveValue("14:00");
+  });
+
   it("일정 날짜 형식이 틀리면 저장되지 않고 에러 문구를 보여준다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
@@ -121,7 +134,9 @@ describe("EventsManage — 관리자 CRUD", () => {
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     await user.type(screen.getByPlaceholderText("일정명"), "잘못된 날짜 테스트");
-    await user.type(screen.getByLabelText("일정 날짜"), "2026/10/05");
+    // 구분자는 입력 중 자동으로 끼워지므로(날짜 입력 자동 마스킹), 일 자리를 비워
+    // 형식 자체가 미완성인 값으로 검증 실패를 재현한다.
+    await user.type(screen.getByLabelText("일정 날짜"), "202610");
     await user.click(screen.getByRole("button", { name: "등록" }));
 
     expect(

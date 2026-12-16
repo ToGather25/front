@@ -25,6 +25,27 @@ const labelCls = "block text-body-5 font-semibold text-grey-7 mb-1.5";
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/** 숫자만 입력해도 그룹(예: 날짜는 [4,2,2], 시간은 [2,2])이 채워질 때마다 구분자를
+ * 자동으로 끼워 넣어, 사용자가 "-"나 ":"를 직접 타이핑하지 않아도 다음 칸으로 넘어간
+ * 것처럼 보이게 한다. 구분자 자리에서 backspace로 지우면(숫자 개수는 그대로인데
+ * 문자열만 한 글자 짧아짐) 그 앞 숫자까지 같이 지워 실제로 한 글자 지워진 것처럼 동작한다. */
+function formatDigitGroups(raw, prevValue, groupSizes, separator) {
+  const maxDigits = groupSizes.reduce((a, b) => a + b, 0);
+  let digits = raw.replace(/\D/g, "").slice(0, maxDigits);
+  const prevDigits = (prevValue || "").replace(/\D/g, "");
+  if (raw.length < (prevValue || "").length && digits.length === prevDigits.length) {
+    digits = digits.slice(0, -1);
+  }
+  const parts = [];
+  let i = 0;
+  for (const size of groupSizes) {
+    if (i >= digits.length) break;
+    parts.push(digits.slice(i, i + size));
+    i += size;
+  }
+  return parts.join(separator);
+}
+
 /** 날짜 입력 — 텍스트로 직접 타이핑도 되고(ISO YYYY-MM-DD, 네이티브 picker가 타이핑
  * 중간에 값을 가로채 입력이 막히는 문제를 피한다), 옆 달력 아이콘을 누르면 네이티브
  * 날짜 피커가 열려 고른 값이 같은 입력란에 채워진다. HistoryEditor.jsx의 날짜 입력과
@@ -46,7 +67,7 @@ function EventDateField({ label, value, onChange, ariaLabel }) {
           inputMode="numeric"
           className={`${inputCls} pr-9`}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(formatDigitGroups(e.target.value, value, [4, 2, 2], "-"))}
           placeholder="YYYY-MM-DD"
           aria-label={ariaLabel}
         />
@@ -104,7 +125,7 @@ function EventTimeField({ label, value, onChange, ariaLabel }) {
             inputMode="numeric"
             className={`${inputCls} pr-9`}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => onChange(formatDigitGroups(e.target.value, value, [2, 2], ":"))}
             placeholder="HH:MM"
             aria-label={ariaLabel}
           />
