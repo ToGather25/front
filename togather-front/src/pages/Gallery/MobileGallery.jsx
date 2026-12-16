@@ -109,46 +109,50 @@ function CommunityListScreen({ church, communities, photos, loading, onSelectCom
 }
 
 /** ────────── 공동체 앨범(게시물 그리드) ────────── */
+/** 루트 레이아웃의 "교회 소식" 공용 헤더 위에 전체화면으로 덮어써서(게시물
+ * 상세 DetailScreen과 같은 패턴) 이 화면만의 뒤로가기+제목 헤더만 보이게 한다. */
 function AlbumScreen({ community, posts, loading, onBack, onSelectPost }) {
   return (
-    <div>
-      <MobilePageHeader title={community.name} onBack={onBack} />
-      <div className="px-5 pb-4 flex items-start gap-3">
-        <div className="w-12 h-12 rounded-full bg-bluegrey-2 shrink-0" />
-        <div className="min-w-0">
-          <p className="text-body-4 font-bold text-grey-11">{community.name}</p>
-          <p className="text-caption text-grey-6 mt-0.5 leading-relaxed">{community.desc}</p>
+    <div className="fixed inset-0 bg-white z-[60] flex flex-col">
+      <MobilePageHeader title={community.name} onBack={onBack} className="shrink-0" />
+      <div className="flex-1 overflow-y-auto">
+        <div className="px-5 pt-6 pb-5 flex items-start gap-3">
+          <div className="w-12 h-12 rounded-full bg-bluegrey-2 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-body-4 font-bold text-grey-11">{community.name}</p>
+            <p className="text-caption text-grey-6 mt-0.5 leading-relaxed">{community.desc}</p>
+          </div>
         </div>
-      </div>
 
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <BubbleLoader size="sm" />
-        </div>
-      ) : posts.length === 0 ? (
-        <div className="px-5">
-          <EmptyState message="사진이 없습니다." />
-        </div>
-      ) : (
-        <div className="grid grid-cols-3 gap-0.5">
-          {posts.map((post) => (
-            <button
-              key={post.key}
-              type="button"
-              onClick={() => onSelectPost(post)}
-              className="relative aspect-square bg-bluegrey-1"
-            >
-              {post.photos[0].imageUrl ? (
-                <img src={post.photos[0].imageUrl} alt={post.title} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-grey-5">
-                  <CameraIcon className="w-6 h-6" />
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <BubbleLoader size="sm" />
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="px-5">
+            <EmptyState message="사진이 없습니다." />
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-0.5">
+            {posts.map((post) => (
+              <button
+                key={post.key}
+                type="button"
+                onClick={() => onSelectPost(post)}
+                className="relative aspect-square bg-bluegrey-1"
+              >
+                {post.photos[0].imageUrl ? (
+                  <img src={post.photos[0].imageUrl} alt={post.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-grey-5">
+                    <CameraIcon className="w-6 h-6" />
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

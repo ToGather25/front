@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
-import { useEnabledTabs } from "@/hooks/useEnabledTabs";
 import { getNotices } from "@/services/noticeService";
 import { formatKoreanDate } from "@/utils/date";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -10,6 +9,12 @@ import TabBar from "@/components/common/TabBar";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import EmptyState from "@/components/common/EmptyState";
 
+// 탭 라벨 문자열 자체는 교회마다 메뉴 관리에서 조금씩 다르게 들어있을 수 있다(예:
+// 어떤 교회는 "국내외 사역", 어떤 교회는 "국내외 선교") — 그래서 라벨 텍스트로
+// 콘텐츠를 매칭하지 않고, 항상 같은 순서(소개/국내외/소식)로 들어온다는 가정 하에
+// "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정한다. 라벨은 church.nav가 주는
+// 그대로 화면에 보여주기만 한다 — 그래야 메뉴(헤더/사이드바)와 페이지 안 탭 이름이
+// 항상 같다. church.nav를 아직 못 받아왔으면(로딩 중) 이 기본값으로 보여준다.
 const ALL_TABS = ["전도회 소개", "국내외 사역", "선교지 소식"];
 const REPORT_PAGE_SIZE = 10;
 
@@ -84,8 +89,13 @@ export default function Mission() {
   }, [missionNewsResponse, missionaries]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const TABS = useEnabledTabs("전도·선교", ALL_TABS);
+  // useEnabledTabs처럼 "하드코딩된 라벨과 완전히 같은 것만" 걸러내지 않고, nav가 주는
+  // 라벨을 그 순서 그대로 쓴다 — 숨긴 메뉴는 공개 API 응답에 이미 빠져 있으므로
+  // (church.nav 자체가 "공개된 것만") 별도 필터링이 필요 없다.
+  const missionNavChildren = church.nav?.find((item) => item.label === "전도·선교")?.children;
+  const TABS = missionNavChildren?.length ? missionNavChildren.map((c) => c.label) : ALL_TABS;
   const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : TABS[0];
+  const activeTabIndex = TABS.indexOf(activeTab);
   const [selectedMissionary, setSelectedMissionary] = useState(null);
   const [selectedNews, setSelectedNews] = useState(null);
   const [missionType, setMissionType] = useState("국내");
@@ -128,7 +138,7 @@ export default function Mission() {
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full flex items-end justify-between gap-4">
           <h1 className="text-headline-4 font-bold text-white">전도·선교</h1>
-          {activeTab === "전도회 소개" && (
+          {activeTabIndex === 0 && (
             <Link
               to="/갤러리?community=전도회"
               className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-body-4 font-medium transition-colors border border-white/30 backdrop-blur-sm"
@@ -165,7 +175,7 @@ export default function Mission() {
       {/* Content */}
       <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 전도회 소개 */}
-        {activeTab === "전도회 소개" && (
+        {activeTabIndex === 0 && (
           <div>
             {EVANGELISM_INFO?.description && (
               <>
@@ -272,7 +282,7 @@ export default function Mission() {
         )}
 
         {/* 국내외 사역 */}
-        {activeTab === "국내외 사역" && (
+        {activeTabIndex === 1 && (
           <div>
             <div className="md:hidden grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-6">
               {["국내", "해외"].map((type) => (
@@ -371,7 +381,7 @@ export default function Mission() {
 
         {/* 선교지 소식 — 선교사 1명이 보통 1년에 한 번씩 여러 번 사역보고를 올리므로,
             선교사별로 묶어서 보여준다(선교사 목록 → 그 선교사의 보고 목록 → 보고 상세). */}
-        {activeTab === "선교지 소식" && (
+        {activeTabIndex === 2 && (
           <div>
             {!selectedMissionary ? (
               <>

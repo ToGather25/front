@@ -290,4 +290,33 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     await user.click(screen.getByRole("button", { name: "국내선교" }));
     expect(screen.getByText("등록된 국내 선교 정보가 없습니다.")).toBeInTheDocument();
   });
+
+  // 회귀 테스트 — 운영 교회(새빛세광교회) 중 하나가 메뉴 관리에서 "국내외 사역" 대신
+  // "국내외 선교"라는 라벨을 쓰고 있어서, 이 라벨과 완전히 같은 문자열만 찾던 이전
+  // 로직(useEnabledTabs)이 조용히 그 탭을 페이지 안 탭 목록에서 빠뜨렸었다(헤더/사이드
+  // 메뉴에는 nav를 그대로 보여주니 멀쩡히 있었음). 지금은 라벨 텍스트가 아니라 몇
+  // 번째 탭인지(순서)로 콘텐츠를 고르므로, 라벨이 달라도 정상 동작해야 한다.
+  it("메뉴 라벨이 '국내외 사역'이 아니어도(예: '국내외 선교') 그 탭과 콘텐츠가 보인다", async () => {
+    const church = {
+      ...defaultConfig,
+      nav: defaultConfig.nav.map((item) =>
+        item.label === "전도·선교"
+          ? {
+              ...item,
+              children: [
+                { label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
+                { label: "국내외 선교", to: "/전도선교?tab=국내외 선교" },
+                { label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
+              ],
+            }
+          : item,
+      ),
+    };
+    const user = userEvent.setup();
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교"], withRouter: true, church });
+
+    expect(screen.getByRole("button", { name: "국내외 선교" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "국내외 선교" }));
+    expect(screen.getByText(defaultConfig.missions.해외.title)).toBeInTheDocument();
+  });
 });

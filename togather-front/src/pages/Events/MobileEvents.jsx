@@ -14,6 +14,7 @@ import ChurchNewsTabs from "@/components/common/ChurchNewsTabs";
 import { MonthPicker } from "@/components/common/MonthPicker";
 import { ClockIcon, LocationIcon } from "@/components/common/icons";
 import { buildCalendarCells, buildRegularWorshipEvents } from "./eventCalendarUtils";
+import IcoCheckCircleUncheck from "@/assets/mob-icon/check-circle-uncheck.svg";
 
 const WEEKDAYS = ["주일", "월", "화", "수", "목", "금", "토"];
 
@@ -72,7 +73,7 @@ function FilterChips({ categories, enabled, onToggle }) {
             {on ? (
               <CheckCircleIcon color={ds.vivid} />
             ) : (
-              <span className="w-4 h-4 rounded-full border border-bluegrey-3 shrink-0" />
+              <img src={IcoCheckCircleUncheck} alt="" width={16} height={16} className="shrink-0" />
             )}
             {cat}
           </button>
