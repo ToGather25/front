@@ -19,7 +19,7 @@ function Card({ title, children }) {
 
 const ZONE_FIELDS = [
   { key: "name", placeholder: "구역명 (예: 1구역)" },
-  { key: "leader", placeholder: "구역장" },
+  { key: "leader", placeholder: "구역장", type: "member", memberIdKey: "leaderMemberId" },
   { key: "members", placeholder: "인원", type: "number" },
   { key: "time", placeholder: "모임 시간" },
   { key: "location", placeholder: "모임 장소" },
@@ -84,7 +84,8 @@ export default function DistrictMeetingsEditor() {
           onChange={setZones}
           fields={ZONE_FIELDS}
           addLabel="구역"
-          emptyRow={{ name: "", leader: "", members: "", time: "", location: "" }}
+          emptyRow={{ name: "", leader: "", leaderMemberId: null, members: "", time: "", location: "" }}
+          churchId={church.id}
         />
       </Card>
     </SectionEditorLayout>

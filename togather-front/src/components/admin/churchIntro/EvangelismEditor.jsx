@@ -6,6 +6,7 @@ import Mission from "@/pages/Mission/Mission";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import RepeatableFieldRows from "@/components/admin/RepeatableFieldRows";
 import { filterBlankRows } from "@/components/admin/repeatableRows";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
@@ -32,6 +33,7 @@ export default function EvangelismEditor() {
   const pushToast = useToast();
   const [description, setDescription] = useState("");
   const [leaderName, setLeaderName] = useState("");
+  const [leaderMemberId, setLeaderMemberId] = useState(null);
   const [leaderTel, setLeaderTel] = useState("");
   const [schedule, setSchedule] = useState("");
   const [activities, setActivities] = useState([]);
@@ -50,16 +52,23 @@ export default function EvangelismEditor() {
     markLoaded();
     setDescription(e.description ?? "");
     setLeaderName(e.leader?.name ?? "");
+    setLeaderMemberId(e.leader?.memberId ?? null);
     setLeaderTel(e.leader?.tel ?? "");
     setSchedule(e.schedule ?? "");
     setActivities(e.activities ?? []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church.evangelism]);
 
+  function updateLeader(name, memberId, extras) {
+    setLeaderName(name);
+    setLeaderMemberId(memberId);
+    if (extras?.phone) setLeaderTel(extras.phone);
+  }
+
   const cleanActivities = filterBlankRows(activities, ACTIVITY_FIELDS);
   const content = {
     description,
-    leader: { name: leaderName, tel: leaderTel },
+    leader: { name: leaderName, memberId: leaderMemberId, tel: leaderTel },
     schedule,
     activities: cleanActivities,
   };
@@ -110,11 +119,11 @@ export default function EvangelismEditor() {
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className={labelCls}>회장</label>
-              <input
-                className={inputCls}
+              <MemberPicker
+                churchId={church.id}
+                label="회장"
                 value={leaderName}
-                onChange={(e) => setLeaderName(e.target.value)}
+                onChange={updateLeader}
               />
             </div>
             <div>

@@ -65,11 +65,19 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
     });
   }
 
-  function updateItemMember(gi, ii, name, memberId) {
+  function updateItemMember(gi, ii, name, memberId, extras) {
     setGroups((prev) => {
       const next = [...prev];
       const items = [...next[gi].items];
-      items[ii] = { ...items[ii], name, memberId };
+      const prevItem = items[ii];
+      items[ii] = {
+        ...prevItem,
+        name,
+        memberId,
+        // 역할 칸은 "담임목사"처럼 이 화면 전용으로 직접 지어 붙이는 라벨이라 이미
+        // 값이 있으면 덮어쓰지 않고, 비어 있을 때만 교적부 직분으로 채운다.
+        ...(extras?.role && !prevItem.role && { role: extras.role }),
+      };
       next[gi] = { ...next[gi], items };
       return next;
     });
@@ -144,7 +152,9 @@ const MinistersSectionEditor = forwardRef(function MinistersSectionEditor(
                     churchId={churchId}
                     label="이름"
                     value={item.name}
-                    onChange={(name, memberId) => updateItemMember(gi, ii, name, memberId)}
+                    onChange={(name, memberId, extras) =>
+                      updateItemMember(gi, ii, name, memberId, extras)
+                    }
                   />
                 </div>
               ))}

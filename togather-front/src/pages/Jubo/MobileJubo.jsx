@@ -136,14 +136,16 @@ function Box({ title, note, children }) {
   );
 }
 
-/** 예배 순서 role/name 행 목록 */
+/** 예배 순서 role/name 행 목록 — "사회"는 특정 시점에 일어나는 절차가 아니라 예배
+ * 전체에 부여된 역할이라 순서 목록에는 보이지 않는다(위 요약 박스에서만 보여준다). */
 function OrderRows({ order, sermon, onOpenVerse }) {
-  if (order.length === 0) {
+  const steps = order.filter((r) => cleanRole(r.role) !== "사회");
+  if (steps.length === 0) {
     return <EmptyState message="등록된 예배 순서가 없습니다." />;
   }
   return (
     <dl className="mx-4.5 mb-2.5">
-      {order.map((r, i) => {
+      {steps.map((r, i) => {
         const isScripture = cleanRole(r.role).includes("봉독");
         const isSermon = cleanRole(r.role) === "설교" || cleanRole(r.role) === "말씀";
         return (
@@ -165,7 +167,7 @@ function OrderRows({ order, sermon, onOpenVerse }) {
                   <Icon d="M9 6l6 6-6 6" size={16} strokeWidth={2} />
                 </button>
               ) : isSermon ? (
-                sermon.title || r.name
+                r.sermonTitle || sermon.title || r.name
               ) : (
                 <MemberNameLink
                   memberId={r.memberId}
@@ -267,7 +269,7 @@ function WorshipPane({ issue, onOpenVerse }) {
           </div>
 
           <div
-            className="grid gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden"
+            className="grid gap-px my-3 border border-bluegrey-2 rounded-lg overflow-hidden"
             style={{ gridTemplateColumns: `repeat(${highlightRoles.length}, 1fr)` }}
           >
             {highlightRoles.map(([role, entry]) => (
@@ -313,8 +315,8 @@ function splitNewsItem(item) {
 }
 
 /** 번호(01, 02 ...) + 제목 + 열고닫기 헤더 — 소식/봉사/예물/후원 탭이 공유하는
- * 아코디언 카드 하나. 열림 여부와 토글은 부모가 들고 있는다(소식은 하나만 열리고,
- * 봉사/예물/후원은 기본 전부 열린 채 각자 따로 닫을 수 있어 상태 모양이 다르다). */
+ * 아코디언 카드 하나. 열림 여부와 토글은 부모가 들고 있는다(네 탭 전부 기본 전부
+ * 열린 채 각자 따로 닫을 수 있다). */
 function NumberedAccordionItem({ index, title, open, onToggle, children }) {
   return (
     <section className="rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card-sm)]">
@@ -352,7 +354,7 @@ function useAllOpenAccordion() {
 
 /** ────────── 소식 탭 ────────── */
 function NewsPane({ news }) {
-  const [openIndex, setOpenIndex] = useState(news.length > 0 ? 0 : -1);
+  const { isOpen, toggle } = useAllOpenAccordion();
 
   if (news.length === 0) {
     return (
@@ -364,39 +366,36 @@ function NewsPane({ news }) {
 
   return (
     <div className="px-5 py-3.5 flex flex-col gap-3">
-      {news.map((group, i) => {
-        const open = i === openIndex;
-        return (
-          <NumberedAccordionItem
-            key={group.title}
-            index={i}
-            title={group.title}
-            open={open}
-            onToggle={() => setOpenIndex(open ? -1 : i)}
-          >
-            <ul className="flex flex-col gap-3.5">
-              {group.items.map((item, j) => {
-                const { title, body } = splitNewsItem(item);
-                return (
-                  <li key={j}>
-                    {title && (
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-1 h-4 rounded-full bg-blue-3 shrink-0" />
-                        <span className="text-body-4 font-bold text-grey-10">{title}</span>
-                      </div>
-                    )}
-                    <p
-                      className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}
-                    >
-                      {title ? body : `※ ${body}`}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </NumberedAccordionItem>
-        );
-      })}
+      {news.map((group, i) => (
+        <NumberedAccordionItem
+          key={group.title}
+          index={i}
+          title={group.title}
+          open={isOpen(i)}
+          onToggle={() => toggle(i)}
+        >
+          <ul className="flex flex-col gap-3.5">
+            {group.items.map((item, j) => {
+              const { title, body } = splitNewsItem(item);
+              return (
+                <li key={j}>
+                  {title && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1 h-4 rounded-full bg-blue-3 shrink-0" />
+                      <span className="text-body-4 font-bold text-grey-10">{title}</span>
+                    </div>
+                  )}
+                  <p
+                    className={`text-body-5 text-grey-6 leading-relaxed ${title ? "mt-1 ml-2.5" : ""}`}
+                  >
+                    {title ? body : `※ ${body}`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </NumberedAccordionItem>
+      ))}
     </div>
   );
 }

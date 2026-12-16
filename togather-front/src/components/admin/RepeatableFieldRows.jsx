@@ -1,3 +1,5 @@
+import MemberPicker from "@/components/admin/common/MemberPicker";
+
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 
@@ -7,8 +9,11 @@ const inputCls =
  * 층별안내)은 레이아웃이 달라 ImageFormRows를 쓴다.
  * 삭제(X) 버튼은 다른 반복 입력 UI와 통일되도록 카드 오른쪽 위에 고정한다.
  *
- * @param {{key:string, placeholder:string, type?:string}[]} fields - type 생략 시 "text"(예: type:"number"로 숫자만 입력)
+ * @param {{key:string, placeholder:string, type?:string, memberIdKey?:string}[]} fields - type 생략 시
+ *   "text"(예: type:"number"로 숫자만 입력, type:"member"로 교적부 검색 — 이땐 memberIdKey에 고른
+ *   사람의 memberId를 같이 저장하고, churchId prop이 필요하다)
  * @param {boolean} [reorderable] - true면 각 행에 ↑/↓ 버튼을 붙여 순서를 바꿀 수 있게 한다(기본 false)
+ * @param {string} [churchId] - fields에 type:"member"가 있을 때만 필요(MemberPicker에 전달)
  */
 export default function RepeatableFieldRows({
   rows,
@@ -17,6 +22,7 @@ export default function RepeatableFieldRows({
   addLabel,
   emptyRow,
   reorderable = false,
+  churchId,
 }) {
   const update = (i, key, val) => onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
@@ -69,22 +75,38 @@ export default function RepeatableFieldRows({
             </button>
           </div>
           <div
-            className="grid grid-cols-1 md:[grid-template-columns:var(--row-cols)] gap-3"
+            className="grid grid-cols-1 md:[grid-template-columns:var(--row-cols)] gap-3 items-start"
             style={{ "--row-cols": fields.map(() => "1fr").join(" ") }}
           >
-            {fields.map((f) => (
-              <input
-                key={f.key}
-                type={f.type ?? "text"}
-                inputMode={f.type === "number" ? "numeric" : undefined}
-                min={f.type === "number" ? 0 : undefined}
-                className={inputCls}
-                value={row[f.key] ?? ""}
-                placeholder={f.placeholder}
-                onChange={(e) => update(i, f.key, e.target.value)}
-                aria-label={`${addLabel} ${i + 1} ${f.placeholder}`}
-              />
-            ))}
+            {fields.map((f) =>
+              f.type === "member" ? (
+                <MemberPicker
+                  key={f.key}
+                  churchId={churchId}
+                  label={f.placeholder}
+                  value={row[f.key] ?? ""}
+                  onChange={(name, memberId) =>
+                    onChange(
+                      rows.map((r, idx) =>
+                        idx === i ? { ...r, [f.key]: name, [f.memberIdKey]: memberId } : r,
+                      ),
+                    )
+                  }
+                />
+              ) : (
+                <input
+                  key={f.key}
+                  type={f.type ?? "text"}
+                  inputMode={f.type === "number" ? "numeric" : undefined}
+                  min={f.type === "number" ? 0 : undefined}
+                  className={inputCls}
+                  value={row[f.key] ?? ""}
+                  placeholder={f.placeholder}
+                  onChange={(e) => update(i, f.key, e.target.value)}
+                  aria-label={`${addLabel} ${i + 1} ${f.placeholder}`}
+                />
+              ),
+            )}
           </div>
         </div>
       ))}

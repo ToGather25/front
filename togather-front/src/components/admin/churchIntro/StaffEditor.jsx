@@ -193,7 +193,14 @@ export default function StaffEditor() {
               churchId={church.id}
               label="성함 (직함 포함)"
               value={headPastor.name}
-              onChange={(name, memberId) => setHeadPastor((p) => ({ ...p, name, memberId }))}
+              onChange={(name, memberId, extras) =>
+                setHeadPastor((p) => ({
+                  ...p,
+                  name,
+                  memberId,
+                  ...(extras && { role: extras.role || p.role, tel: extras.phone || p.tel }),
+                }))
+              }
             />
           </div>
           <div>

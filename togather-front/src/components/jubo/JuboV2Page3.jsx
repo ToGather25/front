@@ -12,12 +12,11 @@ export default function JuboV2Page3({ data }) {
     (s) => s.label !== mainLabel && !s.label?.includes("새벽"),
   );
 
-  // "설교"는 예배에 따라 "말씀"으로 불리기도 해서 둘 다 확인한다. "사회"는 현재 백엔드에
-  // 없는 역할이지만, 추가되면 바로 채워지도록 똑같이 찾아둔다 — 없으면 "-".
+  // "설교"는 예배에 따라 "말씀"으로 불리기도 해서 둘 다 확인한다.
   const clean = (r) => r?.replace(/\s/g, "");
+  const findRole = (order, role) => order?.find((r) => clean(r.role) === role)?.name ?? "-";
   const findPreacher = (order) =>
     order?.find((r) => clean(r.role) === "설교" || clean(r.role) === "말씀")?.name ?? "-";
-  const findLeader = (order) => order?.find((r) => clean(r.role) === "사회")?.name ?? "-";
 
   return (
     <div className="w-full h-full bg-white flex flex-col overflow-hidden">
@@ -33,7 +32,7 @@ export default function JuboV2Page3({ data }) {
               <div key={s.label}>
                 <JuboSectionTitle
                   title={s.label}
-                  right={`사회: ${findLeader(order)} · 설교: ${findPreacher(order)}`}
+                  right={`사회: ${findRole(order, "사회")} · 대표기도: ${findRole(order, "대표기도")} · 설교: ${findPreacher(order)}`}
                 />
                 <JuboGreyBox>
                   <JuboOrderList order={order} />

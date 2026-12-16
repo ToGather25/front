@@ -6,27 +6,51 @@ import { parseScriptureRef } from "@/utils/bibleVerse";
 import { JuboPrintModeContext } from "./juboPrintMode";
 import MemberNameLink from "@/components/common/MemberNameLink";
 
-/** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "성경봉독" 행은 해당
- * 구절로 바로 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
+/** "사회"는 순서상 특정 시점에 일어나는 절차가 아니라 예배 전체에 부여된 역할이라, 아래
+ * 상세 순서 목록과 별도로 라벨 바로 밑에 한 줄 요약으로 먼저 보여준다(모바일 WorshipPane의
+ * 상단 요약 박스와 같은 역할 — 데스크톱 주보에는 그 자리가 없어서 추가). 셋 다 없으면
+ * 빈 줄을 만들지 않는다. */
+function OrderSummaryStrip({ order }) {
+  const clean = (r) => r?.replace(/\s/g, "");
+  const items = [
+    ["사회", order?.find((r) => clean(r.role) === "사회")?.name],
+    ["대표기도", order?.find((r) => clean(r.role) === "대표기도")?.name],
+    ["설교", order?.find((r) => clean(r.role) === "설교" || clean(r.role) === "말씀")?.name],
+  ].filter(([, name]) => name);
+  if (items.length === 0) return null;
+  return (
+    <div className="shrink-0 flex items-center justify-center gap-1.5 bg-blue-1 text-grey-8 text-[length:var(--size-9)] py-1.5 border-b border-blue-2 whitespace-pre-line">
+      {items.map(([role, name], i) => (
+        <span key={role}>
+          {i > 0 && <span className="text-blue-3 mr-1.5">|</span>}
+          {role} <strong className="text-grey-10 font-bold">{name}</strong>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** 예배 순서표 한 열(1부/2부 등) — 왼쪽 라벨 칸 + 오른쪽 값 칸. "사회"는 순서 목록에는
+ * 보이지 않는다(위 OrderSummaryStrip에서만 보여준다). "성경봉독" 행은 해당 구절로 바로
+ * 이동하는 링크로 렌더한다(인쇄 모드에서는 일반 텍스트). */
 function OrderColumn({ label, order, sermon }) {
   const printMode = useContext(JuboPrintModeContext);
+  const steps = (order ?? []).filter(({ role }) => role?.replace(/\s/g, "") !== "사회");
   return (
     <div className="flex-1 min-h-0 flex flex-col border border-blue-3 min-w-0">
       <div className="shrink-0 bg-blue-3 text-white text-[length:var(--size-10)] font-bold text-center py-1.5">
         {label}
       </div>
+      <OrderSummaryStrip order={order} />
       <div className="flex-1 flex flex-col">
-        {(order ?? []).map(({ role, name, memberId }, i) => {
+        {steps.map(({ role, name, memberId, sermonTitle }, i) => {
           const isScripture = role?.replace(/\s/g, "") === "성경봉독";
           const scripture = isScripture ? parseScriptureRef(name) : null;
           const isSermon = ["설교", "말씀"].includes(role?.replace(/\s/g, ""));
-          // "설교" 행의 name은 설교자 이름만 들어와야 하는데, 교회에 따라 "설교 제목 /
-          // 설교자"를 통째로 입력해버리기도 한다 — sermon.title이 있으면 그걸 쓰고
-          // name에서는 마지막 "/" 뒤쪽(설교자 이름)만 취해 제목이 중복되지 않게 한다.
-          const displayName =
-            isSermon && sermon?.title
-              ? `${sermon.title} / ${name?.includes("/") ? name.split("/").pop().trim() : name}`
-              : name;
+          // "설교" 행은 설교자 이름이 아니라 설교 제목이 보여야 한다 — sermonTitle(행
+          // 전용) 또는 sermon.title(말씀 섹션)을 쓰고, 둘 다 없으면 옛 데이터 호환으로
+          // name을 그대로 보여준다.
+          const displayName = isSermon ? sermonTitle || sermon?.title || name : name;
           return (
             <div
               key={i}

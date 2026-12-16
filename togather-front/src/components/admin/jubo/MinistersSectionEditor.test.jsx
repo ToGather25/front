@@ -28,7 +28,7 @@ describe("MinistersSectionEditor — 레거시 '역할 | 이름' 문자열 호�
       />,
     );
     expect(await screen.findByDisplayValue("담임목사")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("이름으로 교적부 검색")).toHaveValue("홍길동");
+    expect(screen.getByRole("button", { name: "홍길동" })).toBeInTheDocument();
   });
 });
 
@@ -73,6 +73,7 @@ describe("MinistersSectionEditor — 이름 교적부 연결", () => {
     );
     await screen.findByDisplayValue("담임목사");
 
+    await user.click(screen.getByRole("button", { name: "교적부에서 검색" }));
     await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "홍길동");
     await user.click(screen.getByRole("button", { name: "검색" }));
     await user.click(await screen.findByRole("button", { name: "홍길동" }));

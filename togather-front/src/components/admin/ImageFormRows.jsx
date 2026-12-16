@@ -19,9 +19,20 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
   const textFields = fields.filter((f) => f.type !== "image" && f.type !== "member");
   const update = (i, key, val) =>
     onChange(rows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
-  const updateMember = (i, f, name, memberId) =>
+  // 직분/연락처 칸이 있으면(STAFF_FIELDS처럼 role/tel이라는 key로 선언된 경우) 교적부에서
+  // 고른 사람의 직분/연락처로 같이 채운다 — 이미 값이 있어도 새로 고른 사람 기준으로
+  // 덮어쓴다(교적부 값이 최신이라고 보고, 필요하면 그 다음에 직접 고쳐 쓰면 된다).
+  const updateMember = (i, f, name, memberId, extras) =>
     onChange(
-      rows.map((r, idx) => (idx === i ? { ...r, [f.key]: name, [f.memberIdKey]: memberId } : r)),
+      rows.map((r, idx) => {
+        if (idx !== i) return r;
+        const next = { ...r, [f.key]: name, [f.memberIdKey]: memberId };
+        if (extras) {
+          if (fields.some((ff) => ff.key === "role") && extras.role) next.role = extras.role;
+          if (fields.some((ff) => ff.key === "tel") && extras.phone) next.tel = extras.phone;
+        }
+        return next;
+      }),
     );
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
   const add = () => onChange([...rows, emptyRow]);
@@ -71,7 +82,7 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
                   churchId={churchId}
                   label={f.placeholder}
                   value={row[f.key] ?? ""}
-                  onChange={(name, memberId) => updateMember(i, f, name, memberId)}
+                  onChange={(name, memberId, extras) => updateMember(i, f, name, memberId, extras)}
                 />
               ))}
               {textFields.map((f) => (

@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
+import { WORSHIP_TABS as ADMIN_TABS } from "@/constants/adminTabs";
 import { useChurch } from "@/contexts/ChurchContext";
 import {
   searchSermonsAdmin,
@@ -30,8 +32,6 @@ import { useToast } from "@/contexts/ToastContext";
 const ADMIN_LIST_SIZE = 200;
 
 const BROADCAST_LABEL = { BEFORE: "예약됨", LIVE: "방송 중", ENDED: "종료됨" };
-
-const ADMIN_TABS = ["예배 목록", "등록 예정", "예배 종류 설정"];
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -350,7 +350,11 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
 export default function WorshipManage() {
   const { church } = useChurch();
   const pushToast = useToast();
-  const [adminTab, setAdminTab] = useState("예배 목록");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const adminTab = ADMIN_TABS.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : "예배 목록";
+  const setAdminTab = (tab) => setSearchParams({ tab });
   const serviceTypes = church?.serviceTypes || [];
   const filterTypes = ["전체", ...serviceTypes];
   const [filter, setFilter] = useState("전체");

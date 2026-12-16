@@ -50,8 +50,10 @@ describe("VolunteerSectionEditor — 1부/2부 담당 교적부 연결", () => {
     render(<VolunteerSectionEditor ref={ref} churchId="church-1" initialSections={INITIAL} />);
     await screen.findByDisplayValue("대표기도");
 
-    await user.type(screen.getAllByPlaceholderText("이름으로 교적부 검색")[0], "홍길동");
-    await user.click(screen.getAllByRole("button", { name: "검색" })[0]);
+    // "1부 담당"이 먼저 렌더되므로 "교적부에서 검색" 버튼 중 첫 번째가 1부 쪽이다.
+    await user.click(screen.getAllByRole("button", { name: "교적부에서 검색" })[0]);
+    await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "홍길동");
+    await user.click(screen.getByRole("button", { name: "검색" }));
     await user.click(await screen.findByRole("button", { name: "홍길동" }));
 
     const draft = ref.current.getDraft();

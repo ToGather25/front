@@ -7,6 +7,7 @@ import { getAdminMenus } from "@/services/menuService";
 import SundaySchool from "@/pages/SundaySchool/SundaySchool";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 
@@ -23,6 +24,7 @@ function emptyDept(key) {
     worshipTime: "",
     worshipLocation: "",
     pastorName: "",
+    pastorMemberId: null,
     pastorRole: "",
     pastorTel: "",
     pastorImage: "",
@@ -40,6 +42,7 @@ function toForm(dept) {
     worshipTime: dept.worship?.time ?? "",
     worshipLocation: dept.worship?.location ?? "",
     pastorName: dept.pastor?.name ?? "",
+    pastorMemberId: dept.pastor?.memberId ?? null,
     pastorRole: dept.pastor?.role ?? "",
     pastorTel: dept.pastor?.tel ?? "",
     pastorImage: dept.pastor?.image ?? "",
@@ -57,6 +60,7 @@ function toContent(form) {
     worship: { time: form.worshipTime, location: form.worshipLocation },
     pastor: {
       name: form.pastorName,
+      memberId: form.pastorMemberId,
       role: form.pastorRole,
       tel: form.pastorTel,
       image: form.pastorImage || null,
@@ -96,6 +100,21 @@ export default function SundaySchoolEditor() {
 
   function update(i, field, value) {
     setDepts((prev) => prev.map((d, idx) => (idx === i ? { ...d, [field]: value } : d)));
+  }
+
+  function updatePastor(i, name, memberId, extras) {
+    setDepts((prev) =>
+      prev.map((d, idx) =>
+        idx === i
+          ? {
+              ...d,
+              pastorName: name,
+              pastorMemberId: memberId,
+              ...(extras && { pastorRole: extras.role || d.pastorRole, pastorTel: extras.phone || d.pastorTel }),
+            }
+          : d,
+      ),
+    );
   }
 
   // 메뉴에 없어진(숨긴 게 아니라 아예 빠진) 기존 부서 콘텐츠는 화면에 보이지 않아도
@@ -214,11 +233,11 @@ export default function SundaySchoolEditor() {
                 </div>
                 <div className="flex-1 grid grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls}>담당 교역자 성함</label>
-                    <input
-                      className={inputCls}
+                    <MemberPicker
+                      churchId={church.id}
+                      label="담당 교역자 성함"
                       value={d.pastorName}
-                      onChange={(e) => update(i, "pastorName", e.target.value)}
+                      onChange={(name, memberId, extras) => updatePastor(i, name, memberId, extras)}
                     />
                   </div>
                   <div>

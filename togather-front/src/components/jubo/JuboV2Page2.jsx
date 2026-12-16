@@ -20,10 +20,10 @@ export default function JuboV2Page2({ data }) {
   // 교회 설정(worshipSchedule)의 "N부 예배" 항목 수만큼 행을 만든다(예: 1부/2부).
   const parts = (church.worshipSchedule?.regular ?? []).filter((s) => s.name?.includes("부 예배"));
 
-  // "대표기도"는 "기도" 역할 값이 "OOO목사 / OOO목사"처럼 "/"로 부별 담당자가 나뉜 문자열로
-  // 들어있어 그걸 부 수만큼 쪼갠다. "설교"는 부별 구분이 없어 같은 값을 모든 부에 그대로 쓴다.
-  // "사회"는 현재 백엔드에 없는 역할이지만, 추가되면 바로 채워지도록 똑같은 방식으로 찾아둔다 —
-  // 값이 없으면(아직 미지원) splitByPart가 전부 "-"로 채운다.
+  // "사회"/"대표기도"는 한 서비스 안에서 부별 담당자가 "OOO목사 / OOO목사"처럼 "/"로 나뉜
+  // 문자열로 들어올 수 있어 그걸 부 수만큼 쪼갠다(교회가 1부/2부를 같은 서비스 하나로 관리하는
+  // 경우). "설교"는 보통 부별 구분이 없어 같은 값을 모든 부에 그대로 쓴다. 값이 비어 있으면
+  // splitByPart가 전부 "-"로 채운다.
   const findRole = (roleName) =>
     mainOrder?.find((r) => r.role?.replace(/\s/g, "") === roleName)?.name;
   const splitByPart = (value, count) => {
@@ -33,7 +33,7 @@ export default function JuboV2Page2({ data }) {
   };
   const preacherByPart = splitByPart(findRole("설교"), parts.length);
   const leaderByPart = splitByPart(findRole("사회"), parts.length);
-  const prayerByPart = splitByPart(findRole("기도"), parts.length);
+  const prayerByPart = splitByPart(findRole("대표기도"), parts.length);
 
   const summaryRows = parts.map((p, i) => {
     const label = p.name.match(/^\d+부/)?.[0] ?? p.name;

@@ -104,10 +104,12 @@ export function JuboWhiteTable({ columns, rows, rowKey = "name", className = "" 
   );
 }
 
-/** 역할/담당자 쌍 리스트(예배 순서, 새벽기도회 순서 등). "성경봉독" 행의 담당자 텍스트는
- * 해당 구절로 바로 이동하는 링크로 렌더한다. */
+/** 역할/담당자 쌍 리스트(예배 순서, 새벽기도회 순서 등). "사회"는 특정 절차가 아니라
+ * 예배 전체에 부여된 역할이라 이 목록에는 보이지 않는다(요약 박스에서만 보여준다).
+ * "성경봉독" 행의 담당자 텍스트는 해당 구절로 바로 이동하는 링크로 렌더한다. */
 export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
   const printMode = useContext(JuboPrintModeContext);
+  const steps = (order ?? []).filter(({ role }) => role?.replace(/\s/g, "") !== "사회");
   if (loading) {
     return (
       <div className="flex justify-center py-6">
@@ -115,14 +117,16 @@ export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
       </div>
     );
   }
-  if (!order || order.length === 0) {
+  if (steps.length === 0) {
     return <p className="text-center text-xs text-grey-6 py-4">{emptyText}</p>;
   }
   return (
     <div>
-      {order.map(({ role, name, memberId }, i) => {
+      {steps.map(({ role, name, memberId, sermonTitle }, i) => {
         const isScripture = role?.replace(/\s/g, "") === "성경봉독";
         const scripture = isScripture ? parseScriptureRef(name) : null;
+        const isSermon = ["설교", "말씀"].includes(role?.replace(/\s/g, ""));
+        const displayName = isSermon ? sermonTitle || name : name;
         return (
           <div key={i} className="flex gap-4 py-2 text-sm">
             <div className="w-20 shrink-0 font-semibold text-grey-12 [text-align:justify] [text-align-last:justify] [text-justify:inter-character]">
@@ -136,15 +140,15 @@ export function JuboOrderList({ order, loading, emptyText = "정보 없음" }) {
               >
                 {name}
               </Link>
-            ) : memberId && !printMode ? (
+            ) : !isSermon && memberId && !printMode ? (
               <MemberNameLink
                 memberId={memberId}
-                name={name}
+                name={displayName}
                 className="flex-1 font-light text-center tracking-widest whitespace-pre-line hover:text-primary transition-colors"
               />
             ) : (
               <div className="flex-1 font-light text-center tracking-widest whitespace-pre-line">
-                {name}
+                {displayName}
               </div>
             )}
           </div>

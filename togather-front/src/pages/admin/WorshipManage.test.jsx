@@ -44,7 +44,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       },
     });
 
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
 
     expect(await screen.findByText("서버에서 온 설교")).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/church/admin/sermons", {
@@ -61,21 +61,21 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
 
   it("목록 조회에 실패하면 안내 문구를 보여준다(재시도 버튼 없음)", async () => {
     api.get.mockRejectedValueOnce(new Error("network error"));
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
 
     expect(await screen.findByText("설교 목록을 불러오지 못했습니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
   });
 
   it("조회수 컬럼이 없다", async () => {
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
     expect(screen.queryByText("조회")).not.toBeInTheDocument();
   });
 
   it("설교 등록 모달에 유튜브 영상 ID 입력 필드가 있다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -99,7 +99,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -134,7 +134,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     api.delete.mockResolvedValue({ data: null });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -169,7 +169,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       })
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "BEFORE" } } });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -221,7 +221,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -273,7 +273,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "LIVE" } } })
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "ENDED" } } });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -315,7 +315,7 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
   });
 
   it("기간 검색(시작일/종료일)을 바꾸면 dateFrom/dateTo 파라미터로 다시 조회한다", async () => {
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     fireEvent.change(screen.getByLabelText("검색 시작일"), { target: { value: "2026-06-01" } });
@@ -379,7 +379,7 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
       },
     });
     const user = userEvent.setup();
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("부활의 능력");
 
     await user.click(screen.getByRole("button", { name: "미연결" }));
@@ -427,17 +427,18 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
       return Promise.resolve({ data: { data: [] } });
     });
     const user = userEvent.setup();
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
+    await user.click(screen.getByRole("button", { name: "교적부에서 검색" }));
     await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "홍길동");
     await user.click(screen.getByRole("button", { name: "검색" }));
 
     await user.click(await screen.findByRole("button", { name: "홍길동" }));
 
-    expect(screen.getByPlaceholderText("이름으로 교적부 검색")).toHaveValue("홍길동");
+    expect(screen.getByRole("button", { name: "홍길동" })).toBeInTheDocument();
   });
 });
 
@@ -469,7 +470,7 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
 
   it("'설교 등록'을 누르면 방법 선택 모달이 뜬다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -556,7 +557,7 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
       },
     });
     const user = userEvent.setup();
-    renderWithChurch(<WorshipManage />);
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
@@ -598,7 +599,7 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />);
+    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("기존 설교");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));

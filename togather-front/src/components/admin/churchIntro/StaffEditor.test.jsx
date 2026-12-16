@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import StaffEditor from "./StaffEditor";
@@ -35,8 +35,9 @@ describe("StaffEditor", () => {
 
   it("담임목사·파송선교사 값을 입력창에 채운다", () => {
     renderWithChurch(<StaffEditor />, { church: CHURCH });
-    expect(screen.getByDisplayValue("임재호 목사")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("오범석 선교사")).toBeInTheDocument();
+    // 이름 칸은 자유 텍스트가 아니라 교적부 검색 버튼(MemberPicker)으로 보인다.
+    expect(screen.getByRole("button", { name: "임재호 목사" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "오범석 선교사" })).toBeInTheDocument();
   });
 
   it("파송 선교사에 인물 사진과 선교지 소식 카드 배경 사진, 두 개의 이미지 필드를 보여준다", () => {
@@ -91,10 +92,11 @@ describe("StaffEditor", () => {
     const user = userEvent.setup();
     renderWithChurch(<StaffEditor />, { church: CHURCH });
 
-    // 담임목사·파송선교사 이름 칸 각각이 MemberPicker라 "검색" 버튼이 여럿이다 —
-    // 담임목사 카드가 먼저 렌더되므로 첫 번째가 담임목사 쪽이다.
-    await user.click(screen.getAllByRole("button", { name: "검색" })[0]);
-    await user.click(await screen.findByRole("button", { name: "임재호 목사" }));
+    // 담임목사 이름 칸(이미 "임재호 목사"로 채워진 버튼)을 눌러 검색 팝업을 연다.
+    await user.click(screen.getByRole("button", { name: "임재호 목사" }));
+    const modal = screen.getByPlaceholderText("이름으로 교적부 검색").closest(".rounded-2xl");
+    await user.click(within(modal).getByRole("button", { name: "검색" }));
+    await user.click(await within(modal).findByRole("button", { name: "임재호 목사" }));
     await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>

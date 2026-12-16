@@ -64,7 +64,7 @@ describe("SundaySchoolEditor", () => {
     renderWithChurch(<SundaySchoolEditor />, { church: CHURCH });
 
     expect(await screen.findByDisplayValue("만 4–7세")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("김전도사")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "김전도사" })).toBeInTheDocument();
     expect(screen.getByLabelText("유치부 주요 활동")).toHaveValue("주일 예배\nVBS");
   });
 
@@ -119,6 +119,60 @@ describe("SundaySchoolEditor", () => {
       expect(api.put).toHaveBeenCalledWith(
         "/church/admin/intro/SUNDAY_SCHOOL",
         expect.arrayContaining([expect.objectContaining({ key: "중·고등부" })]),
+      ),
+    );
+  });
+
+  it("담당 교역자를 교적부에서 검색해 고르면 memberId가 저장 데이터에 포함된다", async () => {
+    mockMenus();
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/menus") return Promise.resolve({ data: { data: MENU_TREE } });
+      if (url === "/church/admin/members") {
+        return Promise.resolve({
+          data: {
+            data: {
+              content: [
+                { id: "m-public-1", name: "최교역", birthDate: "", phone: "010-9999-0000", newcomer: false, registeredAt: "" },
+              ],
+              pageInfo: { page: 0, size: 10, totalElements: 1, totalPages: 1 },
+            },
+          },
+        });
+      }
+      if (url === "/church/admin/members/m-public-1") {
+        return Promise.resolve({ data: { data: { role: "교육전도사", phone: "010-9999-0000" } } });
+      }
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    api.put.mockResolvedValue({});
+    const user = userEvent.setup();
+    renderWithChurch(<SundaySchoolEditor />, { church: CHURCH });
+
+    await screen.findByText("초등부");
+    // "초등부"는 아직 담당 교역자가 비어 있어 버튼에 "교적부에서 검색"이 보인다(유치부는
+    // 이미 "김전도사"로 채워져 있어 버튼 라벨이 달라 유일하게 구분된다).
+    await user.click(screen.getByRole("button", { name: "교적부에서 검색" }));
+    await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "최교역");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    await user.click(await screen.findByRole("button", { name: "최교역" }));
+    // 선택 직후 직분/연락처 상세 조회가 비동기로 끝나길 기다린다(직함 입력칸에 반영될 때까지).
+    await screen.findByDisplayValue("교육전도사");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/church/admin/intro/SUNDAY_SCHOOL",
+        expect.arrayContaining([
+          expect.objectContaining({
+            key: "초등부",
+            pastor: expect.objectContaining({
+              name: "최교역",
+              memberId: "m-public-1",
+              role: "교육전도사",
+              tel: "010-9999-0000",
+            }),
+          }),
+        ]),
       ),
     );
   });
