@@ -4,6 +4,7 @@ import { submitContact } from "@/services/contactService";
 import { getErrorMessage } from "@/utils/apiErrors";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
+import { telHref, mailtoHref } from "@/utils/contactLinks";
 
 export default function Contact() {
   const { church } = useChurch();
@@ -193,9 +194,19 @@ export default function Contact() {
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       전화
                     </p>
-                    <p className="text-body-3 text-grey-9 mt-0.5 break-words">{church.tel}</p>
+                    <a
+                      href={telHref(church.tel)}
+                      className="block text-body-3 text-grey-9 mt-0.5 break-words hover:text-primary hover:underline"
+                    >
+                      {church.tel}
+                    </a>
                     {church.fax && (
-                      <p className="text-body-4 text-grey-6 mt-0.5">FAX {church.fax}</p>
+                      <a
+                        href={telHref(church.fax)}
+                        className="block text-body-4 text-grey-6 mt-0.5 hover:text-primary hover:underline"
+                      >
+                        FAX {church.fax}
+                      </a>
                     )}
                   </div>
                 </div>
@@ -217,7 +228,12 @@ export default function Contact() {
                     <p className="text-caption font-bold text-grey-7 uppercase tracking-[0.06em]">
                       이메일
                     </p>
-                    <p className="text-body-3 text-grey-9 mt-0.5 break-words">{church.email}</p>
+                    <a
+                      href={mailtoHref(church.email)}
+                      className="block text-body-3 text-grey-9 mt-0.5 break-words hover:text-primary hover:underline"
+                    >
+                      {church.email}
+                    </a>
                   </div>
                 </div>
 

@@ -1,5 +1,8 @@
 // version1(4페이지) 템플릿 전용 공통 조각 — Figma "주보 4개 ver." 기준.
 // v2(shared.jsx)와는 시각 언어가 달라(섹션 바가 전체 폭을 채우는 진한 블루 바 등) 분리했다.
+import { useContext } from "react";
+import { JuboPrintModeContext } from "./juboPrintMode";
+import { telHref } from "@/utils/contactLinks";
 
 /** 섹션 제목 — 전체 폭을 채우는 진한 블루 바. */
 export function JuboV1SectionBar({ title, right }) {
@@ -29,6 +32,7 @@ export function JuboV1RunningHeader({ church, dateLabel }) {
 
 /** 페이지 1·4 하단 푸터 — 로고 + 담임목사/주소/연락처. */
 export function JuboV1Footer({ church }) {
+  const printMode = useContext(JuboPrintModeContext);
   return (
     <div className="flex items-center justify-between gap-4 bg-blue-1 px-5 py-3.5 shrink-0">
       {church.logos?.horizontal ? (
@@ -40,8 +44,14 @@ export function JuboV1Footer({ church }) {
         <p className="font-bold text-xs">담임목사 {church.pastor}</p>
         <p>{church.address}</p>
         <p>
-          TEL {church.tel}
-          {church.fax && ` | FAX ${church.fax}`}
+          TEL{" "}
+          {printMode ? church.tel : <a href={telHref(church.tel)}>{church.tel}</a>}
+          {church.fax && (
+            <>
+              {" | FAX "}
+              {printMode ? church.fax : <a href={telHref(church.fax)}>{church.fax}</a>}
+            </>
+          )}
         </p>
       </div>
     </div>

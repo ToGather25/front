@@ -3,6 +3,7 @@ import { useChurch } from "@/contexts/ChurchContext";
 import KakaoMap from "@/components/common/KakaoMap";
 import { JuboBookHeader, JuboBookFooter, JuboSectionTitle, JuboGreyBox } from "./shared";
 import { JuboPrintModeContext } from "./juboPrintMode";
+import { telHref, mailtoHref } from "@/utils/contactLinks";
 import locationIcon from "@/assets/web-icon/footer-location.svg";
 import phoneIcon from "@/assets/web-icon/footer-phone.svg";
 import mailIcon from "@/assets/web-icon/footer-email.svg";
@@ -73,13 +74,37 @@ export default function JuboV2Page8({ data }) {
               <div className="flex items-center gap-1.5">
                 <img src={phoneIcon} alt="" className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  TEL {church.tel} {church.fax && `| FAX ${church.fax}`}
+                  TEL{" "}
+                  {printMode ? (
+                    church.tel
+                  ) : (
+                    <a href={telHref(church.tel)} className="hover:text-primary">
+                      {church.tel}
+                    </a>
+                  )}{" "}
+                  {church.fax &&
+                    (printMode ? (
+                      `| FAX ${church.fax}`
+                    ) : (
+                      <>
+                        |{" "}
+                        <a href={telHref(church.fax)} className="hover:text-primary">
+                          FAX {church.fax}
+                        </a>
+                      </>
+                    ))}
                 </span>
               </div>
               {church.email && (
                 <div className="flex items-center gap-1.5">
                   <img src={mailIcon} alt="" className="w-3.5 h-3.5 shrink-0" />
-                  <span>{church.email}</span>
+                  {printMode ? (
+                    <span>{church.email}</span>
+                  ) : (
+                    <a href={mailtoHref(church.email)} className="hover:text-primary">
+                      {church.email}
+                    </a>
+                  )}
                 </div>
               )}
             </div>

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { telHref, mailtoHref } from "@/utils/contactLinks";
 import FooterLocation from "@/assets/web-icon/footer-location.svg";
 import FooterPhone from "@/assets/web-icon/footer-phone.svg";
 import FooterEmail from "@/assets/web-icon/footer-email.svg";
@@ -58,15 +59,18 @@ export default function Footer({ isHome = false }) {
                       className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`}
                       alt=""
                     />
-                    <span>
+                    <a href={telHref(church.tel)} className={`transition-colors ${linkColorClass}`}>
                       TEL <strong>{church.tel}</strong>
-                    </span>
+                    </a>
                     {church.fax && (
                       <>
                         <span className={isHome ? "text-white/40" : "text-grey-5"}>|</span>
-                        <span>
+                        <a
+                          href={telHref(church.fax)}
+                          className={`transition-colors ${linkColorClass}`}
+                        >
                           FAX <strong>{church.fax}</strong>
-                        </span>
+                        </a>
                       </>
                     )}
                   </div>
@@ -78,7 +82,12 @@ export default function Footer({ isHome = false }) {
                       className={`w-5 h-5 shrink-0 ${isHome ? "invert brightness-0" : ""}`}
                       alt=""
                     />
-                    <span>{church.email}</span>
+                    <a
+                      href={mailtoHref(church.email)}
+                      className={`transition-colors ${linkColorClass}`}
+                    >
+                      {church.email}
+                    </a>
                   </div>
                 )}
               </div>
@@ -162,10 +171,26 @@ export default function Footer({ isHome = false }) {
             <div className="min-w-0 flex flex-col items-start gap-1.5 text-[length:var(--size-12)] text-grey-6 text-left break-words">
               <span>{church.address}</span>
               <span>
-                TEL {church.tel}
-                {church.fax ? ` · FAX ${church.fax}` : ""}
+                <a href={telHref(church.tel)} className="hover:text-primary transition-colors">
+                  TEL {church.tel}
+                </a>
+                {church.fax && (
+                  <>
+                    {" · "}
+                    <a href={telHref(church.fax)} className="hover:text-primary transition-colors">
+                      FAX {church.fax}
+                    </a>
+                  </>
+                )}
               </span>
-              {church.email && <span>{church.email}</span>}
+              {church.email && (
+                <a
+                  href={mailtoHref(church.email)}
+                  className="hover:text-primary transition-colors"
+                >
+                  {church.email}
+                </a>
+              )}
               <span>Copyright © Togather All rights reserved.</span>
             </div>
 

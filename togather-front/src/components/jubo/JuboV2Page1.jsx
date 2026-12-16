@@ -1,4 +1,7 @@
+import { useContext } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
+import { JuboPrintModeContext } from "./juboPrintMode";
+import { telHref, mailtoHref } from "@/utils/contactLinks";
 import locationIcon from "@/assets/web-icon/footer-location.svg";
 import phoneIcon from "@/assets/web-icon/footer-phone.svg";
 import mailIcon from "@/assets/web-icon/footer-email.svg";
@@ -7,6 +10,7 @@ import quoteRight from "@/assets/web-icon/quote-right.svg";
 
 export default function JuboV2Page1({ data }) {
   const { church } = useChurch();
+  const printMode = useContext(JuboPrintModeContext);
   const bgImage = church.profile?.representativeImageUrl;
 
   return (
@@ -42,13 +46,23 @@ export default function JuboV2Page1({ data }) {
               <div className="flex gap-1.5 items-center justify-center">
                 <img src={phoneIcon} alt="전화" className="w-4 h-4 flex-shrink-0" style={{ filter: 'brightness(0) invert(1)' }} />
                 <div className="text-xs">
-                  <div>T. {church.tel}</div>
-                  <div>F. {church.fax}</div>
+                  <div>
+                    T. {printMode ? church.tel : <a href={telHref(church.tel)}>{church.tel}</a>}
+                  </div>
+                  <div>
+                    F. {printMode ? church.fax : <a href={telHref(church.fax)}>{church.fax}</a>}
+                  </div>
                 </div>
               </div>
               <div className="flex gap-1.5 items-center justify-center">
                 <img src={mailIcon} alt="이메일" className="w-4 h-4 flex-shrink-0" style={{ filter: 'brightness(0) invert(1)' }} />
-                <span className="truncate text-xs">{church.email}</span>
+                {printMode ? (
+                  <span className="truncate text-xs">{church.email}</span>
+                ) : (
+                  <a href={mailtoHref(church.email)} className="truncate text-xs">
+                    {church.email}
+                  </a>
+                )}
               </div>
             </div>
           </div>

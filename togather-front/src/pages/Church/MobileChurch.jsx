@@ -7,6 +7,7 @@ import KakaoMap from "@/components/common/KakaoMap";
 import { useToast } from "@/contexts/ToastContext";
 import { kakaoMapLink } from "@/utils/kakaoMapLink";
 import { toTransitLegs } from "@/utils/transitLegs";
+import { telHref } from "@/utils/contactLinks";
 import SearchInput from "@/components/common/SearchInput";
 import FallbackImage from "@/components/church/FallbackImage";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -87,7 +88,7 @@ export function VisionTab({ church }) {
 
   return (
     <div className="px-5 py-5 flex flex-col gap-5">
-      <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-4">
+      <div className="rounded-xl bg-gradient-to-b from-bluegrey-2 to-white py-5 px-6">
         <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">
           {mainTitle}
         </h2>
@@ -591,9 +592,17 @@ export function DirectionTab({ church }) {
           <div className="flex items-center gap-2">
             <img src={IcoPhone} className="w-4 h-4 shrink-0" alt="" />
             <p className="text-caption text-grey-7">
-              {church.tel}
+              {church.tel && (
+                <a href={telHref(church.tel)} className="hover:text-primary transition-colors">
+                  TEL {church.tel}
+                </a>
+              )}
               {church.tel && church.fax && " · "}
-              {church.fax && `FAX ${church.fax}`}
+              {church.fax && (
+                <a href={telHref(church.fax)} className="hover:text-primary transition-colors">
+                  FAX {church.fax}
+                </a>
+              )}
             </p>
           </div>
         )}
