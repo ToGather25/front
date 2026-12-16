@@ -102,7 +102,7 @@ export default function Settings() {
           </a>
           에서 수정합니다. 교회소개 내용(인사말·비전·섬기는 사람들 등)은{" "}
           <a href="/admin/church-intro" className="text-primary underline">
-            교회소개 관리
+            교회 콘텐츠 관리
           </a>
           에서 수정합니다.
         </p>

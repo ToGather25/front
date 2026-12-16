@@ -80,12 +80,12 @@ describe("MembersManage — 교인 목록 탭", () => {
   });
 
   it("목록을 불러와 렌더링한다", async () => {
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     expect((await screen.findAllByText("김은혜")).length).toBeGreaterThan(0);
   });
 
   it("부서/직책 필터, 교인 등록, 엑셀 다운로드, 삭제 버튼이 존재하지 않는다", async () => {
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
 
     expect(screen.queryByText("부서")).not.toBeInTheDocument();
@@ -97,7 +97,7 @@ describe("MembersManage — 교인 목록 탭", () => {
 
   it("검색어를 입력하면 디바운스 후 keyword로 서버 검색을 호출한다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     vi.clearAllMocks();
     api.get.mockResolvedValue({ data: { data: PAGE_RESPONSE } });
@@ -125,7 +125,7 @@ describe("MembersManage — 교인 목록 탭", () => {
       hasAccount: true,
     };
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     api.get.mockResolvedValue({ data: { data: detail } });
 
@@ -146,7 +146,7 @@ describe("MembersManage — 교인 목록 탭", () => {
       hasAccount: true,
     };
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     api.get.mockResolvedValue({ data: { data: detail } });
 
@@ -158,7 +158,7 @@ describe("MembersManage — 교인 목록 탭", () => {
 
   it("승인 대기 탭은 GET /church/admin/signup-requests 결과를 보여준다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
 
     await user.click(screen.getByText("승인 대기"));
@@ -173,7 +173,7 @@ describe("MembersManage — 교인 목록 탭", () => {
   it("승인을 누르면 approve를 호출하고 목록을 다시 불러온다", async () => {
     api.post.mockResolvedValue({ data: { data: {} } });
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     await user.click(screen.getByText("승인 대기"));
     await screen.findAllByText("홍길동");
@@ -196,7 +196,7 @@ describe("MembersManage — 교인 목록 탭", () => {
   it("거절이 실패하면 에러 메시지를 보여준다", async () => {
     api.post.mockRejectedValue(new Error("network error"));
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     await user.click(screen.getByText("승인 대기"));
     await screen.findAllByText("홍길동");
@@ -210,7 +210,7 @@ describe("MembersManage — 교인 목록 탭", () => {
 
   it("상세 조회 중 에러가 발생하면 모달이 '정보를 찾을 수 없습니다.'로 표시되고 로딩 상태에 영원히 머무르지 않는다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
 
     // getMemberDetail이 reject하도록 모킹
@@ -227,7 +227,7 @@ describe("MembersManage — 교인 목록 탭", () => {
 
   it("변경 요청 탭은 구역/부서/소그룹 현재값→요청값 비교를 보여준다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
 
     await user.click(screen.getByText("변경 요청"));
@@ -242,7 +242,7 @@ describe("MembersManage — 교인 목록 탭", () => {
 
   it("처리자 이름 없이 승인을 누르면 안내 토스트만 뜨고 API는 호출되지 않는다", async () => {
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     await user.click(screen.getByText("변경 요청"));
     await screen.findByText("1구역");
@@ -256,18 +256,18 @@ describe("MembersManage — 교인 목록 탭", () => {
   it("처리자 이름을 입력하고 승인하면 approveMemberChangeRequest를 호출하고 목록을 다시 불러온다", async () => {
     api.post.mockResolvedValue({ data: { data: {} } });
     const user = userEvent.setup();
-    renderWithChurch(<MembersManage />);
+    renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByText("김은혜");
     await user.click(screen.getByText("변경 요청"));
     await screen.findByText("1구역");
 
-    await user.type(screen.getByPlaceholderText("예: 김관리"), "김관리");
+    await user.type(screen.getByPlaceholderText("이름을 입력하세요."), "이름");
     mockListGets({ changes: [] });
     await user.click(screen.getByRole("button", { name: "승인" }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/church/admin/member-change-requests/201/approve", {
-        processedBy: "김관리",
+        processedBy: "이름",
       }),
     );
     expect(await screen.findByText("대기 중인 변경 요청이 없습니다.")).toBeInTheDocument();

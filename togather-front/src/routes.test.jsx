@@ -89,7 +89,7 @@ describe("routes — /말씀 리다이렉트 + 라이브 기본 탭 라우트", 
     // 헤더 드롭다운(예배·방송 메뉴)에도 동일 라벨의 링크가 있어 getByRole은 모호해진다.
     // WordTabBar의 활성 탭(class="border-blue-8")을 명시적으로 찾아 검증한다.
     const activeTabButtons = screen
-      .getAllByRole("button", { name: "라이브" })
+      .getAllByRole("button", { name: "라이브 방송" })
       .filter((btn) => btn.className.includes("border-blue-8"));
     expect(activeTabButtons).toHaveLength(1);
   });

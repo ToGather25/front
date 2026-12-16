@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
+import { MEMBER_TABS } from "@/constants/adminTabs";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -16,8 +18,11 @@ import {
   rejectSignupRequest,
 } from "@/services/signupRequestService";
 import PrevNextPagination from "@/components/common/PrevNextPagination";
+import AdminTabBar from "@/components/admin/AdminTabBar";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+
+const [TAB_LIST, TAB_CHANGES, TAB_PENDING] = MEMBER_TABS;
 
 const EMPTY_PAGE = {
   page: 0,
@@ -264,7 +269,11 @@ function MemberDetailModal({
 export default function MembersManage() {
   const { church } = useChurch();
   const pushToast = useToast();
-  const [activeTab, setActiveTab] = useState("active"); // "active" | "changes" | "pending"
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = MEMBER_TABS.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : TAB_LIST;
+  const setActiveTab = (tab) => setSearchParams({ tab });
   const [searchInput, setSearchInput] = useState("");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
@@ -396,45 +405,24 @@ export default function MembersManage() {
       "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.",
     );
 
-  const tabCls = (tab) =>
-    `px-5 py-2.5 text-body-5 md:text-body-3 font-medium border-b-2 transition-colors ${
-      activeTab === tab
-        ? "border-primary text-primary font-semibold"
-        : "border-transparent text-grey-6 hover:text-grey-9"
-    }`;
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교인 관리</h1>
       </div>
 
-      {/* 탭 */}
-      <div className="flex border-b border-grey-2 mb-5">
-        <button className={tabCls("active")} onClick={() => setActiveTab("active")}>
-          교인 목록
-          <span className="ml-1.5 text-body-5 text-grey-5">({pageInfo.totalElements})</span>
-        </button>
-        <button className={tabCls("changes")} onClick={() => setActiveTab("changes")}>
-          변경 요청
-          {changeRequests.length > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[length:var(--size-11)] font-bold">
-              {changeRequests.length}
-            </span>
-          )}
-        </button>
-        <button className={tabCls("pending")} onClick={() => setActiveTab("pending")}>
-          승인 대기
-          {pendingList.length > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[length:var(--size-11)] font-bold">
-              {pendingList.length}
-            </span>
-          )}
-        </button>
-      </div>
+      <AdminTabBar
+        tabs={[
+          { key: TAB_LIST, label: TAB_LIST, meta: `(${pageInfo.totalElements})` },
+          { key: TAB_CHANGES, label: TAB_CHANGES, badgeCount: changeRequests.length },
+          { key: TAB_PENDING, label: TAB_PENDING, badgeCount: pendingList.length },
+        ]}
+        activeTab={activeTab}
+        onSelect={setActiveTab}
+      />
 
       {/* ── 교인 목록 탭 ── */}
-      {activeTab === "active" && (
+      {activeTab === TAB_LIST && (
         <>
           <div className="bg-white rounded-2xl border border-grey-2 p-4 mb-4 flex flex-col md:flex-row md:items-center gap-3">
             <div className="relative w-full md:w-64">
@@ -570,13 +558,13 @@ export default function MembersManage() {
       )}
 
       {/* ── 변경 요청 탭 ── */}
-      {activeTab === "changes" && (
+      {activeTab === TAB_CHANGES && (
         <>
           <div className="bg-white rounded-2xl border border-grey-2 p-4 mb-4">
-            <label className={labelCls}>처리자 이름(승인/거절에 공통으로 쓰입니다)</label>
+            <label className={labelCls}>처리자 이름</label>
             <input
               className={`${inputCls} max-w-xs`}
-              placeholder="예: 김관리"
+              placeholder="이름을 입력하세요."
               value={processorName}
               onChange={(e) => setProcessorName(e.target.value)}
             />
@@ -654,7 +642,7 @@ export default function MembersManage() {
       )}
 
       {/* ── 승인 대기 탭 ── */}
-      {activeTab === "pending" && (
+      {activeTab === TAB_PENDING && (
         <>
           {pendingLoading ? (
             <div className="bg-white rounded-2xl border border-grey-2 flex justify-center py-16">

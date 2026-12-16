@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { AuthProvider, useAuth } from "@/contexts/auth";
 import { useEffect, useState } from "react";
 import IcoChart from "@/assets/web-icon/admin-chart-white.svg";
@@ -11,19 +11,25 @@ import IcoFile from "@/assets/web-icon/admin-file-white.svg";
 import IcoGallery from "@/assets/web-icon/admin-gallery-white.svg";
 import IcoSiteSettings from "@/assets/web-icon/admin-site-settings-white.svg";
 import IcoCalendar from "@/assets/web-icon/mypage-calendar-white.svg";
+import { WORSHIP_TABS, CHURCH_INTRO_TABS, MEMBER_TABS } from "@/constants/adminTabs";
 
 const MENU = [
   { label: "대시보드", to: "/admin", end: true, icon: IcoChart },
-  { label: "메인 페이지 관리", to: "/admin/main", icon: IcoMonitor },
-  { label: "교회소개 관리", to: "/admin/church-intro", icon: IcoChurchIntro },
-  { label: "예배 및 설교 관리", to: "/admin/worship", icon: IcoBook },
-  { label: "공지사항 관리", to: "/admin/notices", icon: IcoAnnounce },
-  { label: "교회일정 관리", to: "/admin/events", icon: IcoCalendar },
-  { label: "교인 관리", to: "/admin/members", icon: IcoUsers },
-  { label: "스마트 주보 관리", to: "/admin/jubo", icon: IcoFile },
-  { label: "갤러리 관리", to: "/admin/gallery", icon: IcoGallery },
-  { label: "메뉴 관리", to: "/admin/menus", icon: IcoFile },
+  { label: "교인 관리", to: "/admin/members", icon: IcoUsers, tabs: MEMBER_TABS },
   { label: "기도 / 문의 답변", to: "/admin/inquiries", icon: IcoAnnounce },
+  { label: "예배 및 설교 관리", to: "/admin/worship", icon: IcoBook, tabs: WORSHIP_TABS },
+  { label: "스마트 주보 관리", to: "/admin/jubo", icon: IcoFile },
+  { label: "교회일정 관리", to: "/admin/events", icon: IcoCalendar },
+  { label: "공지사항 관리", to: "/admin/notices", icon: IcoAnnounce },
+  { label: "갤러리 관리", to: "/admin/gallery", icon: IcoGallery },
+  { label: "메인 페이지 관리", to: "/admin/main", icon: IcoMonitor },
+  {
+    label: "교회 콘텐츠 관리",
+    to: "/admin/church-intro",
+    icon: IcoChurchIntro,
+    tabs: CHURCH_INTRO_TABS,
+  },
+  { label: "메뉴 관리", to: "/admin/menus", icon: IcoFile },
   { label: "사이트 기본 설정", to: "/admin/settings", icon: IcoSiteSettings },
 ];
 
@@ -42,6 +48,9 @@ function AdminGuard({ children }) {
 }
 
 function AdminSidebarContent({ onNavigate }) {
+  const location = useLocation();
+  const currentTab = new URLSearchParams(location.search).get("tab");
+
   return (
     <>
       {/* Logo / title */}
@@ -65,30 +74,55 @@ function AdminSidebarContent({ onNavigate }) {
 
       {/* Nav */}
       <nav className="flex-1 py-4 px-3 flex flex-col gap-0.5 overflow-y-auto">
-        {MENU.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[length:var(--size-13)] font-medium transition-colors ${
-                isActive ? "bg-white/10 text-white" : "text-white/55 hover:text-white hover:bg-white/8"
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <img
-                  src={item.icon}
-                  className={`w-[var(--size-18)] h-[var(--size-18)] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
-                  alt=""
-                />
-                {item.label}
-              </>
-            )}
-          </NavLink>
-        ))}
+        {MENU.map((item) => {
+          const isParentActive = location.pathname === item.to;
+          return (
+            <div key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[length:var(--size-13)] font-medium transition-colors ${
+                    isActive ? "bg-white/10 text-white" : "text-white/55 hover:text-white hover:bg-white/8"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <img
+                      src={item.icon}
+                      className={`w-[var(--size-18)] h-[var(--size-18)] shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-55"}`}
+                      alt=""
+                    />
+                    {item.label}
+                  </>
+                )}
+              </NavLink>
+
+              {/* 탭이 있는 메뉴는 현재 그 화면에 있을 때만 하위 탭을 depth로 펼쳐 보여준다 */}
+              {item.tabs && isParentActive && (
+                <div className="flex flex-col gap-0.5 mt-0.5 mb-1">
+                  {item.tabs.map((tab, i) => {
+                    const active = currentTab ? currentTab === tab : i === 0;
+                    return (
+                      <NavLink
+                        key={tab}
+                        to={{ pathname: item.to, search: `?tab=${encodeURIComponent(tab)}` }}
+                        onClick={onNavigate}
+                        className={`ml-4 pl-8.5 pr-3 py-2 rounded-lg text-[length:var(--size-12)] font-medium transition-colors ${
+                          active ? "bg-white/10 text-white" : "text-white/45 hover:text-white hover:bg-white/8"
+                        }`}
+                      >
+                        {tab}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
     </>
   );
@@ -153,7 +187,7 @@ function AdminLayoutInner() {
               </span>
               <button
                 onClick={logout}
-                className="px-3 md:px-4 py-1.5 rounded-full border border-grey-3 text-body-5 font-medium text-grey-7 hover:border-grey-5 hover:text-grey-9 transition-colors"
+                className="px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-grey-3 text-body-5 md:text-body-4 font-medium text-grey-7 hover:border-grey-5 hover:text-grey-9 transition-colors"
               >
                 로그아웃
               </button>

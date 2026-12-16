@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { CHURCH_INTRO_TABS as TABS } from "@/constants/adminTabs";
 import AdminTabBar from "@/components/admin/AdminTabBar";
 import GreetingEditor from "@/components/admin/churchIntro/GreetingEditor";
 import VisionEditor from "@/components/admin/churchIntro/VisionEditor";
@@ -14,23 +15,6 @@ import MissionNewsManage from "@/components/admin/churchIntro/MissionNewsManage"
 import DistrictMeetingsEditor from "@/components/admin/churchIntro/DistrictMeetingsEditor";
 import DiscipleTrainingEditor from "@/components/admin/churchIntro/DiscipleTrainingEditor";
 import NurtureProgramsEditor from "@/components/admin/churchIntro/NurtureProgramsEditor";
-
-const TABS = [
-  "인사말",
-  "교회 비전",
-  "교회 연혁",
-  "섬기는 사람들",
-  "층별 안내",
-  "오시는 길",
-  "차량운행 안내",
-  "주일학교",
-  "전도회 소개",
-  "국내외 사역",
-  "선교지 소식",
-  "구역모임",
-  "제자훈련",
-  "양육프로그램",
-];
 
 const TAB_CONTENT = {
   인사말: <GreetingEditor />,

@@ -60,7 +60,7 @@ describe("Settings — 교회 기본 정보 수정", () => {
       "href",
       "/admin/main",
     );
-    expect(screen.getByRole("link", { name: "교회소개 관리" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "교회 콘텐츠 관리" })).toHaveAttribute(
       "href",
       "/admin/church-intro",
     );
