@@ -31,11 +31,11 @@ function ReplyPreview({ reply }) {
     <div className="mt-2.5">
       <div className="flex items-center gap-1.5">
         <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-        <span className="text-body-6 font-semibold text-grey-8">{reply.author}</span>
+        <span className="text-body-5 font-semibold text-grey-8">{reply.author}</span>
       </div>
-      <div className="relative">
+      <div className="flex items-start justify-between gap-2 mt-1">
         <p
-          className={`text-body-6 text-grey-6 mt-1 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}
+          className={`text-body-5 text-grey-6 mt-1 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}
         >
           {reply.text}
         </p>
@@ -47,7 +47,7 @@ function ReplyPreview({ reply }) {
               setExpanded((v) => !v);
             }}
             aria-label={expanded ? "접기" : "더보기"}
-            className="absolute top-1 right-0 text-grey-4 hover:text-primary transition-colors"
+            className="shrink-0 pt-1 text-grey-4 hover:text-primary transition-colors"
           >
             <svg
               className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`}

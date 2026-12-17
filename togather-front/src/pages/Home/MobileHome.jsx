@@ -164,7 +164,7 @@ function ThisWeekMessageSection({ sermon }) {
             >
               "{verseText || sermon.scripture}"
             </p>
-            <p className="text-body-5 text-bluegrey-7 text-right">— {sermon.scripture}</p>
+            <p className="text-body-5 text-bluegrey-7 text-right pr-4">— {sermon.scripture}</p>
           </>
         ) : (
           <p className="text-[length:var(--size-13)] text-bluegrey-7 text-center py-8">

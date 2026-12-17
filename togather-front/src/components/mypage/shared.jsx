@@ -395,14 +395,14 @@ export function CollapsibleContent({ content, className = "" }) {
   if (!content) return null;
   const isLong = content.length > CONTENT_PREVIEW_THRESHOLD;
   return (
-    <div className={`relative ${className}`}>
+    <div className={`flex items-start justify-between gap-2 mt-1 ${className}`}>
       <p className={`${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-2"}`}>{content}</p>
       {isLong && (
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-label={expanded ? "접기" : "더보기"}
-          className="absolute top-0 right-0 text-grey-5 hover:text-primary transition-colors"
+          className="shrink-0 pt-2 text-grey-5 hover:text-primary transition-colors"
         >
           <svg
             className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""}`}

@@ -371,22 +371,6 @@ export default function MobileRegister({
                   className={inputCls}
                 />
               </div>
-              <div className="flex items-center gap-3 py-3 px-4 bg-blue-1 rounded-xl border border-blue-2">
-                <input
-                  id="mobile-isNewcomer"
-                  name="isNewcomer"
-                  type="checkbox"
-                  checked={form.isNewcomer}
-                  onChange={onChange}
-                  className="w-4 h-4 accent-blue-7 shrink-0"
-                />
-                <label
-                  htmlFor="mobile-isNewcomer"
-                  className="text-body-3 text-blue-8 cursor-pointer select-none"
-                >
-                  새신자입니다
-                </label>
-              </div>
             </div>
           )}
         </div>

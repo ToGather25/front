@@ -34,7 +34,7 @@ function AnswerPreview({ answer, author }) {
         <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
         <span className="text-body-5 font-semibold text-grey-8">{author ?? "문의 답변"}</span>
       </div>
-      <div className="relative">
+      <div className="flex items-start justify-between gap-2 mt-1">
         <p
           className={`text-body-5 text-grey-6 mt-2 ${isLong ? "pr-6" : ""} ${expanded ? "" : "line-clamp-1"}`}
         >
@@ -48,7 +48,7 @@ function AnswerPreview({ answer, author }) {
               setExpanded((v) => !v);
             }}
             aria-label={expanded ? "접기" : "더보기"}
-            className="absolute top-1 right-0 text-grey-4 hover:text-primary transition-colors"
+            className="shrink-0 pt-2 text-grey-4 hover:text-primary transition-colors"
           >
             <svg
               className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`}

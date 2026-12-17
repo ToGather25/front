@@ -52,6 +52,37 @@ describe("Gyojeokbu — 로그인 가드", () => {
     const row = table.getByText("이수진").closest("tr");
     expect(within(row).getByText("-")).toBeInTheDocument();
   });
+
+  it("데스크톱 표의 전화번호를 누르면 클립보드에 복사되고 토스트가 뜬다(상세로 이동하지 않음)", async () => {
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com", name: "홍길동" }));
+    api.get.mockResolvedValue({
+      data: { data: [{ ...DIRECTORY[0], phone: "010-1234-5678" }] },
+    });
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      writable: true,
+      configurable: true,
+    });
+    renderWithChurch(<Gyojeokbu />, { withAuth: true });
+
+    await user.click(await screen.findByText("010-1234-5678"));
+
+    expect(writeText).toHaveBeenCalledWith("010-1234-5678");
+    expect(await screen.findByText("전화번호가 복사되었습니다")).toBeInTheDocument();
+  });
+
+  it("모바일 카드의 전화 버튼은 tel: 링크다", async () => {
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com", name: "홍길동" }));
+    api.get.mockResolvedValue({
+      data: { data: [{ ...DIRECTORY[0], phone: "010-1234-5678" }] },
+    });
+    renderWithChurch(<Gyojeokbu />, { withAuth: true });
+
+    const callLink = await screen.findByLabelText("김민수에게 전화 걸기");
+    expect(callLink).toHaveAttribute("href", "tel:01012345678");
+  });
 });
 
 describe("Gyojeokbu — 검색·필터", () => {

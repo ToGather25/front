@@ -14,7 +14,6 @@ function Harness({ onSubmit = vi.fn(), status = "idle", submitError = "" }) {
     birthMonth: "",
     birthDay: "",
     phone: "",
-    isNewcomer: false,
     agreePrivacy: false,
   });
   const onChange = (e) => {

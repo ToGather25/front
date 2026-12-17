@@ -21,7 +21,10 @@ export default function SplashScreen({ show }) {
       {!loading && (
         <>
           <ChurchLogo variant="vertical" className="w-28" />
-          <p className="mt-5 text-center text-body-4 text-grey-6 leading-relaxed">
+          <p 
+            className="mt-5 text-center text-body-4 text-grey-6 leading-relaxed"
+            style={{ fontFamily: '"Gowun Batang", serif' }}
+          >
             같이, 가치있는
             <br />
             신앙생활

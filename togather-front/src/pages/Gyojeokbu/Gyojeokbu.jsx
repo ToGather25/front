@@ -2,12 +2,14 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getMemberDirectory } from "@/services/memberService";
 import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import SearchInput from "@/components/common/SearchInput";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -41,23 +43,38 @@ function MemberCard({ m, searchQ, onClick }) {
   };
 
   return (
-    <button
-      onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[var(--shadow-card-xs)] text-left transition-colors active:bg-bluegrey-1"
-    >
-      <Avatar name={m.name} />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 mb-0.5">
-          <span className="text-body-4 font-bold text-grey-12 truncate">{highlight(m.name)}</span>
-          <RoleChip role={m.role} compact />
+    <div className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[var(--shadow-card-xs)] transition-colors">
+      <button
+        onClick={onClick}
+        className="flex-1 min-w-0 flex items-center gap-3 text-left active:opacity-70"
+      >
+        <Avatar name={m.name} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="text-body-4 font-bold text-grey-12 truncate">
+              {highlight(m.name)}
+            </span>
+            <RoleChip role={m.role} compact />
+          </div>
+          <div className="flex items-center gap-1 text-caption text-grey-5 truncate">
+            <span className="truncate">
+              {[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}
+              {m.phone ? ` · ${m.phone}` : ""}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-1 text-caption text-grey-5 truncate">
-          <span className="truncate">
-            {[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}
-            {m.phone ? ` · ${m.phone}` : ""}
-          </span>
-        </div>
-      </div>
+      </button>
+      {/* 명부 목록에서 바로 전화 연결 — 모바일은 tel: 링크(기획서 4-1(5)) */}
+      {m.phone && (
+        <a
+          href={`tel:${m.phone.replace(/[^0-9+]/g, "")}`}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`${m.name}에게 전화 걸기`}
+          className="shrink-0 w-9 h-9 rounded-full bg-blue-1 flex items-center justify-center active:bg-blue-2 transition-colors"
+        >
+          <img src={IcoPhone} className="w-4 h-4" alt="" />
+        </a>
+      )}
       <svg
         className="w-4 h-4 text-grey-4 shrink-0"
         fill="none"
@@ -67,12 +84,26 @@ function MemberCard({ m, searchQ, onClick }) {
       >
         <path d="M9 6l6 6-6 6" />
       </svg>
-    </button>
+    </div>
   );
 }
 
 /* ── Table row ── */
 function MemberRow({ m, isAlt, searchQ, onClick }) {
+  const pushToast = useToast();
+
+  // 명부 테이블에서 바로 전화 연결 — PC는 번호 복사를 지원한다(기획서 4-1(5)).
+  // 행 자체도 클릭 시 상세로 이동하므로 복사 버튼 클릭은 전파를 막는다.
+  async function handleCopyPhone(e) {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(m.phone);
+      pushToast("전화번호가 복사되었습니다");
+    } catch {
+      // 클립보드 API 미지원 환경 — 조용히 무시(번호는 여전히 화면에 보임)
+    }
+  }
+
   const highlight = (text) => {
     if (!searchQ || !text || !text.includes(searchQ)) return text;
     const i = text.indexOf(searchQ);
@@ -108,7 +139,18 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
         {highlight(m.smallGroup) || "-"}
       </td>
       <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-3 font-semibold text-grey-9">
-        {highlight(m.phone) || "-"}
+        {m.phone ? (
+          <button
+            onClick={handleCopyPhone}
+            title="전화번호 복사"
+            className="inline-flex items-center gap-1.5 hover:text-blue-7 transition-colors"
+          >
+            {highlight(m.phone)}
+            <img src={IcoPhone} className="w-3.5 h-3.5" alt="" />
+          </button>
+        ) : (
+          "-"
+        )}
       </td>
     </tr>
   );

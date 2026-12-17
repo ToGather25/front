@@ -15,7 +15,7 @@ import api from "./api";
  * @property {string} department    - 부서
  * @property {string} smallGroup    - 소그룹
  * @property {string} registeredAt  - "YYYY-MM-DD"
- * @property {string} baptismDate   - "YYYY-MM-DD", 교적부 미연결이면 null
+ * @property {string} baptismDate   - "YYYY-MM-DD", 교적부 연결 안됨이면 null
  * @property {string} address
  * @property {string|null} profileImageUrl
  */

@@ -32,7 +32,6 @@ async function fillBasicFields(user, desktopEl, { name = "김철수", phone = "0
   await user.selectOptions(desktopEl.querySelector('select[name="birthMonth"]'), "5");
   await user.selectOptions(desktopEl.querySelector('select[name="birthDay"]'), "10");
   await user.type(desktop.getByPlaceholderText("010-0000-0000"), phone);
-  await user.click(desktop.getByLabelText("새신자입니다"));
   await user.click(desktop.getByLabelText(/개인정보 수집.*동의합니다/));
 }
 
@@ -71,7 +70,6 @@ describe("Register", () => {
         name: "김철수",
         birthdate: "1995-05-10",
         phone: "010-1111-2222",
-        isNewcomer: true,
         agreePrivacy: true,
       }),
     );
@@ -105,7 +103,6 @@ describe("Register", () => {
     await user.selectOptions(desktopEl.querySelector('select[name="birthMonth"]'), "5");
     await user.selectOptions(desktopEl.querySelector('select[name="birthDay"]'), "10");
     await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
-    await user.click(desktop.getByLabelText("새신자입니다"));
     await user.click(desktop.getByLabelText(/개인정보 수집.*동의합니다/));
     await user.click(desktop.getByRole("button", { name: "가입 신청하기" }));
 

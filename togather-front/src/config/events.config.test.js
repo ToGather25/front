@@ -26,7 +26,7 @@ describe("buildEventCategories", () => {
 });
 
 describe("buildVisibleCategories", () => {
-  it("비로그인/교적부 미연결이면 예배/교회 행사만 보인다", () => {
+  it("비로그인/교적부 연결 안됨이면 예배/교회 행사만 보인다", () => {
     expect(buildVisibleCategories()).toEqual([WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY]);
     expect(buildVisibleCategories({})).toEqual([WORSHIP_CATEGORY, CHURCH_WIDE_CATEGORY]);
   });
