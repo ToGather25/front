@@ -17,7 +17,7 @@ import {
   approveSignupRequest,
   rejectSignupRequest,
 } from "@/services/signupRequestService";
-import PrevNextPagination from "@/components/common/PrevNextPagination";
+import NumberedPagination from "@/components/common/NumberedPagination";
 import AdminTabBar from "@/components/admin/AdminTabBar";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -556,7 +556,12 @@ export default function MembersManage() {
             </>
           )}
 
-          <PrevNextPagination page={page} hasNext={pageInfo.hasNext} onChange={setPage} />
+          <NumberedPagination
+            total={pageInfo.totalElements}
+            perPage={pageInfo.size}
+            current={page}
+            onChange={setPage}
+          />
         </>
       )}
 

@@ -37,61 +37,61 @@ function Card({ title, children, right }) {
  * 위/아래 버튼으로 노출 순서(=지도 위 노선 순서)를 바꿀 수 있다. */
 function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddress }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
       <button
         type="button"
         onClick={onPickAddress}
-        className={`flex-1 min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
+        className={`w-full sm:flex-1 sm:min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
           wp.label ? "border-grey-3 text-grey-10" : "border-dashed border-grey-3 text-grey-5"
         }`}
       >
         {wp.label || "주소 검색"}
       </button>
-      <div className="shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         <TimePicker
           value={wp.time}
           onChange={(time) => onUpdate({ time })}
           ariaLabel="경유지 시각"
-          widthClassName="w-64"
+          widthClassName="w-full sm:w-64"
         />
-      </div>
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={() => onMove(-1)}
-          disabled={index === 0}
-          aria-label="경유지 위로 이동"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        >
-          ↑
-        </button>
-        <button
-          type="button"
-          onClick={() => onMove(1)}
-          disabled={index === total - 1}
-          aria-label="경유지 아래로 이동"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        >
-          ↓
-        </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label="경유지 삭제"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
-        >
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onMove(-1)}
+            disabled={index === 0}
+            aria-label="경유지 위로 이동"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+            ↑
+          </button>
+          <button
+            type="button"
+            onClick={() => onMove(1)}
+            disabled={index === total - 1}
+            aria-label="경유지 아래로 이동"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label="경유지 삭제"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+          >
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -227,7 +227,7 @@ export default function StaffEditor() {
               onChange={(e) => setHeadPastor((p) => ({ ...p, email: e.target.value }))}
             />
           </div>
-          <div className="col-span-2 flex gap-6 items-start">
+          <div className="col-span-2 flex flex-col sm:flex-row gap-6 items-start">
             <div className="w-60 shrink-0">
               <ImageUploadField
                 id="head-pastor-image"
@@ -237,7 +237,7 @@ export default function StaffEditor() {
                 aspect={3 / 4}
               />
             </div>
-            <div className="flex-1 flex flex-col gap-4">
+            <div className="flex-1 flex flex-col gap-4 w-full">
               <div>
                 <label className={labelCls}>학력 (줄바꿈으로 여러 줄)</label>
                 <textarea
