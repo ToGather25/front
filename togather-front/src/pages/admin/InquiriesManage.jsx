@@ -7,7 +7,7 @@ import {
   answerMemberInquiry,
 } from "@/services/adminInquiryService";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import PrevNextPagination from "@/components/common/PrevNextPagination";
+import NumberedPagination from "@/components/common/NumberedPagination";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -17,7 +17,7 @@ const TABS = [
   { key: "inquiry", label: "문의 답변" },
 ];
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
   const [editing, setEditing] = useState(!initialValue);
@@ -159,7 +159,12 @@ function PrayerList() {
           />
         </div>
       ))}
-      <PrevNextPagination page={page} hasNext={page * PAGE_SIZE < prayers.length} onChange={setPage} />
+      <NumberedPagination
+        total={prayers.length}
+        perPage={PAGE_SIZE}
+        current={page}
+        onChange={setPage}
+      />
     </div>
   );
 }
@@ -220,7 +225,12 @@ function MemberInquiryList() {
           />
         </div>
       ))}
-      <PrevNextPagination page={page} hasNext={page * PAGE_SIZE < inquiries.length} onChange={setPage} />
+      <NumberedPagination
+        total={inquiries.length}
+        perPage={PAGE_SIZE}
+        current={page}
+        onChange={setPage}
+      />
     </div>
   );
 }

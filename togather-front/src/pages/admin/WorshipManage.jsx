@@ -14,6 +14,7 @@ import {
   endBroadcast,
 } from "@/services/sermonService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import NumberedPagination from "@/components/common/NumberedPagination";
 import AdminTabBar from "@/components/admin/AdminTabBar";
 import WorshipTypesEditor from "@/components/admin/worship/WorshipTypesEditor";
 import PendingWorshipTab from "@/components/admin/worship/PendingWorshipTab";
@@ -27,9 +28,9 @@ import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useToast } from "@/contexts/ToastContext";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
-// 관리자 목록은 페이지네이션 UI 없이 전체를 한 번에 보여준다 — 교회 한 곳의
-// 설교 수가 이 상한을 넘으면 다시 짚어볼 필요가 있다(갤러리 사이클과 동일한
-// 임시방편, 정식 페이지네이션은 별도 과제로 남겨둔다).
+// 서버에서 한 번에 받아오는 상한 — 화면 쪽 10개씩 페이지네이션(필터링 후 클라이언트에서
+// 자름)은 이 안에서만 동작한다. 교회 한 곳의 설교 수가 이 상한을 넘으면 서버 페이지네이션
+// 으로 바꿔야 한다.
 const ADMIN_LIST_SIZE = 200;
 
 const BROADCAST_LABEL = { BEFORE: "예약됨", LIVE: "방송 중", ENDED: "종료됨" };
@@ -369,6 +370,7 @@ export default function WorshipManage() {
   const [filter, setFilter] = useState("전체");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [page, setPage] = useState(1);
   const [sermons, setSermons] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingSermon, setEditingSermon] = useState(null);
@@ -397,6 +399,7 @@ export default function WorshipManage() {
       .then(({ sermons: list }) => {
         if (cancelled) return;
         setSermons(list);
+        setPage(1);
         setLoading(false);
       })
       .catch((err) => {
@@ -461,6 +464,8 @@ export default function WorshipManage() {
   }
 
   const filtered = filter === "전체" ? sermons : sermons.filter((s) => s.worshipType === filter);
+  const PAGE_SIZE = 10;
+  const pagedFiltered = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   async function handleSave(form) {
     if (
@@ -619,7 +624,7 @@ export default function WorshipManage() {
         {adminTab === "예배 목록" && (
           <button
             onClick={() => setShowMethodModal(true)}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
           >
             설교 등록
           </button>
@@ -647,7 +652,10 @@ export default function WorshipManage() {
               <select
                 id="worship-filter-type"
                 value={filter}
-                onChange={(e) => setFilter(e.target.value)}
+                onChange={(e) => {
+                  setFilter(e.target.value);
+                  setPage(1);
+                }}
                 className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
               >
                 {filterTypes.map((t) => (
@@ -706,7 +714,7 @@ export default function WorshipManage() {
             <>
               {/* 모바일: 카드 목록 */}
               <div className="md:hidden flex flex-col gap-2.5" data-testid="worship-mobile-cards">
-                {filtered.map((s) => (
+                {pagedFiltered.map((s) => (
                   <div key={s.id} className="bg-white rounded-xl border border-grey-2 p-4">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="shrink-0 text-body-6 font-medium text-primary bg-blue-1 px-1.5 py-0.5 rounded">
@@ -779,10 +787,10 @@ export default function WorshipManage() {
                   <span className="text-center">주보</span>
                   <span className="text-center">관리</span>
                 </div>
-                {filtered.map((s, i) => (
+                {pagedFiltered.map((s, i) => (
                   <div
                     key={s.id}
-                    className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
+                    className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < pagedFiltered.length - 1 ? "border-b border-grey-2" : ""}`}
                     style={{ gridTemplateColumns: "var(--grid-admin-worship-desktop)" }}
                   >
                     <span className="text-body-5 text-grey-6 truncate">{s.sermonDate}</span>
@@ -831,6 +839,13 @@ export default function WorshipManage() {
                   </div>
                 ))}
               </div>
+
+              <NumberedPagination
+                total={filtered.length}
+                perPage={PAGE_SIZE}
+                current={page}
+                onChange={setPage}
+              />
             </>
           )}
         </>

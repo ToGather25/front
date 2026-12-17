@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 /**
  * 업로드 전 간단한 크롭(위치 이동 + 확대) 모달 — 외부 크롭 라이브러리 없이 캔버스로
@@ -140,49 +141,56 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center md:p-6"
       style={{ background: "rgba(0,0,0,.6)" }}
     >
-      <div className="bg-white rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-4">
-        <h3 className="text-sub-tit-5 font-bold text-grey-11 self-start">이미지 위치 조정</h3>
-
-        <div
-          ref={viewportRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="relative overflow-hidden rounded-lg bg-grey-11 cursor-grab active:cursor-grabbing touch-none"
-          style={{ width: viewport.width, height: viewport.height }}
-        >
-          <img
-            src={objectUrl}
-            alt=""
-            data-testid="image-crop-source"
-            draggable={false}
-            className="absolute select-none max-w-none"
-            style={{ left: offset.x, top: offset.y, width: imgW, height: imgH }}
-          />
+      <div className="bg-white w-full h-full md:w-auto md:h-auto rounded-none md:rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-4">
+        <div className="w-full flex items-center gap-1">
+          <ModalBackButton onClick={onCancel} />
+          <h3 className="flex-1 text-sub-tit-5 font-bold text-grey-11 text-center md:text-left">
+            이미지 위치 조정
+          </h3>
         </div>
 
-        <div className="w-full flex items-center gap-3">
-          <span className="text-body-5 text-grey-5 shrink-0">확대</span>
-          <input
-            type="range"
-            min={1}
-            max={3}
-            step={0.01}
-            value={zoom}
-            onChange={(e) => setZoom(Number(e.target.value))}
-            className="flex-1 accent-primary"
-          />
+        <div className="flex-1 md:flex-none flex flex-col items-center justify-center gap-4 w-full">
+          <div
+            ref={viewportRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="relative overflow-hidden rounded-lg bg-grey-11 cursor-grab active:cursor-grabbing touch-none"
+            style={{ width: viewport.width, height: viewport.height }}
+          >
+            <img
+              src={objectUrl}
+              alt=""
+              data-testid="image-crop-source"
+              draggable={false}
+              className="absolute select-none max-w-none"
+              style={{ left: offset.x, top: offset.y, width: imgW, height: imgH }}
+            />
+          </div>
+
+          <div className="w-full flex items-center gap-3">
+            <span className="text-body-5 text-grey-5 shrink-0">확대</span>
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.01}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="flex-1 accent-primary"
+            />
+          </div>
         </div>
 
         <div className="flex gap-3 justify-end w-full mt-1">
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소
           </button>
@@ -190,7 +198,7 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
             type="button"
             onClick={handleConfirm}
             disabled={!natural || confirming}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+            className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
           >
             적용
           </button>

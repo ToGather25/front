@@ -14,6 +14,7 @@ import { formatDotDate, formatTimeRange } from "@/utils/date";
 import { getRegistrationState } from "@/utils/eventStatus";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
@@ -482,6 +483,7 @@ export default function EventsManage() {
   const categories = buildEventCategories(communities);
   const [tab, setTab] = useState("전체");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [modal, setModal] = useState(null); // null | "new" | event
   const [saving, setSaving] = useState(false);
   const [registrationsFor, setRegistrationsFor] = useState(null); // null | event
@@ -491,6 +493,18 @@ export default function EventsManage() {
     .filter((e) => tab === "전체" || e.department === tab)
     .filter((e) => (e.title ?? "").includes(search) || (e.location ?? "").includes(search))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const PAGE_SIZE = 10;
+  const pagedFiltered = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function handleTabChange(t) {
+    setTab(t);
+    setPage(1);
+  }
+
+  function handleSearchChange(value) {
+    setSearch(value);
+    setPage(1);
+  }
 
   async function handleSave(form) {
     setSaving(true);
@@ -542,7 +556,7 @@ export default function EventsManage() {
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교회일정 관리</h1>
         <button
           onClick={() => setModal("new")}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
+          className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
           일정 등록
         </button>
@@ -554,7 +568,7 @@ export default function EventsManage() {
           {["전체", ...categories].map((t) => (
             <button
               key={t}
-              onClick={() => setTab(t)}
+              onClick={() => handleTabChange(t)}
               className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-medium transition-colors ${
                 t === tab
                   ? "bg-primary text-white"
@@ -570,7 +584,7 @@ export default function EventsManage() {
             className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full sm:w-64"
             placeholder="일정명 / 장소 검색"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
           />
           <img
             src={IcoSearch}
@@ -592,7 +606,7 @@ export default function EventsManage() {
         <>
           {/* 모바일: 카드 목록 */}
           <div className="md:hidden flex flex-col gap-2.5" data-testid="events-mobile-cards">
-            {filtered.map((e) => {
+            {pagedFiltered.map((e) => {
               const ds = getDepartmentStyle(e.department);
               const regState = getRegistrationState(e);
               return (
@@ -664,18 +678,20 @@ export default function EventsManage() {
               <span className="text-center">신청</span>
               <span className="text-center">관리</span>
             </div>
-            {filtered.map((e, i) => {
+            {pagedFiltered.map((e, i) => {
               const ds = getDepartmentStyle(e.department);
               const regState = getRegistrationState(e);
               return (
                 <div
                   key={e.id}
                   className={`grid items-center px-6 py-3.5 hover:bg-grey-1 transition-colors ${
-                    i < filtered.length - 1 ? "border-b border-grey-2" : ""
+                    i < pagedFiltered.length - 1 ? "border-b border-grey-2" : ""
                   }`}
                   style={{ gridTemplateColumns: GRID_COLS }}
                 >
-                  <span className="text-body-5 text-grey-5 text-center">{i + 1}</span>
+                  <span className="text-body-5 text-grey-5 text-center">
+                    {(page - 1) * PAGE_SIZE + i + 1}
+                  </span>
                   <span className="min-w-0 flex justify-center">
                     <span
                       className={`truncate max-w-full text-body-5 font-bold px-2 py-0.5 rounded ${ds.chip}`}
@@ -740,6 +756,13 @@ export default function EventsManage() {
               );
             })}
           </div>
+
+          <NumberedPagination
+            total={filtered.length}
+            perPage={PAGE_SIZE}
+            current={page}
+            onChange={setPage}
+          />
         </>
       )}
     </div>

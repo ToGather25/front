@@ -95,7 +95,7 @@ export default function KakaoAddressSearchModal({ title = "주소 검색", onCon
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-grey-3 text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
           >
             취소
           </button>

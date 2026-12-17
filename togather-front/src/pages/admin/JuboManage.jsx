@@ -26,8 +26,10 @@ import NewsSectionEditor from "@/components/admin/jubo/NewsSectionEditor";
 import PrayerTopicsSectionEditor from "@/components/admin/jubo/PrayerTopicsSectionEditor";
 import SermonNoteSectionEditor from "@/components/admin/jubo/SermonNoteSectionEditor";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import NumberedPagination from "@/components/common/NumberedPagination";
 import { useToast } from "@/contexts/ToastContext";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import LeaveConfirmModal from "@/components/admin/LeaveConfirmModal";
 
 const AUTO_SAVE_INTERVAL_SEC = 5 * 60;
 
@@ -56,11 +58,15 @@ function StatusBadge({ published, current }) {
   );
 }
 
+const ISSUE_PAGE_SIZE = 10;
+
 /** 주보 목록(표) — 클릭하면 그 호를 수정 화면으로 연다. 발행본 중 가장 최신 호(목록은
  * 최신순이라 맨 처음 만나는 발행본)가 지금 공개 화면에 떠 있는 "현재 발행된 주보"다 —
  * 별도 조회 박스 없이 이 목록 안에서 바로 표시한다. */
 function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingIssueId }) {
   const currentIssueId = issues.find((issue) => issue.published)?.id;
+  const [page, setPage] = useState(1);
+  const pagedIssues = issues.slice((page - 1) * ISSUE_PAGE_SIZE, page * ISSUE_PAGE_SIZE);
   return (
     <div className="bg-white rounded-2xl border border-grey-2 p-6">
       <div className="flex items-center justify-between mb-5">
@@ -76,7 +82,7 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
         <>
           {/* 모바일: 카드 목록 */}
           <div className="md:hidden flex flex-col gap-2.5" data-testid="jubo-mobile-cards">
-            {issues.map((issue) => (
+            {pagedIssues.map((issue) => (
               <div key={issue.id} className="bg-white rounded-xl border border-grey-2 p-4">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="flex-1 min-w-0 truncate text-body-5 font-semibold text-grey-10">
@@ -120,11 +126,11 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
                 </tr>
               </thead>
               <tbody>
-                {issues.map((issue, i) => (
+                {pagedIssues.map((issue, i) => (
                   <tr
                     key={issue.id}
                     onClick={() => onOpenIssue(issue)}
-                    className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < issues.length - 1 ? "border-b border-grey-2" : ""}`}
+                    className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < pagedIssues.length - 1 ? "border-b border-grey-2" : ""}`}
                   >
                     <td className="text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
                       {issue.issueNo}
@@ -170,6 +176,13 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
               </tbody>
             </table>
           </div>
+
+          <NumberedPagination
+            total={issues.length}
+            perPage={ISSUE_PAGE_SIZE}
+            current={page}
+            onChange={setPage}
+          />
         </>
       )}
     </div>
@@ -265,6 +278,19 @@ export default function JuboManage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
+  // 취소/삭제 등으로 목록 상태(juboId===null && !creatingNew)로 돌아오면 view=edit
+  // 파라미터를 지운다 — 이 effect로 한 틱 늦춰야 한다. handleCancelDraft 안에서 이 호출을
+  // isDirty를 끄는 setState들과 같은 배치로 동기 호출하면, useLeaveGuard의 useBlocker가
+  // 아직 지난 렌더의 isDirty=true 클로저를 들고 있는 채로 이 네비게이션 자체를 가로막아
+  // LeaveConfirmModal이 중복으로 뜬다(사용자가 이미 취소 확인을 했는데도).
+  useEffect(() => {
+    const isEditingView = juboId !== null || creatingNew;
+    if (!isEditingView && searchParams.get("view") === "edit") {
+      setSearchParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [juboId, creatingNew]);
+
   // 지금 편집 중인 호가 그 초안 조회 응답과 같을 때만(이어서 편집하기), 또는 목록에서
   // 직접 연 호일 때만 섹션 본문을 각 에디터에 넘긴다 — "새 주보 발행"으로 막 만든
   // 호(juboId가 draft.id와도, openedIssue.id와도 다름)는 아직 저장한 섹션이 없으니
@@ -306,8 +332,6 @@ export default function JuboManage() {
   }
 
   function handleCancelDraft() {
-    if (!window.confirm("작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다."))
-      return;
     clearJuboDraftLocal(juboId);
     setJuboId(null);
     setIssueNo("");
@@ -315,7 +339,6 @@ export default function JuboManage() {
     setPublished(false);
     setCreatingNew(false);
     setOpenedIssue(null);
-    setSearchParams({}, { replace: true });
     refetchIssues();
   }
 
@@ -338,7 +361,6 @@ export default function JuboManage() {
       setPublished(false);
       setCreatingNew(false);
       setOpenedIssue(null);
-      setSearchParams({}, { replace: true });
       pushToast("삭제되었습니다");
       refetchIssues();
     } catch (err) {
@@ -516,10 +538,20 @@ export default function JuboManage() {
   // 그 사이 입력은 페이지를 벗어나면 잃을 수 있다).
   const isDirty = juboId !== null && !published;
   const leaveGuardModal = useLeaveGuard(isDirty);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   return (
     <div>
       {leaveGuardModal}
+      {confirmingCancel && (
+        <LeaveConfirmModal
+          onStay={() => setConfirmingCancel(false)}
+          onLeave={() => {
+            setConfirmingCancel(false);
+            handleCancelDraft();
+          }}
+        />
+      )}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
           스마트 주보 관리
@@ -531,7 +563,7 @@ export default function JuboManage() {
               setCreatingNew(true);
               setSearchParams({ view: "edit" });
             }}
-            className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold transition-colors"
+            className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold transition-colors"
           >
             새 주보 발행
           </button>
@@ -560,10 +592,7 @@ export default function JuboManage() {
             <h2 className="text-sub-tit-5 font-bold text-grey-10">새 주보 작성</h2>
             <button
               type="button"
-              onClick={() => {
-                setCreatingNew(false);
-                setSearchParams({}, { replace: true });
-              }}
+              onClick={() => setCreatingNew(false)}
               className="text-body-5 text-grey-5 hover:text-grey-8 transition-colors"
             >
               ← 목록으로
@@ -755,7 +784,7 @@ export default function JuboManage() {
                   type="button"
                   onClick={handleDeleteDraft}
                   disabled={deleting}
-                  className="px-5 py-2.5 rounded-xl border border-red-300 text-red-500 text-body-5 md:text-body-4 font-semibold hover:bg-red-50 disabled:opacity-50 transition-colors"
+                  className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-red-300 text-red-500 text-body-5 md:text-body-4 font-semibold hover:bg-red-50 disabled:opacity-50 transition-colors"
                 >
                   {deleting ? "삭제 중..." : "삭제"}
                 </button>
@@ -764,8 +793,8 @@ export default function JuboManage() {
               )}
               <div className="flex items-center gap-3">
                 <button
-                  onClick={handleCancelDraft}
-                  className="px-5 py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
+                  onClick={() => setConfirmingCancel(true)}
+                  className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
                   type="button"
                 >
                   취소

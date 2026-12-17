@@ -124,7 +124,7 @@ export default function Settings() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
+                  className="shrink-0 whitespace-nowrap px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
                 >
                   {saving ? "저장 중..." : "저장"}
                 </button>

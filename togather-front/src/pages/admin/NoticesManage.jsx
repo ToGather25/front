@@ -3,7 +3,6 @@ import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getNotices, createNotice, updateNotice, deleteNotice } from "@/services/noticeService";
-import PrevNextPagination from "@/components/common/PrevNextPagination";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
@@ -148,45 +147,32 @@ export default function NoticesManage() {
   const pushToast = useToast();
   const [tab, setTab] = useState("전체");
   const [search, setSearch] = useState("");
-  const [serverPage, setServerPage] = useState(1);
   const [clientPage, setClientPage] = useState(1);
   const [modal, setModal] = useState(null); // null | "new" | { notice }
 
-  const isFiltered = tab !== "전체" || search !== "";
   const {
     data: responseData = { data: [] },
     loading,
     refetch,
   } = useFetch(
-    () =>
-      isFiltered
-        ? getNotices(church.id, { limit: FILTER_FETCH_LIMIT })
-        : getNotices(church.id, { page: serverPage, limit: PAGE_SIZE }),
-    [church.id, isFiltered, serverPage],
+    () => getNotices(church.id, { limit: FILTER_FETCH_LIMIT }),
+    [church.id],
     { data: [] },
   );
   const notices = responseData.data;
 
-  const filtered = isFiltered
-    ? notices
-        .filter((n) => tab === "전체" || n.type === tab)
-        .filter((n) => n.title.includes(search))
-    : notices;
-  const displayPage = isFiltered ? clientPage : serverPage;
-  const paged = isFiltered
-    ? filtered.slice((clientPage - 1) * PAGE_SIZE, clientPage * PAGE_SIZE)
-    : filtered;
-  const hasNext = !isFiltered && notices.length === PAGE_SIZE;
+  const filtered = notices
+    .filter((n) => tab === "전체" || n.type === tab)
+    .filter((n) => n.title.includes(search));
+  const paged = filtered.slice((clientPage - 1) * PAGE_SIZE, clientPage * PAGE_SIZE);
 
   function handleTabChange(t) {
     setTab(t);
-    setServerPage(1);
     setClientPage(1);
   }
 
   function handleSearchChange(value) {
     setSearch(value);
-    setServerPage(1);
     setClientPage(1);
   }
 
@@ -223,7 +209,7 @@ export default function NoticesManage() {
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">공지사항 관리</h1>
         <button
           onClick={() => setModal("new")}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
+          className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
         >
           공지 등록
         </button>
@@ -332,7 +318,7 @@ export default function NoticesManage() {
                 style={{ gridTemplateColumns: "var(--grid-admin-notices-desktop)" }}
               >
                 <span className="text-body-5 text-grey-5 text-center">
-                  {(displayPage - 1) * PAGE_SIZE + i + 1}
+                  {(clientPage - 1) * PAGE_SIZE + i + 1}
                 </span>
                 <span className="min-w-0 flex justify-center">
                   <span
@@ -382,7 +368,7 @@ export default function NoticesManage() {
                   </button>
                   <button
                     onClick={() => handleDelete(n.id)}
-                    className="px-2.5 py-1 rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                    className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                   >
                     삭제
                   </button>
@@ -393,16 +379,12 @@ export default function NoticesManage() {
         </>
       )}
 
-      {isFiltered ? (
-        <NumberedPagination
-          total={filtered.length}
-          perPage={PAGE_SIZE}
-          current={clientPage}
-          onChange={setClientPage}
-        />
-      ) : (
-        <PrevNextPagination page={serverPage} hasNext={hasNext} onChange={setServerPage} />
-      )}
+      <NumberedPagination
+        total={filtered.length}
+        perPage={PAGE_SIZE}
+        current={clientPage}
+        onChange={setClientPage}
+      />
     </div>
   );
 }

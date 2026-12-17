@@ -201,12 +201,12 @@ describe("JuboManage — 주보 관리", () => {
       }
       return defaultImpl(url);
     });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />, { withRouter: true });
     await screen.findByText("예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "저장 안 하고 나가기" }));
 
     // draft 조회 응답은 그대로 남아있어도(같은 juboId=99), 한 번 취소한 뒤에는
     // useEffect가 다시 자동으로 열어버리면 안 된다 — 목록으로 완전히 빠져나와야 한다.
@@ -406,7 +406,6 @@ describe("JuboManage — 주보 관리", () => {
 
   it("상단 경고 문구 없이 완료 옆에 취소 버튼이 있고, 누르면 유실 경고 후 확인해야 닫힌다", async () => {
     mockCreateOnce();
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
@@ -416,10 +415,10 @@ describe("JuboManage — 주보 관리", () => {
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "취소" }));
-    expect(window.confirm).toHaveBeenCalledWith(
-      "작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다.",
-    );
-    // 취소를 확인하지 않았으므로(window.confirm → false) 섹션 에디터가 그대로 남아있어야 한다.
+    expect(await screen.findByText("저장하지 않은 변경사항이 있습니다")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "계속 편집하기" }));
+    // 계속 편집하기를 눌렀으므로 섹션 에디터가 그대로 남아있어야 한다.
     expect(screen.getByText("예배")).toBeInTheDocument();
   });
 
@@ -444,16 +443,13 @@ describe("JuboManage — 주보 관리", () => {
 
   it("작성 취소를 확인하면 목록 화면으로 돌아간다", async () => {
     mockCreateOnce();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "저장 안 하고 나가기" }));
 
-    expect(window.confirm).toHaveBeenCalledWith(
-      "작성/수정 중인 내용을 닫으시겠습니까? 저장하지 않은 내용은 사라집니다.",
-    );
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByText("예배")).not.toBeInTheDocument();
   });
@@ -577,6 +573,33 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
   });
 
+  it("주보 목록이 10개를 넘으면 10개씩 페이지로 나뉘고, 다음 페이지에서 나머지가 보인다", async () => {
+    const issues = Array.from({ length: 11 }, (_, i) => ({
+      id: i + 1,
+      issueNo: `제10-${i + 1}`,
+      juboDate: `2026-06-${String(i + 1).padStart(2, "0")}`,
+      published: false,
+      coverImageUrl: null,
+      juboTemplateVersion: "v1",
+    }));
+    api.get.mockImplementation((url) => {
+      if (url === "/church/admin/jubo") return Promise.resolve({ data: { data: issues } });
+      if (url.includes("/draft")) return Promise.reject({ response: { status: 404 } });
+      return Promise.reject(new Error(`unexpected GET url: ${url}`));
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />, { withRouter: true });
+
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    table.getByText("제10-1");
+    expect(table.queryByText("제10-11")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+
+    expect(table.queryByText("제10-1")).not.toBeInTheDocument();
+    expect(table.getByText("제10-11")).toBeInTheDocument();
+  });
+
   it("목록에서 호를 클릭하면 그 호의 섹션 내용을 그대로 불러온 수정 화면이 뜬다", async () => {
     mockIssueListAndDetail();
     const user = userEvent.setup();
@@ -652,7 +675,6 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
 
   it("발행된 호를 재수정하다가 취소를 확인하면 목록으로 돌아간다", async () => {
     mockIssueListAndDetail();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />, { withRouter: true });
     const table = within(await screen.findByTestId("jubo-desktop-table"));
@@ -660,6 +682,7 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     await screen.findByDisplayValue("새벽예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByRole("button", { name: "저장 안 하고 나가기" }));
 
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();

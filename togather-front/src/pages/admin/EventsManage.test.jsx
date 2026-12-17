@@ -230,4 +230,25 @@ describe("EventsManage — 관리자 CRUD", () => {
     expect(table.getByText("여름 수련회")).toBeInTheDocument();
     expect(table.queryByText("온라인 예배")).not.toBeInTheDocument();
   });
+
+  it("일정이 10개를 넘으면 10개씩 페이지로 나뉘고, 다음 페이지에서 나머지가 보인다", async () => {
+    const events = Array.from({ length: 11 }, (_, i) => ({
+      ...EVENT,
+      id: i + 1,
+      title: `일정 ${i + 1}`,
+      date: `2999-01-${String(i + 1).padStart(2, "0")}`,
+    }));
+    api.get.mockResolvedValue({ data: { data: events } });
+    const user = userEvent.setup();
+    renderWithChurch(<EventsManage />);
+    const table = within(await screen.findByTestId("events-desktop-table"));
+    table.getByText("일정 11"); // 날짜 내림차순 정렬이라 1페이지엔 뒷번호들이 보인다
+
+    expect(table.queryByText("일정 1")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+
+    expect(table.queryByText("일정 11")).not.toBeInTheDocument();
+    expect(table.getByText("일정 1")).toBeInTheDocument();
+  });
 });

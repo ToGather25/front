@@ -27,7 +27,7 @@ const [TAB_LIST, TAB_CHANGES, TAB_PENDING] = MEMBER_TABS;
 
 const EMPTY_PAGE = {
   page: 0,
-  size: 20,
+  size: 10,
   totalElements: 0,
   totalPages: 0,
   hasNext: false,
@@ -302,7 +302,7 @@ export default function MembersManage() {
     data: { members, pageInfo } = { members: [], pageInfo: EMPTY_PAGE },
     loading,
     refetch: refetchMembers,
-  } = useFetch(() => getMembers(church.id, { keyword, page }), [church.id, keyword, page], {
+  } = useFetch(() => getMembers(church.id, { keyword, page, size: 10 }), [church.id, keyword, page], {
     members: [],
     pageInfo: EMPTY_PAGE,
   });
@@ -556,9 +556,7 @@ export default function MembersManage() {
             </>
           )}
 
-          {pageInfo.totalPages > 1 && (
-            <PrevNextPagination page={page} hasNext={pageInfo.hasNext} onChange={setPage} />
-          )}
+          <PrevNextPagination page={page} hasNext={pageInfo.hasNext} onChange={setPage} />
         </>
       )}
 

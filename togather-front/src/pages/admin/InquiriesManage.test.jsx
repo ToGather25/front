@@ -120,7 +120,7 @@ describe("InquiriesManage", () => {
     expect(screen.getByPlaceholderText("답변을 입력하세요.")).toBeInTheDocument();
   });
 
-  it("5개 이하면 페이지네이션이 보이지만 비활성 상태다", async () => {
+  it("10개 이하면 페이지네이션이 보이지만 비활성 상태다", async () => {
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
@@ -128,8 +128,8 @@ describe("InquiriesManage", () => {
     expect(screen.getByRole("button", { name: "다음 페이지" })).toBeDisabled();
   });
 
-  it("5개를 넘으면 다음 페이지 버튼이 활성화되고 다음 5개를 보여준다", async () => {
-    const manyPrayers = Array.from({ length: 6 }, (_, i) => ({
+  it("10개를 넘으면 다음 페이지 버튼이 활성화되고 다음 페이지에서 나머지를 보여준다", async () => {
+    const manyPrayers = Array.from({ length: 11 }, (_, i) => ({
       ...PRAYERS[0],
       id: i + 1,
       content: `기도 제목 ${i + 1}`,
@@ -142,13 +142,13 @@ describe("InquiriesManage", () => {
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("기도 제목 1")).toBeInTheDocument();
-    expect(screen.queryByText("기도 제목 6")).not.toBeInTheDocument();
+    expect(screen.queryByText("기도 제목 11")).not.toBeInTheDocument();
     const nextButton = screen.getByRole("button", { name: "다음 페이지" });
     expect(nextButton).not.toBeDisabled();
 
     await user.click(nextButton);
 
-    expect(await screen.findByText("기도 제목 6")).toBeInTheDocument();
+    expect(await screen.findByText("기도 제목 11")).toBeInTheDocument();
     expect(screen.queryByText("기도 제목 1")).not.toBeInTheDocument();
   });
 });

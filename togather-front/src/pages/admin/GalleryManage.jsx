@@ -434,7 +434,7 @@ export default function GalleryManage() {
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">갤러리 관리</h1>
         <button
           onClick={() => setShowCommunityModal(true)}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+          className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
         >
           공동체 등록
         </button>
@@ -477,7 +477,7 @@ export default function GalleryManage() {
               </h2>
               <button
                 onClick={() => setShowPhotoModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+                className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
               >
                 사진 등록
               </button>

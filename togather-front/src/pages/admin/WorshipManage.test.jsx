@@ -336,6 +336,37 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
     );
   });
 
+  it("설교가 10개를 넘으면 10개씩 페이지로 나뉘고, 다음 페이지에서 나머지가 보인다", async () => {
+    const sermons = Array.from({ length: 11 }, (_, i) => ({
+      id: `s${i + 1}`,
+      sermonDate: `2026-06-${String(i + 1).padStart(2, "0")}`,
+      worshipType: "주일 1부",
+      title: `설교 ${i + 1}`,
+      preacher: "",
+      scripture: "",
+      youtubeVideoId: null,
+    }));
+    api.get.mockResolvedValue({
+      data: {
+        data: {
+          content: sermons,
+          pageInfo: { page: 0, size: 200, totalElements: 11, totalPages: 1 },
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<WorshipManage />, { withRouter: true });
+    const table = within(await screen.findByTestId("worship-desktop-table"));
+    table.getByText("설교 1");
+
+    expect(table.queryByText("설교 11")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+
+    expect(table.queryByText("설교 1")).not.toBeInTheDocument();
+    expect(table.getByText("설교 11")).toBeInTheDocument();
+  });
+
   it("주보 '연결 안됨' 배지를 클릭하면 주보 선택 팝업이 열리고, 후보를 고르면 연결된다", async () => {
     api.get.mockImplementation((url) => {
       if (url === "/church/admin/sermons") {
