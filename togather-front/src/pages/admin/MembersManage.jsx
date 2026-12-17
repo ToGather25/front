@@ -21,6 +21,7 @@ import PrevNextPagination from "@/components/common/PrevNextPagination";
 import AdminTabBar from "@/components/admin/AdminTabBar";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const [TAB_LIST, TAB_CHANGES, TAB_PENDING] = MEMBER_TABS;
 
@@ -125,7 +126,7 @@ function MemberDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-6 md:p-8 w-[90vw] max-w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-6 md:p-8 md:w-[90vw] md:max-w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (
@@ -138,9 +139,12 @@ function MemberDetailModal({
           </p>
         ) : editing ? (
           <>
-            <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-              {detail.name} 수정
-            </h3>
+            <div className="flex items-center gap-1 mb-6">
+              <ModalBackButton onClick={onClose} />
+              <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+                {detail.name} 수정
+              </h3>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>이름</label>
@@ -224,14 +228,15 @@ function MemberDetailModal({
           </>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">
+            <div className="flex items-center gap-1 mb-6">
+              <ModalBackButton onClick={onClose} />
+              <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
                 {detail.name}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-body-5 text-primary font-semibold hover:underline"
+                className="text-body-5 text-primary font-semibold hover:underline shrink-0"
               >
                 수정
               </button>
@@ -459,9 +464,6 @@ export default function MembersManage() {
                     className="bg-white rounded-xl border border-grey-2 p-4 text-left"
                   >
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-body-5 text-grey-4">
-                        {(page - 1) * pageInfo.size + i + 1}
-                      </span>
                       <span className="text-body-5 md:text-body-3 font-semibold text-grey-10">
                         {m.name}
                       </span>
@@ -473,9 +475,12 @@ export default function MembersManage() {
                     </div>
                     <div className="flex flex-col gap-0.5 text-body-5 text-grey-6 font-mono">
                       <span>
-                        {m.birthDate} · {m.phone}
+                        생년월일 {m.birthDate || "미등록"}
                       </span>
-                      <span className="text-grey-5">등록일 {toDate(m.registeredAt)}</span>
+                      <span>
+                        휴대폰번호 {m.phone || "미등록"}
+                      </span>
+                      <span className="text-grey-5">등록일 {toDate(m.registeredAt) || "미등록"}</span>
                     </div>
                   </button>
                 ))}

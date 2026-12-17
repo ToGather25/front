@@ -4,6 +4,7 @@ import { JUBO_NEAR_DAYS } from "@/utils/pendingWorship";
 import { parseLocalDate } from "@/utils/date";
 import { useToast } from "@/contexts/ToastContext";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -114,12 +115,15 @@ export default function JuboImportModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          주보에서 가져오기
-        </h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            주보에서 가져오기
+          </h3>
+        </div>
 
         {!selectedIssue ? (
           issues === null ? (

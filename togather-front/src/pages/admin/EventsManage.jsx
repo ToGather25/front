@@ -18,6 +18,7 @@ import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -249,11 +250,14 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-640)] max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-640)] md:max-h-[90vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          {isEdit ? "일정 수정" : "새 일정 등록"}
-        </h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={requestClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            {isEdit ? "일정 수정" : "새 일정 등록"}
+          </h3>
+        </div>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>일정명</label>
@@ -409,12 +413,13 @@ function EventRegistrationsModal({ event, onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[70vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[70vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
             {event.title} 신청자 명단
           </h3>
-          <button onClick={onClose} className="text-grey-5 hover:text-grey-8" type="button">
+          <button onClick={onClose} className="hidden md:inline text-grey-5 hover:text-grey-8" type="button">
             닫기
           </button>
         </div>

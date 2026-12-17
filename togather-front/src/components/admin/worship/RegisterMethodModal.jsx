@@ -1,3 +1,5 @@
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
+
 /** "설교 등록" 진입점 — 주보에서 가져올지, 처음부터 새로 만들지 먼저 고른다. */
 export default function RegisterMethodModal({ onClose, onPickImport, onPickManual }) {
   return (
@@ -7,10 +9,15 @@ export default function RegisterMethodModal({ onClose, onPickImport, onPickManua
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-8 w-[var(--size-420)] shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-420)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">설교 등록</h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            설교 등록
+          </h3>
+        </div>
         <div className="flex flex-col gap-3">
           <button
             type="button"

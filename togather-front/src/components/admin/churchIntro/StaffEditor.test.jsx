@@ -94,7 +94,7 @@ describe("StaffEditor", () => {
 
     // 담임목사 이름 칸(이미 "임재호 목사"로 채워진 버튼)을 눌러 검색 팝업을 연다.
     await user.click(screen.getByRole("button", { name: "임재호 목사" }));
-    const modal = screen.getByPlaceholderText("이름으로 교적부 검색").closest(".rounded-2xl");
+    const modal = screen.getByPlaceholderText("이름으로 교적부 검색").closest(".shadow-2xl");
     await user.click(within(modal).getByRole("button", { name: "검색" }));
     await user.click(await within(modal).findByRole("button", { name: "임재호 목사" }));
     await user.click(screen.getByRole("button", { name: "저장" }));

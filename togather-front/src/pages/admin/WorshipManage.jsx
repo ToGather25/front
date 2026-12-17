@@ -25,6 +25,7 @@ import JuboLinkModal from "@/components/admin/worship/JuboLinkModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useToast } from "@/contexts/ToastContext";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 // 관리자 목록은 페이지네이션 UI 없이 전체를 한 번에 보여준다 — 교회 한 곳의
 // 설교 수가 이 상한을 넘으면 다시 짚어볼 필요가 있다(갤러리 사이클과 동일한
@@ -180,11 +181,14 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-600)] max-h-[80vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-600)] md:max-h-[80vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          {isEdit ? "설교 수정" : "설교 등록"}
-        </h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={requestClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            {isEdit ? "설교 수정" : "설교 등록"}
+          </h3>
+        </div>
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -271,10 +275,15 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-8 w-[var(--size-420)] max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-420)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">방송 관리</h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            방송 관리
+          </h3>
+        </div>
         {!broadcast ? (
           <div className="flex flex-col gap-4">
             <div>

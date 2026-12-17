@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 /**
  * 카카오맵 키워드/주소 검색 팝업 — 차량운행 경유지처럼 "주소를 검색해서 좌표를 고르는"
@@ -48,8 +49,13 @@ export default function KakaoAddressSearchModal({ title = "주소 검색", onCon
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-6 w-[var(--size-480)] max-h-[70vh] flex flex-col shadow-2xl">
-        <h3 className="text-sub-tit-5 font-bold text-grey-11 mb-4">{title}</h3>
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-6 md:w-[var(--size-480)] md:max-h-[70vh] flex flex-col shadow-2xl">
+        <div className="flex items-center gap-1 mb-4">
+          <ModalBackButton onClick={onCancel} />
+          <h3 className="flex-1 text-sub-tit-5 font-bold text-grey-11 text-center md:text-left">
+            {title}
+          </h3>
+        </div>
         <form onSubmit={handleSearch} className="flex gap-2 mb-4">
           <input
             autoFocus

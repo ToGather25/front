@@ -13,6 +13,7 @@ import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -44,11 +45,14 @@ function CommunityModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          공동체 등록
-        </h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={requestClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            공동체 등록
+          </h3>
+        </div>
         <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>공동체 이름</label>
@@ -159,9 +163,14 @@ function PhotoModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-480)] max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-1">사진 등록</h3>
+        <div className="flex items-center gap-1 mb-1">
+          <ModalBackButton onClick={requestClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            사진 등록
+          </h3>
+        </div>
         <p className="text-body-5 text-grey-5 mb-5">
           여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
         </p>
@@ -436,7 +445,7 @@ export default function GalleryManage() {
           <p className="text-body-5 md:text-body-4 text-grey-7">공동체를 불러오지 못했습니다.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
           {communities.map((c) => (
             <button
               key={c.id}

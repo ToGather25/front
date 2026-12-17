@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getMembers, getMemberDetail } from "@/services/memberService";
 import { useToast } from "@/contexts/ToastContext";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -63,16 +64,19 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-6 w-[90vw] max-w-[var(--size-420)] max-h-[80vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-6 md:w-[90vw] md:max-w-[var(--size-420)] md:max-h-[80vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body-3 font-bold text-grey-11">교적부 검색</h3>
+        <div className="flex items-center gap-1 mb-4">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-body-3 font-bold text-grey-11 text-center md:text-left">
+            교적부 검색
+          </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 transition-colors"
+            className="hidden md:flex w-7 h-7 items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 transition-colors"
           >
             <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <line x1="18" y1="6" x2="6" y2="18" />

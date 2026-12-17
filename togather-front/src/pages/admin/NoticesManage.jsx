@@ -9,6 +9,7 @@ import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 
 const TABS = ["전체", "공지", "행사", "소식"];
 
@@ -48,11 +49,14 @@ function NoticeModal({ notice, onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white rounded-2xl p-8 w-[var(--size-560)] max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-560)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-          {isEdit ? "공지 수정" : "공지 등록"}
-        </h3>
+        <div className="flex items-center gap-1 mb-6">
+          <ModalBackButton onClick={requestClose} />
+          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+            {isEdit ? "공지 수정" : "공지 등록"}
+          </h3>
+        </div>
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
