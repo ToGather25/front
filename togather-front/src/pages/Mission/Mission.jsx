@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
+import { useNavTabs } from "@/hooks/useEnabledTabs";
 import { getNotices } from "@/services/noticeService";
 import { formatKoreanDate } from "@/utils/date";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -9,12 +10,12 @@ import TabBar from "@/components/common/TabBar";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import EmptyState from "@/components/common/EmptyState";
 
-// 탭 라벨 문자열 자체는 교회마다 메뉴 관리에서 조금씩 다르게 들어있을 수 있다(예:
-// 어떤 교회는 "국내외 사역", 어떤 교회는 "국내외 선교") — 그래서 라벨 텍스트로
-// 콘텐츠를 매칭하지 않고, 항상 같은 순서(소개/국내외/소식)로 들어온다는 가정 하에
-// "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정한다. 라벨은 church.nav가 주는
-// 그대로 화면에 보여주기만 한다 — 그래야 메뉴(헤더/사이드바)와 페이지 안 탭 이름이
-// 항상 같다. church.nav를 아직 못 받아왔으면(로딩 중) 이 기본값으로 보여준다.
+// 탭의 URL 식별자(key)·라벨 문자열 자체는 교회마다 메뉴 관리에서 조금씩 다르게 들어있을
+// 수 있다(예: 어떤 교회는 "국내외 사역", 어떤 교회는 "국내외 선교") — 그래서 key/라벨
+// 텍스트로 콘텐츠를 매칭하지 않고, 항상 같은 순서(소개/국내외/소식)로 들어온다는 가정
+// 하에 "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고). 라벨은
+// church.nav가 주는 그대로 화면에 보여주기만 한다 — 그래야 메뉴(헤더/사이드바)와 페이지
+// 안 탭 이름이 항상 같다. church.nav를 아직 못 받아왔으면(로딩 중) 이 기본값으로 보여준다.
 const ALL_TABS = ["전도회 소개", "국내외 사역", "선교지 소식"];
 const REPORT_PAGE_SIZE = 10;
 
@@ -89,13 +90,10 @@ export default function Mission() {
   }, [missionNewsResponse, missionaries]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  // useEnabledTabs처럼 "하드코딩된 라벨과 완전히 같은 것만" 걸러내지 않고, nav가 주는
-  // 라벨을 그 순서 그대로 쓴다 — 숨긴 메뉴는 공개 API 응답에 이미 빠져 있으므로
-  // (church.nav 자체가 "공개된 것만") 별도 필터링이 필요 없다.
-  const missionNavChildren = church.nav?.find((item) => item.label === "전도·선교")?.children;
-  const TABS = missionNavChildren?.length ? missionNavChildren.map((c) => c.label) : ALL_TABS;
-  const activeTab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : TABS[0];
-  const activeTabIndex = TABS.indexOf(activeTab);
+  const TABS = useNavTabs("전도·선교", ALL_TABS);
+  const tabKeys = TABS.map((t) => t.key);
+  const activeTab = tabKeys.includes(searchParams.get("tab")) ? searchParams.get("tab") : tabKeys[0];
+  const activeTabIndex = tabKeys.indexOf(activeTab);
   const [selectedMissionary, setSelectedMissionary] = useState(null);
   const [selectedNews, setSelectedNews] = useState(null);
   const [missionType, setMissionType] = useState("국내");
@@ -164,7 +162,7 @@ export default function Mission() {
       </div>
 
       <TabBar
-        tabs={TABS.map((tab) => ({ key: tab, label: tab }))}
+        tabs={TABS}
         activeKey={activeTab}
         onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
         mobileOnly={false}

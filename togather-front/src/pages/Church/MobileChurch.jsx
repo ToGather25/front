@@ -837,25 +837,20 @@ export function TransportTab({ church }) {
   );
 }
 
-const TAB_CONTENT = {
-  인사말: GreetingTab,
-  "교회 비전": VisionTab,
-  "교회 연혁": HistoryTab,
-  "섬기는 사람들": StaffTab,
-  "층별 안내": FloorTab,
-  "오시는 길": DirectionTab,
-  "차량운행 안내": TransportTab,
-};
+// TABS가 교회마다 다른 라벨(church.nav)로 들어올 수 있어 라벨 텍스트가 아니라 "몇
+// 번째 탭인지"(인덱스)로 콘텐츠를 고른다(Church.jsx와 같은 패턴) — 이 배열의 순서는
+// Church.jsx의 ALL_TABS 순서와 같아야 한다.
+const TAB_CONTENT = [GreetingTab, VisionTab, HistoryTab, StaffTab, FloorTab, DirectionTab, TransportTab];
 
 export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
   const { church } = useChurch();
-  const ActiveContent = TAB_CONTENT[activeTab];
+  const ActiveContent = TAB_CONTENT[TABS.findIndex((t) => t.key === activeTab)];
 
   return (
     <div className="w-full">
       <MobilePageHeader title="교회 소개" />
       <TabBar
-        tabs={TABS.map((t) => ({ key: t, label: TAB_LABELS[t] ?? t }))}
+        tabs={TABS.map((t) => ({ key: t.key, label: TAB_LABELS[t.key] ?? t.label }))}
         activeKey={activeTab}
         onSelect={onSelectTab}
         mobileOnly={false}

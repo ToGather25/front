@@ -78,8 +78,8 @@ describe("Nurture — 성경읽기/쓰기 탭", () => {
       },
     });
 
-    expect(screen.getByRole("button", { name: "구역모임" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "구역 모임" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "제자훈련" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "양육프로그램" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "양육 프로그램" })).not.toBeInTheDocument();
   });
 });

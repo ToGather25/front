@@ -1,8 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useNavigate } from "react-router";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import JuboManage from "./JuboManage";
+
+/** 브라우저의 "뒤로가기"를 테스트에서 흉내낸다 — JuboManage와 같은 라우터 아래 렌더해
+ * navigate(-1)로 직전 history 엔트리로 돌아간다(useBlocker가 가로채면 확인 모달이 먼저 뜬다). */
+function TestBackButton() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      테스트용 브라우저 뒤로가기
+    </button>
+  );
+}
 
 vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
@@ -130,7 +142,7 @@ describe("JuboManage — 주보 관리", () => {
   it("호수/날짜를 입력해 작성 시작하면 createJuboIssue를 호출하고 섹션 에디터가 나타난다", async () => {
     mockCreateOnce();
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     await createIssue(user);
 
@@ -147,7 +159,7 @@ describe("JuboManage — 주보 관리", () => {
     mockPrefillGetsAllFail();
     mockCreateOnce();
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     await createIssue(user);
 
@@ -169,7 +181,7 @@ describe("JuboManage — 주보 관리", () => {
       }
       return Promise.resolve({ data: { data: [] } });
     });
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     expect(await screen.findByText("예배")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
@@ -191,7 +203,7 @@ describe("JuboManage — 주보 관리", () => {
     });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await screen.findByText("예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
@@ -242,7 +254,7 @@ describe("JuboManage — 주보 관리", () => {
       }
       return Promise.reject(new Error(`unexpected GET url: ${url}`));
     });
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     expect(await screen.findByDisplayValue("새벽예배")).toBeInTheDocument();
     expect(screen.getByDisplayValue("오전 5:00")).toBeInTheDocument();
@@ -282,7 +294,7 @@ describe("JuboManage — 주보 관리", () => {
     });
     api.put.mockResolvedValue({ data: null });
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await screen.findByText("예배");
 
     // 교회 기본 버전(v1) 응답이 초안 복원보다 늦게 도착한다 — 그래도 이 호의 버전(v2)을
@@ -303,7 +315,7 @@ describe("JuboManage — 주보 관리", () => {
   it("주보 생성이 실패하면 에러 메시지를 보여준다", async () => {
     api.post.mockRejectedValueOnce(new Error("network error"));
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     await user.click(await screen.findByRole("button", { name: "새 주보 발행" }));
     await user.type(screen.getByLabelText("호수"), "제10-8");
@@ -320,7 +332,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     api.put.mockResolvedValue({ data: null });
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
     await waitFor(() =>
       expect(document.querySelector('img[src="https://example.com/church.jpg"]')).toBeTruthy(),
@@ -354,7 +366,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     api.put.mockRejectedValueOnce(new Error("network error"));
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
     await waitFor(() =>
       expect(document.querySelector('img[src="https://example.com/church.jpg"]')).toBeTruthy(),
@@ -372,7 +384,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     const setIntervalSpy = vi.spyOn(window, "setInterval");
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 1000);
@@ -396,7 +408,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     expect(
@@ -418,7 +430,7 @@ describe("JuboManage — 주보 관리", () => {
     });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "완료" }));
@@ -434,7 +446,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "취소" }));
@@ -450,7 +462,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     await user.click(screen.getByRole("button", { name: "완료" }));
@@ -465,7 +477,7 @@ describe("JuboManage — 주보 관리", () => {
     api.delete.mockResolvedValue({ data: null });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     // 섹션 에디터 안의 행별 "삭제" 버튼과 겹치니(같은 이름) 하단 액션 바로 범위를 좁힌다.
@@ -486,7 +498,7 @@ describe("JuboManage — 주보 관리", () => {
     mockCreateOnce();
     vi.spyOn(window, "confirm").mockReturnValue(false);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     await createIssue(user);
 
     await user.click(
@@ -557,7 +569,7 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
 
   it("기본 화면은 작성 폼이 아니라 주보 목록(표)이고, 발행본 중 최신 호를 '현재 발행중'으로 표시한다", async () => {
     mockIssueListAndDetail();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
 
     const table = within(await screen.findByTestId("jubo-desktop-table"));
     expect(table.getByText("제10-8")).toBeInTheDocument();
@@ -568,7 +580,7 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
   it("목록에서 호를 클릭하면 그 호의 섹션 내용을 그대로 불러온 수정 화면이 뜬다", async () => {
     mockIssueListAndDetail();
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     const table = within(await screen.findByTestId("jubo-desktop-table"));
 
     await user.click(table.getByRole("button", { name: "수정" }));
@@ -581,17 +593,19 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     ).toBeInTheDocument();
   });
 
-  it("이미 발행된 호를 수정하고 저장하면 임시저장/완료 대신, 메타는 PATCH로 섹션은 upsertSection으로 각각 저장한다", async () => {
+  it("이미 발행된 호를 수정하고 저장하면 완료 대신, 메타는 PATCH로 섹션은 upsertSection으로 각각 저장한다", async () => {
     mockIssueListAndDetail();
     api.patch.mockResolvedValue({ data: null });
     api.put.mockResolvedValue({ data: null });
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     const table = within(await screen.findByTestId("jubo-desktop-table"));
     await user.click(table.getByRole("button", { name: "수정" }));
     await screen.findByDisplayValue("새벽예배");
 
-    expect(screen.queryByRole("button", { name: "임시저장" })).not.toBeInTheDocument();
+    // 발행된 호를 재수정 중이어도 임시저장(이 기기 백업)은 그대로 쓸 수 있다 — 다만
+    // "완료"는 발행 자체가 이미 끝난 상태라 없다.
+    expect(screen.getByRole("button", { name: "임시저장" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "완료" })).not.toBeInTheDocument();
     // 이미 발행된 호는 삭제할 수 없으니(백엔드 409) 하단 액션 바에 삭제 버튼 자체를
     // 숨긴다 — "삭제"라는 이름의 버튼은 섹션 에디터 안의 행 삭제 버튼에도 있으니
@@ -617,17 +631,60 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 
+  it("발행된 호를 재수정하다가 임시저장을 누르면 서버 호출 없이 이 기기에만 백업한다", async () => {
+    mockIssueListAndDetail();
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />, { withRouter: true });
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    await user.click(table.getByRole("button", { name: "수정" }));
+    await screen.findByDisplayValue("새벽예배");
+
+    await user.click(screen.getByRole("button", { name: "임시저장" }));
+
+    expect(await screen.findByText("임시저장 완료 (이 기기에 백업됨)")).toBeInTheDocument();
+    // 발행된 호는 백엔드 임시저장 엔드포인트(PUT .../draft)가 400으로 거부하므로
+    // 아예 호출하지 않는다 — 이 기기 백업(localStorage)만으로 끝난다.
+    expect(api.put).not.toHaveBeenCalledWith(
+      expect.stringContaining("/draft"),
+      expect.anything(),
+    );
+  });
+
   it("발행된 호를 재수정하다가 취소를 확인하면 목록으로 돌아간다", async () => {
     mockIssueListAndDetail();
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    renderWithChurch(<JuboManage />);
+    renderWithChurch(<JuboManage />, { withRouter: true });
     const table = within(await screen.findByTestId("jubo-desktop-table"));
     await user.click(table.getByRole("button", { name: "수정" }));
     await screen.findByDisplayValue("새벽예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
 
+    expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
+  });
+
+  it("발행된 호를 재수정하다가 브라우저 뒤로가기를 누르면(확인 후) 이전 메뉴가 아니라 주보 목록으로 돌아간다", async () => {
+    mockIssueListAndDetail();
+    const user = userEvent.setup();
+    renderWithChurch(
+      <>
+        <JuboManage />
+        <TestBackButton />
+      </>,
+      { withRouter: true },
+    );
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    await user.click(table.getByRole("button", { name: "수정" }));
+    await screen.findByDisplayValue("새벽예배");
+
+    await user.click(screen.getByRole("button", { name: "테스트용 브라우저 뒤로가기" }));
+    // 편집 중(저장 전)이라 나가기 전에 확인 모달이 먼저 뜬다.
+    await user.click(await screen.findByRole("button", { name: "저장 안 하고 나가기" }));
+
+    // 브라우저 history상 진짜 이전 페이지로 나가버리는 게 아니라, 이 페이지(주보 관리)
+    // 안의 목록 화면으로 돌아와야 한다.
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
   });

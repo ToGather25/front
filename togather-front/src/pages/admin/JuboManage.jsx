@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import {
@@ -48,7 +49,7 @@ function StatusBadge({ published, current }) {
       : "bg-bluegrey-1 text-grey-7";
   return (
     <span
-      className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-md text-body-5 font-semibold ${colorCls}`}
+      className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-md text-body-6 md:text-body-5 font-semibold ${colorCls}`}
     >
       {label}
     </span>
@@ -177,6 +178,7 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
 
 export default function JuboManage() {
   const { church } = useChurch();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // 미발행 초안이 있으면 새로고침 후에도 같은 juboId로 편집을 이어간다 — 작성 폼을
   // 처음부터 다시 보여주지 않는다.
@@ -241,8 +243,27 @@ export default function JuboManage() {
       setJuboDate(draft.juboDate);
       setVersion(draft.juboTemplateVersion ?? "");
       setCoverImageUrl(draft.coverImageUrl ?? null);
+      setSearchParams({ view: "edit" });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, juboId]);
+
+  // 편집 화면(작성 폼 포함)에 들어올 때 history에 쌓은 "view=edit" 항목이 뒤로가기로
+  // 빠지면(= 주소창의 view가 더는 edit가 아닌데 화면은 아직 편집 중이면) 브라우저가
+  // 이 페이지를 완전히 떠나버리기 전에 먼저 목록 화면으로 되돌린다 — 그래야 수정 중
+  // 뒤로가기가 (이전에 쓰던 다른 메뉴가 아니라) 스마트 주보 관리 목록으로 돌아간다.
+  useEffect(() => {
+    const isEditingView = juboId !== null || creatingNew;
+    if (isEditingView && searchParams.get("view") !== "edit") {
+      setJuboId(null);
+      setIssueNo("");
+      setJuboDate("");
+      setPublished(false);
+      setCreatingNew(false);
+      setOpenedIssue(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // 지금 편집 중인 호가 그 초안 조회 응답과 같을 때만(이어서 편집하기), 또는 목록에서
   // 직접 연 호일 때만 섹션 본문을 각 에디터에 넘긴다 — "새 주보 발행"으로 막 만든
@@ -294,6 +315,7 @@ export default function JuboManage() {
     setPublished(false);
     setCreatingNew(false);
     setOpenedIssue(null);
+    setSearchParams({}, { replace: true });
     refetchIssues();
   }
 
@@ -316,6 +338,7 @@ export default function JuboManage() {
       setPublished(false);
       setCreatingNew(false);
       setOpenedIssue(null);
+      setSearchParams({}, { replace: true });
       pushToast("삭제되었습니다");
       refetchIssues();
     } catch (err) {
@@ -362,6 +385,7 @@ export default function JuboManage() {
       setVersion(detail.juboTemplateVersion ?? "");
       setCoverImageUrl(detail.coverImageUrl ?? null);
       setPublished(false);
+      setSearchParams({ view: "edit" });
     } catch (err) {
       console.error("[JuboManage] 주보 상세 조회 실패:", err);
       pushToast("주보 정보를 불러오지 못했습니다. 다시 시도해 주세요.", "error");
@@ -427,6 +451,9 @@ export default function JuboManage() {
   // 섹션별 "저장"과는 별개로, 전체 호를 한 번에 임시저장한다(자소서 사이트의 우측 하단
   // 고정 임시저장 버튼과 같은 패턴) — 각 섹션 에디터의 getDraft()로 지금 화면에 입력된
   // 값을 모아 트랜잭션 하나로 보내고, 네트워크 성공 여부와 무관하게 로컬에도 백업한다.
+  // 이미 발행된 호는 백엔드 임시저장 엔드포인트가 받아주지 않으므로(JuboService.saveDraft
+  // 가 isPublished()면 400) 이 기기 백업만 하고 서버 호출은 건너뛴다 — "저장" 버튼을
+  // 누르기 전까지 입력 중인 내용이 새로고침/탭 닫힘으로 사라지지 않게만 해 준다.
   async function handleSaveDraft() {
     setDraftSaving(true);
     const sections = collectSectionDrafts();
@@ -438,6 +465,12 @@ export default function JuboManage() {
       sections,
     };
     saveJuboDraftLocal(juboId, payload);
+    if (isReeditingPublished) {
+      setDraftSaving(false);
+      setSecondsUntilAutoSave(AUTO_SAVE_INTERVAL_SEC);
+      pushToast("임시저장 완료 (이 기기에 백업됨)");
+      return;
+    }
     try {
       await saveJuboDraft(church.id, juboId, payload);
       pushToast("임시저장 완료");
@@ -459,9 +492,9 @@ export default function JuboManage() {
   });
 
   useEffect(() => {
-    // 이미 발행된 호를 수정하는 중에는 임시저장이라는 개념이 없다(저장 버튼이 바로
-    // 반영) — 자동저장 타이머는 "발행 전 초안" 작성/이어쓰기에만 돈다.
-    if (!juboId || isReeditingPublished) return;
+    // 발행 전 초안이든, 이미 발행된 호를 다시 여는 중이든 똑같이 5분마다 이 기기에
+    // 백업한다(발행된 호는 handleSaveDraft가 서버 호출 없이 로컬 백업만 한다).
+    if (!juboId) return;
     const tick = setInterval(() => {
       setSecondsUntilAutoSave((prev) => {
         if (prev <= 1) {
@@ -472,7 +505,7 @@ export default function JuboManage() {
       });
     }, 1000);
     return () => clearInterval(tick);
-  }, [juboId, isReeditingPublished]);
+  }, [juboId]);
 
   const autoSaveLabel = `${String(Math.floor(secondsUntilAutoSave / 60)).padStart(2, "0")}:${String(
     secondsUntilAutoSave % 60,
@@ -494,7 +527,10 @@ export default function JuboManage() {
         {juboId === null && !creatingNew && !issueOpening && (
           <button
             type="button"
-            onClick={() => setCreatingNew(true)}
+            onClick={() => {
+              setCreatingNew(true);
+              setSearchParams({ view: "edit" });
+            }}
             className="px-5 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold transition-colors"
           >
             새 주보 발행
@@ -524,7 +560,10 @@ export default function JuboManage() {
             <h2 className="text-sub-tit-5 font-bold text-grey-10">새 주보 작성</h2>
             <button
               type="button"
-              onClick={() => setCreatingNew(false)}
+              onClick={() => {
+                setCreatingNew(false);
+                setSearchParams({}, { replace: true });
+              }}
               className="text-body-5 text-grey-5 hover:text-grey-8 transition-colors"
             >
               ← 목록으로
@@ -731,6 +770,20 @@ export default function JuboManage() {
                 >
                   취소
                 </button>
+                <div className="flex items-center gap-2 rounded-xl border border-grey-3 px-4 py-2.5">
+                  <button
+                    type="button"
+                    onClick={handleSaveDraft}
+                    disabled={draftSaving}
+                    className="text-body-5 md:text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
+                  >
+                    {draftSaving ? "저장 중..." : "임시저장"}
+                  </button>
+                  <span className="text-grey-3">|</span>
+                  <span className="text-body-5 md:text-body-4 text-grey-5 tabular-nums">
+                    {autoSaveLabel}
+                  </span>
+                </div>
                 {isReeditingPublished ? (
                   <button
                     type="button"
@@ -741,29 +794,13 @@ export default function JuboManage() {
                     {savingEdits ? "저장 중..." : "저장"}
                   </button>
                 ) : (
-                  <>
-                    <div className="flex items-center gap-2 rounded-xl border border-grey-3 px-4 py-2.5">
-                      <button
-                        type="button"
-                        onClick={handleSaveDraft}
-                        disabled={draftSaving}
-                        className="text-body-5 md:text-body-4 font-semibold text-grey-9 disabled:opacity-60 transition-colors"
-                      >
-                        {draftSaving ? "저장 중..." : "임시저장"}
-                      </button>
-                      <span className="text-grey-3">|</span>
-                      <span className="text-body-5 md:text-body-4 text-grey-5 tabular-nums">
-                        {autoSaveLabel}
-                      </span>
-                    </div>
-                    <button
-                      onClick={handlePublish}
-                      disabled={publishing || published}
-                      className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
-                    >
-                      {published ? "완료됨" : publishing ? "처리 중..." : "완료"}
-                    </button>
-                  </>
+                  <button
+                    onClick={handlePublish}
+                    disabled={publishing || published}
+                    className="px-8 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-bold disabled:opacity-50 transition-colors"
+                  >
+                    {published ? "완료됨" : publishing ? "처리 중..." : "완료"}
+                  </button>
                 )}
               </div>
             </div>

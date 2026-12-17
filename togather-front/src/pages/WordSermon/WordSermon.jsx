@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
-import { useEnabledTabs } from "@/hooks/useEnabledTabs";
+import { useNavTabs } from "@/hooks/useEnabledTabs";
 import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
@@ -10,6 +10,12 @@ import LiveTab from "./LiveTab";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import { getBroadcastRecentSermons, searchSermons } from "@/services/sermonService";
 import EmptyState from "@/components/common/EmptyState";
+
+// 탭의 URL 식별자(key)·라벨 문자열 자체는 교회마다 메뉴 관리에서 조금씩 다르게 들어있을
+// 수 있다 — key/라벨 텍스트로 콘텐츠를 매칭하지 않고, 항상 같은 순서(안내/라이브/목록/
+// 주보)로 들어온다는 가정 하에 "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정한다
+// (useNavTabs 참고, WordTabBar.jsx와 같은 순서여야 한다).
+const ALL_TABS = ["예배 안내", "라이브 방송", "예배 목록", "스마트 주보"];
 
 const PAGE_SIZE = 12;
 // YouTube playlistItems는 한 번 호출로 최대 50개까지만 주므로, 검색/페이지네이션은
@@ -37,17 +43,14 @@ export default function WordSermon() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const enabledTabs = useEnabledTabs("예배·방송", [
-    "예배 안내",
-    "라이브 방송",
-    "예배 목록",
-    "스마트 주보",
-  ]);
-  // 기본 탭은 "라이브 방송"(지금 예배 상태) — 없으면 기존처럼 "예배 목록", 쿼리가 없거나
-  // 숨겨진 탭을 가리킬 때의 기본값이다.
-  const activeTab = enabledTabs.includes(searchParams.get("tab"))
+  const TABS = useNavTabs("예배·방송", ALL_TABS);
+  const tabKeys = TABS.map((t) => t.key);
+  // 기본 탭은 "라이브 방송"(인덱스 1, 지금 예배 상태) — 없으면 기존처럼 "예배 목록"
+  // (인덱스 2), 쿼리가 없거나 숨겨진 탭을 가리킬 때의 기본값이다.
+  const activeTab = tabKeys.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (enabledTabs.find((t) => t === "라이브 방송" || t === "예배 목록") ?? enabledTabs[0]);
+    : (tabKeys[1] ?? tabKeys[2] ?? tabKeys[0]);
+  const activeTabIndex = tabKeys.indexOf(activeTab);
 
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
@@ -159,9 +162,9 @@ export default function WordSermon() {
 
       <WordTabBar />
 
-      {activeTab === "라이브 방송" && <LiveTab />}
+      {activeTabIndex === 1 && <LiveTab />}
 
-      {activeTab === "예배 목록" && (
+      {activeTabIndex === 2 && (
         <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
           {/* 검색바 */}
           <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
@@ -383,7 +386,7 @@ export default function WordSermon() {
         </div>
       )}
 
-      {activeTab === "예배 안내" && (
+      {activeTabIndex === 0 && (
         <>
           <div className="md:hidden">
             <MobileWorshipInfo />
@@ -394,7 +397,7 @@ export default function WordSermon() {
         </>
       )}
 
-      {activeTab === "스마트 주보" && (
+      {activeTabIndex === 3 && (
         <div>
           <JuboList hideHeader />
         </div>
