@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import MemberPicker from "@/components/admin/common/MemberPicker";
 
 const inputCls =
@@ -35,10 +36,25 @@ export default function RepeatableFieldRows({
     onChange(next);
   };
 
+  // 행 추가 시 새 행은 "+추가" 버튼 자리에 생기지만 화면 밖일 수 있어, 길이가 늘어난
+  // 경우에만(삭제로 줄어들 때는 제외) 방금 생긴 마지막 행으로 스크롤해 보여준다.
+  const prevLengthRef = useRef(rows.length);
+  const lastRowRef = useRef(null);
+  useEffect(() => {
+    if (rows.length > prevLengthRef.current) {
+      lastRowRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    }
+    prevLengthRef.current = rows.length;
+  }, [rows.length]);
+
   return (
     <div className="flex flex-col gap-3">
       {rows.map((row, i) => (
-        <div key={i} className="relative border border-grey-2 rounded-xl p-3 pt-9">
+        <div
+          key={i}
+          ref={i === rows.length - 1 ? lastRowRef : undefined}
+          className="relative border border-grey-2 rounded-xl p-3 pt-9"
+        >
           <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
             {reorderable && (
               <>

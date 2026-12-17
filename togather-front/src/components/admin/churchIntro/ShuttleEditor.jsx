@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { updateChurchIntroSection } from "@/services/churchIntroService";
@@ -106,6 +106,29 @@ export default function ShuttleEditor() {
   const [picker, setPicker] = useState(null); // { routeIdx, wpIdx } | null
   const { isDirty, markLoaded, markSaved } = useFormDirty([routes, notes]);
 
+  // 노선/경유지를 추가하면 "+추가" 버튼 자리에 새 카드/행이 생기지만 화면 밖일 수 있어,
+  // 길이가 늘어난 경우에만(삭제로 줄어들 때는 제외) 방금 생긴 마지막 항목으로 스크롤한다.
+  const prevRouteCountRef = useRef(routes.length);
+  const lastRouteCardRef = useRef(null);
+  useEffect(() => {
+    if (routes.length > prevRouteCountRef.current) {
+      lastRouteCardRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    }
+    prevRouteCountRef.current = routes.length;
+  }, [routes.length]);
+
+  const prevWaypointCountsRef = useRef({});
+  const lastWaypointRefs = useRef({});
+  useEffect(() => {
+    routes.forEach((r, i) => {
+      const prevCount = prevWaypointCountsRef.current[i] ?? r.waypoints.length;
+      if (r.waypoints.length > prevCount) {
+        lastWaypointRefs.current[i]?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      }
+      prevWaypointCountsRef.current[i] = r.waypoints.length;
+    });
+  }, [routes]);
+
   useEffect(() => {
     const t = church.transportGuide;
     if (!t) return;
@@ -209,8 +232,8 @@ export default function ShuttleEditor() {
       }
     >
       {routes.map((route, i) => (
+        <div key={i} ref={i === routes.length - 1 ? lastRouteCardRef : undefined}>
         <Card
-          key={i}
           title={`노선 ${i + 1}`}
           right={
             <button
@@ -245,16 +268,26 @@ export default function ShuttleEditor() {
           <label className={labelCls}>경유지</label>
           <div className="flex flex-col gap-2 mb-2">
             {route.waypoints.map((wp, wi) => (
-              <WaypointRow
+              <div
                 key={wi}
-                wp={wp}
-                index={wi}
-                total={route.waypoints.length}
-                onUpdate={(patch) => updateWaypoint(i, wi, patch)}
-                onMove={(dir) => moveWaypoint(i, wi, dir)}
-                onRemove={() => removeWaypoint(i, wi)}
-                onPickAddress={() => setPicker({ routeIdx: i, wpIdx: wi })}
-              />
+                ref={
+                  wi === route.waypoints.length - 1
+                    ? (el) => {
+                        lastWaypointRefs.current[i] = el;
+                      }
+                    : undefined
+                }
+              >
+                <WaypointRow
+                  wp={wp}
+                  index={wi}
+                  total={route.waypoints.length}
+                  onUpdate={(patch) => updateWaypoint(i, wi, patch)}
+                  onMove={(dir) => moveWaypoint(i, wi, dir)}
+                  onRemove={() => removeWaypoint(i, wi)}
+                  onPickAddress={() => setPicker({ routeIdx: i, wpIdx: wi })}
+                />
+              </div>
             ))}
           </div>
           <button
@@ -265,6 +298,7 @@ export default function ShuttleEditor() {
             + 경유지 추가
           </button>
         </Card>
+        </div>
       ))}
 
       <button

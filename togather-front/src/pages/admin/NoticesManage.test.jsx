@@ -49,10 +49,31 @@ describe("NoticesManage — 관리자 CRUD", () => {
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith(
         "/church/admin/notices",
-        expect.objectContaining({ title: "새 공지", content: "새 내용" }),
+        expect.objectContaining({ title: "새 공지", content: "새 내용", featured: false }),
       ),
     );
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+  });
+
+  it("상단고정을 체크하지 않은 기존 공지를 수정할 때 체크하면 featured:true로 저장된다", async () => {
+    api.get.mockResolvedValue({ data: { data: [{ ...NOTICE, featured: false }] } });
+    api.patch.mockResolvedValue({ data: { data: {} } });
+    const user = userEvent.setup();
+    renderWithChurch(<NoticesManage />);
+    const table = within(await screen.findByTestId("notices-desktop-table"));
+
+    await user.click(table.getByRole("button", { name: "수정" }));
+    expect(screen.getByRole("checkbox", { name: "상단 고정" })).not.toBeChecked();
+
+    await user.click(screen.getByRole("checkbox", { name: "상단 고정" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
+
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith(
+        "/church/admin/notices/1",
+        expect.objectContaining({ featured: true }),
+      ),
+    );
   });
 
   it("수정 모달에서는 구분/작성자가 읽기전용으로 표시되지만 상단고정은 체크박스로 수정 가능하다", async () => {
