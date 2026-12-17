@@ -60,10 +60,80 @@ function flattenNode(node, path, depth) {
   ];
 }
 
+function MoveButtons({ onMoveUp, onMoveDown }) {
+  return (
+    <div className="flex items-center gap-1 shrink-0">
+      <button
+        type="button"
+        onClick={onMoveUp}
+        aria-label="위로 이동"
+        className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        onClick={onMoveDown}
+        aria-label="아래로 이동"
+        className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
+      >
+        ↓
+      </button>
+    </div>
+  );
+}
+
+function VisibleToggle({ checked, onChange }) {
+  return (
+    <label className="flex items-center gap-1.5 text-body-5 text-grey-7 shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="w-5 h-5 accent-primary"
+      />
+      노출
+    </label>
+  );
+}
+
+function MenuSectionMobile({ node, path, onMove, onToggleVisible }) {
+  const rows = flattenNode(node, path, 0);
+  return (
+    <div className="border border-grey-2 rounded-xl p-3 flex flex-col gap-2">
+      {rows.map(({ node: n, path: p, depth }) => (
+        <div
+          key={p.join("-")}
+          className="border border-grey-2 rounded-lg p-3 flex flex-col gap-2"
+          style={{ marginLeft: depth * 16 }}
+        >
+          <div className="flex items-center gap-1 min-w-0">
+            {depth > 0 && <span className="shrink-0 text-grey-4">└</span>}
+            <input
+              className={`${inputCls} flex-1 min-w-0`}
+              aria-label="메뉴 코드"
+              value={n.code}
+              disabled
+            />
+          </div>
+          <input className={inputCls} aria-label="메뉴 이름" value={n.label} disabled />
+          <input className={inputCls} aria-label="메뉴 경로" value={n.to ?? ""} disabled />
+          <div className="flex items-center justify-between gap-2">
+            <MoveButtons onMoveUp={() => onMove(p, -1)} onMoveDown={() => onMove(p, 1)} />
+            <VisibleToggle checked={n.visible} onChange={(value) => onToggleVisible(p, value)} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // 메뉴 이름/경로는 코드 변경이 필요한 영역이라 관리자 화면에서는 건드릴 수 없게 막는다
 // (텍스트 입력 disabled, 추가/하위 추가/삭제 버튼 없음). 바꿀 수 있는 건 순서(이동)와
-// 노출 여부뿐이다.
-function MenuSection({ node, path, onMove, onToggleVisible }) {
+// 노출 여부뿐이다. 코드/이름/경로/이동/노출 칸을 고정폭 grid 하나에 담아, 뎁스와 무관하게
+// 항상 같은 x 위치에 정렬한다(중첩 div에 marginLeft만 주면 뎁스가 깊어질수록 박스
+// 자체가 좁아져 줄바꿈이 들쭉날쭉해진다).
+function MenuSectionDesktop({ node, path, onMove, onToggleVisible }) {
   const rows = flattenNode(node, path, 0);
   return (
     <div className="border border-grey-2 rounded-xl p-3">
@@ -73,8 +143,6 @@ function MenuSection({ node, path, onMove, onToggleVisible }) {
       >
         {rows.map(({ node: n, path: p, depth }) => (
           <Fragment key={p.join("-")}>
-            {/* 코드 칸 안에서만 뎁스만큼 들여써서 하위 항목임을 보여준다 — 그 뒤 이름/경로/
-                이동/노출 칸은 폭이 고정이라 뎁스와 무관하게 항상 같은 x 위치에 정렬된다. */}
             <div className="flex items-center gap-1 min-w-0">
               <span className="shrink-0" style={{ width: depth * 16 }} />
               {depth > 0 && <span className="shrink-0 text-grey-4">└</span>}
@@ -87,33 +155,13 @@ function MenuSection({ node, path, onMove, onToggleVisible }) {
             </div>
             <input className={inputCls} aria-label="메뉴 이름" value={n.label} disabled />
             <input className={inputCls} aria-label="메뉴 경로" value={n.to ?? ""} disabled />
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => onMove(p, -1)}
-                aria-label="위로 이동"
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                onClick={() => onMove(p, 1)}
-                aria-label="아래로 이동"
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2"
-              >
-                ↓
-              </button>
-            </div>
-            <label className="flex items-center gap-1.5 text-body-5 text-grey-7 shrink-0 justify-self-end">
-              <input
-                type="checkbox"
+            <MoveButtons onMoveUp={() => onMove(p, -1)} onMoveDown={() => onMove(p, 1)} />
+            <div className="justify-self-end">
+              <VisibleToggle
                 checked={n.visible}
-                onChange={(e) => onToggleVisible(p, e.target.checked)}
-                className="w-5 h-5 accent-primary"
+                onChange={(value) => onToggleVisible(p, value)}
               />
-              노출
-            </label>
+            </div>
           </Fragment>
         ))}
       </div>
@@ -183,15 +231,28 @@ export default function MenusManage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {tree.map((node, i) => (
-              <MenuSection
-                key={i}
-                node={node}
-                path={[i]}
-                onMove={move}
-                onToggleVisible={toggleVisible}
-              />
-            ))}
+            <div className="md:hidden flex flex-col gap-3" data-testid="menus-mobile">
+              {tree.map((node, i) => (
+                <MenuSectionMobile
+                  key={i}
+                  node={node}
+                  path={[i]}
+                  onMove={move}
+                  onToggleVisible={toggleVisible}
+                />
+              ))}
+            </div>
+            <div className="hidden md:flex flex-col gap-3" data-testid="menus-desktop">
+              {tree.map((node, i) => (
+                <MenuSectionDesktop
+                  key={i}
+                  node={node}
+                  path={[i]}
+                  onMove={move}
+                  onToggleVisible={toggleVisible}
+                />
+              ))}
+            </div>
             {tree.length === 0 && (
               <p className="text-body-5 text-grey-5 py-4">등록된 메뉴가 없습니다.</p>
             )}

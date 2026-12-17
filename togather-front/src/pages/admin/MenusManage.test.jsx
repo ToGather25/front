@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import MenusManage from "./MenusManage";
@@ -31,31 +31,37 @@ describe("MenusManage", () => {
   it("관리자 메뉴 트리를 조회해 코드·이름·경로를 보여준다", async () => {
     renderWithChurch(<MenusManage />);
     expect(api.get).toHaveBeenCalledWith("/church/admin/menus");
-    expect(await screen.findByDisplayValue("INTRO")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("교회소개")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("GREETING")).toBeInTheDocument();
+    const desktopEl = await screen.findByTestId("menus-desktop");
+    const desktop = within(desktopEl);
+    await desktop.findByDisplayValue("INTRO");
+    expect(desktop.getByDisplayValue("교회소개")).toBeInTheDocument();
+    expect(desktop.getByDisplayValue("GREETING")).toBeInTheDocument();
   });
 
   it("메뉴 구조(코드/이름/경로)는 읽기 전용이고, 추가·하위 추가·삭제 버튼이 없지만 순서 이동은 가능하다", async () => {
     renderWithChurch(<MenusManage />);
-    await screen.findByDisplayValue("INTRO");
+    const desktopEl = await screen.findByTestId("menus-desktop");
+    const desktop = within(desktopEl);
+    await desktop.findByDisplayValue("INTRO");
 
-    expect(screen.getByDisplayValue("INTRO")).toBeDisabled();
-    expect(screen.getByDisplayValue("교회소개")).toBeDisabled();
-    expect(screen.getByDisplayValue("/교회소개")).toBeDisabled();
+    expect(desktop.getByDisplayValue("INTRO")).toBeDisabled();
+    expect(desktop.getByDisplayValue("교회소개")).toBeDisabled();
+    expect(desktop.getByDisplayValue("/교회소개")).toBeDisabled();
     expect(screen.queryByRole("button", { name: "+ 메뉴 추가" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "+ 하위" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "삭제" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "위로 이동" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "아래로 이동" }).length).toBeGreaterThan(0);
+    expect(desktop.getAllByRole("button", { name: "위로 이동" }).length).toBeGreaterThan(0);
+    expect(desktop.getAllByRole("button", { name: "아래로 이동" }).length).toBeGreaterThan(0);
   });
 
   it("상위 메뉴의 노출을 끄면 하위 메뉴도 함께 꺼진 채로 저장된다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<MenusManage />);
-    await screen.findByDisplayValue("INTRO");
+    const desktopEl = await screen.findByTestId("menus-desktop");
+    const desktop = within(desktopEl);
+    await desktop.findByDisplayValue("INTRO");
 
-    const checkboxes = screen.getAllByRole("checkbox", { name: "노출" });
+    const checkboxes = desktop.getAllByRole("checkbox", { name: "노출" });
     expect(checkboxes[1]).toBeChecked(); // GREETING(하위)은 시작은 켜져 있다
     await user.click(checkboxes[0]); // INTRO(상위) 끄기
     expect(checkboxes[0]).not.toBeChecked();
@@ -89,9 +95,11 @@ describe("MenusManage", () => {
   it("노출 체크를 해제할 수 있다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<MenusManage />);
-    await screen.findByDisplayValue("INTRO");
+    const desktopEl = await screen.findByTestId("menus-desktop");
+    const desktop = within(desktopEl);
+    await desktop.findByDisplayValue("INTRO");
 
-    const checkboxes = screen.getAllByRole("checkbox", { name: "노출" });
+    const checkboxes = desktop.getAllByRole("checkbox", { name: "노출" });
     expect(checkboxes[0]).toBeChecked();
     await user.click(checkboxes[0]);
     expect(checkboxes[0]).not.toBeChecked();
@@ -105,9 +113,11 @@ describe("MenusManage", () => {
     api.get.mockResolvedValue({ data: { data: twoTopLevel } });
     const user = userEvent.setup();
     renderWithChurch(<MenusManage />);
-    await screen.findByDisplayValue("INTRO");
+    const desktopEl = await screen.findByTestId("menus-desktop");
+    const desktop = within(desktopEl);
+    await desktop.findByDisplayValue("INTRO");
 
-    await user.click(screen.getAllByRole("button", { name: "아래로 이동" })[0]);
+    await user.click(desktop.getAllByRole("button", { name: "아래로 이동" })[0]);
     await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
 
     await waitFor(() =>
