@@ -96,7 +96,7 @@ function YoutubeImportPanel({ churchId, onSelect }) {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="date"
               className={inputCls}
@@ -190,7 +190,7 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
           </h3>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>날짜</label>
               <input
@@ -690,137 +690,149 @@ export default function WorshipManage() {
             </div>
           </div>
 
-          {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}
-          <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
-            <div
-              className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-              style={{
-                "--cols-mobile": "var(--grid-admin-worship-mobile)",
-                "--cols-desktop": "var(--grid-admin-worship-desktop)",
-              }}
-            >
-              <span>날짜</span>
-              <span>구분</span>
-              <span>설교 제목</span>
-              <span>설교자</span>
-              <span>본문</span>
-              <span className="text-center">주보</span>
-              <span className="text-center">관리</span>
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <BubbleLoader size="sm" />
             </div>
-            {loading ? (
-              <div className="flex justify-center py-16">
-                <BubbleLoader size="sm" />
+          ) : loadError ? (
+            <div className="bg-white rounded-2xl border border-grey-2 py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
+              <p>설교 목록을 불러오지 못했습니다.</p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+              등록된 설교가 없습니다.
+            </div>
+          ) : (
+            <>
+              {/* 모바일: 카드 목록 */}
+              <div className="md:hidden flex flex-col gap-2.5" data-testid="worship-mobile-cards">
+                {filtered.map((s) => (
+                  <div key={s.id} className="bg-white rounded-xl border border-grey-2 p-4">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="shrink-0 text-body-6 font-medium text-primary bg-blue-1 px-1.5 py-0.5 rounded">
+                        {s.worshipType}
+                      </span>
+                      <span className="flex-1 min-w-0 truncate text-body-5 font-semibold text-grey-10">
+                        {s.title}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-0.5 text-body-6 text-grey-6 mb-3">
+                      <span>{s.sermonDate}</span>
+                      <span>설교자 {s.preacher || "미등록"}</span>
+                      <span>본문 {s.scripture || "미등록"}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setJuboLinkFor(s)}
+                        className={`text-body-6 font-medium underline decoration-dotted transition-colors ${
+                          s.juboId ? "text-primary" : "text-grey-5"
+                        }`}
+                      >
+                        주보 {s.juboId ? "연결됨" : "연결 안됨"}
+                      </button>
+                      <div className="flex-1 flex gap-1.5 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingSermon(s);
+                            setShowModal(true);
+                          }}
+                          className="px-3 py-1 rounded-lg border border-grey-3 text-body-6 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                        >
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(s.id)}
+                          className="px-3 py-1 rounded-lg border border-grey-3 text-body-6 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                        >
+                          삭제
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBroadcastSermonId(s.id)}
+                          className="px-3 py-1 rounded-lg border border-grey-3 text-body-6 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                        >
+                          방송
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ) : loadError ? (
-              <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
-                <p>설교 목록을 불러오지 못했습니다.</p>
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">
-                등록된 설교가 없습니다.
-              </div>
-            ) : (
-              filtered.map((s, i) => (
+
+              {/* 데스크톱: 표 */}
+              <div
+                className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden"
+                data-testid="worship-desktop-table"
+              >
                 <div
-                  key={s.id}
-                  className={`grid items-center px-2 md:px-6 py-2.5 md:py-4 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
-                  style={{
-                    "--cols-mobile": "var(--grid-admin-worship-mobile)",
-                    "--cols-desktop": "var(--grid-admin-worship-desktop)",
-                  }}
+                  className="grid whitespace-nowrap text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
+                  style={{ gridTemplateColumns: "var(--grid-admin-worship-desktop)" }}
                 >
-                  <span className="text-body-6 md:text-body-5 text-grey-6 truncate">
-                    {s.sermonDate}
-                  </span>
-                  <span className="min-w-0 w-fit max-w-full truncate text-body-6 md:text-body-5 font-medium text-primary bg-blue-1 px-1 md:px-2 py-0.5 rounded">
-                    {s.worshipType}
-                  </span>
-                  <span className="min-w-0 text-body-6 md:text-body-4 font-medium text-grey-10 truncate pr-1 md:pr-4">
-                    {s.title}
-                  </span>
-                  <span className="min-w-0 text-body-6 md:text-body-5 text-grey-7 truncate">
-                    {s.preacher}
-                  </span>
-                  <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 truncate">
-                    {s.scripture}
-                  </span>
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setJuboLinkFor(s)}
-                      className={`text-body-6 md:text-body-5 font-medium underline decoration-dotted transition-colors ${
-                        s.juboId ? "text-primary" : "text-grey-5 hover:text-primary"
-                      }`}
-                    >
-                      {s.juboId ? "연결됨" : "미연결"}
-                    </button>
-                  </div>
-                  <div className="flex gap-0.5 md:gap-1.5 justify-center">
-                    <button
-                      onClick={() => {
-                        setEditingSermon(s);
-                        setShowModal(true);
-                      }}
-                      aria-label="수정"
-                      className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className="md:hidden"
-                      >
-                        <path d="M12 20h9" />
-                        <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
-                      </svg>
-                      <span className="hidden md:inline text-body-5">수정</span>
-                    </button>
-                    <button
-                      onClick={() => handleDelete(s.id)}
-                      aria-label="삭제"
-                      className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className="md:hidden"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
-                      </svg>
-                      <span className="hidden md:inline text-body-5">삭제</span>
-                    </button>
-                    <button
-                      onClick={() => setBroadcastSermonId(s.id)}
-                      aria-label="방송"
-                      className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className="md:hidden"
-                      >
-                        <path d="M12 18.5a2 2 0 100-4 2 2 0 000 4Z" />
-                        <path d="M8.5 13a5 5 0 017 0M5.5 10a9 9 0 0113 0" />
-                      </svg>
-                      <span className="hidden md:inline text-body-5">방송</span>
-                    </button>
-                  </div>
+                  <span>날짜</span>
+                  <span>구분</span>
+                  <span>설교 제목</span>
+                  <span>설교자</span>
+                  <span>본문</span>
+                  <span className="text-center">주보</span>
+                  <span className="text-center">관리</span>
                 </div>
-              ))
-            )}
-          </div>
+                {filtered.map((s, i) => (
+                  <div
+                    key={s.id}
+                    className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < filtered.length - 1 ? "border-b border-grey-2" : ""}`}
+                    style={{ gridTemplateColumns: "var(--grid-admin-worship-desktop)" }}
+                  >
+                    <span className="text-body-5 text-grey-6 truncate">{s.sermonDate}</span>
+                    <span className="min-w-0 w-fit max-w-full truncate text-body-5 font-medium text-primary bg-blue-1 px-2 py-0.5 rounded">
+                      {s.worshipType}
+                    </span>
+                    <span className="min-w-0 text-body-4 font-medium text-grey-10 truncate pr-4">
+                      {s.title}
+                    </span>
+                    <span className="min-w-0 text-body-5 text-grey-7 truncate">{s.preacher}</span>
+                    <span className="min-w-0 text-body-5 text-grey-6 truncate">{s.scripture}</span>
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setJuboLinkFor(s)}
+                        className={`text-body-5 font-medium underline decoration-dotted transition-colors ${
+                          s.juboId ? "text-primary" : "text-grey-5 hover:text-primary"
+                        }`}
+                      >
+                        {s.juboId ? "연결됨" : "연결 안됨"}
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5 justify-center">
+                      <button
+                        onClick={() => {
+                          setEditingSermon(s);
+                          setShowModal(true);
+                        }}
+                        className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                      >
+                        수정
+                      </button>
+                      <button
+                        onClick={() => handleDelete(s.id)}
+                        className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                      >
+                        삭제
+                      </button>
+                      <button
+                        onClick={() => setBroadcastSermonId(s.id)}
+                        className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                      >
+                        방송
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

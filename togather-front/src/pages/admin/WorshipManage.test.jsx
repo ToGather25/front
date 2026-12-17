@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor, fireEvent } from "@testing-library/react";
+import { screen, waitFor, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import WorshipManage from "./WorshipManage";
@@ -46,7 +46,8 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
 
     renderWithChurch(<WorshipManage />, { withRouter: true });
 
-    expect(await screen.findByText("서버에서 온 설교")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("worship-desktop-table"));
+    expect(table.getByText("서버에서 온 설교")).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/church/admin/sermons", {
       params: {
         keyword: undefined,
@@ -110,7 +111,8 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     });
     await user.click(screen.getByRole("button", { name: "등록" }));
 
-    expect(await screen.findByText("새 설교")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("worship-desktop-table"));
+    expect(table.getByText("새 설교")).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith(
       "/church/admin/sermons",
       expect.objectContaining({ title: "새 설교" }),
@@ -144,9 +146,10 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       target: { value: "2026-06-01" },
     });
     await user.click(screen.getByRole("button", { name: "등록" }));
-    await screen.findByText("삭제될 설교");
+    const table = within(await screen.findByTestId("worship-desktop-table"));
+    table.getByText("삭제될 설교");
 
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    await user.click(table.getByRole("button", { name: "삭제" }));
 
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/church/admin/sermons/s10"));
     expect(screen.queryByText("삭제될 설교")).not.toBeInTheDocument();
@@ -179,9 +182,10 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       target: { value: "2026-06-01" },
     });
     await user.click(screen.getByRole("button", { name: "등록" }));
-    await screen.findByText("방송용 설교");
+    const table1 = within(await screen.findByTestId("worship-desktop-table"));
+    table1.getByText("방송용 설교");
 
-    await user.click(screen.getByRole("button", { name: "방송" }));
+    await user.click(table1.getByRole("button", { name: "방송" }));
     await user.type(
       screen.getByPlaceholderText("https://youtube.com/live/..."),
       "https://youtube.com/live/xyz",
@@ -231,9 +235,10 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       target: { value: "2026-06-01" },
     });
     await user.click(screen.getByRole("button", { name: "등록" }));
-    await screen.findByText("원래 제목");
+    const editTable = within(await screen.findByTestId("worship-desktop-table"));
+    editTable.getByText("원래 제목");
 
-    await user.click(screen.getByRole("button", { name: "수정" }));
+    await user.click(editTable.getByRole("button", { name: "수정" }));
 
     const titleInput = screen.getByPlaceholderText("설교 제목 입력");
     expect(titleInput).toHaveValue("원래 제목");
@@ -250,7 +255,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
         expect.objectContaining({ title: "수정된 제목" }),
       ),
     );
-    expect(await screen.findByText("수정된 제목")).toBeInTheDocument();
+    expect(await editTable.findByText("수정된 제목")).toBeInTheDocument();
     expect(screen.queryByText("원래 제목")).not.toBeInTheDocument();
   });
 
@@ -283,9 +288,10 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       target: { value: "2026-06-01" },
     });
     await user.click(screen.getByRole("button", { name: "등록" }));
-    await screen.findByText("방송용 설교");
+    const broadcastTable = within(await screen.findByTestId("worship-desktop-table"));
+    broadcastTable.getByText("방송용 설교");
 
-    await user.click(screen.getByRole("button", { name: "방송" }));
+    await user.click(broadcastTable.getByRole("button", { name: "방송" }));
     await user.type(
       screen.getByPlaceholderText("https://youtube.com/live/..."),
       "https://youtube.com/live/xyz",
@@ -330,7 +336,7 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
     );
   });
 
-  it("주보 '미연결' 배지를 클릭하면 주보 선택 팝업이 열리고, 후보를 고르면 연결된다", async () => {
+  it("주보 '연결 안됨' 배지를 클릭하면 주보 선택 팝업이 열리고, 후보를 고르면 연결된다", async () => {
     api.get.mockImplementation((url) => {
       if (url === "/church/admin/sermons") {
         return Promise.resolve({
@@ -380,9 +386,10 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
     });
     const user = userEvent.setup();
     renderWithChurch(<WorshipManage />, { withRouter: true });
-    await screen.findByText("부활의 능력");
+    const linkTable = within(await screen.findByTestId("worship-desktop-table"));
+    linkTable.getByText("부활의 능력");
 
-    await user.click(screen.getByRole("button", { name: "미연결" }));
+    await user.click(linkTable.getByRole("button", { name: "연결 안됨" }));
 
     expect(await screen.findByText("제10-7")).toBeInTheDocument();
     await user.click(screen.getByText("제10-7"));
@@ -390,7 +397,7 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith("/church/admin/sermons/s1/jubo-link", { juboId: 7 }),
     );
-    expect(await screen.findByRole("button", { name: "연결됨" })).toBeInTheDocument();
+    expect(await linkTable.findByRole("button", { name: "연결됨" })).toBeInTheDocument();
   });
 
   it("설교 등록 모달에서 설교자를 교적부에서 검색해 고를 수 있다", async () => {
@@ -576,7 +583,8 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
       ),
     );
     expect(api.put).toHaveBeenCalledWith("/church/admin/sermons/s10/jubo-link", { juboId: 7 });
-    expect(await screen.findByText("부활의 능력")).toBeInTheDocument();
+    const importTable = within(await screen.findByTestId("worship-desktop-table"));
+    expect(importTable.getByText("부활의 능력")).toBeInTheDocument();
   });
 
   it("같은 날짜·구분의 설교가 이미 있으면 등록을 막는다", async () => {
@@ -600,7 +608,7 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
     });
     const user = userEvent.setup();
     const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
-    await screen.findByText("기존 설교");
+    await screen.findByTestId("worship-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));

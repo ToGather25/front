@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import EventsManage from "./EventsManage";
@@ -38,7 +38,8 @@ describe("EventsManage — 관리자 CRUD", () => {
 
   it("목록을 불러와 렌더링하고 더미 모드 안내 문구는 표시하지 않는다", async () => {
     renderWithChurch(<EventsManage />);
-    expect(await screen.findByText("여름 수련회")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("events-desktop-table"));
+    expect(table.getByText("여름 수련회")).toBeInTheDocument();
     expect(screen.queryByText(/더미 모드/)).not.toBeInTheDocument();
   });
 
@@ -47,21 +48,21 @@ describe("EventsManage — 관리자 CRUD", () => {
       data: { data: [{ ...EVENT, capacity: 50, registeredCount: 12 }] },
     });
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
-    expect(screen.getByText("신청가능")).toBeInTheDocument();
-    expect(screen.getByText("12 / 50명")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("events-desktop-table"));
+    expect(table.getByText("신청가능")).toBeInTheDocument();
+    expect(table.getByText("12 / 50명")).toBeInTheDocument();
   });
 
   it("정원이 없는 일정은 '명'만 표시한다", async () => {
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
-    expect(screen.getByText("0명")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("events-desktop-table"));
+    expect(table.getByText("0명")).toBeInTheDocument();
   });
 
   it("등록 폼은 기본적으로 정원·신청기간 입력 필드를 숨기고, 신청 받기를 체크하면 보여준다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     expect(screen.queryByText("정원")).not.toBeInTheDocument();
@@ -77,7 +78,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     api.post.mockResolvedValue({ data: { data: { id: 2 } } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     await user.type(screen.getByPlaceholderText("일정명"), "가을 축제");
@@ -96,7 +97,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     api.post.mockResolvedValue({ data: { data: { id: 2 } } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     await user.type(screen.getByPlaceholderText("일정명"), "번개 모임");
@@ -117,7 +118,7 @@ describe("EventsManage — 관리자 CRUD", () => {
   it("날짜/시간을 숫자만 입력해도 구분자가 자동으로 채워진다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     await user.type(screen.getByLabelText("일정 날짜"), "20261005");
@@ -130,7 +131,7 @@ describe("EventsManage — 관리자 CRUD", () => {
   it("일정 날짜 형식이 틀리면 저장되지 않고 에러 문구를 보여준다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     await user.type(screen.getByPlaceholderText("일정명"), "잘못된 날짜 테스트");
@@ -150,14 +151,14 @@ describe("EventsManage — 관리자 CRUD", () => {
     api.delete.mockRejectedValue({ response: { status: 409, data: { code: "EV003" } } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    const table1 = within(await screen.findByTestId("events-desktop-table"));
 
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    await user.click(table1.getByRole("button", { name: "삭제" }));
 
     expect(
       await screen.findByText("신청 이력이 있는 일정은 삭제할 수 없습니다."),
     ).toBeInTheDocument();
-    expect(screen.getByText("여름 수련회")).toBeInTheDocument();
+    expect(table1.getByText("여름 수련회")).toBeInTheDocument();
   });
 
   it("그 외 삭제 실패는 일반 에러 안내를 보여준다", async () => {
@@ -165,9 +166,9 @@ describe("EventsManage — 관리자 CRUD", () => {
     api.delete.mockRejectedValue({ response: { status: 500, data: { code: "C004" } } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    const table2 = within(await screen.findByTestId("events-desktop-table"));
 
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    await user.click(table2.getByRole("button", { name: "삭제" }));
 
     expect(
       await screen.findByText("삭제에 실패했습니다. 잠시 후 다시 시도해 주세요."),
@@ -183,9 +184,9 @@ describe("EventsManage — 관리자 CRUD", () => {
       });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    const table = within(await screen.findByTestId("events-desktop-table"));
 
-    await user.click(screen.getByRole("button", { name: "신청자" }));
+    await user.click(table.getByRole("button", { name: "신청자" }));
 
     expect(api.get).toHaveBeenCalledWith("/church/admin/events/1/registrations");
     expect(await screen.findByText("홍길동")).toBeInTheDocument();
@@ -208,7 +209,7 @@ describe("EventsManage — 관리자 CRUD", () => {
     });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
+    await screen.findByTestId("events-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "일정 등록" }));
     const departmentSelect = screen.getByRole("combobox");
@@ -221,12 +222,12 @@ describe("EventsManage — 관리자 CRUD", () => {
     api.get.mockResolvedValue({ data: { data: [EVENT, EVENT_NO_LOCATION] } });
     const user = userEvent.setup();
     renderWithChurch(<EventsManage />);
-    await screen.findByText("여름 수련회");
-    expect(screen.getByText("온라인 예배")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("events-desktop-table"));
+    expect(table.getByText("온라인 예배")).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("일정명 / 장소 검색"), "여름");
 
-    expect(screen.getByText("여름 수련회")).toBeInTheDocument();
-    expect(screen.queryByText("온라인 예배")).not.toBeInTheDocument();
+    expect(table.getByText("여름 수련회")).toBeInTheDocument();
+    expect(table.queryByText("온라인 예배")).not.toBeInTheDocument();
   });
 });

@@ -187,7 +187,7 @@ export default function StaffEditor() {
       }
     >
       <Card title="담임목사님">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <MemberPicker
               churchId={church.id}

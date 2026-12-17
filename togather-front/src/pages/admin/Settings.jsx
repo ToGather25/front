@@ -114,7 +114,7 @@ export default function Settings() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
                 {FIELDS.map(({ key, label }) => (
                   <Field key={key} label={label} value={form[key] ?? ""} onChange={(v) => update(key, v)} />
                 ))}

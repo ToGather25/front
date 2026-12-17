@@ -269,7 +269,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>주최 부서</label>
               <select
@@ -293,7 +293,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <EventDateField
               label="일정 날짜"
               ariaLabel="일정 날짜"
@@ -346,7 +346,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
           </label>
 
           {form.canRegister && (
-            <div className="grid grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
               <div>
                 <label className={labelCls}>정원</label>
                 <input
@@ -580,152 +580,168 @@ export default function EventsManage() {
         </div>
       </div>
 
-      {/* Table — 가로 스크롤 대신 모바일 전용 더 좁은 컬럼 폭(--cols)으로 한 화면에 다 들어가게 압축 */}
-      <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden">
-        <div
-          className="grid whitespace-nowrap text-body-6 md:text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-2 md:px-6 py-2 md:py-3 [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)]"
-          style={{
-            "--cols-mobile": "var(--grid-admin-events-mobile)",
-            "--cols-desktop": GRID_COLS,
-          }}
-        >
-          <span className="text-center">No</span>
-          <span className="text-center">부서</span>
-          <span className="pl-1 md:pl-2">일정명</span>
-          <span>장소</span>
-          <span className="text-center">일시</span>
-          <span className="text-center">신청</span>
-          <span className="text-center">관리</span>
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <BubbleLoader size="sm" />
         </div>
-
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <BubbleLoader size="sm" />
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-grey-5 text-body-5 md:text-body-3">
-            등록된 일정이 없습니다.
-          </div>
-        ) : (
-          filtered.map((e, i) => {
-            const ds = getDepartmentStyle(e.department);
-            const regState = getRegistrationState(e);
-            return (
-              <div
-                key={e.id}
-                className={`grid items-center px-2 md:px-6 py-2.5 md:py-3.5 hover:bg-grey-1 transition-colors [grid-template-columns:var(--cols-mobile)] md:[grid-template-columns:var(--cols-desktop)] ${
-                  i < filtered.length - 1 ? "border-b border-grey-2" : ""
-                }`}
-                style={{
-                  "--cols-mobile": "var(--grid-admin-events-mobile)",
-                  "--cols-desktop": GRID_COLS,
-                }}
-              >
-                <span className="text-body-6 md:text-body-5 text-grey-5 text-center">{i + 1}</span>
-                <span className="min-w-0 flex justify-center">
-                  <span
-                    className={`truncate max-w-full text-body-6 md:text-body-5 font-bold px-1 md:px-2 py-0.5 rounded ${ds.chip}`}
-                  >
-                    {e.department}
-                  </span>
-                </span>
-                <span className="min-w-0 pl-1 md:pl-2 text-body-6 md:text-body-4 text-grey-9 truncate pr-1 md:pr-4">
-                  {e.title}
-                </span>
-                <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 truncate pr-1 md:pr-2">
-                  {e.location}
-                </span>
-                <span className="min-w-0 text-body-6 md:text-body-5 text-grey-6 text-center leading-tight">
-                  {formatDotDate(e.date)}
-                  {e.startTime && (
-                    <>
-                      <br />
-                      {formatTimeRange(e.startTime, e.endTime)}
-                    </>
-                  )}
-                </span>
-                <span className="min-w-0 text-center">
-                  {e.canRegister ? (
-                    <div className="flex flex-col items-center gap-0.5">
-                      <span
-                        className={`truncate max-w-full text-body-6 md:text-body-5 font-semibold px-1 md:px-2 py-0.5 rounded-full ${STATUS_BADGE[regState.status] ?? STATUS_BADGE.closed}`}
-                      >
-                        {ADMIN_STATUS_LABEL[regState.status] ?? "-"}
-                      </span>
-                      <span className="text-[length:var(--size-9)] md:text-[length:var(--size-11)] text-grey-5 truncate max-w-full">
-                        {e.registeredCount ?? 0}
+      ) : filtered.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+          등록된 일정이 없습니다.
+        </div>
+      ) : (
+        <>
+          {/* 모바일: 카드 목록 */}
+          <div className="md:hidden flex flex-col gap-2.5" data-testid="events-mobile-cards">
+            {filtered.map((e) => {
+              const ds = getDepartmentStyle(e.department);
+              const regState = getRegistrationState(e);
+              return (
+                <div key={e.id} className="bg-white rounded-xl border border-grey-2 p-4">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className={`shrink-0 text-body-6 font-bold px-1.5 py-0.5 rounded ${ds.chip}`}>
+                      {e.department}
+                    </span>
+                    <span className="flex-1 min-w-0 truncate text-body-5 font-semibold text-grey-10">
+                      {e.title}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 text-body-6 text-grey-6 mb-3">
+                    <span>
+                      {formatDotDate(e.date)}
+                      {e.startTime && ` · ${formatTimeRange(e.startTime, e.endTime)}`}
+                    </span>
+                    <span>{e.location || "장소 미정"}</span>
+                    {e.canRegister && (
+                      <span>
+                        신청 {ADMIN_STATUS_LABEL[regState.status] ?? "-"} · {e.registeredCount ?? 0}
                         {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
                       </span>
-                    </div>
-                  ) : (
-                    <span className="text-body-6 md:text-body-5 text-grey-4">-</span>
-                  )}
-                </span>
-                <div className="flex gap-0.5 md:gap-1.5 justify-center">
-                  <button
-                    onClick={() => setRegistrationsFor(e)}
-                    disabled={!e.canRegister}
-                    aria-label="신청자"
-                    className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-grey-3 disabled:hover:text-grey-7"
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="md:hidden"
+                    )}
+                  </div>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setRegistrationsFor(e)}
+                      disabled={!e.canRegister}
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                    </svg>
-                    <span className="hidden md:inline text-body-5">신청자</span>
-                  </button>
-                  <button
-                    onClick={() => setModal(e)}
-                    aria-label="수정"
-                    className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="md:hidden"
+                      신청자
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModal(e)}
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                     >
-                      <path d="M12 20h9" />
-                      <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z" />
-                    </svg>
-                    <span className="hidden md:inline text-body-5">수정</span>
-                  </button>
-                  <button
-                    onClick={() => handleDelete(e.id)}
-                    aria-label="삭제"
-                    className="shrink-0 w-6 h-6 md:w-auto md:h-auto flex items-center justify-center md:px-2.5 md:py-1 rounded-md md:rounded-lg border border-grey-3 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="md:hidden"
+                      수정
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(e.id)}
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
                     >
-                      <path d="M3 6h18" />
-                      <path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6" />
-                    </svg>
-                    <span className="hidden md:inline text-body-5">삭제</span>
-                  </button>
+                      삭제
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+              );
+            })}
+          </div>
+
+          {/* 데스크톱: 표 */}
+          <div
+            className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden"
+            data-testid="events-desktop-table"
+          >
+            <div
+              className="grid whitespace-nowrap text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
+              style={{ gridTemplateColumns: GRID_COLS }}
+            >
+              <span className="text-center">No</span>
+              <span className="text-center">부서</span>
+              <span className="pl-2">일정명</span>
+              <span>장소</span>
+              <span className="text-center">일시</span>
+              <span className="text-center">신청</span>
+              <span className="text-center">관리</span>
+            </div>
+            {filtered.map((e, i) => {
+              const ds = getDepartmentStyle(e.department);
+              const regState = getRegistrationState(e);
+              return (
+                <div
+                  key={e.id}
+                  className={`grid items-center px-6 py-3.5 hover:bg-grey-1 transition-colors ${
+                    i < filtered.length - 1 ? "border-b border-grey-2" : ""
+                  }`}
+                  style={{ gridTemplateColumns: GRID_COLS }}
+                >
+                  <span className="text-body-5 text-grey-5 text-center">{i + 1}</span>
+                  <span className="min-w-0 flex justify-center">
+                    <span
+                      className={`truncate max-w-full text-body-5 font-bold px-2 py-0.5 rounded ${ds.chip}`}
+                    >
+                      {e.department}
+                    </span>
+                  </span>
+                  <span className="min-w-0 pl-2 text-body-4 text-grey-9 truncate pr-4">
+                    {e.title}
+                  </span>
+                  <span className="min-w-0 text-body-5 text-grey-6 truncate pr-2">
+                    {e.location}
+                  </span>
+                  <span className="min-w-0 text-body-5 text-grey-6 text-center leading-tight">
+                    {formatDotDate(e.date)}
+                    {e.startTime && (
+                      <>
+                        <br />
+                        {formatTimeRange(e.startTime, e.endTime)}
+                      </>
+                    )}
+                  </span>
+                  <span className="min-w-0 text-center">
+                    {e.canRegister ? (
+                      <div className="flex flex-col items-center gap-0.5">
+                        <span
+                          className={`truncate max-w-full text-body-5 font-semibold px-2 py-0.5 rounded-full ${STATUS_BADGE[regState.status] ?? STATUS_BADGE.closed}`}
+                        >
+                          {ADMIN_STATUS_LABEL[regState.status] ?? "-"}
+                        </span>
+                        <span className="text-[length:var(--size-11)] text-grey-5 truncate max-w-full">
+                          {e.registeredCount ?? 0}
+                          {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-body-5 text-grey-4">-</span>
+                    )}
+                  </span>
+                  <div className="flex gap-1.5 justify-center">
+                    <button
+                      onClick={() => setRegistrationsFor(e)}
+                      disabled={!e.canRegister}
+                      className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-grey-3 disabled:hover:text-grey-7"
+                    >
+                      신청자
+                    </button>
+                    <button
+                      onClick={() => setModal(e)}
+                      className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+                    >
+                      수정
+                    </button>
+                    <button
+                      onClick={() => handleDelete(e.id)}
+                      className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-red-400 hover:text-red-500 transition-colors"
+                    >
+                      삭제
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }

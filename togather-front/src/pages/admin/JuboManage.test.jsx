@@ -559,8 +559,9 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     mockIssueListAndDetail();
     renderWithChurch(<JuboManage />);
 
-    expect(await screen.findByText("제10-8")).toBeInTheDocument();
-    expect(screen.getByText("현재 발행중")).toBeInTheDocument();
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    expect(table.getByText("제10-8")).toBeInTheDocument();
+    expect(table.getByText("현재 발행중")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "작성 시작" })).not.toBeInTheDocument();
   });
 
@@ -568,9 +569,9 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     mockIssueListAndDetail();
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-8");
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
 
-    await user.click(screen.getByRole("button", { name: "수정" }));
+    await user.click(table.getByRole("button", { name: "수정" }));
 
     expect(await screen.findByDisplayValue("새벽예배")).toBeInTheDocument();
     expect(
@@ -586,8 +587,8 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     api.put.mockResolvedValue({ data: null });
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-8");
-    await user.click(screen.getByRole("button", { name: "수정" }));
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    await user.click(table.getByRole("button", { name: "수정" }));
     await screen.findByDisplayValue("새벽예배");
 
     expect(screen.queryByRole("button", { name: "임시저장" })).not.toBeInTheDocument();
@@ -621,8 +622,8 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />);
-    await screen.findByText("제10-8");
-    await user.click(screen.getByRole("button", { name: "수정" }));
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+    await user.click(table.getByRole("button", { name: "수정" }));
     await screen.findByDisplayValue("새벽예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
