@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { useNavTabs } from "@/hooks/useEnabledTabs";
+import { NURTURE_TABS } from "@/constants/navTabCatalog";
 import { getNotices } from "@/services/noticeService";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import TabBar from "@/components/common/TabBar";
@@ -10,17 +11,7 @@ import EmptyState from "@/components/common/EmptyState";
 import SearchInput from "@/components/common/SearchInput";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
-// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있고, "노출" 체크를
-// 끄면 그 탭이 통째로 빠지면서 뒤 탭들의 인덱스가 당겨진다 — 그래서 인덱스가 아니라 각
-// 탭의 고정 식별자(code)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고).
-const ALL_TABS = [
-  { code: "NURTURE_DISTRICT", label: "구역모임" },
-  { code: "NURTURE_DEVOTION", label: "오늘의 묵상" },
-  { code: "NURTURE_DISCIPLE", label: "제자훈련" },
-  { code: "NURTURE_PROGRAM", label: "양육프로그램" },
-  { code: "NURTURE_BOARD", label: "양육/훈련 게시판" },
-  { code: "NURTURE_BIBLE", label: "성경읽기/쓰기" },
-];
+const ALL_TABS = NURTURE_TABS;
 
 const QT_URL = "https://www.qtland.com/quiet/quiet.php?cate=A";
 

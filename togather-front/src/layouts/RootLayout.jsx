@@ -19,15 +19,21 @@ import IcoCalendar from "@/assets/mob-icon/icon_calendar.svg";
 import IcoCalendarSelected from "@/assets/mob-icon/icon_calendar_selected.svg";
 import IcoMyPage from "@/assets/mob-icon/icon_user.svg";
 import IcoMyPageSelected from "@/assets/mob-icon/icon_user_selected.svg";
+import { NAV_TAB_CATALOG_BY_MENU_LABEL } from "@/constants/navTabCatalog";
+import { canonicalTabCode } from "@/hooks/useEnabledTabs";
 
 // church.nav 하위 항목의 to는 교회별 메뉴 레코드가 처음 만들어질 때 박힌 경로라, 그
-// 쿼리스트링의 tab= 값이 아직 라벨 텍스트인 교회가 있다(관리자는 메뉴관리에서 라벨만
-// 바꿀 수 있고 to 자체는 못 바꾼다). 그런데 각 페이지(Church.jsx 등)는 이제 탭 콘텐츠를
-// 라벨이 아니라 code로 고르므로, 메뉴 링크 자체도 항상 code로 가리켜야 탭이 어긋나지
-// 않는다(라벨 텍스트가 바뀌어도, 탭을 숨겨 순서가 바뀌어도 동일하게 동작).
-function childHref(child) {
-  if (!child.to?.includes("?tab=") || !child.code) return child.to;
-  return `${child.to.split("?")[0]}?tab=${encodeURIComponent(child.code)}`;
+// 쿼리스트링의 tab= 값이 교회마다 다를 수 있다(관리자는 메뉴관리에서 라벨만 바꿀 수
+// 있고 to 자체는 못 바꾼다, church_menu.code도 교회마다 체계가 달라 그대로는 못 믿는다
+// — useEnabledTabs.js 참고). 각 페이지(Church.jsx 등)가 탭 콘텐츠를 라벨 기반
+// canonicalTabCode로 고르므로, 메뉴 링크도 같은 방식으로 code를 찾아 가리켜야 탭이
+// 어긋나지 않는다(라벨이 조금 다르거나, 탭을 숨겨 순서가 바뀌어도 동일하게 동작).
+function childHref(menuLabel, child) {
+  const catalog = NAV_TAB_CATALOG_BY_MENU_LABEL[menuLabel];
+  if (!catalog || !child.to?.includes("?tab=")) return child.to;
+  const code = canonicalTabCode(child.label, catalog);
+  if (!code) return child.to;
+  return `${child.to.split("?")[0]}?tab=${encodeURIComponent(code)}`;
 }
 
 function ScrollToTop() {
@@ -431,7 +437,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
-                      to={childHref(child)}
+                      to={childHref(item.label, child)}
                       onClick={() => setOpenMenu(null)}
                       className="px-2 py-1.5 text-body-3 text-grey-7 whitespace-nowrap relative group transition-colors hover:text-blue-6 hover:font-semibold"
                     >
@@ -553,7 +559,7 @@ function MobileDrawer({ isOpen, onClose }) {
                 {item.children.map((child) => (
                   <Link
                     key={child.label}
-                    to={childHref(child)}
+                    to={childHref(item.label, child)}
                     onClick={onClose}
                     className="block px-5 py-3 text-[length:var(--size-15)] font-medium text-grey-10"
                   >

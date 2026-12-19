@@ -51,19 +51,54 @@ describe("Church 셸", () => {
     expect(desktop.queryByRole("button", { name: "예배 안내" })).not.toBeInTheDocument();
   });
 
-  // 회귀 테스트 — 운영 교회(sbsg-church.site) 중 하나가 이 프론트가 모르는 code로 된
-  // church_menu 데이터를 내려줘서, code로 콘텐츠를 찾는 TAB_CONTENT[activeTab]이
-  // undefined가 되고 MobileChurch.jsx가 그걸 그대로 <ActiveContent/>로 렌더하다가
-  // React error #130(엘리먼트 타입이 undefined)으로 전체 화면이 깨졌었다. 알려진
-  // code가 하나도 없어도 크래시 없이 첫 탭 콘텐츠로 안전하게 대체되어야 한다.
-  it("church.nav가 알려지지 않은 code를 내려줘도 크래시 없이 첫 탭 콘텐츠를 보여준다", () => {
+  // 회귀 테스트 — 운영 교회(sbsg-church.site)의 church_menu.code가 이 프론트가 아는
+  // 값(INTRO_GREETING 등)이 아니라 교회마다 다르게 심어진 임의의 값(예: INTRO_7)이라,
+  // code로 콘텐츠를 고르면 탭을 바꿔도 화면이 전혀 안 바뀌는 문제가 있었다(항상 첫
+  // 탭으로 떨어짐). 라벨은 기본값 그대로라면, code가 전혀 달라도 라벨로 콘텐츠를 찾아
+  // 탭마다 올바르게 전환되어야 한다.
+  it("church_menu.code가 이 프론트가 모르는 값이어도, 라벨이 같으면 탭마다 올바른 콘텐츠로 전환된다", () => {
     const church = {
       ...churchConfig,
       nav: churchConfig.nav.map((item) =>
         item.label === "교회소개"
           ? {
               ...item,
-              children: item.children.map((child) => ({ ...child, code: "UNKNOWN_CODE" })),
+              children: item.children.map((child, i) => ({ ...child, code: `INTRO_${i + 1}` })),
+            }
+          : item,
+      ),
+    };
+    const result = render(
+      <MemoryRouter initialEntries={["/교회소개"]}>
+        <ChurchProvider initialChurch={church}>
+          <Church />
+        </ChurchProvider>
+      </MemoryRouter>,
+    );
+    const desktop = within(result.container.querySelector(".hidden.md\\:block"));
+    expect(desktop.getByText(churchConfig.greeting.title)).toBeInTheDocument();
+
+    fireEvent.click(desktop.getByRole("button", { name: "섬기는 사람들" }));
+    expect(desktop.getByText(churchConfig.staff.headPastor.name)).toBeInTheDocument();
+    expect(desktop.queryByText(churchConfig.greeting.title)).not.toBeInTheDocument();
+  });
+
+  // 회귀 테스트 — code도 라벨도 전혀 알아볼 수 없는 경우(완전히 새로운 메뉴 체계 등)에도
+  // TAB_CONTENT[activeTab]이 undefined가 되어 MobileChurch.jsx가 <ActiveContent/>로
+  // 그대로 렌더하다가 React error #130(엘리먼트 타입이 undefined)으로 전체 화면이
+  // 깨졌었다 — 크래시 없이 첫 탭 콘텐츠로 안전하게 대체되어야 한다.
+  it("church.nav의 code/라벨을 모두 알아볼 수 없어도 크래시 없이 첫 탭 콘텐츠를 보여준다", () => {
+    const church = {
+      ...churchConfig,
+      nav: churchConfig.nav.map((item) =>
+        item.label === "교회소개"
+          ? {
+              ...item,
+              children: item.children.map((child, i) => ({
+                ...child,
+                code: `UNKNOWN_${i}`,
+                label: `알 수 없는 메뉴 ${i}`,
+              })),
             }
           : item,
       ),

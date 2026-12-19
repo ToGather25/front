@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 import { useNavTabs } from "@/hooks/useEnabledTabs";
+import { INTRO_TABS } from "@/constants/navTabCatalog";
 import Greeting from "@/components/church/Greeting";
 import Vision from "@/components/church/Vision";
 import Staff from "@/components/church/Staff";
@@ -9,19 +10,7 @@ import Direction from "@/components/church/Direction";
 import TransportGuide from "@/components/church/TransportGuide";
 import MobileChurch from "./MobileChurch";
 
-// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있다(순서는 바꿀 수
-// 있고, "노출" 체크를 끄면 그 탭이 통째로 빠지면서 뒤 탭들의 인덱스가 당겨진다) — 그래서
-// 인덱스가 아니라 각 탭의 고정 식별자(code)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs
-// 참고). 라벨은 church.nav가 주는 그대로 화면에 보여주기만 한다.
-const ALL_TABS = [
-  { code: "INTRO_GREETING", label: "인사말" },
-  { code: "INTRO_VISION", label: "교회 비전" },
-  { code: "INTRO_HISTORY", label: "교회 연혁" },
-  { code: "INTRO_STAFF", label: "섬기는 사람들" },
-  { code: "INTRO_FLOOR", label: "층별 안내" },
-  { code: "INTRO_DIRECTION", label: "오시는 길" },
-  { code: "INTRO_SHUTTLE", label: "차량운행 안내" },
-];
+const ALL_TABS = INTRO_TABS;
 
 const TAB_CONTENT = {
   INTRO_GREETING: <Greeting key="greeting" />,

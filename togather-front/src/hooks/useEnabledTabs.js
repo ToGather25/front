@@ -26,15 +26,43 @@ export function useEnabledTabs(menuLabel, allTabs) {
   }, [navChildren, allTabs]);
 }
 
+/** 공백/가운뎃점/슬래시를 지워 라벨을 비교 가능한 형태로 맞춘다("구역 모임" vs "구역모임" 같은
+ * 사소한 표기 차이를 흡수한다). */
+function normalizeLabel(label) {
+  return (label ?? "").replace(/[\s/·]+/g, "");
+}
+
+// 실제 운영 교회에서 발견된, 기본 라벨과 다르지만 같은 탭을 가리키는 표기들.
+// 새로 발견되면 여기에 추가한다(정규화된 라벨 기준).
+const LABEL_ALIASES = {
+  국내외선교: "국내외사역",
+};
+
+/** label이 allTabs({code,label}[]) 중 어느 항목을 가리키는지 찾아 그 code를 돌려준다.
+ * 못 찾으면 null. */
+export function canonicalTabCode(label, allTabs) {
+  const norm = normalizeLabel(label);
+  const aliased = LABEL_ALIASES[norm] ?? norm;
+  return allTabs.find((t) => normalizeLabel(t.label) === aliased)?.code ?? null;
+}
+
 /**
  * menuLabel과 일치하는 nav 항목의 children을 그 순서 그대로 { key, label } 탭 목록으로
- * 돌려준다. key는 항상 서버가 내려주는 code(관리자가 메뉴관리에서 바꿀 수 없는 고정
- * 식별자, church_menu.code)를 쓴다 — label과 순서는 교회마다 자유롭게 바뀌고(메뉴관리의
- * "노출" 체크로 특정 탭을 숨기면 그 뒤 탭들의 순서/인덱스가 전부 하나씩 당겨진다), 그래서
- * "몇 번째 탭인지"(인덱스)로 콘텐츠를 고르면 숨긴 탭 바로 뒤의 탭들이 전부 엉뚱한 콘텐츠를
- * 보여주게 된다. 호출부는 반드시 key(=code)로 콘텐츠를 찾아야 한다 — 인덱스 매칭 금지.
- * allTabs는 { code, label } 배열(이 메뉴의 기본/전체 탭 목록)이다. nav에 해당 메뉴가
- * 없으면(아직 못 받아왔거나 구조가 다르면) allTabs를 그대로 쓴다.
+ * 돌려준다.
+ *
+ * key는 서버의 church_menu.code가 아니라, 라벨을 allTabs(이 메뉴의 기본 탭 카탈로그,
+ * {code,label}[])와 매칭해서 얻은 "이 프론트가 아는 code"다 — 실제 운영 교회들의
+ * church_menu.code는 교회마다 다른 체계로 심어져 있어(예: 의미 있는 이름 대신
+ * INTRO_1, INTRO_2… 식 번호) 백엔드 code 값 자체로는 어떤 콘텐츠인지 알 수 없다.
+ * 반면 라벨은 거의 항상 기본값 그대로이거나 알려진 동의어 정도만 다르므로(라벨을
+ * 완전히 다른 글자로 바꾸는 경우는 드물다), 라벨 매칭이 더 안정적이다.
+ *
+ * 이 방식은 두 가지 기존 버그를 동시에 해결한다 — (1) 라벨만 다른 경우("국내외 사역"
+ * 대신 "국내외 선교")는 LABEL_ALIASES로 흡수되고, (2) 메뉴관리에서 탭을 숨겨 순서가
+ * 당겨지는 경우도 각 탭을 "몇 번째인지"가 아니라 "라벨이 무엇인지"로 독립적으로
+ * 매칭하므로 영향을 받지 않는다. 라벨조차 못 알아보면(완전히 다른 문구로 바꾼 경우)
+ * key는 null이 되고, 호출부가 이미 가진 "알 수 없는 탭 → 첫 탭 콘텐츠로 대체" 안전망이
+ * 받는다. nav에 해당 메뉴가 없으면(아직 못 받아왔거나 구조가 다르면) allTabs를 그대로 쓴다.
  */
 export function useNavTabs(menuLabel, allTabs) {
   const { church } = useChurch();
@@ -42,7 +70,7 @@ export function useNavTabs(menuLabel, allTabs) {
   return useMemo(() => {
     if (!navChildren?.length) return allTabs.map((t) => ({ key: t.code, label: t.label }));
     return navChildren.map((c) => ({
-      key: c.code ?? tabParamFromTo(c.to) ?? c.label,
+      key: canonicalTabCode(c.label, allTabs) ?? c.code ?? c.label,
       label: c.label,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useNavTabs } from "@/hooks/useEnabledTabs";
+import { WORSHIP_TABS } from "@/constants/navTabCatalog";
 import WordTabBar from "@/components/word/WordTabBar";
 import WorshipInfo from "@/components/church/WorshipInfo";
 import JuboList from "@/pages/JuboList/JuboList";
@@ -11,16 +12,7 @@ import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import { getBroadcastRecentSermons, searchSermons } from "@/services/sermonService";
 import EmptyState from "@/components/common/EmptyState";
 
-// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있고, "노출" 체크를
-// 끄면 그 탭이 통째로 빠지면서 뒤 탭들의 인덱스가 당겨진다 — 그래서 인덱스가 아니라 각
-// 탭의 고정 식별자(code)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고, WordTabBar.jsx와
-// 같은 코드여야 한다).
-const ALL_TABS = [
-  { code: "WORSHIP_GUIDE", label: "예배 안내" },
-  { code: "WORSHIP_LIVE", label: "라이브 방송" },
-  { code: "WORSHIP_VIDEO", label: "예배 목록" },
-  { code: "WORSHIP_JUBO", label: "스마트 주보" },
-];
+const ALL_TABS = WORSHIP_TABS;
 
 const PAGE_SIZE = 12;
 // YouTube playlistItems는 한 번 호출로 최대 50개까지만 주므로, 검색/페이지네이션은

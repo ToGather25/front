@@ -1,16 +1,9 @@
 import { useSearchParams } from "react-router";
 import { useNavTabs } from "@/hooks/useEnabledTabs";
+import { WORSHIP_TABS } from "@/constants/navTabCatalog";
 import TabBar from "@/components/common/TabBar";
 
-// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있다 — 그래서
-// 인덱스가 아니라 각 탭의 고정 식별자(code)로 매칭한다(useNavTabs 참고, WordSermon.jsx와
-// 같은 순서/코드여야 한다).
-const ALL_TABS = [
-  { code: "WORSHIP_GUIDE", label: "예배 안내" },
-  { code: "WORSHIP_LIVE", label: "라이브 방송" },
-  { code: "WORSHIP_VIDEO", label: "예배 목록" },
-  { code: "WORSHIP_JUBO", label: "스마트 주보" },
-];
+const ALL_TABS = WORSHIP_TABS;
 
 export default function WordTabBar() {
   const [searchParams, setSearchParams] = useSearchParams();

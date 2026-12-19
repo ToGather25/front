@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { useNavTabs } from "@/hooks/useEnabledTabs";
+import { MISSION_TABS } from "@/constants/navTabCatalog";
 import { getNotices } from "@/services/noticeService";
 import { formatKoreanDate } from "@/utils/date";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -10,17 +11,7 @@ import TabBar from "@/components/common/TabBar";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import EmptyState from "@/components/common/EmptyState";
 
-// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있고(예: 어떤
-// 교회는 "국내외 사역", 어떤 교회는 "국내외 선교"), "노출" 체크를 끄면 그 탭이 통째로
-// 빠지면서 뒤 탭들의 인덱스가 당겨진다 — 그래서 인덱스가 아니라 각 탭의 고정
-// 식별자(code)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고). 라벨은 church.nav가
-// 주는 그대로 화면에 보여주기만 한다. church.nav를 아직 못 받아왔으면(로딩 중) 이
-// 기본값으로 보여준다.
-const ALL_TABS = [
-  { code: "MISSION_INTRO", label: "전도회 소개" },
-  { code: "MISSION_DOMESTIC", label: "국내외 사역" },
-  { code: "MISSION_NEWS", label: "선교지 소식" },
-];
+const ALL_TABS = MISSION_TABS;
 const REPORT_PAGE_SIZE = 10;
 
 /** 보고 작성자(author) 이름이 이 선교사 이름과 같은 사람을 가리키는지 느슨하게 비교한다 —
