@@ -41,7 +41,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
 
   it("조회된 설교 목록이 카드로 렌더된다", async () => {
     mockApiGet({ recentSermons: SERMONS });
-    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=예배 목록"] });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
 
     expect((await screen.findAllByText("부활의 능력")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("성령으로 충만하라").length).toBeGreaterThan(0);
@@ -49,7 +49,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
 
   it("검색어를 입력하고 제출하면 제목으로 클라이언트에서 필터링한다", async () => {
     mockApiGet({ recentSermons: SERMONS });
-    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=예배 목록"] });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
     await screen.findAllByText("부활의 능력");
 
     const input = screen.getByPlaceholderText("설교 제목, 날짜 검색");
@@ -62,7 +62,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
 
   it("예배구분 필터를 선택하면 worshipType 파라미터로 서버에 날짜 매칭을 조회한다", async () => {
     mockApiGet({ recentSermons: SERMONS });
-    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=예배 목록"] });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
     await screen.findAllByText("부활의 능력");
 
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "수요 예배" } });
@@ -82,7 +82,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
         <Route path="/말씀/설교" element={<WordSermon />} />
         <Route path="/말씀/설교/:id" element={<div>상세 페이지 진입 확인용 마커</div>} />
       </Routes>,
-      { initialEntries: ["/말씀/설교?tab=예배 목록"] },
+      { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] },
     );
     const [card] = await screen.findAllByText("부활의 능력");
     fireEvent.click(card.closest("button"));
@@ -93,7 +93,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
   it("페이지네이션은 목록 개수를 기준으로 렌더된다", async () => {
     const many = Array.from({ length: 25 }, (_, i) => recentSermon(`v${i}`, `설교 ${i}`));
     mockApiGet({ recentSermons: many });
-    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=예배 목록"] });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
     await screen.findAllByText("설교 0");
 
     expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
 
   it("조회 실패 시 안내 문구를 보여준다(재시도 버튼 없음)", async () => {
     api.get.mockRejectedValue(new Error("network error"));
-    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=예배 목록"] });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
 
     expect(await screen.findByText("데이터를 불러오지 못했습니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();

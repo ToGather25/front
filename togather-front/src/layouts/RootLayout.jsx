@@ -20,6 +20,16 @@ import IcoCalendarSelected from "@/assets/mob-icon/icon_calendar_selected.svg";
 import IcoMyPage from "@/assets/mob-icon/icon_user.svg";
 import IcoMyPageSelected from "@/assets/mob-icon/icon_user_selected.svg";
 
+// church.nav 하위 항목의 to는 교회별 메뉴 레코드가 처음 만들어질 때 박힌 경로라, 그
+// 쿼리스트링의 tab= 값이 아직 라벨 텍스트인 교회가 있다(관리자는 메뉴관리에서 라벨만
+// 바꿀 수 있고 to 자체는 못 바꾼다). 그런데 각 페이지(Church.jsx 등)는 이제 탭 콘텐츠를
+// 라벨이 아니라 code로 고르므로, 메뉴 링크 자체도 항상 code로 가리켜야 탭이 어긋나지
+// 않는다(라벨 텍스트가 바뀌어도, 탭을 숨겨 순서가 바뀌어도 동일하게 동작).
+function childHref(child) {
+  if (!child.to?.includes("?tab=") || !child.code) return child.to;
+  return `${child.to.split("?")[0]}?tab=${encodeURIComponent(child.code)}`;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -421,7 +431,7 @@ function DesktopHeader({ visible, barRef, transparent = false }) {
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
-                      to={child.to}
+                      to={childHref(child)}
                       onClick={() => setOpenMenu(null)}
                       className="px-2 py-1.5 text-body-3 text-grey-7 whitespace-nowrap relative group transition-colors hover:text-blue-6 hover:font-semibold"
                     >
@@ -543,7 +553,7 @@ function MobileDrawer({ isOpen, onClose }) {
                 {item.children.map((child) => (
                   <Link
                     key={child.label}
-                    to={child.to}
+                    to={childHref(child)}
                     onClick={onClose}
                     className="block px-5 py-3 text-[length:var(--size-15)] font-medium text-grey-10"
                   >
@@ -664,7 +674,7 @@ function BottomNav({ visible, onDark }) {
     },
     {
       label: "예배",
-      to: "/말씀?tab=예배 안내",
+      to: "/말씀?tab=WORSHIP_GUIDE",
       icon: (a) => <NavIcon active={a} defaultSrc={IcoWorship} selectedSrc={IcoWorshipSelected} />,
       match: (p) =>
         p === "/말씀" ||

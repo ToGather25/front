@@ -20,8 +20,8 @@ import Vision4 from "@/assets/web-icon/vision-4.png";
 
 const VISION_ICONS = [Vision1, Vision2, Vision3, Vision4];
 
-// 탭 식별자(라우팅 쿼리 값)는 기존대로 유지하고, 디자인에 맞춘 짧은 표시 라벨만 따로 둔다.
-const TAB_LABELS = { "차량운행 안내": "차량 운행" };
+// 탭 식별자(code)는 기존대로 유지하고, 디자인에 맞춘 짧은 표시 라벨만 따로 둔다.
+const TAB_LABELS = { INTRO_SHUTTLE: "차량 운행" };
 
 function Icon({ d, size = 18, strokeWidth = 1.8, className = "" }) {
   return (
@@ -837,14 +837,22 @@ export function TransportTab({ church }) {
   );
 }
 
-// TABS가 교회마다 다른 라벨(church.nav)로 들어올 수 있어 라벨 텍스트가 아니라 "몇
-// 번째 탭인지"(인덱스)로 콘텐츠를 고른다(Church.jsx와 같은 패턴) — 이 배열의 순서는
-// Church.jsx의 ALL_TABS 순서와 같아야 한다.
-const TAB_CONTENT = [GreetingTab, VisionTab, HistoryTab, StaffTab, FloorTab, DirectionTab, TransportTab];
+// TABS가 교회마다 다른 라벨/순서(church.nav)로 들어올 수 있고 탭을 숨기면 순서 자체가
+// 당겨지므로, 인덱스가 아니라 각 탭의 고정 식별자(code)로 콘텐츠를 고른다(Church.jsx와
+// 같은 패턴 — code는 Church.jsx의 ALL_TABS/TAB_CONTENT와 같아야 한다).
+const TAB_CONTENT = {
+  INTRO_GREETING: GreetingTab,
+  INTRO_VISION: VisionTab,
+  INTRO_HISTORY: HistoryTab,
+  INTRO_STAFF: StaffTab,
+  INTRO_FLOOR: FloorTab,
+  INTRO_DIRECTION: DirectionTab,
+  INTRO_SHUTTLE: TransportTab,
+};
 
 export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
   const { church } = useChurch();
-  const ActiveContent = TAB_CONTENT[TABS.findIndex((t) => t.key === activeTab)];
+  const ActiveContent = TAB_CONTENT[activeTab];
 
   return (
     <div className="w-full">

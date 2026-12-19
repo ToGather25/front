@@ -26,7 +26,7 @@ describe("WordTabBar", () => {
   });
 
   it("tab 쿼리 파라미터와 일치하는 탭만 활성 스타일을 갖는다", () => {
-    renderTabBar("/말씀?tab=예배 안내");
+    renderTabBar("/말씀?tab=WORSHIP_GUIDE");
     expect(screen.getByRole("button", { name: "예배 안내" })).toHaveClass("border-blue-8");
     expect(screen.getByRole("button", { name: "예배 목록" })).not.toHaveClass("border-blue-8");
   });

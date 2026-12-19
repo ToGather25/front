@@ -63,7 +63,7 @@ export const routes = [
     children: [
       { index: true, element: <Home /> },
       { path: "주보", element: <Jubo /> },
-      { path: "주보/목록", element: <Navigate to="/말씀?tab=스마트 주보" replace /> },
+      { path: "주보/목록", element: <Navigate to="/말씀?tab=WORSHIP_JUBO" replace /> },
       { path: "교회소개", element: <Church /> },
       { path: "교회행사", element: <Events /> },
       { path: "교회행사/검색", element: <EventSearch /> },
@@ -74,7 +74,7 @@ export const routes = [
       { path: "말씀", element: <WordSermon /> },
       { path: "말씀/설교", element: <WordSermon /> },
       { path: "말씀/설교/:id", element: <WordSermonDetail /> },
-      { path: "말씀/안내", element: <Navigate to="/말씀?tab=예배 안내" replace /> },
+      { path: "말씀/안내", element: <Navigate to="/말씀?tab=WORSHIP_GUIDE" replace /> },
       // 주일학교
       { path: "주일학교", element: <SundaySchool /> },
       // 전도·선교

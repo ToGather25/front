@@ -102,7 +102,7 @@ describe("Church — 모바일 탭은 URL(tab 쿼리)과 동기화되고 뒤로�
 
     const location = getByTestId("location").textContent;
     expect(location.startsWith("/교회소개?")).toBe(true);
-    expect(new URLSearchParams(location.split("?")[1]).get("tab")).toBe("교회 연혁");
+    expect(new URLSearchParams(location.split("?")[1]).get("tab")).toBe("INTRO_HISTORY");
   });
 
   it("탭을 여러 번 바꿔도 뒤로가기 한 번이면 교회소개 진입 전 화면으로 돌아간다", () => {

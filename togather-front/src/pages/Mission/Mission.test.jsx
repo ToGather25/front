@@ -52,7 +52,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
   it("카드는 파송 선교사 수만큼 뜨고, 매칭되는 보고가 건수로 붙는다", async () => {
     const church = churchWithMissionaries([{ name: "김선교 선교사" }, { name: "이복음 선교사" }]);
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -74,7 +74,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
       { name: "이복음 선교사" },
     ]);
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -91,7 +91,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
       { name: "이복음 선교사" }, // 배경 사진 미등록 — 기본 아이콘 그대로
     ]);
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -110,7 +110,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     const church = churchWithMissionaries([{ name: "박선교 선교사" }]);
     api.get.mockResolvedValue({ data: { data: [], total: 0 } });
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -123,7 +123,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     const church = churchWithMissionaries([{ name: "김선교 선교사" }, { name: "이복음 선교사" }]);
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -139,7 +139,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     const church = churchWithMissionaries([{ name: "김선교 선교사" }]);
     const user = userEvent.setup();
     const { container } = renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -159,7 +159,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     const church = churchWithMissionaries([{ name: "김선교 선교사" }]);
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -179,7 +179,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     ]);
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -201,7 +201,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     api.get.mockResolvedValue({ data: { data: [], total: 0 } });
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -222,7 +222,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     api.get.mockResolvedValue({ data: { data: manyReports, total: manyReports.length } });
     const user = userEvent.setup();
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -238,7 +238,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
   it("등록된 파송 선교사가 하나도 없으면 빈 상태 문구를 보여준다", async () => {
     const church = churchWithMissionaries([]);
     renderWithChurch(<Mission />, {
-      initialEntries: ["/전도선교?tab=선교지 소식"],
+      initialEntries: ["/전도선교?tab=MISSION_NEWS"],
       withRouter: true,
       church,
     });
@@ -251,7 +251,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
       ...defaultConfig,
       evangelism: { description: "", leader: {}, schedule: "", activities: [] },
     };
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=전도회 소개"], withRouter: true, church });
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=MISSION_INTRO"], withRouter: true, church });
 
     expect(screen.queryByText("회장")).not.toBeInTheDocument();
     expect(screen.queryByText("정기 일정")).not.toBeInTheDocument();
@@ -266,7 +266,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
         해외: defaultConfig.missions.해외,
       },
     };
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 사역"], withRouter: true, church });
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=MISSION_DOMESTIC"], withRouter: true, church });
 
     // jsdom은 실제 뷰포트가 없어 "md:hidden"을 시각적으로 평가하지 못하므로(항상 DOM엔
     // 남아 있음), 웹(md 이상)에서 실제로 꺼지는지는 그 영역의 컨테이너가 md:hidden
@@ -285,7 +285,7 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
       },
     };
     const user = userEvent.setup();
-    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=국내외 사역"], withRouter: true, church });
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교?tab=MISSION_DOMESTIC"], withRouter: true, church });
 
     await user.click(screen.getByRole("button", { name: "국내선교" }));
     expect(screen.getByText("등록된 국내 선교 정보가 없습니다.")).toBeInTheDocument();
@@ -294,8 +294,9 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
   // 회귀 테스트 — 운영 교회(새빛세광교회) 중 하나가 메뉴 관리에서 "국내외 사역" 대신
   // "국내외 선교"라는 라벨을 쓰고 있어서, 이 라벨과 완전히 같은 문자열만 찾던 이전
   // 로직(useEnabledTabs)이 조용히 그 탭을 페이지 안 탭 목록에서 빠뜨렸었다(헤더/사이드
-  // 메뉴에는 nav를 그대로 보여주니 멀쩡히 있었음). 지금은 라벨 텍스트가 아니라 몇
-  // 번째 탭인지(순서)로 콘텐츠를 고르므로, 라벨이 달라도 정상 동작해야 한다.
+  // 메뉴에는 nav를 그대로 보여주니 멀쩡히 있었음). 지금은 라벨 텍스트가 아니라 고정
+  // 식별자(code)로 콘텐츠를 고르므로, 라벨이 달라도(심지어 탭을 숨겨 순서가 바뀌어도)
+  // 정상 동작해야 한다.
   it("메뉴 라벨이 '국내외 사역'이 아니어도(예: '국내외 선교') 그 탭과 콘텐츠가 보인다", async () => {
     const church = {
       ...defaultConfig,
@@ -304,9 +305,9 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
           ? {
               ...item,
               children: [
-                { label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
-                { label: "국내외 선교", to: "/전도선교?tab=국내외 선교" },
-                { label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
+                { code: "MISSION_INTRO", label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
+                { code: "MISSION_DOMESTIC", label: "국내외 선교", to: "/전도선교?tab=국내외 선교" },
+                { code: "MISSION_NEWS", label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
               ],
             }
           : item,
@@ -318,5 +319,36 @@ describe("Mission — 선교지 소식(선교사별 묶음)", () => {
     expect(screen.getByRole("button", { name: "국내외 선교" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "국내외 선교" }));
     expect(screen.getByText(defaultConfig.missions.해외.title)).toBeInTheDocument();
+  });
+
+  // 회귀 테스트 — 메뉴관리에서 "국내외 사역" 탭의 노출을 끄면(공개 메뉴 응답에서 통째로
+  // 빠짐) 그 뒤 탭("선교지 소식")의 인덱스가 하나 당겨진다. 인덱스로 콘텐츠를 고르던
+  // 이전 로직은 이때 "선교지 소식" 탭을 눌러도 "국내외 사역" 콘텐츠를 보여주는 버그가
+  // 있었다 — 지금은 code로 고르므로 숨긴 탭과 무관하게 항상 맞는 콘텐츠가 떠야 한다.
+  it("중간 탭(국내외 사역)이 메뉴관리에서 숨겨져도, 그 뒤 탭(선교지 소식)은 자기 콘텐츠를 보여준다", async () => {
+    const church = {
+      ...churchWithMissionaries([{ name: "김선교 선교사" }]),
+      nav: defaultConfig.nav.map((item) =>
+        item.label === "전도·선교"
+          ? {
+              ...item,
+              children: [
+                { code: "MISSION_INTRO", label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
+                { code: "MISSION_NEWS", label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
+              ],
+            }
+          : item,
+      ),
+    };
+    const user = userEvent.setup();
+    renderWithChurch(<Mission />, { initialEntries: ["/전도선교"], withRouter: true, church });
+
+    expect(
+      screen.queryByRole("button", { name: "국내외 사역" }),
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "선교지 소식" }));
+
+    expect(await screen.findByText("김선교 선교사")).toBeInTheDocument();
+    expect(screen.queryByText(defaultConfig.missions.해외.title)).not.toBeInTheDocument();
   });
 });

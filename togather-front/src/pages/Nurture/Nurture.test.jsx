@@ -46,7 +46,7 @@ describe("Nurture — 성경읽기/쓰기 탭", () => {
   it("구역모임에서 데이터 없는 필드(장소/인원)는 아예 렌더하지 않는다", () => {
     renderWithChurch(<Nurture />, {
       withAuth: true,
-      initialEntries: ["/양육훈련?tab=구역모임"],
+      initialEntries: ["/양육훈련?tab=NURTURE_DISTRICT"],
       church: {
         ...churchConfig,
         districtMeetings: [{ name: "1구역", leader: "홍길동 구역장", time: "매주 목요일 오후 7:30" }],

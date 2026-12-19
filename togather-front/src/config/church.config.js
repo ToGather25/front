@@ -46,63 +46,77 @@ const churchConfig = {
   },
 
   // ── 네비게이션 (교회별 커스텀 가능) ──────────────────
+  // code는 백엔드 church_menu 시드(scripts/seed/okgil_seed.sql)의 code 컬럼과 같은 값이다 —
+  // 관리자가 메뉴관리에서 label/순서/노출만 바꿀 수 있고 code는 못 바꾸므로, 탭 콘텐츠
+  // 매칭은 항상 label이 아니라 code로 한다(라벨이 교회마다 다르거나, 탭을 숨겨 순서가
+  // 당겨져도 어떤 콘텐츠인지는 code로 변하지 않는다).
   nav: [
     {
+      code: "INTRO",
       label: "교회소개",
       to: "/교회소개",
       children: [
-        { label: "인사말", to: "/교회소개?tab=인사말" },
-        { label: "교회 비전", to: "/교회소개?tab=교회 비전" },
-        { label: "교회 연혁", to: "/교회소개?tab=교회 연혁" },
-        { label: "섬기는 사람들", to: "/교회소개?tab=섬기는 사람들" },
-        { label: "층별 안내", to: "/교회소개?tab=층별 안내" },
-        { label: "오시는 길", to: "/교회소개?tab=오시는 길" },
-        { label: "차량운행 안내", to: "/교회소개?tab=차량운행 안내" },
+        { code: "INTRO_GREETING", label: "인사말", to: "/교회소개?tab=인사말" },
+        { code: "INTRO_VISION", label: "교회 비전", to: "/교회소개?tab=교회 비전" },
+        { code: "INTRO_HISTORY", label: "교회 연혁", to: "/교회소개?tab=교회 연혁" },
+        { code: "INTRO_STAFF", label: "섬기는 사람들", to: "/교회소개?tab=섬기는 사람들" },
+        { code: "INTRO_FLOOR", label: "층별 안내", to: "/교회소개?tab=층별 안내" },
+        { code: "INTRO_DIRECTION", label: "오시는 길", to: "/교회소개?tab=오시는 길" },
+        { code: "INTRO_SHUTTLE", label: "차량운행 안내", to: "/교회소개?tab=차량운행 안내" },
       ],
     },
     {
+      code: "WORSHIP",
       label: "예배·방송",
       children: [
-        { label: "예배 안내", to: "/말씀?tab=예배 안내" },
-        { label: "라이브 방송", to: "/말씀?tab=라이브 방송" },
-        { label: "예배 목록", to: "/말씀?tab=예배 목록" },
-        { label: "스마트 주보", to: "/말씀?tab=스마트 주보" },
+        { code: "WORSHIP_GUIDE", label: "예배 안내", to: "/말씀?tab=예배 안내" },
+        { code: "WORSHIP_LIVE", label: "라이브 방송", to: "/말씀?tab=라이브 방송" },
+        { code: "WORSHIP_VIDEO", label: "예배 목록", to: "/말씀?tab=예배 목록" },
+        { code: "WORSHIP_JUBO", label: "스마트 주보", to: "/말씀?tab=스마트 주보" },
       ],
     },
     {
+      code: "SCHOOL",
       label: "주일학교",
       children: [
-        { label: "유치부", to: "/주일학교?tab=유치부" },
-        { label: "초등부", to: "/주일학교?tab=초등부" },
-        { label: "중·고등부", to: "/주일학교?tab=중·고등부" },
-        { label: "대학·청년부", to: "/주일학교?tab=대학·청년부" },
+        { code: "SCHOOL_KINDER", label: "유치부", to: "/주일학교?tab=유치부" },
+        { code: "SCHOOL_ELEM", label: "초등부", to: "/주일학교?tab=초등부" },
+        { code: "SCHOOL_TEEN", label: "중·고등부", to: "/주일학교?tab=중·고등부" },
+        { code: "SCHOOL_YOUNGADULT", label: "대학·청년부", to: "/주일학교?tab=대학·청년부" },
       ],
     },
     {
+      code: "MISSION",
       label: "전도·선교",
       children: [
-        { label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
-        { label: "국내외 사역", to: "/전도선교?tab=국내외 사역" },
-        { label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
+        { code: "MISSION_INTRO", label: "전도회 소개", to: "/전도선교?tab=전도회 소개" },
+        { code: "MISSION_DOMESTIC", label: "국내외 사역", to: "/전도선교?tab=국내외 사역" },
+        { code: "MISSION_NEWS", label: "선교지 소식", to: "/전도선교?tab=선교지 소식" },
       ],
     },
     {
+      code: "NURTURE",
       label: "양육·훈련",
       children: [
-        { label: "구역 모임", to: "/양육훈련?tab=구역모임" },
-        { label: "오늘의 묵상", to: "/양육훈련?tab=오늘의 묵상" },
-        { label: "제자훈련", to: "/양육훈련?tab=제자훈련" },
-        { label: "양육 프로그램", to: "/양육훈련?tab=양육프로그램" },
-        { label: "양육·훈련 게시판", to: "/양육훈련?tab=양육/훈련 게시판" },
-        { label: "성경 읽기·쓰기", to: "/양육훈련?tab=성경읽기/쓰기" },
+        { code: "NURTURE_DISTRICT", label: "구역 모임", to: "/양육훈련?tab=구역모임" },
+        { code: "NURTURE_DEVOTION", label: "오늘의 묵상", to: "/양육훈련?tab=오늘의 묵상" },
+        { code: "NURTURE_DISCIPLE", label: "제자훈련", to: "/양육훈련?tab=제자훈련" },
+        { code: "NURTURE_PROGRAM", label: "양육 프로그램", to: "/양육훈련?tab=양육프로그램" },
+        {
+          code: "NURTURE_BOARD",
+          label: "양육·훈련 게시판",
+          to: "/양육훈련?tab=양육/훈련 게시판",
+        },
+        { code: "NURTURE_BIBLE", label: "성경 읽기·쓰기", to: "/양육훈련?tab=성경읽기/쓰기" },
       ],
     },
     {
+      code: "NEWS",
       label: "교회소식",
       children: [
-        { label: "공지사항", to: "/공지사항" },
-        { label: "교회일정", to: "/교회행사" },
-        { label: "갤러리", to: "/갤러리" },
+        { code: "NEWS_NOTICE", label: "공지사항", to: "/공지사항" },
+        { code: "NEWS_EVENT", label: "교회일정", to: "/교회행사" },
+        { code: "NEWS_GALLERY", label: "갤러리", to: "/갤러리" },
       ],
     },
   ],

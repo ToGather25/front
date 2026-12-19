@@ -28,22 +28,23 @@ export function useEnabledTabs(menuLabel, allTabs) {
 
 /**
  * menuLabel과 일치하는 nav 항목의 children을 그 순서 그대로 { key, label } 탭 목록으로
- * 돌려준다. label(화면에 보여줄 글자)과 key(URL의 tab= 값이자 콘텐츠를 찾는 기준)를
- * 분리한 이유 — 두 가지가 교회마다 서로 다르게 어긋날 수 있다:
- * 1) 같은 탭인데 label만 더 예쁘게 다듬어져 있는 경우(예: key="구역모임"인데
- *    label="구역 모임") — 이땐 key가 그대로 하드코딩 값과 같아서 멀쩡히 동작해야 한다.
- * 2) 교회마다 메뉴를 다르게 구성해 label과 key 자체가 하드코딩 값과 전혀 다른 경우
- *    (예: "국내외 사역" 대신 "국내외 선교") — 이땐 문자열이 같은지 비교하지 않고
- *    "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정해야 한다(호출부 책임).
- * nav에 해당 메뉴가 없으면(아직 못 받아왔거나 구조가 다르면) allTabs를 { key: t, label: t }
- * 형태로 그대로 쓴다.
+ * 돌려준다. key는 항상 서버가 내려주는 code(관리자가 메뉴관리에서 바꿀 수 없는 고정
+ * 식별자, church_menu.code)를 쓴다 — label과 순서는 교회마다 자유롭게 바뀌고(메뉴관리의
+ * "노출" 체크로 특정 탭을 숨기면 그 뒤 탭들의 순서/인덱스가 전부 하나씩 당겨진다), 그래서
+ * "몇 번째 탭인지"(인덱스)로 콘텐츠를 고르면 숨긴 탭 바로 뒤의 탭들이 전부 엉뚱한 콘텐츠를
+ * 보여주게 된다. 호출부는 반드시 key(=code)로 콘텐츠를 찾아야 한다 — 인덱스 매칭 금지.
+ * allTabs는 { code, label } 배열(이 메뉴의 기본/전체 탭 목록)이다. nav에 해당 메뉴가
+ * 없으면(아직 못 받아왔거나 구조가 다르면) allTabs를 그대로 쓴다.
  */
 export function useNavTabs(menuLabel, allTabs) {
   const { church } = useChurch();
   const navChildren = church.nav?.find((item) => item.label === menuLabel)?.children;
   return useMemo(() => {
-    if (!navChildren?.length) return allTabs.map((t) => ({ key: t, label: t }));
-    return navChildren.map((c) => ({ key: tabParamFromTo(c.to) ?? c.label, label: c.label }));
+    if (!navChildren?.length) return allTabs.map((t) => ({ key: t.code, label: t.label }));
+    return navChildren.map((c) => ({
+      key: c.code ?? tabParamFromTo(c.to) ?? c.label,
+      label: c.label,
+    }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navChildren, allTabs]);
 }

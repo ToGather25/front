@@ -10,16 +10,16 @@ import EmptyState from "@/components/common/EmptyState";
 import SearchInput from "@/components/common/SearchInput";
 import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
-// 탭의 URL 식별자(key)·라벨 문자열 자체는 교회마다 메뉴 관리에서 조금씩 다르게 들어있을
-// 수 있다 — key/라벨 텍스트로 콘텐츠를 매칭하지 않고, 항상 같은 순서로 들어온다는
-// 가정 하에 "몇 번째 탭인지"(인덱스)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고).
+// 탭 라벨 문자열과 순서는 교회마다 메뉴 관리에서 다르게 들어있을 수 있고, "노출" 체크를
+// 끄면 그 탭이 통째로 빠지면서 뒤 탭들의 인덱스가 당겨진다 — 그래서 인덱스가 아니라 각
+// 탭의 고정 식별자(code)로 어떤 콘텐츠를 보여줄지 정한다(useNavTabs 참고).
 const ALL_TABS = [
-  "구역모임",
-  "오늘의 묵상",
-  "제자훈련",
-  "양육프로그램",
-  "양육/훈련 게시판",
-  "성경읽기/쓰기",
+  { code: "NURTURE_DISTRICT", label: "구역모임" },
+  { code: "NURTURE_DEVOTION", label: "오늘의 묵상" },
+  { code: "NURTURE_DISCIPLE", label: "제자훈련" },
+  { code: "NURTURE_PROGRAM", label: "양육프로그램" },
+  { code: "NURTURE_BOARD", label: "양육/훈련 게시판" },
+  { code: "NURTURE_BIBLE", label: "성경읽기/쓰기" },
 ];
 
 const QT_URL = "https://www.qtland.com/quiet/quiet.php?cate=A";
@@ -40,19 +40,17 @@ export default function Nurture() {
   const TABS = useNavTabs("양육·훈련", ALL_TABS);
   const tabKeys = TABS.map((t) => t.key);
 
-  const lastKey = tabKeys[tabKeys.length - 1];
   const activeTab = tabKeys.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
-    : (lastKey ?? tabKeys[0]);
-  const activeTabIndex = tabKeys.indexOf(activeTab);
+    : (tabKeys.includes("NURTURE_BIBLE") ? "NURTURE_BIBLE" : tabKeys[0]);
 
-  // "성경읽기/쓰기"(항상 마지막 탭) 탭은 이 페이지 안에 전용 모바일 화면이 없다 —
-  // 모바일에서는 실제 모바일 화면(MobileBible)을 가진 /말씀/읽기로 바로 보낸다.
+  // "성경읽기/쓰기" 탭은 이 페이지 안에 전용 모바일 화면이 없다 — 모바일에서는 실제
+  // 모바일 화면(MobileBible)을 가진 /말씀/읽기로 바로 보낸다.
   useEffect(() => {
-    if (activeTabIndex === tabKeys.length - 1 && window.innerWidth < 768) {
+    if (activeTab === "NURTURE_BIBLE" && window.innerWidth < 768) {
       void navigate("/말씀/읽기", { replace: true });
     }
-  }, [activeTabIndex, tabKeys.length, navigate]);
+  }, [activeTab, navigate]);
 
   const ZONES = church.districtMeetings ?? [];
   const NURTURE_PROGRAMS = church.nurturePrograms ?? [];
@@ -111,7 +109,7 @@ export default function Nurture() {
       {/* Content */}
       <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 구역모임 */}
-        {activeTabIndex === 0 && (
+        {activeTab === "NURTURE_DISTRICT" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">구역모임</h2>
@@ -166,7 +164,7 @@ export default function Nurture() {
         )}
 
         {/* 오늘의 묵상 */}
-        {activeTabIndex === 1 && (
+        {activeTab === "NURTURE_DEVOTION" && (
           <div className="w-full">
             <div className="hidden md:flex items-center justify-between mb-4">
               <h2 className="text-sub-tit-2 font-bold text-grey-11">오늘의 묵상</h2>
@@ -219,7 +217,7 @@ export default function Nurture() {
         )}
 
         {/* 제자훈련 */}
-        {activeTabIndex === 2 && (
+        {activeTab === "NURTURE_DISCIPLE" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">제자훈련</h2>
@@ -294,7 +292,7 @@ export default function Nurture() {
         )}
 
         {/* 양육프로그램 */}
-        {activeTabIndex === 3 && (
+        {activeTab === "NURTURE_PROGRAM" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">양육프로그램</h2>
@@ -346,7 +344,7 @@ export default function Nurture() {
         )}
 
         {/* 양육/훈련 게시판 */}
-        {activeTabIndex === 4 && (
+        {activeTab === "NURTURE_BOARD" && (
           <div>
             {selectedPost ? (
               /* 상세 보기 */
@@ -473,7 +471,7 @@ export default function Nurture() {
         )}
 
         {/* 성경읽기/쓰기 */}
-        {activeTabIndex === tabKeys.length - 1 && (
+        {activeTab === "NURTURE_BIBLE" && (
           <div className="flex flex-col items-center py-10">
             <h2 className="text-sub-tit-1 font-bold text-grey-12 mb-16 text-center">
               오늘 하실 신앙 활동은 무엇인가요?

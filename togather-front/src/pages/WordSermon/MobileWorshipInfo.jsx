@@ -92,7 +92,7 @@ export default function MobileWorshipInfo() {
   // 예배 카드를 누르면 새 화면을 띄우는 대신, 실제 "예배 목록" 탭으로 이동해 해당
   // 예배가 위로 정렬되어 보이게 한다(같은 라우트라 WordSermon이 state 변화를 감지해 반영).
   function handleSelect(worshipType) {
-    void navigate("/말씀?tab=예배 목록", { state: { worshipType } });
+    void navigate("/말씀?tab=WORSHIP_VIDEO", { state: { worshipType } });
   }
 
   // worshipSchedule.departments와 sundaySchool은 부서명을 다르게 쓰는 경우가 있다
