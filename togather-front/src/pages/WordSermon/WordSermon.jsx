@@ -55,6 +55,11 @@ export default function WordSermon() {
   const activeTab = tabKeys.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
     : (["WORSHIP_LIVE", "WORSHIP_VIDEO"].find((k) => tabKeys.includes(k)) ?? tabKeys[0]);
+  // church.nav가 이 프론트가 모르는 code를 내려주면(과거 데이터 등) activeTab이 아래
+  // 콘텐츠 분기 중 어느 것과도 안 맞아 화면이 통째로 빈다 — 알려진 code 중 하나로
+  // 안전하게 대체한다(탭 버튼 활성 표시 자체는 activeTab 그대로 둔다).
+  const knownTabs = ALL_TABS.map((t) => t.code);
+  const contentTab = knownTabs.includes(activeTab) ? activeTab : knownTabs[0];
 
   const { church } = useChurch();
   const [allSermons, setAllSermons] = useState([]);
@@ -166,9 +171,9 @@ export default function WordSermon() {
 
       <WordTabBar />
 
-      {activeTab === "WORSHIP_LIVE" && <LiveTab />}
+      {contentTab === "WORSHIP_LIVE" && <LiveTab />}
 
-      {activeTab === "WORSHIP_VIDEO" && (
+      {contentTab === "WORSHIP_VIDEO" && (
         <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
           {/* 검색바 */}
           <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
@@ -390,7 +395,7 @@ export default function WordSermon() {
         </div>
       )}
 
-      {activeTab === "WORSHIP_GUIDE" && (
+      {contentTab === "WORSHIP_GUIDE" && (
         <>
           <div className="md:hidden">
             <MobileWorshipInfo />
@@ -401,7 +406,7 @@ export default function WordSermon() {
         </>
       )}
 
-      {activeTab === "WORSHIP_JUBO" && (
+      {contentTab === "WORSHIP_JUBO" && (
         <div>
           <JuboList hideHeader />
         </div>

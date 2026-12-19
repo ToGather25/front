@@ -852,7 +852,10 @@ const TAB_CONTENT = {
 
 export default function MobileChurch({ activeTab, onSelectTab, TABS }) {
   const { church } = useChurch();
-  const ActiveContent = TAB_CONTENT[activeTab];
+  // code가 알려진 7개 중 하나와 일치하지 않으면(church.nav가 이 프론트가 모르는 code를
+  // 내려주는 경우 — 과거 데이터 등) 컴포넌트 자리에 undefined가 들어가 렌더가 그대로
+  // 깨진다(React error #130) — 첫 탭 콘텐츠로 안전하게 대체한다.
+  const ActiveContent = TAB_CONTENT[activeTab] ?? GreetingTab;
 
   return (
     <div className="w-full">

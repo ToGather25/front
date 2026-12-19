@@ -50,6 +50,37 @@ describe("Church 셸", () => {
     });
     expect(desktop.queryByRole("button", { name: "예배 안내" })).not.toBeInTheDocument();
   });
+
+  // 회귀 테스트 — 운영 교회(sbsg-church.site) 중 하나가 이 프론트가 모르는 code로 된
+  // church_menu 데이터를 내려줘서, code로 콘텐츠를 찾는 TAB_CONTENT[activeTab]이
+  // undefined가 되고 MobileChurch.jsx가 그걸 그대로 <ActiveContent/>로 렌더하다가
+  // React error #130(엘리먼트 타입이 undefined)으로 전체 화면이 깨졌었다. 알려진
+  // code가 하나도 없어도 크래시 없이 첫 탭 콘텐츠로 안전하게 대체되어야 한다.
+  it("church.nav가 알려지지 않은 code를 내려줘도 크래시 없이 첫 탭 콘텐츠를 보여준다", () => {
+    const church = {
+      ...churchConfig,
+      nav: churchConfig.nav.map((item) =>
+        item.label === "교회소개"
+          ? {
+              ...item,
+              children: item.children.map((child) => ({ ...child, code: "UNKNOWN_CODE" })),
+            }
+          : item,
+      ),
+    };
+    const result = render(
+      <MemoryRouter initialEntries={["/교회소개"]}>
+        <ChurchProvider initialChurch={church}>
+          <Church />
+        </ChurchProvider>
+      </MemoryRouter>,
+    );
+    const desktop = within(result.container.querySelector(".hidden.md\\:block"));
+    const mobile = within(result.container.querySelector(".md\\:hidden"));
+
+    expect(desktop.getByText(churchConfig.greeting.title)).toBeInTheDocument();
+    expect(mobile.getByText(churchConfig.greeting.title)).toBeInTheDocument();
+  });
 });
 
 function PrevPage() {

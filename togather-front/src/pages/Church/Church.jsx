@@ -90,7 +90,7 @@ export default function Church() {
         </div>
 
         <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25">
-          {TAB_CONTENT[activeTab]}
+          {TAB_CONTENT[activeTab] ?? TAB_CONTENT.INTRO_GREETING}
         </div>
       </div>
     </>

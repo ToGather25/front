@@ -97,6 +97,11 @@ export default function Mission() {
   const TABS = useNavTabs("전도·선교", ALL_TABS);
   const tabKeys = TABS.map((t) => t.key);
   const activeTab = tabKeys.includes(searchParams.get("tab")) ? searchParams.get("tab") : tabKeys[0];
+  // church.nav가 이 프론트가 모르는 code를 내려주면(과거 데이터 등) activeTab이 아래
+  // 콘텐츠 분기 중 어느 것과도 안 맞아 화면이 통째로 빈다 — 알려진 code 중 하나로
+  // 안전하게 대체한다(탭 버튼 활성 표시 자체는 activeTab 그대로 둔다).
+  const knownTabs = ALL_TABS.map((t) => t.code);
+  const contentTab = knownTabs.includes(activeTab) ? activeTab : knownTabs[0];
   const [selectedMissionary, setSelectedMissionary] = useState(null);
   const [selectedNews, setSelectedNews] = useState(null);
   const [missionType, setMissionType] = useState("국내");
@@ -139,7 +144,7 @@ export default function Mission() {
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
         <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full flex items-end justify-between gap-4">
           <h1 className="text-headline-4 font-bold text-white">전도·선교</h1>
-          {activeTab === "MISSION_INTRO" && (
+          {contentTab === "MISSION_INTRO" && (
             <Link
               to="/갤러리?community=전도회"
               className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-body-4 font-medium transition-colors border border-white/30 backdrop-blur-sm"
@@ -176,7 +181,7 @@ export default function Mission() {
       {/* Content */}
       <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 전도회 소개 */}
-        {activeTab === "MISSION_INTRO" && (
+        {contentTab === "MISSION_INTRO" && (
           <div>
             {EVANGELISM_INFO?.description && (
               <>
@@ -283,7 +288,7 @@ export default function Mission() {
         )}
 
         {/* 국내외 사역 */}
-        {activeTab === "MISSION_DOMESTIC" && (
+        {contentTab === "MISSION_DOMESTIC" && (
           <div>
             <div className="md:hidden grid grid-cols-2 bg-bluegrey-1 rounded-lg p-1 mb-6">
               {["국내", "해외"].map((type) => (
@@ -382,7 +387,7 @@ export default function Mission() {
 
         {/* 선교지 소식 — 선교사 1명이 보통 1년에 한 번씩 여러 번 사역보고를 올리므로,
             선교사별로 묶어서 보여준다(선교사 목록 → 그 선교사의 보고 목록 → 보고 상세). */}
-        {activeTab === "MISSION_NEWS" && (
+        {contentTab === "MISSION_NEWS" && (
           <div>
             {!selectedMissionary ? (
               <>

@@ -43,14 +43,19 @@ export default function Nurture() {
   const activeTab = tabKeys.includes(searchParams.get("tab"))
     ? searchParams.get("tab")
     : (tabKeys.includes("NURTURE_BIBLE") ? "NURTURE_BIBLE" : tabKeys[0]);
+  // church.nav가 이 프론트가 모르는 code를 내려주면(과거 데이터 등) activeTab이 아래
+  // 콘텐츠 분기 중 어느 것과도 안 맞아 화면이 통째로 빈다 — 알려진 code 중 하나로
+  // 안전하게 대체한다(탭 버튼 활성 표시 자체는 activeTab 그대로 둔다).
+  const knownTabs = ALL_TABS.map((t) => t.code);
+  const contentTab = knownTabs.includes(activeTab) ? activeTab : knownTabs[0];
 
   // "성경읽기/쓰기" 탭은 이 페이지 안에 전용 모바일 화면이 없다 — 모바일에서는 실제
   // 모바일 화면(MobileBible)을 가진 /말씀/읽기로 바로 보낸다.
   useEffect(() => {
-    if (activeTab === "NURTURE_BIBLE" && window.innerWidth < 768) {
+    if (contentTab === "NURTURE_BIBLE" && window.innerWidth < 768) {
       void navigate("/말씀/읽기", { replace: true });
     }
-  }, [activeTab, navigate]);
+  }, [contentTab, navigate]);
 
   const ZONES = church.districtMeetings ?? [];
   const NURTURE_PROGRAMS = church.nurturePrograms ?? [];
@@ -109,7 +114,7 @@ export default function Nurture() {
       {/* Content */}
       <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
         {/* 구역모임 */}
-        {activeTab === "NURTURE_DISTRICT" && (
+        {contentTab === "NURTURE_DISTRICT" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">구역모임</h2>
@@ -164,7 +169,7 @@ export default function Nurture() {
         )}
 
         {/* 오늘의 묵상 */}
-        {activeTab === "NURTURE_DEVOTION" && (
+        {contentTab === "NURTURE_DEVOTION" && (
           <div className="w-full">
             <div className="hidden md:flex items-center justify-between mb-4">
               <h2 className="text-sub-tit-2 font-bold text-grey-11">오늘의 묵상</h2>
@@ -217,7 +222,7 @@ export default function Nurture() {
         )}
 
         {/* 제자훈련 */}
-        {activeTab === "NURTURE_DISCIPLE" && (
+        {contentTab === "NURTURE_DISCIPLE" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">제자훈련</h2>
@@ -292,7 +297,7 @@ export default function Nurture() {
         )}
 
         {/* 양육프로그램 */}
-        {activeTab === "NURTURE_PROGRAM" && (
+        {contentTab === "NURTURE_PROGRAM" && (
           <div>
             <div className="hidden md:block mb-8">
               <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-2">양육프로그램</h2>
@@ -344,7 +349,7 @@ export default function Nurture() {
         )}
 
         {/* 양육/훈련 게시판 */}
-        {activeTab === "NURTURE_BOARD" && (
+        {contentTab === "NURTURE_BOARD" && (
           <div>
             {selectedPost ? (
               /* 상세 보기 */
@@ -471,7 +476,7 @@ export default function Nurture() {
         )}
 
         {/* 성경읽기/쓰기 */}
-        {activeTab === "NURTURE_BIBLE" && (
+        {contentTab === "NURTURE_BIBLE" && (
           <div className="flex flex-col items-center py-10">
             <h2 className="text-sub-tit-1 font-bold text-grey-12 mb-16 text-center">
               오늘 하실 신앙 활동은 무엇인가요?
