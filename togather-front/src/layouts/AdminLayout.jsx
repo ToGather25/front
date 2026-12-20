@@ -54,7 +54,7 @@ function AdminSidebarContent({ onNavigate }) {
   return (
     <>
       {/* Logo / title */}
-      <div className="px-6 py-6 border-b" style={{ borderColor: "rgba(255,255,255,.08)" }}>
+      <div className="px-6 py-4 md:py-6 border-b" style={{ borderColor: "rgba(255,255,255,.08)" }}>
         <div className="flex items-center gap-2.5">
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center"

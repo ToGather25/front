@@ -65,8 +65,9 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
           <p className="text-body-5 text-grey-7">{initialValue}</p>
         </div>
         <button
+          type="button"
           onClick={() => setEditing(true)}
-          className="shrink-0 text-caption text-primary font-semibold"
+          className="shrink-0 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
         >
           수정
         </button>
