@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -33,7 +34,11 @@ function InviteRow({ missionary }) {
   async function handleIssue() {
     setIssuing(true);
     try {
-      const result = await issueMissionReportInvite(church.id, missionary.name,missionary.memberId);
+      const result = await issueMissionReportInvite(
+        church.id,
+        missionary.name,
+        missionary.memberId,
+      );
       setInvite(result);
     } catch (err) {
       console.error("[MissionNewsManage] 링크 발급 실패:", err);
@@ -51,7 +56,9 @@ function InviteRow({ missionary }) {
   return (
     <div className="flex flex-col gap-2 border border-grey-2 rounded-xl p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-body-5 md:text-body-4 font-semibold text-grey-10">{missionary.name}</p>
+        <p className="min-w-0 truncate text-body-5 md:text-body-4 font-semibold text-grey-10">
+          {missionary.name}
+        </p>
         <button
           type="button"
           onClick={handleIssue}
@@ -89,7 +96,7 @@ function PendingReportCard({ report, onApprove, onReject }) {
         <div className="min-w-0">
           <p className="text-body-4 font-semibold text-grey-10 truncate">{report.title}</p>
           <p className="text-body-5 text-grey-5">
-            {report.author} · {report.date}
+            <MemberNameLink memberId={report.authorMemberId} name={report.author} /> · {report.date}
           </p>
         </div>
         <div className="shrink-0 flex gap-2">
@@ -177,7 +184,10 @@ export default function MissionNewsManage() {
         )}
       </Card>
 
-      <Card title="승인 대기" description="제출된 선교 보고를 승인하면 선교지 소식 목록에 공개됩니다.">
+      <Card
+        title="승인 대기"
+        description="제출된 선교 보고를 승인하면 선교지 소식 목록에 공개됩니다."
+      >
         {loading ? null : pendingReports.length === 0 ? (
           <EmptyState message="승인 대기 중인 선교 보고가 없습니다." />
         ) : (

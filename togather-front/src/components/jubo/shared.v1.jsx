@@ -3,6 +3,7 @@
 import { useContext } from "react";
 import { JuboPrintModeContext } from "./juboPrintMode";
 import { telHref } from "@/utils/contactLinks";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 /** 섹션 제목 — 전체 폭을 채우는 진한 블루 바. */
 export function JuboV1SectionBar({ title, right }) {
@@ -33,6 +34,8 @@ export function JuboV1RunningHeader({ church, dateLabel }) {
 /** 페이지 1·4 하단 푸터 — 로고 + 담임목사/주소/연락처. */
 export function JuboV1Footer({ church }) {
   const printMode = useContext(JuboPrintModeContext);
+  const pastor = church.staff?.headPastor;
+  const pastorName = pastor?.name || church.pastor;
   return (
     <div className="flex items-center justify-between gap-4 bg-blue-1 px-5 py-3.5 shrink-0">
       {church.logos?.horizontal ? (
@@ -41,11 +44,17 @@ export function JuboV1Footer({ church }) {
         <span className="text-sm font-bold text-grey-9">{church.name}</span>
       )}
       <div className="text-right text-[length:var(--size-11)] leading-snug text-grey-9">
-        <p className="font-bold text-xs">담임목사 {church.pastor}</p>
+        <p className="font-bold text-xs">
+          담임목사{" "}
+          {printMode ? (
+            pastorName
+          ) : (
+            <MemberNameLink memberId={pastor?.name ? pastor.memberId : null} name={pastorName} />
+          )}
+        </p>
         <p>{church.address}</p>
         <p>
-          TEL{" "}
-          {printMode ? church.tel : <a href={telHref(church.tel)}>{church.tel}</a>}
+          TEL {printMode ? church.tel : <a href={telHref(church.tel)}>{church.tel}</a>}
           {church.fax && (
             <>
               {" | FAX "}

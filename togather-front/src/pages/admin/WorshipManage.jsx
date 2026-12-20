@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useSearchParams } from "react-router";
 import { WORSHIP_TABS as ADMIN_TABS } from "@/constants/adminTabs";
 import { useChurch } from "@/contexts/ChurchContext";
@@ -227,7 +228,9 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
             churchId={churchId}
             label="설교자"
             value={form.preacher}
-            onChange={(v,memberId) => setForm((prev) => ({ ...prev, preacher: v,preacherMemberId:memberId }))}
+            onChange={(v, memberId) =>
+              setForm((prev) => ({ ...prev, preacher: v, preacherMemberId: memberId }))
+            }
           />
           <ScriptureRangePicker
             value={form.scripture}
@@ -449,7 +452,7 @@ export default function WorshipManage() {
         worshipType: form.worshipType,
         title: form.title,
         preacher: form.preacher,
-        preacherMemberId:form.preacherMemberId,
+        preacherMemberId: form.preacherMemberId,
         scripture: form.scripture,
         youtubeVideoId: form.youtubeVideoId,
       });
@@ -801,7 +804,9 @@ export default function WorshipManage() {
                     <span className="min-w-0 text-body-4 font-medium text-grey-10 truncate pr-4">
                       {s.title}
                     </span>
-                    <span className="min-w-0 text-body-5 text-grey-7 truncate">{s.preacher}</span>
+                    <span className="min-w-0 text-body-5 text-grey-7 truncate">
+                      <MemberNameLink memberId={s.preacherMemberId} name={s.preacher} />
+                    </span>
                     <span className="min-w-0 text-body-5 text-grey-6 truncate">{s.scripture}</span>
                     <div className="flex justify-center">
                       <button
