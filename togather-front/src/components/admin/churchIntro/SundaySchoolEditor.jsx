@@ -248,7 +248,7 @@ export default function SundaySchoolEditor() {
                       onChange={(e) => update(i, "pastorRole", e.target.value)}
                     />
                   </div>
-                  <div className="col-span-2">
+                  <div className="lg:col-span-2">
                     <label className={labelCls}>연락처</label>
                     <input
                       className={inputCls}

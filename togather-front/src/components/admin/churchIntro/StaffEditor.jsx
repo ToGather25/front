@@ -227,7 +227,7 @@ export default function StaffEditor() {
               onChange={(e) => setHeadPastor((p) => ({ ...p, email: e.target.value }))}
             />
           </div>
-          <div className="col-span-2 flex flex-col lg:flex-row gap-6 items-start">
+          <div className="lg:col-span-2 flex flex-col lg:flex-row gap-6 items-start">
             <div className="w-60 shrink-0">
               <ImageUploadField
                 id="head-pastor-image"
