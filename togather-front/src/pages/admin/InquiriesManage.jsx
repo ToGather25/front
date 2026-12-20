@@ -213,14 +213,14 @@ function MemberInquiryList() {
               <span className="shrink-0 text-body-6 md:text-caption font-bold text-primary bg-primary/10 rounded-md px-1.5 md:px-2 py-0.5">
                 문의
               </span>
-              <p className="truncate text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
               {item.memberName && (
                 <span className="shrink-0 text-caption font-semibold text-grey-8">{item.memberName}</span>
               )}
             </div>
             <span className="shrink-0 text-caption text-grey-5">{item.status}</span>
           </div>
-          <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
+          <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
+          {item.title && <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>}
           <AnswerForm
             id={item.id}
             initialValue={item.answer}
