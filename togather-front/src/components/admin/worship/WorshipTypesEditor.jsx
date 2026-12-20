@@ -124,17 +124,17 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
             </div>
             <div>
               <label className={labelCls}>시간</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col lg:flex-row lg:items-center gap-2">
                 <TimePicker
                   value={timeOfDay}
                   onChange={handleTimeOfDayChange}
                   ariaLabel={`${addLabel} ${index + 1} 시간`}
-                  widthClassName="flex-1 min-w-0 lg:flex-none lg:w-48"
+                  widthClassName="w-full lg:w-48"
                 />
                 <button
                   type="button"
                   onClick={() => setMode("free")}
-                  className="ml-auto text-body-5 text-grey-5 underline shrink-0"
+                  className="self-start lg:self-auto lg:ml-auto text-body-5 text-grey-5 underline shrink-0"
                 >
                   텍스트 입력
                 </button>
