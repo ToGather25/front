@@ -210,14 +210,15 @@ function MemberInquiryList() {
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
+              <span className="shrink-0 text-body-6 md:text-caption font-bold text-primary bg-primary/10 rounded-md px-1.5 md:px-2 py-0.5">
+                문의
+              </span>
               <p className="truncate text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
               {item.memberName && (
                 <span className="shrink-0 text-caption font-semibold text-grey-8">{item.memberName}</span>
               )}
             </div>
-            <span className="shrink-0 text-caption font-semibold text-grey-6 bg-grey-1 rounded-md px-1.5 py-0.5">
-              {item.status}
-            </span>
+            <span className="shrink-0 text-caption text-grey-5">{item.status}</span>
           </div>
           <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
           <AnswerForm
