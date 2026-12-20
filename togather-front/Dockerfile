@@ -15,7 +15,7 @@ ARG VITE_KAKAO_OAUTH_CLIENT_ID
 ENV VITE_KAKAO_OAUTH_CLIENT_ID=${VITE_KAKAO_OAUTH_CLIENT_ID}
 ARG VITE_NAVER_OAUTH_CLIENT_ID
 ENV VITE_NAVER_OAUTH_CLIENT_ID=${VITE_NAVER_OAUTH_CLIENT_ID}
-RUN pnpm build
+RUN pnpm test:run && pnpm build
 
 FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 COPY --from=build /workspace/dist/ /usr/share/nginx/html/
