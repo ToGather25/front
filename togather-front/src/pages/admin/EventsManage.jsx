@@ -563,7 +563,7 @@ export default function EventsManage() {
       </div>
 
       {/* Filter row */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4">
         <div className="flex gap-2 overflow-x-auto">
           {["전체", ...categories].map((t) => (
             <button
@@ -579,9 +579,9 @@ export default function EventsManage() {
             </button>
           ))}
         </div>
-        <div className="sm:ml-auto relative">
+        <div className="md:ml-auto relative">
           <input
-            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full sm:w-64"
+            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full md:w-64"
             placeholder="일정명 / 장소 검색"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}

@@ -221,7 +221,7 @@ export default function SundaySchoolEditor() {
                   />
                 </div>
               </div>
-              <div className="flex flex-col md:flex-row gap-4 sm:gap-6 sm:items-start">
+              <div className="flex flex-col md:flex-row gap-4 md:gap-6 md:items-start">
                 <div className="w-40 shrink-0">
                   <ImageUploadField
                     id={`sunday-school-pastor-image-${i}`}
