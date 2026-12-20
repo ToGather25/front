@@ -53,6 +53,71 @@ describe("MobileHome — 모바일 홈", () => {
     });
   });
 
+  // 회귀 테스트 — 맨 위 공지 줄의 핀 아이콘이 featured 여부와 무관하게 항상(목록의 첫
+  // 항목이기만 하면) 붙어 있었다. 고정이 아닌 공지만 있을 때는 핀이 보이면 안 된다.
+  it("고정(featured)이 아닌 공지만 있으면 맨 위 줄에 핀 아이콘이 보이지 않는다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("/notices")) {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                id: 1,
+                type: "공지",
+                featured: false,
+                title: "고정 아닌 공지",
+                body: "내용",
+                date: "2026-08-01",
+                author: "사무실",
+              },
+            ],
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    const { container } = renderWithChurch(<MobileHome />, { withRouter: true });
+
+    expect(await screen.findByText("고정 아닌 공지")).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="notice-pin-icon"]')).not.toBeInTheDocument();
+  });
+
+  it("고정(featured) 공지가 있으면 최신순과 무관하게 맨 위로 올라오고 핀 아이콘이 붙는다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes("/notices")) {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                id: 1,
+                type: "공지",
+                featured: false,
+                title: "최신 공지(고정 아님)",
+                body: "내용",
+                date: "2026-08-10",
+                author: "사무실",
+              },
+              {
+                id: 2,
+                type: "공지",
+                featured: true,
+                title: "고정 공지",
+                body: "내용",
+                date: "2026-08-01",
+                author: "사무실",
+              },
+            ],
+          },
+        });
+      }
+      return Promise.resolve({ data: { data: [] } });
+    });
+    const { container } = renderWithChurch(<MobileHome />, { withRouter: true });
+
+    expect(await screen.findByText("고정 공지")).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="notice-pin-icon"]')).toBeInTheDocument();
+  });
+
   it("이번 주 말씀 섹션에서 최신 발행 주보의 대표 설교 본문을 성구로 보여준다", async () => {
     api.get.mockImplementation((url) => {
       if (url.endsWith("/jubo")) {

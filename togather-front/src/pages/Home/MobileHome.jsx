@@ -177,7 +177,15 @@ function ThisWeekMessageSection({ sermon }) {
 }
 
 function NoticeAlertSection({ notices }) {
-  const [top, ...rest] = notices;
+  // 고정(featured) 공지가 있으면 맨 위에 오도록 먼저 정렬한다 — 그래야 핀 아이콘이
+  // 실제로 고정된 공지에만 붙는다(정렬 없이 그냥 맨 앞 항목에 핀을 달면, 최신순으로
+  // 받은 목록의 첫 항목이 고정이 아니어도 핀이 붙어 보인다).
+  const sorted = [...notices].sort((a, b) => {
+    if (a.featured && !b.featured) return -1;
+    if (!a.featured && b.featured) return 1;
+    return 0;
+  });
+  const [top, ...rest] = sorted;
   return (
     <section className="px-5 py-6">
       <SectionHeader title="공지 알림" to="/공지사항" />
@@ -186,7 +194,9 @@ function NoticeAlertSection({ notices }) {
           to={`/공지사항?id=${top.id}`}
           className="flex items-center gap-2 rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3"
         >
-          <img src={IcoPin} className="w-4 h-4 shrink-0" alt="" />
+          {top.featured && (
+            <img src={IcoPin} data-testid="notice-pin-icon" className="w-4 h-4 shrink-0" alt="" />
+          )}
           <span className="flex-1 min-w-0 text-[length:var(--size-14)] font-medium text-grey-9 truncate">
             {top.title}
           </span>
