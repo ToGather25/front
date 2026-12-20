@@ -29,7 +29,7 @@ function SermonInfoBlock({ sermon, juboOnClick }) {
       </div>
       {/* 제목과 스마트 주보 보기 버튼을 같은 행에 둔다(모바일에서도 세로로 쌓이지 않게) */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex-1 min-w-0 text-body-4 md:text-sub-tit-3 font-bold text-grey-11 leading-snug truncate">
+        <h2 className="flex-1 min-w-0 text-caption md:text-sub-tit-3 font-bold text-bluegrey-9 leading-snug truncate">
           {sermon.title}
         </h2>
         {juboOnClick && <SmartJuboButton onClick={juboOnClick} />}
@@ -61,22 +61,22 @@ function SmartJuboButton({ onClick }) {
   return (
     <button
       onClick={onClick}
-      className="shrink-0 flex items-center gap-1.5 md:gap-2 px-3 py-2 md:px-5 md:py-2.5 border border-blue-3 text-blue-7 text-body-6 md:text-body-3 font-medium rounded-full hover:bg-blue-1 transition-colors"
+      className="flex items-center gap-1.5 md:gap-2 px-3 py-2 md:px-5 md:py-3 rounded-full font-semibold text-body-6 md:text-body-4 text-bluegrey-9 bg-bluegrey-2 hover:text-white hover:bg-blue-6 transition-all group shrink-0"
     >
+      예배 주보 보기
       <svg
-        className="w-3.5 h-3.5 md:w-4 md:h-4"
+        className="w-3.5 h-3.5 md:w-5 md:h-5 text-bluegrey-9 group-hover:text-white transition-colors"
+        viewBox="0 0 36 36"
         fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        viewBox="0 0 24 24"
       >
         <path
+          d="M13.5 27L22.5 18L13.5 9"
+          stroke="currentColor"
+          strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
         />
       </svg>
-      스마트 주보 보기
     </button>
   );
 }
