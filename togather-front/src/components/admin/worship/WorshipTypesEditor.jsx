@@ -129,6 +129,7 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
                   value={timeOfDay}
                   onChange={handleTimeOfDayChange}
                   ariaLabel={`${addLabel} ${index + 1} 시간`}
+                  widthClassName="flex-1 min-w-0 lg:flex-none lg:w-48"
                 />
                 <button
                   type="button"
