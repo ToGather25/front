@@ -40,7 +40,7 @@ function SermonInfoBlock({ sermon, isLive = false, juboOnClick }) {
               <span className="text-primary font-medium">{sermon.scripture}</span>
             )}
             {sermon.scripture && sermon.preacher && <span className="text-grey-4">·</span>}
-            {sermon.preacher && <span>{sermon.preacher}</span>}
+            {sermon.preacher && <span><MemberNameLink memberId={sermon.preacherMemberId} name={sermon.preacher} /></span>}
           </div>
         )}
       </div>

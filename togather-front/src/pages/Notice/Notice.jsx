@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
@@ -205,7 +206,7 @@ export default function Notice() {
                       </div>
                       <h2 className="text-sub-tit-5 md:text-sub-tit-3 font-bold text-grey-11 mb-3">{selected.title}</h2>
                       <div className="flex items-center gap-1 text-body-6 md:text-body-5 text-grey-6">
-                        <span>{selected.author}</span>
+                        <span><MemberNameLink memberId={selected.authorMemberId} name={selected.author} /></span>
                         <span>|</span>
                         <span>{formatDate(selected.date)}</span>
                       </div>
@@ -238,7 +239,7 @@ export default function Notice() {
                           {paged.map((n, i) => {
                             const tagStyle = TAG_STYLES[n.type] ?? TAG_STYLES["공지"];
                             return (
-                              <button
+                              <div role="group" tabIndex={0} onKeyDown={(event) => { if(event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault();event.currentTarget.click(); } }}
                                 key={n.id}
                                 onClick={() => {
                                   setSelected(n);
@@ -264,12 +265,12 @@ export default function Notice() {
                                   </span>
                                 </span>
                                 <span className="hidden md:block text-center text-body-5 text-grey-6">
-                                  {n.author}
+                                  <MemberNameLink memberId={n.authorMemberId} name={n.author} />
                                 </span>
                                 <span className="hidden md:block text-center text-body-5 text-grey-6">
                                   {formatDate(n.date)}
                                 </span>
-                              </button>
+                              </div>
                             );
                           })}
                         </div>

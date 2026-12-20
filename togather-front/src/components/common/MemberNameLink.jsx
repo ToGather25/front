@@ -7,7 +7,7 @@ import { Link } from "react-router";
 export default function MemberNameLink({ memberId, name, className }) {
   if (!memberId) return <span className={className}>{name}</span>;
   return (
-    <Link to={`/교적부/${memberId}`} className={className}>
+    <Link to={`/교적부/${encodeURIComponent(memberId)}`} className={`${className || ""} pointer-events-auto`} onClick={(event) => event.stopPropagation()}>
       {name}
     </Link>
   );

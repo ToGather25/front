@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState } from "react";
 import { useFetch } from "@/hooks/useFetch";
 import {
@@ -11,6 +12,8 @@ import NumberedPagination from "@/components/common/NumberedPagination";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import MemberPicker from "@/components/admin/common/MemberPicker";
+import {useChurch} from "@/contexts/ChurchContext";
 
 const TABS = [
   { key: "prayer", label: "기도 / 상담 답변" },
@@ -19,14 +22,16 @@ const TABS = [
 
 const PAGE_SIZE = 10;
 
-function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
+function AnswerForm({ id, initialValue, initialAuthor,initialMemberId, placeholder, onSave }) {
+  const {church}=useChurch();
+  const [authorMemberId,setAuthorMemberId]=useState(initialMemberId);
   const [editing, setEditing] = useState(!initialValue);
   const [author, setAuthor] = useState(initialAuthor ?? "");
   const [value, setValue] = useState(initialValue ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const pushToast = useToast();
-  const { isDirty, markSaved } = useFormDirty([author, value]);
+  const { isDirty, markSaved } = useFormDirty([author, value,authorMemberId]);
   const leaveGuardModal = useLeaveGuard(editing && isDirty);
 
   async function handleSave() {
@@ -41,7 +46,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
     setSaving(true);
     setError(null);
     try {
-      await onSave(id, value.trim(), author.trim());
+      await onSave(id, value.trim(), author.trim(),authorMemberId);
       markSaved();
       setEditing(false);
     } catch (err) {
@@ -60,7 +65,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
       <div className="mt-3 pt-3 border-t border-grey-2 flex items-start justify-between gap-3">
         <div className="flex-1">
           {initialAuthor && (
-            <p className="text-caption font-semibold text-grey-8 mb-0.5">{initialAuthor}</p>
+            <p className="text-caption font-semibold text-grey-8 mb-0.5"><MemberNameLink memberId={initialMemberId} name={initialAuthor} /></p>
           )}
           <p className="text-body-5 text-grey-7">{initialValue}</p>
         </div>
@@ -81,9 +86,10 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
         type="text"
         className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary mb-2"
         value={author}
-        onChange={(e) => setAuthor(e.target.value)}
+        onChange={(e) => {setAuthor(e.target.value);setAuthorMemberId(null);}}
         placeholder="답변자 이름"
       />
+      <MemberPicker churchId={church.id} label="답변자 교적 연결(선택)" value={author} onChange={(name,memberId) => {setAuthor(name);setAuthorMemberId(memberId);}} />
       <textarea
         className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary"
         rows={3}
@@ -141,7 +147,7 @@ function PrayerList() {
               {item.type}
             </span>
             {item.memberName && (
-              <span className="text-caption font-semibold text-grey-8">{item.memberName}</span>
+              <span className="text-caption font-semibold text-grey-8"><MemberNameLink memberId={item.memberId} name={item.memberName} /></span>
             )}
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
@@ -151,9 +157,10 @@ function PrayerList() {
             id={item.id}
             initialValue={item.reply?.text ?? null}
             initialAuthor={item.reply?.author ?? null}
+            initialMemberId={item.reply?.memberId}
             placeholder="답변을 입력하세요."
-            onSave={async (id, text, author) => {
-              await replyToPrayer(id, author, text);
+            onSave={async (id, text, author,memberId) => {
+              if(memberId || item.reply?.memberId) await replyToPrayer(id,author,text,memberId ?? null); else await replyToPrayer(id, author, text);
               refetch();
             }}
           />
@@ -210,16 +217,17 @@ function MemberInquiryList() {
             <span className="text-caption text-grey-5">{item.status}</span>
           </div>
           {item.memberName && (
-            <p className="text-caption font-semibold text-grey-8 mt-0.5">{item.memberName}</p>
+            <p className="text-caption font-semibold text-grey-8 mt-0.5"><MemberNameLink memberId={item.memberId} name={item.memberName} /></p>
           )}
           <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
           <AnswerForm
             id={item.id}
             initialValue={item.answer}
             initialAuthor={item.answerAuthor}
+            initialMemberId={item.answerMemberId}
             placeholder="답변을 입력하세요."
-            onSave={async (id, answer, author) => {
-              await answerMemberInquiry(id, author, answer);
+            onSave={async (id, answer, author,memberId) => {
+              if(memberId || item.answerMemberId) await answerMemberInquiry(id,author,answer,memberId ?? null); else await answerMemberInquiry(id, author, answer);
               refetch();
             }}
           />

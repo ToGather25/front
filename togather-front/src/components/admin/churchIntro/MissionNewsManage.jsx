@@ -33,7 +33,7 @@ function InviteRow({ missionary }) {
   async function handleIssue() {
     setIssuing(true);
     try {
-      const result = await issueMissionReportInvite(church.id, missionary.name);
+      const result = await issueMissionReportInvite(church.id, missionary.name,missionary.memberId);
       setInvite(result);
     } catch (err) {
       console.error("[MissionNewsManage] 링크 발급 실패:", err);

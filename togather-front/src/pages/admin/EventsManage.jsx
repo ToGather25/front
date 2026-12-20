@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -445,8 +446,8 @@ function EventRegistrationsModal({ event, onClose }) {
                 key={i}
                 className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-grey-2"
               >
-                <span className="text-body-5 md:text-body-4 text-grey-9">{r.name}</span>
-                <span className="text-body-5 text-grey-6">{r.phone ?? "-"}</span>
+                <span className="text-body-5 md:text-body-4 text-grey-9"><MemberNameLink memberId={r.memberId} name={r.name} /></span>
+                <span className="text-body-5 text-grey-6">{r.contact ?? r.phone ?? "-"}</span>
               </li>
             ))}
           </ul>

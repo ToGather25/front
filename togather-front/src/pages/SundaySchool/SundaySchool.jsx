@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useEnabledTabs } from "@/hooks/useEnabledTabs";
@@ -73,7 +74,7 @@ function DeptContent({ dept }) {
                   fallback={<div className="w-25 h-30 rounded-lg bg-grey-3 shrink-0" />}
                 />
                 <div>
-                  <p className="text-body-3 font-semibold text-grey-11 py-2">{dept.pastor.name}</p>
+                  <p className="text-body-3 font-semibold text-grey-11 py-2"><MemberNameLink memberId={dept.pastor.memberId} name={dept.pastor.name} /></p>
                   {dept.pastor.role && (
                     <p className="text-body-5 text-grey-6">{dept.pastor.role}</p>
                   )}

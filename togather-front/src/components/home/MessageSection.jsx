@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getBroadcastLive, getBroadcastRecentSermons } from "@/services/sermonService";
@@ -31,7 +32,8 @@ export default function MessageSection() {
     : latestVideo && {
         title: latestVideo.title,
         date: latestVideo.date,
-        preacher: church.pastor || "담임목사",
+        preacher: church.staff?.headPastor?.name || church.pastor || "담임목사",
+        preacherMemberId:church.staff?.headPastor?.name ? church.staff.headPastor.memberId : null,
         scripture: latestVideo.description?.split("\n")[0] ?? "",
         youtubeUrl: `https://www.youtube.com/watch?v=${latestVideo.videoId}`,
         thumbnail: latestVideo.thumbnailUrl || null,
@@ -91,7 +93,7 @@ export default function MessageSection() {
                   </h3>
                   <div className="text-white space-y-1">
                     <p className="text-headline-6">
-                      {sermon.preacher ? `${sermon.date} | ${sermon.preacher}` : sermon.date}
+                      {sermon.date}{sermon.preacher && <> | <MemberNameLink memberId={sermon.preacherMemberId} name={sermon.preacher} /></>}
                     </p>
                   </div>
                 </div>

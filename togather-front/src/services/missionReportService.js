@@ -12,8 +12,8 @@ import api from "./api";
  * @param {string} missionaryName
  * @returns {Promise<{token:string, missionaryName:string, expiresAt:string}>}
  */
-export async function issueMissionReportInvite(churchId, missionaryName) {
-  const res = await api.post(`/church/admin/mission-report-invites`, { missionaryName });
+export async function issueMissionReportInvite(churchId, missionaryName,memberId) {
+  const res = await api.post(`/church/admin/mission-report-invites`, { missionaryName,...(memberId?{memberId}:{}) });
   return res.data.data;
 }
 

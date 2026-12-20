@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
@@ -75,10 +76,12 @@ export default function Mission() {
     return missionaries
       .map((m) => ({
         author: m.name,
+        authorMemberId:m.memberId,
+        key:m.memberId || m.name,
         missionField: m.location ?? null,
         reportImage: m.reportImage ?? null,
         reports: allNews
-          .filter((news) => isSameMissionary(m.name, news.author))
+          .filter((news) => news.authorMemberId ? news.authorMemberId === m.memberId : isSameMissionary(m.name, news.author))
           .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
       }))
       .sort((a, b) => (b.reports[0]?.date ?? "").localeCompare(a.reports[0]?.date ?? ""));
@@ -104,7 +107,7 @@ export default function Mission() {
   }
 
   const activeMissionaryGroup =
-    missionaryGroups.find((g) => g.author === selectedMissionary) ?? null;
+    missionaryGroups.find((g) => g.key === selectedMissionary) ?? null;
   const pagedReports = (activeMissionaryGroup?.reports ?? []).slice(
     (reportPage - 1) * REPORT_PAGE_SIZE,
     reportPage * REPORT_PAGE_SIZE,
@@ -119,7 +122,7 @@ export default function Mission() {
           <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-4">
             <ReportMedia news={selectedNews} className="max-h-72 shrink-0" />
             <div className="flex items-center justify-between gap-4">
-              <p className="text-body-4 font-semibold text-grey-11">{selectedNews.author}</p>
+              <p className="text-body-4 font-semibold text-grey-11"><MemberNameLink memberId={selectedNews.authorMemberId} name={selectedNews.author} /></p>
               <span className="text-body-5 text-grey-5">{selectedNews.date}</span>
             </div>
             <p className="text-body-4 text-grey-7 leading-relaxed whitespace-pre-line">
@@ -201,7 +204,7 @@ export default function Mission() {
                     <div className="min-w-0">
                       <p className="text-body-5 text-grey-5 mb-0.5">회장</p>
                       <p className="text-body-5 md:text-body-4 font-semibold text-grey-11">
-                        {EVANGELISM_INFO.leader.name}
+                        <MemberNameLink memberId={EVANGELISM_INFO.leader.memberId} name={EVANGELISM_INFO.leader.name} />
                       </p>
                       {EVANGELISM_INFO.leader.tel && (
                         <p className="text-body-5 text-grey-6">{EVANGELISM_INFO.leader.tel}</p>
@@ -393,8 +396,8 @@ export default function Mission() {
                   <div className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                     {missionaryGroups.map((group) => (
                       <div
-                        key={group.author}
-                        onClick={() => openMissionary(group.author)}
+                        key={group.key}
+                        onClick={() => openMissionary(group.key)}
                         className="border border-bluegrey-3 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                       >
                         <div className="h-28 md:h-56 bg-bluegrey-1 flex items-center justify-center overflow-hidden">
@@ -411,7 +414,7 @@ export default function Mission() {
                         <div className="p-3 md:p-5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 line-clamp-2">
-                              {group.author}
+                              <MemberNameLink memberId={group.authorMemberId} name={group.author} />
                             </p>
                             {group.missionField && (
                               <span className="shrink-0 inline-block px-2.5 py-0.5 bg-blue-1 text-blue-7 text-body-6 font-semibold rounded-full">
@@ -461,7 +464,7 @@ export default function Mission() {
                       {selectedNews.title}
                     </h2>
                     <div className="flex items-center gap-1 text-body-5 text-grey-6">
-                      <span>{selectedNews.author}</span>
+                      <span><MemberNameLink memberId={selectedNews.authorMemberId} name={selectedNews.author} /></span>
                       <span>|</span>
                       <span>{formatKoreanDate(selectedNews.date)}</span>
                     </div>
@@ -493,7 +496,7 @@ export default function Mission() {
                 </button>
                 <div className="flex items-center gap-2 mb-3">
                   <h2 className="text-sub-tit-3 font-bold text-grey-11">
-                    {activeMissionaryGroup?.author}
+                    <MemberNameLink memberId={activeMissionaryGroup?.authorMemberId} name={activeMissionaryGroup?.author} />
                   </h2>
                   {activeMissionaryGroup?.missionField && (
                     <span className="inline-block px-2 py-0.5 bg-blue-1 text-blue-7 text-body-5 font-semibold rounded-full">

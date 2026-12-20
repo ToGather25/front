@@ -227,7 +227,7 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
             churchId={churchId}
             label="설교자"
             value={form.preacher}
-            onChange={(v) => setForm((prev) => ({ ...prev, preacher: v }))}
+            onChange={(v,memberId) => setForm((prev) => ({ ...prev, preacher: v,preacherMemberId:memberId }))}
           />
           <ScriptureRangePicker
             value={form.scripture}
@@ -449,6 +449,7 @@ export default function WorshipManage() {
         worshipType: form.worshipType,
         title: form.title,
         preacher: form.preacher,
+        preacherMemberId:form.preacherMemberId,
         scripture: form.scripture,
         youtubeVideoId: form.youtubeVideoId,
       });

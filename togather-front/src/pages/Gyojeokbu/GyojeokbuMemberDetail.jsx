@@ -122,7 +122,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
         <div className="grid md:grid-cols-[var(--grid-sidebar-320)] gap-8">
           {/* 왼쪽: 프로필 카드 */}
           <div className="bg-white border border-bluegrey-3 rounded-2xl p-8 flex flex-col items-center text-center h-fit">
-            <Avatar name={m.name} size="xl" />
+            <Avatar name={m.name} photoUrl={m.photoUrl} size="xl" />
             <div className="mt-4 text-[length:var(--size-22)] font-bold text-grey-12 tracking-[var(--size-neg-0-5)]">
               {m.name}
             </div>
@@ -139,6 +139,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
                 <InfoItem label="구역" value={m.region} />
                 <InfoItem label="부서" value={m.department} />
                 <InfoItem label="소그룹" value={m.smallGroup} />
+                <InfoItem label="봉사" value={(m.services || []).join(", ")} />
               </div>
             </Card>
 

@@ -8,6 +8,7 @@ import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import { useFormDirty } from "@/hooks/useFormDirty";
+import MemberPicker from "@/components/admin/common/MemberPicker";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -31,6 +32,7 @@ export default function GreetingEditor() {
     church: "",
     title: "",
     name: "",
+    memberId:null,
     signatureImage: "",
   });
   const [saving, setSaving] = useState(false);
@@ -46,6 +48,7 @@ export default function GreetingEditor() {
       church: g.signature?.church ?? "",
       title: g.signature?.title ?? "",
       name: g.signature?.name ?? "",
+      memberId:g.signature?.memberId ?? null,
       signatureImage: g.signature?.signatureImage ?? "",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,11 +138,7 @@ export default function GreetingEditor() {
           </div>
           <div className="col-span-2">
             <label className={labelCls}>성함</label>
-            <input
-              className={inputCls}
-              value={signature.name}
-              onChange={(e) => setSignature((s) => ({ ...s, name: e.target.value }))}
-            />
+            <MemberPicker churchId={church.id} label="서명 교인" value={signature.name} onChange={(name,memberId) => setSignature((s) => ({...s,name,memberId}))} />
           </div>
         </div>
         <p className="text-body-5 text-grey-5 mt-3">

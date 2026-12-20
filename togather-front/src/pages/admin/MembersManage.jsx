@@ -22,6 +22,7 @@ import AdminTabBar from "@/components/admin/AdminTabBar";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import RegistryWorkspace from "@/components/admin/RegistryWorkspace";
 
 const [TAB_LIST, TAB_CHANGES, TAB_PENDING] = MEMBER_TABS;
 
@@ -410,10 +411,15 @@ export default function MembersManage() {
       "거절에 실패했습니다. 잠시 후 다시 시도해 주세요.",
     );
 
+  if (searchParams.get("view") === "registry") {
+    return <RegistryWorkspace onBack={() => setSearchParams({ tab: TAB_LIST })} />;
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교인 관리</h1>
+        <button type="button" className="border rounded-lg px-3 py-2 text-blue-7" onClick={() => setSearchParams({ view: "registry" })}>가족·소속·상태·교적 관리</button>
       </div>
 
       <AdminTabBar

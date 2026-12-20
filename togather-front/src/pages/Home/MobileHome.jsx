@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
@@ -236,7 +237,7 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
   return (
     <section className="px-5 py-10 bg-bluegrey-2">
       <SectionHeader title="예배 목록" live={isLive} to="/말씀/설교" />
-      <a href={youtubeUrl || "#"} target="_blank" rel="noopener noreferrer" className="block">
+      <div className="block">
         <div className="aspect-video rounded-xl overflow-hidden bg-primary-darker relative">
           {thumbnail && (
             // 유튜브 썸네일은 영상 원본 비율에 따라 좌우에 검은 여백이 박혀서 오는 경우가
@@ -248,7 +249,8 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-1.5">
+          <a href={youtubeUrl || "#"} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10" aria-label={`${title} 영상 보기`} />
+          <div className="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex flex-col gap-1.5">
             <p className="text-white text-[length:var(--size-16)] font-bold leading-snug line-clamp-2">
               {title}
             </p>
@@ -259,7 +261,7 @@ function VideoSection({ youtubeUrl, title, subtitle, isLive, thumbnail }) {
             )}
           </div>
         </div>
-      </a>
+      </div>
     </section>
   );
 }
@@ -336,8 +338,8 @@ export default function MobileHome() {
   const videoSubtitle = isLive
     ? "실시간 예배 중"
     : latestVideo?.date
-      ? `${latestVideo.date} | ${church.pastor || "담임목사"}`
-      : church.pastor || "담임목사";
+      ? <>{latestVideo.date} | <MemberNameLink memberId={church.staff?.headPastor?.name ? church.staff.headPastor.memberId : null} name={church.staff?.headPastor?.name || church.pastor || "담임목사"} /></>
+      : <MemberNameLink memberId={church.staff?.headPastor?.name ? church.staff.headPastor.memberId : null} name={church.staff?.headPastor?.name || church.pastor || "담임목사"} />;
 
   return (
     <div className="flex flex-col bg-white">

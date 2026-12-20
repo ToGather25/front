@@ -36,6 +36,11 @@ export async function getMemberDirectory() {
   return res.data.data;
 }
 
+export async function getDirectoryMember(publicId) {
+  const res = await api.get(`/church/members/${encodeURIComponent(publicId)}`);
+  return res.data.data;
+}
+
 /**
  * 교적부 목록 조회 (관리자, CHURCH_ADMIN 전용)
  * @param {string} churchId

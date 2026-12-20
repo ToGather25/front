@@ -36,6 +36,7 @@ export async function createNotice(churchId, payload) {
     type: payload.type,
     featured: payload.featured,
     author: payload.author,
+    ...(payload.authorMemberId ? {authorMemberId:payload.authorMemberId} : {}),
   });
   return res.data.data;
 }
@@ -53,6 +54,9 @@ export async function updateNotice(churchId, noticeId, payload) {
     content: payload.body,
     featured: payload.featured,
   });
+  if(Object.prototype.hasOwnProperty.call(payload,"authorMemberId")) {
+    await api.put(`/church/admin/notices/${noticeId}/author`,{memberId:payload.authorMemberId || null,name:payload.author});
+  }
   return res.data.data;
 }
 
