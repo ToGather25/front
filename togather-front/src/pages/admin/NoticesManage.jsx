@@ -269,7 +269,7 @@ export default function NoticesManage() {
                     {n.title}
                   </span>
                   {n.featured && (
-                    <span className="shrink-0 text-body-6 font-semibold text-primary">고정</span>
+                    <span className="shrink-0 text-body-6 font-semibold text-primary">고정됨</span>
                   )}
                 </div>
                 <div className="text-body-6 text-grey-5 mb-3">
@@ -330,7 +330,7 @@ export default function NoticesManage() {
                   </span>
                 </span>
                 <span className="min-w-0 pl-2 text-body-4 text-grey-9 truncate flex items-center gap-1.5 pr-4">
-                  {n.featured && <img src={IcoPin} alt="" className="w-2.5 h-2.5 shrink-0" />}
+                  {n.featured && <img src={IcoPin} alt="" className="w-3 h-3 shrink-0" />}
                   {n.title}
                 </span>
                 <span className="min-w-0 text-body-5 text-grey-6 text-center truncate">
@@ -341,9 +341,9 @@ export default function NoticesManage() {
                 </span>
                 <span className="text-center">
                   {n.featured ? (
-                    <span className="text-body-5 font-semibold text-primary">Y</span>
+                    <span className="text-body-5 font-semibold text-primary">O</span>
                   ) : (
-                    <span className="text-body-5 text-grey-4">N</span>
+                    <span className="text-body-5 text-grey-4">X</span>
                   )}
                 </span>
                 <div className="flex gap-1.5 justify-center">
