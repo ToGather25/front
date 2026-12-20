@@ -47,8 +47,8 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
   }
 
   return (
-    <div className="flex items-start gap-2">
-      <div className="w-40 shrink-0 relative">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-2">
+      <div className="w-full lg:w-40 shrink-0 relative">
         <input
           type="text"
           className={`${inputCls} pr-9`}
@@ -105,7 +105,7 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
         type="button"
         onClick={onRemove}
         aria-label="연혁 항목 삭제"
-        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+        className="self-end lg:self-auto shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
       >
         <svg
           width="16"
