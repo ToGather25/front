@@ -23,18 +23,28 @@ function buildAuthorizeUrl(base, params) {
  * @param {string} state - CSRF 방지용 1회성 랜덤 값(세션스토리지에 저장해 콜백에서 비교)
  */
 export function getOAuthAuthorizeUrl(provider, state) {
+  const clientIds = {
+    kakao: import.meta.env.VITE_KAKAO_OAUTH_CLIENT_ID,
+    google: import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID,
+    naver: import.meta.env.VITE_NAVER_OAUTH_CLIENT_ID,
+  };
+  if (!(provider in clientIds)) throw new Error(`지원하지 않는 소셜 로그인 provider: ${provider}`);
+  const clientId = clientIds[provider]?.trim();
+  if (!clientId || (provider === "google" && !clientId.endsWith(".apps.googleusercontent.com"))) {
+    throw new Error(`${OAUTH_PROVIDER_NAMES[provider]} 로그인은 준비 중입니다. 일반 로그인을 이용해 주세요.`);
+  }
   const redirectUri = getOAuthRedirectUri();
   switch (provider) {
     case "kakao":
       return buildAuthorizeUrl("https://kauth.kakao.com/oauth/authorize", {
-        client_id: import.meta.env.VITE_KAKAO_OAUTH_CLIENT_ID,
+        client_id: clientId,
         redirect_uri: redirectUri,
         response_type: "code",
         state,
       });
     case "google":
       return buildAuthorizeUrl("https://accounts.google.com/o/oauth2/v2/auth", {
-        client_id: import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID,
+        client_id: clientId,
         redirect_uri: redirectUri,
         response_type: "code",
         scope: "openid email profile",
@@ -42,7 +52,7 @@ export function getOAuthAuthorizeUrl(provider, state) {
       });
     case "naver":
       return buildAuthorizeUrl("https://nid.naver.com/oauth2.0/authorize", {
-        client_id: import.meta.env.VITE_NAVER_OAUTH_CLIENT_ID,
+        client_id: clientId,
         redirect_uri: redirectUri,
         response_type: "code",
         state,

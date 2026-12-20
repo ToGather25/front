@@ -27,10 +27,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   function handleOAuthClick(providerKey) {
-    const state = crypto.randomUUID();
-    sessionStorage.setItem("oauth_state", state);
-    sessionStorage.setItem("oauth_provider", providerKey);
-    window.location.href = getOAuthAuthorizeUrl(providerKey, state);
+    try {
+      const state = crypto.randomUUID();
+      const url = getOAuthAuthorizeUrl(providerKey, state);
+      sessionStorage.setItem("oauth_state", state);
+      sessionStorage.setItem("oauth_provider", providerKey);
+      window.location.href = url;
+    } catch (error) {
+      pushToast(error.message, "error");
+    }
   }
 
   function handleSubmit(e) {

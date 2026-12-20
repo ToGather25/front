@@ -18,11 +18,11 @@ describe("oauthProviders", () => {
   });
 
   it("google authorize URL은 openid email profile scope를 포함한다", () => {
-    vi.stubEnv("VITE_GOOGLE_OAUTH_CLIENT_ID", "google-client-id");
+    vi.stubEnv("VITE_GOOGLE_OAUTH_CLIENT_ID", "google-client-id.apps.googleusercontent.com");
     const url = new URL(getOAuthAuthorizeUrl("google", "state-abc"));
 
     expect(url.origin + url.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
-    expect(url.searchParams.get("client_id")).toBe("google-client-id");
+    expect(url.searchParams.get("client_id")).toBe("google-client-id.apps.googleusercontent.com");
     expect(url.searchParams.get("scope")).toBe("openid email profile");
   });
 
@@ -36,5 +36,12 @@ describe("oauthProviders", () => {
 
   it("알 수 없는 provider는 에러를 던진다", () => {
     expect(() => getOAuthAuthorizeUrl("facebook", "state")).toThrow();
+  });
+
+  it("미설정 client ID와 Google API 키는 인증 URL로 보내지 않는다", () => {
+    vi.stubEnv("VITE_NAVER_OAUTH_CLIENT_ID", "");
+    expect(() => getOAuthAuthorizeUrl("naver", "state")).toThrow("준비 중");
+    vi.stubEnv("VITE_GOOGLE_OAUTH_CLIENT_ID", "AIza-example-api-key");
+    expect(() => getOAuthAuthorizeUrl("google", "state")).toThrow("준비 중");
   });
 });
