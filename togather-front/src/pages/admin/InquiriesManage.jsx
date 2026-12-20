@@ -57,7 +57,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
 
   if (!editing) {
     return (
-      <div className="mt-3 pt-3 border-t border-grey-2 flex items-start justify-between gap-3">
+      <div className="mt-3 pt-3 border-t border-grey-2 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div className="flex-1">
           {initialAuthor && (
             <p className="text-caption font-semibold text-grey-8 mb-0.5">{initialAuthor}</p>
@@ -67,7 +67,7 @@ function AnswerForm({ id, initialValue, initialAuthor, placeholder, onSave }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="shrink-0 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
+          className="w-full lg:w-auto shrink-0 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
         >
           수정
         </button>
