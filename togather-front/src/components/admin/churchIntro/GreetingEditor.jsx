@@ -115,7 +115,7 @@ export default function GreetingEditor() {
       </Card>
 
       <Card title="서명">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-col gap-4">
           <div>
             <label className={labelCls}>교회명</label>
             <input
@@ -133,7 +133,7 @@ export default function GreetingEditor() {
               placeholder="예) 담임목사"
             />
           </div>
-          <div className="col-span-2">
+          <div>
             <label className={labelCls}>성함</label>
             <input
               className={inputCls}
