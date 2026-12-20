@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices, createNotice, updateNotice, deleteNotice } from "@/services/noticeService";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import IcoPin from "@/assets/mob-icon/pin-02.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -329,21 +330,7 @@ export default function NoticesManage() {
                   </span>
                 </span>
                 <span className="min-w-0 pl-2 text-body-4 text-grey-9 truncate flex items-center gap-1.5 pr-4">
-                  {n.featured && (
-                    <svg
-                      width="10"
-                      height="10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-primary shrink-0"
-                    >
-                      <line x1="6" y1="8.5" x2="6" y2="11" />
-                      <path d="M2.5 8.5h7v-.88a1 1 0 00-.56-.9l-.89-.44A1 1 0 018 5.38V3h.5a1 1 0 000-2H3.5a1 1 0 000 2H4v2.38a1 1 0 01-.56.9l-.89.44a1 1 0 00-.55.9Z" />
-                    </svg>
-                  )}
+                  {n.featured && <img src={IcoPin} alt="" className="w-2.5 h-2.5 shrink-0" />}
                   {n.title}
                 </span>
                 <span className="min-w-0 text-body-5 text-grey-6 text-center truncate">
@@ -354,9 +341,9 @@ export default function NoticesManage() {
                 </span>
                 <span className="text-center">
                   {n.featured ? (
-                    <span className="text-body-5 font-semibold text-primary">고정</span>
+                    <span className="text-body-5 font-semibold text-primary">Y</span>
                   ) : (
-                    <span className="text-body-5 text-grey-4">-</span>
+                    <span className="text-body-5 text-grey-4">N</span>
                   )}
                 </span>
                 <div className="flex gap-1.5 justify-center">
