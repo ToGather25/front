@@ -168,8 +168,8 @@ export default function WordSermonDetail() {
         </div>
 
         {/* 설교 정보 */}
-        <div className="flex items-center justify-between gap-3 mb-6 px-2">
-          <h2 className="text-body-5 md:text-body-4 text-bluegrey-8 min-w-0">
+        <div className="flex items-center justify-between gap-3 mb-6 px-1">
+          <h2 className="text-caption font-bold md:text-body-4 text-bluegrey-9 min-w-0">
             {sermon.description || "설교 설명이 아직 등록되지 않았습니다."}
           </h2>
           {/* 주보 보기 버튼 */}

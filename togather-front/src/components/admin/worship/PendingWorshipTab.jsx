@@ -18,14 +18,15 @@ import {
 } from "@/utils/pendingWorship";
 import { useToast } from "@/contexts/ToastContext";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import NumberedPagination from "@/components/common/NumberedPagination";
 
-const PAST_COLLAPSE_SIZE = 5;
+const PAGE_SIZE = 5;
 
+// 주보 유무(hasJubo)는 RowCard가 행마다 "주보 있음" 태그로 이미 보여주므로, 여기서는
+// 지난 예배/예정 예배(isPast)로만 나눈다.
 const GROUPS = [
-  { isPast: true, hasJubo: true, label: "지난 예배 · 주보 있음" },
-  { isPast: true, hasJubo: false, label: "지난 예배 · 주보 없음" },
-  { isPast: false, hasJubo: true, label: "예정 예배 · 주보 있음" },
-  { isPast: false, hasJubo: false, label: "예정 예배 · 주보 없음" },
+  { key: "past", isPast: true, label: "지난 예배" },
+  { key: "upcoming", isPast: false, label: "예정 예배" },
 ];
 
 function RowCard({ row, onRegister, onSkip }) {
@@ -62,7 +63,9 @@ export default function PendingWorshipTab({ onRegister }) {
   const pushToast = useToast();
   const [state, setState] = useState({ loading: true, error: false, data: null });
   const [skips, setSkips] = useState([]);
-  const [showPastAll, setShowPastAll] = useState(false);
+  const [activeGroup, setActiveGroup] = useState("past");
+  const [pastPage, setPastPage] = useState(1);
+  const [upcomingPage, setUpcomingPage] = useState(1);
   const [showSkipped, setShowSkipped] = useState(false);
 
   const windowRange = useCallback(() => {
@@ -137,22 +140,18 @@ export default function PendingWorshipTab({ onRegister }) {
   }
 
   const rows = buildPendingRows({ ...state.data, skips });
-  const byGroup = (isPast, hasJubo) =>
+  const byGroup = (isPast) =>
     rows
-      .filter((r) => r.isPast === isPast && r.hasJubo === hasJubo)
+      .filter((r) => r.isPast === isPast)
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-  const pastHasJubo = byGroup(true, true);
-  const pastNoJubo = byGroup(true, false);
-  const pastTotal = pastHasJubo.length + pastNoJubo.length;
-  // 지난 예배는 "주보 있음" 그룹을 먼저 채우고, 남는 자리를 "주보 없음" 그룹으로 채운다.
-  const pastVisible = showPastAll ? pastTotal : Math.min(PAST_COLLAPSE_SIZE, pastTotal);
-  const groupRowsOf = (g) => {
-    if (g.isPast && g.hasJubo) return pastHasJubo.slice(0, pastVisible);
-    if (g.isPast && !g.hasJubo)
-      return pastNoJubo.slice(0, Math.max(0, pastVisible - pastHasJubo.length));
-    return byGroup(g.isPast, g.hasJubo);
-  };
+  const pastRows = byGroup(true);
+  const upcomingRows = byGroup(false);
+  const activeGroupDef = GROUPS.find((g) => g.key === activeGroup);
+  const activeRows = activeGroup === "past" ? pastRows : upcomingRows;
+  const activePage = activeGroup === "past" ? pastPage : upcomingPage;
+  const setActivePage = activeGroup === "past" ? setPastPage : setUpcomingPage;
+  const visibleRows = activeRows.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-6">
@@ -161,15 +160,31 @@ export default function PendingWorshipTab({ onRegister }) {
           등록 예정 예배가 없습니다.
         </div>
       )}
-      {GROUPS.map((g) => {
-        const groupRows = groupRowsOf(g);
-        return groupRows.length === 0 ? null : (
-          <div key={g.label}>
-            <h3 className="text-body-5 md:text-body-4 font-semibold text-grey-9 mb-2">
-              {g.label} ({groupRows.length})
-            </h3>
+      {rows.length > 0 && (
+        <div>
+          <div className="flex gap-2 mb-4">
+            {GROUPS.map((g) => (
+              <button
+                key={g.key}
+                type="button"
+                onClick={() => setActiveGroup(g.key)}
+                className={`px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
+                  activeGroup === g.key
+                    ? "bg-primary text-white"
+                    : "border border-grey-3 text-grey-7 bg-white"
+                }`}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+          {visibleRows.length === 0 ? (
+            <p className="text-body-5 text-grey-5 py-4">
+              {activeGroupDef.label}가 없습니다.
+            </p>
+          ) : (
             <div className="flex flex-col gap-2">
-              {groupRows.map((row) => (
+              {visibleRows.map((row) => (
                 <RowCard
                   key={`${row.date}|${row.worshipType}`}
                   row={row}
@@ -178,26 +193,23 @@ export default function PendingWorshipTab({ onRegister }) {
                 />
               ))}
             </div>
-          </div>
-        );
-      })}
-      {pastTotal > PAST_COLLAPSE_SIZE && (
-        <button
-          type="button"
-          onClick={() => setShowPastAll((v) => !v)}
-          className="text-body-5 text-primary underline w-fit"
-        >
-          {showPastAll
-            ? "지난 예배 접기"
-            : `지난 예배 더보기 (${pastTotal - PAST_COLLAPSE_SIZE}건 더)`}
-        </button>
+          )}
+          {activeRows.length > PAGE_SIZE && (
+            <NumberedPagination
+              total={activeRows.length}
+              perPage={PAGE_SIZE}
+              current={activePage}
+              onChange={setActivePage}
+            />
+          )}
+        </div>
       )}
 
       <div className="border-t border-grey-2 pt-4">
         <button
           type="button"
           onClick={() => setShowSkipped((v) => !v)}
-          className="text-body-5 text-grey-6 underline"
+          className="block mx-auto text-body-5 text-grey-6 underline"
         >
           휴회 중 {skips.length}건 {showSkipped ? "접기" : "보기"}
         </button>

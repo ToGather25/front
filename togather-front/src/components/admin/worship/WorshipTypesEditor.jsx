@@ -49,7 +49,7 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
 
   return (
     <div className="border border-grey-2 rounded-xl p-3">
-      <div className="grid gap-3" style={{ gridTemplateColumns: "1fr 1fr auto" }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-3">
         <div>
           <label className={labelCls}>예배명</label>
           <input
@@ -73,8 +73,7 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
         <button
           onClick={onRemove}
           aria-label={`${addLabel} ${index + 1} 삭제`}
-          style={{ gridRow: mode === "picker" ? "span 2" : "auto" }}
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2 hover:text-red-500 transition-colors"
+          className={`w-9 h-9 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-2 hover:text-red-500 transition-colors order-last justify-self-end lg:order-none lg:justify-self-auto ${mode === "picker" ? "lg:row-span-2" : ""}`}
         >
           <svg
             width="16"
@@ -130,6 +129,7 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
                   value={timeOfDay}
                   onChange={handleTimeOfDayChange}
                   ariaLabel={`${addLabel} ${index + 1} 시간`}
+                  widthClassName="flex-1 min-w-[10rem] lg:flex-none lg:w-48"
                 />
                 <button
                   type="button"
@@ -142,7 +142,7 @@ function ScheduleRow({ row, index, addLabel, onUpdate, onRemove }) {
             </div>
           </>
         ) : (
-          <div style={{ gridColumn: "span 2" }}>
+          <div className="lg:col-span-2">
             <label className={labelCls}>요일 및 시간</label>
             <div className="flex items-center gap-2">
               <input

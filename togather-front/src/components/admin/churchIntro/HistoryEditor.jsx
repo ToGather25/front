@@ -47,8 +47,8 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
   }
 
   return (
-    <div className="flex items-start gap-2">
-      <div className="w-40 shrink-0 relative">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-2">
+      <div className="w-full lg:w-40 shrink-0 relative">
         <input
           type="text"
           className={`${inputCls} pr-9`}
@@ -105,7 +105,7 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
         type="button"
         onClick={onRemove}
         aria-label="연혁 항목 삭제"
-        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+        className="self-end lg:self-auto shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
       >
         <svg
           width="16"
@@ -179,7 +179,7 @@ function HistoryBoxEditor({ box, index, isFirst, isLast, onUpdate, onMove, onRem
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col lg:flex-row gap-4">
         <div className="w-full md:w-48 shrink-0">
           <ImageUploadField
             id={`history-box-image-${index}`}
@@ -319,10 +319,10 @@ export default function HistoryEditor() {
         </>
       }
     >
-      <Card title="설립년도 · 소개 문구">
+      <Card title="설립년도 및 소개 문구">
         <div className="flex flex-col gap-4">
-          <div className="flex gap-4">
-            <div className="max-w-[var(--size-220)]">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="lg:max-w-[var(--size-220)]">
               <label className={labelCls} htmlFor="history-founded-date">
                 설립일 (선택)
               </label>
@@ -334,7 +334,7 @@ export default function HistoryEditor() {
                 onChange={(e) => handleFoundedDateChange(e.target.value)}
               />
             </div>
-            <div className="max-w-[var(--size-200)]">
+            <div className="lg:max-w-[var(--size-200)]">
               <label className={labelCls}>설립년도</label>
               <input
                 className={inputCls}

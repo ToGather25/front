@@ -140,7 +140,7 @@ export default function VisionEditor() {
             </button>
           }
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
             <div>
               <label className={labelCls}>명칭</label>
               <input

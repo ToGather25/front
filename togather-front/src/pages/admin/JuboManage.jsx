@@ -598,38 +598,38 @@ export default function JuboManage() {
               ← 목록으로
             </button>
           </div>
-          <form onSubmit={handleCreate} className="flex items-end gap-3 flex-wrap">
-            <div>
+          <form onSubmit={handleCreate} className="flex flex-col lg:flex-row lg:items-end gap-3">
+            <div className="w-full lg:w-auto">
               <label className="block text-caption text-grey-6 mb-1" htmlFor="jubo-issue-no">
                 호수
               </label>
               <input
                 id="jubo-issue-no"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
+                className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 placeholder="예: 제10-8"
                 value={issueNo}
                 onChange={(e) => setIssueNo(e.target.value)}
               />
             </div>
-            <div>
+            <div className="w-full lg:w-auto">
               <label className="block text-caption text-grey-6 mb-1" htmlFor="jubo-date">
                 날짜
               </label>
               <input
                 id="jubo-date"
                 type="date"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
+                className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 value={juboDate}
                 onChange={(e) => setJuboDate(e.target.value)}
               />
             </div>
-            <div>
+            <div className="w-full lg:w-auto">
               <label className="block text-caption text-grey-6 mb-1" htmlFor="jubo-version">
                 템플릿 버전
               </label>
               <select
                 id="jubo-version"
-                className="border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
+                className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
               >
@@ -640,7 +640,7 @@ export default function JuboManage() {
             <button
               type="submit"
               disabled={creating}
-              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
+              className="w-full lg:w-auto px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
             >
               {creating ? "생성 중..." : "작성 시작"}
             </button>

@@ -97,7 +97,7 @@ function YoutubeImportPanel({ churchId, onSelect }) {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             <input
               type="date"
               className={inputCls}
@@ -191,7 +191,7 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
           </h3>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>날짜</label>
               <input
@@ -644,9 +644,9 @@ export default function WorshipManage() {
 
       {adminTab === "예배 목록" && (
         <>
-          <div className="flex gap-4">
+          <div className="flex flex-col lg:flex-row gap-4">
             {/* Filter */}
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 md:mb-4">
               <label htmlFor="worship-filter-type" className="sr-only">
                 예배 종류 필터
               </label>
@@ -668,11 +668,11 @@ export default function WorshipManage() {
             </div>
 
             {/* 기간 검색 */}
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-4 flex-wrap">
               <input
                 type="date"
                 aria-label="검색 시작일"
-                className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                className="min-w-0 flex-1 lg:flex-initial border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
               />
@@ -680,7 +680,7 @@ export default function WorshipManage() {
               <input
                 type="date"
                 aria-label="검색 종료일"
-                className="border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                className="min-w-0 flex-1 lg:flex-initial border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
               />

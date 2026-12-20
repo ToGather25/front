@@ -62,7 +62,7 @@ function AnswerForm({ id, initialValue, initialAuthor,initialMemberId, placehold
 
   if (!editing) {
     return (
-      <div className="mt-3 pt-3 border-t border-grey-2 flex items-start justify-between gap-3">
+      <div className="mt-3 pt-3 border-t border-grey-2 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div className="flex-1">
           {initialAuthor && (
             <p className="text-caption font-semibold text-grey-8 mb-0.5"><MemberNameLink memberId={initialMemberId} name={initialAuthor} /></p>
@@ -70,8 +70,9 @@ function AnswerForm({ id, initialValue, initialAuthor,initialMemberId, placehold
           <p className="text-body-5 text-grey-7">{initialValue}</p>
         </div>
         <button
+          type="button"
           onClick={() => setEditing(true)}
-          className="shrink-0 text-caption text-primary font-semibold"
+          className="w-full lg:w-auto shrink-0 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
         >
           수정
         </button>
@@ -142,14 +143,16 @@ function PrayerList() {
     <div className="flex flex-col gap-3">
       {pagedPrayers.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
-          <div className="flex items-center gap-2">
-            <span className="text-caption font-bold text-primary bg-primary/10 rounded-lg px-2 py-0.5">
-              {item.type}
-            </span>
-            {item.memberName && (
-              <span className="text-caption font-semibold text-grey-8"><MemberNameLink memberId={item.memberId} name={item.memberName} /></span>
-            )}
-            <span className="text-caption text-grey-5">{item.status}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="shrink-0 text-body-6 md:text-caption font-bold text-primary bg-primary/10 rounded-md px-1.5 md:px-2 py-0.5">
+                {item.type}
+              </span>
+              {item.memberName && (
+                <span className="truncate text-caption font-semibold text-grey-8"><MemberNameLink memberId={item.memberId} name={item.memberName} /></span>
+              )}
+            </div>
+            <span className="shrink-0 text-caption text-grey-5">{item.status}</span>
           </div>
           <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
           {item.title && <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>}
@@ -212,14 +215,19 @@ function MemberInquiryList() {
     <div className="flex flex-col gap-3">
       {pagedInquiries.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
-            <span className="text-caption text-grey-5">{item.status}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="shrink-0 text-body-6 md:text-caption font-bold text-primary bg-primary/10 rounded-md px-1.5 md:px-2 py-0.5">
+                문의
+              </span>
+              {item.memberName && (
+                <span className="shrink-0 text-caption font-semibold text-grey-8"><MemberNameLink memberId={item.memberId} name={item.memberName} /></span>
+              )}
+            </div>
+            <span className="shrink-0 text-caption text-grey-5">{item.status}</span>
           </div>
-          {item.memberName && (
-            <p className="text-caption font-semibold text-grey-8 mt-0.5"><MemberNameLink memberId={item.memberId} name={item.memberName} /></p>
-          )}
-          <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
+          <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
+          {item.title && <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>}
           <AnswerForm
             id={item.id}
             initialValue={item.answer}

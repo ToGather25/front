@@ -117,7 +117,7 @@ export default function EvangelismEditor() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div>
               <MemberPicker
                 churchId={church.id}

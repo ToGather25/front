@@ -118,7 +118,7 @@ export default function MainManage() {
           title="헌금 안내"
           description="주보의 헌금 안내 영역에 표시됩니다. 비워두면 해당 영역이 숨겨집니다."
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div>
               <label className={labelCls} htmlFor="offering-bank">
                 은행명

@@ -50,7 +50,7 @@ const CoverSectionEditor = forwardRef(function CoverSectionEditor(
   return (
     <div>
       {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         <ImageUploadField
           id="cover-church-photo"
           label="교회 건물 사진"

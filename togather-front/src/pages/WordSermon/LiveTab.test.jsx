@@ -72,7 +72,7 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
 
     expect(await screen.findByText("잠시 후 예배가 시작됩니다")).toBeInTheDocument();
     expect(screen.getByText("성령으로 충만하라")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "스마트 주보 보기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "예배 주보 보기" })).not.toBeInTheDocument();
   });
 
   it("ENDED 상태면 라이브 배지 없이 다시보기 영상을 보여준다", async () => {
@@ -125,7 +125,7 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
     expect(await screen.findByText("현재 예정된 예배가 없습니다")).toBeInTheDocument();
   });
 
-  it("bulletinAvailable=true일 때만 '스마트 주보 보기' 버튼이 뜨고, 클릭하면 최신 주보 요약 모달이 열린다", async () => {
+  it("bulletinAvailable=true일 때만 '예배 주보 보기' 버튼이 뜨고, 클릭하면 최신 주보 요약 모달이 열린다", async () => {
     mockLiveScreen({
       state: "LIVE",
       youtubeLiveUrl: "https://youtube.com/live/abc12345678",
@@ -186,7 +186,7 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
     await screen.findByText("부활의 능력");
 
     expect(screen.queryByText("이번 주 주보")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "스마트 주보 보기" }));
+    fireEvent.click(screen.getByRole("button", { name: "예배 주보 보기" }));
     expect(screen.getByText("이번 주 주보")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/제1호/)).toBeInTheDocument());
   });
@@ -205,10 +205,14 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
 
     renderWithChurch(<LiveTab />, { withRouter: true });
 
-    // 자동 감지 라이브 → LIVE 섹션(영상 + 진행중 안내). sermon 메타가 없으면 LIVE 배지는 없다.
-    expect(await screen.findByText("지금 예배가 진행중입니다")).toBeInTheDocument();
-    expect(
-      document.querySelector('iframe[src="https://www.youtube.com/embed/auto1234567?autoplay=1"]'),
-    ).toBeInTheDocument();
+    // 자동 감지 라이브 → LIVE 섹션(영상 + LIVE 배지, sermon 메타가 없어도 배지는 뜬다).
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          'iframe[src="https://www.youtube.com/embed/auto1234567?autoplay=1"]',
+        ),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByText("LIVE")).toBeInTheDocument();
   });
 });

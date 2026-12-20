@@ -271,7 +271,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>주최 부서</label>
               <select
@@ -295,7 +295,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <EventDateField
               label="일정 날짜"
               ariaLabel="일정 날짜"
@@ -348,7 +348,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
           </label>
 
           {form.canRegister && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
               <div>
                 <label className={labelCls}>정원</label>
                 <input
@@ -564,7 +564,7 @@ export default function EventsManage() {
       </div>
 
       {/* Filter row */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
         <div className="flex gap-2 overflow-x-auto">
           {["전체", ...categories].map((t) => (
             <button
@@ -580,9 +580,9 @@ export default function EventsManage() {
             </button>
           ))}
         </div>
-        <div className="sm:ml-auto relative">
+        <div className="lg:ml-auto relative">
           <input
-            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full sm:w-64"
+            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full lg:w-64"
             placeholder="일정명 / 장소 검색"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
