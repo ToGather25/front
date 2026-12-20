@@ -184,11 +184,11 @@ function PhotoModal({ onClose, onSave }) {
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelCls}>날짜</label>
             <input
               type="date"
-              className={inputCls}
+              className={`${inputCls} min-w-0`}
               value={form.date}
               onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
             />

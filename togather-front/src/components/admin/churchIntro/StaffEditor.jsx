@@ -187,7 +187,7 @@ export default function StaffEditor() {
       }
     >
       <Card title="담임목사님">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <MemberPicker
               churchId={church.id}
@@ -227,7 +227,7 @@ export default function StaffEditor() {
               onChange={(e) => setHeadPastor((p) => ({ ...p, email: e.target.value }))}
             />
           </div>
-          <div className="col-span-2 flex flex-col sm:flex-row gap-6 items-start">
+          <div className="col-span-2 flex flex-col md:flex-row gap-6 items-start">
             <div className="w-60 shrink-0">
               <ImageUploadField
                 id="head-pastor-image"

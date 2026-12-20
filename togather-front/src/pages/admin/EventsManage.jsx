@@ -270,7 +270,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>주최 부서</label>
               <select
@@ -294,7 +294,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <EventDateField
               label="일정 날짜"
               ariaLabel="일정 날짜"
@@ -347,7 +347,7 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
           </label>
 
           {form.canRegister && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
               <div>
                 <label className={labelCls}>정원</label>
                 <input

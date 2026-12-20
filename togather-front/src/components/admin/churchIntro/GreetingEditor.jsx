@@ -115,7 +115,7 @@ export default function GreetingEditor() {
       </Card>
 
       <Card title="서명">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>교회명</label>
             <input
@@ -143,7 +143,7 @@ export default function GreetingEditor() {
           </div>
         </div>
         <p className="text-body-5 text-grey-5 mt-3">
-          * 서명란 옆 사진은 "섬기는 사람들" 탭의 담임목사 사진이 그대로 쓰입니다.
+          * 서명란과 함께 오는 사진은 "섬기는 사람들"의 담임목사 사진이 그대로 쓰입니다.
         </p>
       </Card>
     </SectionEditorLayout>

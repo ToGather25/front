@@ -58,7 +58,7 @@ function NoticeModal({ notice, onClose, onSave }) {
           </h3>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">카테고리</label>
               {isEdit ? (

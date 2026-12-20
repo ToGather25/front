@@ -37,11 +37,11 @@ function Card({ title, children, right }) {
  * 위/아래 버튼으로 노출 순서(=지도 위 노선 순서)를 바꿀 수 있다. */
 function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddress }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+    <div className="flex flex-col md:flex-row md:items-center gap-2">
       <button
         type="button"
         onClick={onPickAddress}
-        className={`w-full sm:flex-1 sm:min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
+        className={`w-full md:flex-1 md:min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
           wp.label ? "border-grey-3 text-grey-10" : "border-dashed border-grey-3 text-grey-5"
         }`}
       >
@@ -52,7 +52,7 @@ function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddre
           value={wp.time}
           onChange={(time) => onUpdate({ time })}
           ariaLabel="경유지 시각"
-          widthClassName="w-full sm:w-64"
+          widthClassName="w-full md:w-64"
         />
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -106,26 +106,26 @@ export default function ShuttleEditor() {
   const [picker, setPicker] = useState(null); // { routeIdx, wpIdx } | null
   const { isDirty, markLoaded, markSaved } = useFormDirty([routes, notes]);
 
-  // 노선/경유지를 추가하면 "+추가" 버튼 자리에 새 카드/행이 생기지만 화면 밖일 수 있어,
-  // 길이가 늘어난 경우에만(삭제로 줄어들 때는 제외) 방금 생긴 마지막 항목으로 스크롤한다.
-  const prevRouteCountRef = useRef(routes.length);
+  // "+추가" 버튼을 눌렀을 때만 스크롤한다 — 길이가 늘어났는지로 판단하면(이전 방식)
+  // 데이터 로드로 routes/waypoints가 빈 배열에서 채워질 때(탭을 열 때마다 0→N으로
+  // 바뀜)도 "추가됐다"로 오판해서, 탭을 바꿀 때마다 맨 아래로 스크롤되는 버그가 있었다.
+  const shouldScrollRouteRef = useRef(false);
   const lastRouteCardRef = useRef(null);
   useEffect(() => {
-    if (routes.length > prevRouteCountRef.current) {
+    if (shouldScrollRouteRef.current) {
+      shouldScrollRouteRef.current = false;
       lastRouteCardRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     }
-    prevRouteCountRef.current = routes.length;
   }, [routes.length]);
 
-  const prevWaypointCountsRef = useRef({});
+  const shouldScrollWaypointRef = useRef({}); // { [routeIdx]: true }
   const lastWaypointRefs = useRef({});
   useEffect(() => {
     routes.forEach((r, i) => {
-      const prevCount = prevWaypointCountsRef.current[i] ?? r.waypoints.length;
-      if (r.waypoints.length > prevCount) {
+      if (shouldScrollWaypointRef.current[i]) {
+        shouldScrollWaypointRef.current[i] = false;
         lastWaypointRefs.current[i]?.scrollIntoView?.({ behavior: "smooth", block: "center" });
       }
-      prevWaypointCountsRef.current[i] = r.waypoints.length;
     });
   }, [routes]);
 
@@ -191,11 +191,17 @@ export default function ShuttleEditor() {
     );
   }
   function addWaypoint(routeIdx) {
+    shouldScrollWaypointRef.current[routeIdx] = true;
     setRoutes((prev) =>
       prev.map((r, ri) =>
         ri !== routeIdx ? r : { ...r, waypoints: [...r.waypoints, emptyWaypoint()] },
       ),
     );
+  }
+
+  function addRoute() {
+    shouldScrollRouteRef.current = true;
+    setRoutes((prev) => [...prev, defaultRoute()]);
   }
 
   async function handleSave() {
@@ -245,7 +251,7 @@ export default function ShuttleEditor() {
             </button>
           }
         >
-          <div className="grid grid-cols-[1fr_auto] gap-4 mb-5">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 mb-5">
             <div>
               <label className={labelCls}>노선 이름</label>
               <input
@@ -303,7 +309,7 @@ export default function ShuttleEditor() {
 
       <button
         type="button"
-        onClick={() => setRoutes((prev) => [...prev, defaultRoute()])}
+        onClick={addRoute}
         className="flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-grey-3 text-body-4 text-grey-6 hover:border-primary hover:text-primary transition-colors"
       >
         + 노선 추가

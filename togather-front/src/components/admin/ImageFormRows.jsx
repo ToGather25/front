@@ -36,17 +36,21 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
       }),
     );
   const remove = (i) => onChange(rows.filter((_, idx) => idx !== i));
-  const add = () => onChange([...rows, emptyRow]);
 
-  // 행 추가 시 새 행은 "+추가" 버튼 자리에 생기지만 화면 밖일 수 있어, 길이가 늘어난
-  // 경우에만(삭제로 줄어들 때는 제외) 방금 생긴 마지막 행으로 스크롤해 보여준다.
-  const prevLengthRef = useRef(rows.length);
+  // "+추가" 버튼을 눌렀을 때만 스크롤한다 — rows.length가 늘어났는지로 판단하면(이전
+  // 방식) 데이터 로드로 rows가 빈 배열에서 채워질 때(예: 탭을 열 때마다 0→N으로
+  // 바뀜)도 "추가됐다"로 오판해서, 탭을 바꿀 때마다 맨 아래로 스크롤되는 버그가 있었다.
+  const shouldScrollRef = useRef(false);
   const lastRowRef = useRef(null);
+  const add = () => {
+    shouldScrollRef.current = true;
+    onChange([...rows, emptyRow]);
+  };
   useEffect(() => {
-    if (rows.length > prevLengthRef.current) {
+    if (shouldScrollRef.current) {
+      shouldScrollRef.current = false;
       lastRowRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     }
-    prevLengthRef.current = rows.length;
   }, [rows.length]);
 
   return (
@@ -75,11 +79,11 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col md:flex-row gap-4">
             {imageFields.length > 0 && (
               <div className="flex flex-col xs:flex-row gap-3 shrink-0">
                 {imageFields.map((imgField) => (
-                  <div key={imgField.key} className="w-full sm:w-40 shrink-0">
+                  <div key={imgField.key} className="w-full md:w-40 shrink-0">
                     <ImageUploadField
                       label={imageFields.length > 1 ? imgField.placeholder : undefined}
                       aspect={imgField.aspect ?? 1}
@@ -91,7 +95,7 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
                 ))}
               </div>
             )}
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
               {memberFields.map((f) => (
                 <MemberPicker
                   key={f.key}

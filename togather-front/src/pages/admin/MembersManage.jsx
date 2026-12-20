@@ -145,7 +145,7 @@ function MemberDetailModal({
                 {detail.name} 수정
               </h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>이름</label>
                 <input className={inputCls} value={form.name} onChange={set("name")} />
@@ -192,15 +192,15 @@ function MemberDetailModal({
                 <label className={labelCls}>이메일</label>
                 <input className={inputCls} value={form.email} onChange={set("email")} />
               </div>
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2">
                 <label className={labelCls}>주소</label>
                 <input className={inputCls} value={form.address} onChange={set("address")} />
               </div>
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2">
                 <label className={labelCls}>관리자 메모</label>
                 <textarea rows={3} className={inputCls} value={form.note} onChange={set("note")} />
               </div>
-              <label className="sm:col-span-2 flex items-center gap-2 text-body-5 text-grey-8">
+              <label className="md:col-span-2 flex items-center gap-2 text-body-5 text-grey-8">
                 <input type="checkbox" checked={form.newcomer} onChange={set("newcomer")} />
                 새가족
               </label>

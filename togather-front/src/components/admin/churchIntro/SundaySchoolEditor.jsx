@@ -201,7 +201,7 @@ export default function SundaySchoolEditor() {
                   onChange={(e) => update(i, "description", e.target.value)}
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={labelCls}>예배 시간</label>
                   <input
@@ -221,7 +221,7 @@ export default function SundaySchoolEditor() {
                   />
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 sm:items-start">
+              <div className="flex flex-col md:flex-row gap-4 sm:gap-6 sm:items-start">
                 <div className="w-40 shrink-0">
                   <ImageUploadField
                     id={`sunday-school-pastor-image-${i}`}
@@ -231,7 +231,7 @@ export default function SundaySchoolEditor() {
                     aspect={3 / 4}
                   />
                 </div>
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <MemberPicker
                       churchId={church.id}
