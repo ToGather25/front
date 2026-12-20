@@ -137,14 +137,16 @@ function PrayerList() {
     <div className="flex flex-col gap-3">
       {pagedPrayers.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
-          <div className="flex items-center gap-2">
-            <span className="text-caption font-bold text-primary bg-primary/10 rounded-lg px-2 py-0.5">
-              {item.type}
-            </span>
-            {item.memberName && (
-              <span className="text-caption font-semibold text-grey-8">{item.memberName}</span>
-            )}
-            <span className="text-caption text-grey-5">{item.status}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="shrink-0 text-body-6 md:text-caption font-bold text-primary bg-primary/10 rounded-md px-1.5 md:px-2 py-0.5">
+                {item.type}
+              </span>
+              {item.memberName && (
+                <span className="truncate text-caption font-semibold text-grey-8">{item.memberName}</span>
+              )}
+            </div>
+            <span className="shrink-0 text-caption text-grey-5">{item.status}</span>
           </div>
           <p className="text-body-5 md:text-body-4 text-grey-9 mt-2">{item.title ?? item.content}</p>
           {item.title && <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>}
@@ -206,13 +208,17 @@ function MemberInquiryList() {
     <div className="flex flex-col gap-3">
       {pagedInquiries.map((item) => (
         <div key={item.id} className="border border-grey-2 rounded-xl p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
-            <span className="text-caption text-grey-5">{item.status}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <p className="truncate text-body-5 md:text-body-4 font-semibold text-grey-10">{item.title}</p>
+              {item.memberName && (
+                <span className="shrink-0 text-caption font-semibold text-grey-8">{item.memberName}</span>
+              )}
+            </div>
+            <span className="shrink-0 text-caption font-semibold text-grey-6 bg-grey-1 rounded-md px-1.5 py-0.5">
+              {item.status}
+            </span>
           </div>
-          {item.memberName && (
-            <p className="text-caption font-semibold text-grey-8 mt-0.5">{item.memberName}</p>
-          )}
           <p className="text-body-5 text-grey-6 mt-1">{item.content}</p>
           <AnswerForm
             id={item.id}
