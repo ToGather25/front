@@ -218,3 +218,37 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
     expect(screen.getByRole("heading", { name: "계정 만들기" })).toBeInTheDocument();
   });
 });
+
+describe("routes — 관리자로 로그인된 상태에서 기본 주소(/) 진입", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("관리자 계정이면 /로 들어와도 관리자 모드(/admin)로 바로 보낸다", async () => {
+    localStorage.setItem("user", JSON.stringify({ email: "admin@togather.com", isAdmin: true }));
+    const router = createMemoryRouter(routes, { initialEntries: ["/"] });
+    render(
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
+    );
+    expect((await screen.findAllByText("관리자 모드")).length).toBeGreaterThan(0);
+    expect(router.state.location.pathname).toBe("/admin");
+  });
+
+  it("일반 교인 계정이면 /로 들어오면 그대로 일반 홈 화면이 보인다", async () => {
+    localStorage.setItem("user", JSON.stringify({ email: "member@togather.com", isAdmin: false }));
+    const router = createMemoryRouter(routes, { initialEntries: ["/"] });
+    render(
+      <ToastProvider>
+        <ChurchProvider>
+          <RouterProvider router={router} />
+        </ChurchProvider>
+      </ToastProvider>,
+    );
+    expect(router.state.location.pathname).toBe("/");
+    expect(screen.queryByText("관리자 모드")).not.toBeInTheDocument();
+  });
+});
