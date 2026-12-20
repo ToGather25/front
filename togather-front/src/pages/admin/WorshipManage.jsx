@@ -645,7 +645,7 @@ export default function WorshipManage() {
         <>
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Filter */}
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 md:mb-4">
               <label htmlFor="worship-filter-type" className="sr-only">
                 예배 종류 필터
               </label>
