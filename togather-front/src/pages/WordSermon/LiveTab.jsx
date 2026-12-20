@@ -14,39 +14,33 @@ function YouTubeIcon({ className }) {
   );
 }
 
-function SermonInfoBlock({ sermon, isLive = false, juboOnClick }) {
+function SermonInfoBlock({ sermon, juboOnClick }) {
   return (
-    <div className="mt-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-      <div className="flex-1 min-w-0">
-        <div className="flex flex-wrap items-center gap-2 mb-2.5">
-          {isLive && (
-            <span className="px-2.5 py-1 bg-red-500 text-white text-body-5 font-bold rounded-full">
-              LIVE
-            </span>
-          )}
-          {sermon.worshipType && (
-            <span className="px-2.5 py-1 bg-blue-1 text-blue-7 text-body-5 font-medium rounded-full">
-              {sermon.worshipType}
-            </span>
-          )}
-          {sermon.sermonDate && (
-            <span className="text-body-5 text-grey-5">{sermon.sermonDate}</span>
-          )}
-        </div>
-        <h2 className="text-sub-tit-3 font-bold text-grey-11 leading-snug mb-2">{sermon.title}</h2>
-        {(sermon.scripture || sermon.preacher) && (
-          <div className="flex items-center gap-2 text-body-4 text-grey-6">
-            {sermon.scripture && (
-              <span className="text-primary font-medium">{sermon.scripture}</span>
-            )}
-            {sermon.scripture && sermon.preacher && <span className="text-grey-4">·</span>}
-            {sermon.preacher && <span>{sermon.preacher}</span>}
-          </div>
+    <div className="mt-4 md:mt-5">
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        {sermon.worshipType && (
+          <span className="px-2 py-0.5 md:px-2.5 md:py-1 bg-blue-1 text-blue-7 text-body-6 md:text-body-5 font-medium rounded-full">
+            {sermon.worshipType}
+          </span>
+        )}
+        {sermon.sermonDate && (
+          <span className="text-body-6 md:text-body-5 text-grey-5">{sermon.sermonDate}</span>
         )}
       </div>
-      {juboOnClick && (
-        <div className="shrink-0 pt-0.5">
-          <SmartJuboButton onClick={juboOnClick} />
+      {/* 제목과 스마트 주보 보기 버튼을 같은 행에 둔다(모바일에서도 세로로 쌓이지 않게) */}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex-1 min-w-0 text-body-4 md:text-sub-tit-3 font-bold text-grey-11 leading-snug truncate">
+          {sermon.title}
+        </h2>
+        {juboOnClick && <SmartJuboButton onClick={juboOnClick} />}
+      </div>
+      {(sermon.scripture || sermon.preacher) && (
+        <div className="flex items-center gap-2 text-body-5 md:text-body-4 text-grey-6 mt-1.5">
+          {sermon.scripture && (
+            <span className="text-primary font-medium">{sermon.scripture}</span>
+          )}
+          {sermon.scripture && sermon.preacher && <span className="text-grey-4">·</span>}
+          {sermon.preacher && <span>{sermon.preacher}</span>}
         </div>
       )}
     </div>
@@ -67,10 +61,10 @@ function SmartJuboButton({ onClick }) {
   return (
     <button
       onClick={onClick}
-      className="mt-4 flex items-center gap-2 px-5 py-2.5 border border-blue-3 text-blue-7 text-body-3 font-medium rounded-full hover:bg-blue-1 transition-colors"
+      className="shrink-0 flex items-center gap-1.5 md:gap-2 px-3 py-2 md:px-5 md:py-2.5 border border-blue-3 text-blue-7 text-body-6 md:text-body-3 font-medium rounded-full hover:bg-blue-1 transition-colors"
     >
       <svg
-        className="w-4 h-4"
+        className="w-3.5 h-3.5 md:w-4 md:h-4"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}
@@ -214,8 +208,7 @@ export default function LiveTab() {
 
       {status === "LIVE" && (
         <section>
-          <p className="text-body-4 text-grey-6 mb-3">지금 예배가 진행중입니다</p>
-          <div className="w-full overflow-hidden bg-grey-11 shadow-xl aspect-video rounded-2xl">
+          <div className="relative w-full overflow-hidden bg-grey-11 shadow-xl aspect-video rounded-2xl">
             {liveVideoId ? (
               <iframe
                 src={`https://www.youtube.com/embed/${liveVideoId}?autoplay=1`}
@@ -240,11 +233,13 @@ export default function LiveTab() {
                 )}
               </div>
             )}
+            <span className="absolute top-3 right-3 px-2.5 py-1 bg-red-500 text-white text-body-6 md:text-body-5 font-bold rounded-full">
+              LIVE
+            </span>
           </div>
           {screen.sermon && (
             <SermonInfoBlock
               sermon={screen.sermon}
-              isLive
               juboOnClick={screen.bulletinAvailable ? () => setJuboOpen(true) : null}
             />
           )}
