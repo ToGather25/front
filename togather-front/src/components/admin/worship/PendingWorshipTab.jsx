@@ -185,7 +185,7 @@ export default function PendingWorshipTab({ onRegister }) {
         <button
           type="button"
           onClick={() => setShowPastAll((v) => !v)}
-          className="text-body-5 text-primary underline w-fit"
+          className="text-body-5 items-center text-primary underline w-fit mx-auto"
         >
           {showPastAll
             ? "지난 예배 접기"
