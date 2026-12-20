@@ -58,7 +58,7 @@ function NoticeModal({ notice, onClose, onSave }) {
           </h3>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">카테고리</label>
               {isEdit ? (
@@ -217,7 +217,7 @@ export default function NoticesManage() {
       </div>
 
       {/* Filter row */}
-      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
         <div className="flex gap-2 overflow-x-auto">
           {TABS.map((t) => (
             <button
@@ -229,9 +229,9 @@ export default function NoticesManage() {
             </button>
           ))}
         </div>
-        <div className="md:ml-auto relative">
+        <div className="lg:ml-auto relative">
           <input
-            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full md:w-64"
+            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full lg:w-64"
             placeholder="제목 검색"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}

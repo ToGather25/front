@@ -95,7 +95,7 @@ export default function RepeatableFieldRows({
             </button>
           </div>
           <div
-            className="grid grid-cols-1 md:[grid-template-columns:var(--row-cols)] gap-3 items-start"
+            className="grid grid-cols-1 lg:[grid-template-columns:var(--row-cols)] gap-3 items-start"
             style={{ "--row-cols": fields.map(() => "1fr").join(" ") }}
           >
             {fields.map((f) =>

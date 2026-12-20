@@ -79,11 +79,11 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-          <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex flex-col lg:flex-row gap-4">
             {imageFields.length > 0 && (
               <div className="flex flex-col xs:flex-row gap-3 shrink-0">
                 {imageFields.map((imgField) => (
-                  <div key={imgField.key} className="w-full md:w-40 shrink-0">
+                  <div key={imgField.key} className="w-full lg:w-40 shrink-0">
                     <ImageUploadField
                       label={imageFields.length > 1 ? imgField.placeholder : undefined}
                       aspect={imgField.aspect ?? 1}
@@ -95,7 +95,7 @@ export default function ImageFormRows({ rows, onChange, fields, addLabel, emptyR
                 ))}
               </div>
             )}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3">
               {memberFields.map((f) => (
                 <MemberPicker
                   key={f.key}

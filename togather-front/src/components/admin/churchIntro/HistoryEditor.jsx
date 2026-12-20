@@ -179,7 +179,7 @@ function HistoryBoxEditor({ box, index, isFirst, isLast, onUpdate, onMove, onRem
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col lg:flex-row gap-4">
         <div className="w-full md:w-48 shrink-0">
           <ImageUploadField
             id={`history-box-image-${index}`}
@@ -321,8 +321,8 @@ export default function HistoryEditor() {
     >
       <Card title="설립년도 및 소개 문구">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="md:max-w-[var(--size-220)]">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="lg:max-w-[var(--size-220)]">
               <label className={labelCls} htmlFor="history-founded-date">
                 설립일 (선택)
               </label>
@@ -334,7 +334,7 @@ export default function HistoryEditor() {
                 onChange={(e) => handleFoundedDateChange(e.target.value)}
               />
             </div>
-            <div className="md:max-w-[var(--size-200)]">
+            <div className="lg:max-w-[var(--size-200)]">
               <label className={labelCls}>설립년도</label>
               <input
                 className={inputCls}

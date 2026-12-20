@@ -37,11 +37,11 @@ function Card({ title, children, right }) {
  * 위/아래 버튼으로 노출 순서(=지도 위 노선 순서)를 바꿀 수 있다. */
 function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddress }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-center gap-2">
+    <div className="flex flex-col lg:flex-row lg:items-center gap-2">
       <button
         type="button"
         onClick={onPickAddress}
-        className={`w-full md:flex-1 md:min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
+        className={`w-full lg:flex-1 lg:min-w-0 text-left border rounded-xl px-3.5 py-2.5 text-body-4 truncate transition-colors hover:border-primary ${
           wp.label ? "border-grey-3 text-grey-10" : "border-dashed border-grey-3 text-grey-5"
         }`}
       >
@@ -52,7 +52,7 @@ function WaypointRow({ wp, index, total, onUpdate, onMove, onRemove, onPickAddre
           value={wp.time}
           onChange={(time) => onUpdate({ time })}
           ariaLabel="경유지 시각"
-          widthClassName="w-full md:w-64"
+          widthClassName="w-full lg:w-64"
         />
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -251,7 +251,7 @@ export default function ShuttleEditor() {
             </button>
           }
         >
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 mb-5">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 mb-5">
             <div>
               <label className={labelCls}>노선 이름</label>
               <input
