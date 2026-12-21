@@ -4,6 +4,7 @@ import MemberPicker from "@/components/admin/common/MemberPicker";
 import { useSectionPrefill } from "@/hooks/useSectionPrefill";
 import { getWorshipServices, getWorshipOrder } from "@/services/juboService";
 import { BOOK_MAP, OT, NT } from "@/config/bible.config";
+import { BOOK_CHAPTER_VERSE_COUNTS } from "@/config/bibleChapterVerseCounts";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -69,28 +70,39 @@ function ensureFixedRows(rows) {
 
 /** "성경봉독"의 값은 자유 텍스트가 아니라 책/장/절 select로 받는다 — 공개 화면에서
  * 해당 구절로 바로 이동하는 링크를 만들려면 "책이름 N장 M절" 형식이어야 한다
- * (utils/bibleVerse.js의 parseScriptureRef가 이 형식만 book/chapter로 인식한다). */
+ * (utils/bibleVerse.js의 parseScriptureRef가 이 형식만 book/chapter로 인식한다).
+ * 범위가 장을 넘나드는 경우("로마서 3장 21절 ~ 4장 2절")도 utils/bibleVerse.js가
+ * 함께 지원한다. */
 function parseScriptureOrderName(name) {
-  const m = name?.match(/^(\S+)\s*(\d+)장\s*(\d+)(?:-(\d+))?절?$/);
-  if (!m) return { book: BOOKS[0], chapter: "", verseStart: "", verseEnd: "" };
-  const [, book, chapter, start, end] = m;
-  return { book: BOOK_MAP[book] ?? book, chapter, verseStart: start, verseEnd: end ?? start };
+  const m = name?.match(/^(\S+)\s*(\d+)장\s*(\d+)절?(?:\s*[-~]\s*(?:(\d+)장\s*)?(\d+)절?)?$/);
+  if (!m) return { book: BOOKS[0], startChapter: "", startVerse: "", endChapter: "", endVerse: "" };
+  const [, book, chapter, start, endChapterRaw, endRaw] = m;
+  return {
+    book: BOOK_MAP[book] ?? book,
+    startChapter: chapter,
+    startVerse: start,
+    endChapter: endChapterRaw ?? chapter,
+    endVerse: endRaw ?? start,
+  };
 }
 
-function composeScriptureOrderName({ book, chapter, verseStart, verseEnd }) {
-  if (!book || !chapter || !verseStart) return "";
-  const range = verseEnd && verseEnd !== verseStart ? `${verseStart}-${verseEnd}` : verseStart;
-  return `${book} ${chapter}장 ${range}절`;
+function composeScriptureOrderName({ book, startChapter, startVerse, endChapter, endVerse }) {
+  if (!book || !startChapter || !startVerse) return "";
+  const ec = endChapter || startChapter;
+  const ev = endVerse || startVerse;
+  if (ec === startChapter && ev === startVerse) return `${book} ${startChapter}장 ${startVerse}절`;
+  return `${book} ${startChapter}장 ${startVerse}절 ~ ${ec}장 ${ev}절`;
 }
 
-/** 성경봉독 전용 책/장/절 선택기 — 선택할 때마다 "책이름 N장 M절" 문자열로 합쳐 올린다. */
+/** 성경봉독 전용 책/장/절 선택기 — 책을 고르면 그 책의 장 수만큼, 장을 고르면 그 장의
+ * 절 수만큼 select 옵션이 생긴다(BOOK_CHAPTER_VERSE_COUNTS 기준). 시작/끝 장이 달라도
+ * 되도록 각각 장+절 한 쌍씩 입력받는다. */
 function ScriptureOrderField({ value, onChange }) {
   const [parts, setParts] = useState(() => parseScriptureOrderName(value));
 
-  // value가 바뀔 때마다 다시 파싱하면, 우리가 방금 스스로 만든 값(예: 절을 "2"에서
-  // "27"로 이어 입력하는 중간 단계)까지 "책 N장 M절" 형식으로 왕복 파싱되면서 비어있던
-  // verseEnd가 그 중간값으로 고정돼버린다(그 다음 자리수 입력이 범위로 오인됨) — 지금
-  // parts로 합친 문자열이 이미 value와 같다면(=내가 만든 변경이면) 다시 파싱하지 않는다.
+  // value가 바뀔 때마다 다시 파싱하면, 우리가 방금 스스로 만든 값까지 왕복 파싱되면서
+  // 중간 상태가 고정돼버릴 수 있다 — 지금 parts로 합친 문자열이 이미 value와 같다면
+  // (=내가 만든 변경이면) 다시 파싱하지 않는다.
   useEffect(() => {
     if (composeScriptureOrderName(parts) === value) return;
     setParts(parseScriptureOrderName(value));
@@ -99,14 +111,33 @@ function ScriptureOrderField({ value, onChange }) {
 
   function update(field, v) {
     const next = { ...parts, [field]: v };
+    // 책이 바뀌면 장/절 범위 자체가 달라지므로 다시 고르게 한다.
+    if (field === "book") {
+      next.startChapter = "";
+      next.startVerse = "";
+      next.endChapter = "";
+      next.endVerse = "";
+    }
+    // 장이 바뀌면 그 장의 절 범위가 달라지므로 절을 다시 고르게 한다.
+    if (field === "startChapter") next.startVerse = "";
+    if (field === "endChapter") next.endVerse = "";
     setParts(next);
     onChange(composeScriptureOrderName(next));
   }
 
+  const chapterCounts = BOOK_CHAPTER_VERSE_COUNTS[parts.book] ?? [];
+  const chapterOptions = chapterCounts.map((_, i) => i + 1);
+  const startVerseOptions = parts.startChapter
+    ? Array.from({ length: chapterCounts[Number(parts.startChapter) - 1] ?? 0 }, (_, i) => i + 1)
+    : [];
+  const endVerseOptions = parts.endChapter
+    ? Array.from({ length: chapterCounts[Number(parts.endChapter) - 1] ?? 0 }, (_, i) => i + 1)
+    : [];
+
   return (
-    <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <select
-        className={`${inputCls} bg-white px-2 flex-1 min-w-[5.5rem] lg:flex-initial`}
+        className={`${inputCls} bg-white px-2`}
         aria-label="성경 책"
         value={parts.book}
         onChange={(e) => update("book", e.target.value)}
@@ -115,36 +146,65 @@ function ScriptureOrderField({ value, onChange }) {
           <option key={b}>{b}</option>
         ))}
       </select>
-      <input
-        type="number"
-        min="1"
-        className={`${inputCls} w-16 px-2 shrink-0`}
-        placeholder="장"
-        aria-label="장"
-        value={parts.chapter}
-        onChange={(e) => update("chapter", e.target.value)}
-      />
-      <span className="text-grey-5 shrink-0">:</span>
-      <input
-        type="number"
-        min="1"
-        className={`${inputCls} w-16 px-2 shrink-0`}
-        placeholder="절"
-        aria-label="절"
-        value={parts.verseStart}
-        onChange={(e) => update("verseStart", e.target.value)}
-      />
-      <div className="flex items-center gap-1 shrink-0">
-        <span className="text-grey-5">~</span>
-        <input
-          type="number"
-          min="1"
-          className={`${inputCls} w-16 px-2`}
-          placeholder="끝"
+      <div className="flex items-center gap-1.5">
+        <span className="shrink-0 text-caption text-grey-5 w-6">시작</span>
+        <select
+          className={`${inputCls} bg-white px-2 flex-1`}
+          aria-label="시작 장"
+          value={parts.startChapter}
+          onChange={(e) => update("startChapter", e.target.value)}
+        >
+          <option value="">장</option>
+          {chapterOptions.map((c) => (
+            <option key={c} value={c}>
+              {c}장
+            </option>
+          ))}
+        </select>
+        <select
+          className={`${inputCls} bg-white px-2 flex-1`}
+          aria-label="시작 절"
+          value={parts.startVerse}
+          disabled={!parts.startChapter}
+          onChange={(e) => update("startVerse", e.target.value)}
+        >
+          <option value="">절</option>
+          {startVerseOptions.map((v) => (
+            <option key={v} value={v}>
+              {v}절
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <span className="shrink-0 text-caption text-grey-5 w-6">끝</span>
+        <select
+          className={`${inputCls} bg-white px-2 flex-1`}
+          aria-label="끝 장"
+          value={parts.endChapter}
+          onChange={(e) => update("endChapter", e.target.value)}
+        >
+          <option value="">장</option>
+          {chapterOptions.map((c) => (
+            <option key={c} value={c}>
+              {c}장
+            </option>
+          ))}
+        </select>
+        <select
+          className={`${inputCls} bg-white px-2 flex-1`}
           aria-label="끝 절"
-          value={parts.verseEnd}
-          onChange={(e) => update("verseEnd", e.target.value)}
-        />
+          value={parts.endVerse}
+          disabled={!parts.endChapter}
+          onChange={(e) => update("endVerse", e.target.value)}
+        >
+          <option value="">절</option>
+          {endVerseOptions.map((v) => (
+            <option key={v} value={v}>
+              {v}절
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   );

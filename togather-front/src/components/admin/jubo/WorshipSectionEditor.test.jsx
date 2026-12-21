@@ -62,8 +62,8 @@ describe("WorshipSectionEditor — 사회/대표기도/설교/성경봉독 고�
 
     const scriptureBook = screen.getByLabelText("성경 책");
     await user.selectOptions(scriptureBook, "로마서");
-    await user.type(screen.getByLabelText("장"), "2");
-    await user.type(screen.getByLabelText("절"), "27");
+    await user.selectOptions(screen.getByLabelText("시작 장"), "2");
+    await user.selectOptions(screen.getByLabelText("시작 절"), "27");
 
     const draft = ref.current.getDraft();
     const order = draft.WORSHIP_ORDER["주일 오전예배"];
