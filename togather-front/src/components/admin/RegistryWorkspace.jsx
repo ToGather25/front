@@ -7,17 +7,22 @@ import { registryApi as api, downloadRegistryFile } from "@/services/registrySer
 import RegistryImports from "./RegistryImports";
 import { uploadImage } from "@/services/uploadService";
 
-const input = "w-full border border-grey-3 rounded-lg px-3 py-2 bg-white text-grey-10";
-const button = "rounded-lg bg-blue-7 text-white px-4 py-2 disabled:opacity-50";
-const secondary = "rounded-lg border border-grey-3 px-3 py-2 text-grey-10";
+const input =
+  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+const button =
+  "rounded-xl bg-primary text-white px-4 py-2 md:px-5 md:py-2.5 text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors";
+const secondary =
+  "rounded-xl border border-grey-3 text-grey-7 px-3 py-2 md:px-4 md:py-2 text-body-5 md:text-body-4 font-medium hover:border-primary hover:text-primary disabled:opacity-50 transition-colors";
 const types = { POSITION: "직분", DISTRICT: "구역", DEPARTMENT: "부서", SERVICE: "봉사" };
 const errorText = (error) =>
   error?.response?.data?.error?.message ||
   error?.response?.data?.message ||
   "처리하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.";
-function Field({ label, children }) {
+function Field({ label, children, className = "" }) {
   return (
-    <label className="flex flex-col gap-1 text-body-4 text-grey-8">
+    <label
+      className={`flex flex-col gap-1.5 text-body-5 md:text-body-4 font-semibold text-grey-7 ${className}`}
+    >
       {label}
       {children}
     </label>
@@ -25,7 +30,10 @@ function Field({ label, children }) {
 }
 function Message({ error, children }) {
   return (
-    <p role={error ? "alert" : "status"} className={error ? "text-red-7 py-2" : "text-grey-6 py-2"}>
+    <p
+      role={error ? "alert" : "status"}
+      className={`text-body-5 md:text-body-4 py-2 ${error ? "text-red-7" : "text-grey-6"}`}
+    >
       {children}
     </p>
   );
@@ -160,8 +168,8 @@ export default function RegistryWorkspace({ onBack }) {
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-headline-5 font-bold">온라인 교적부</h2>
-        <button className={secondary} onClick={onBack}>
+        <h2 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">온라인 교적부</h2>
+        <button type="button" className={secondary} onClick={onBack}>
           가입 승인·기존 목록으로
         </button>
       </div>
@@ -169,9 +177,12 @@ export default function RegistryWorkspace({ onBack }) {
         {tabs.map((name) => (
           <button
             key={name}
+            type="button"
             onClick={() => setTab(name)}
-            className={name === tab ? button : secondary}
             aria-pressed={name === tab}
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
+              name === tab ? "bg-primary text-white" : "border border-grey-3 text-grey-7 bg-white"
+            }`}
           >
             {name}
           </button>
@@ -221,7 +232,7 @@ function Members() {
           setSelected([]);
           setQuery(form);
         }}
-        className="grid sm:grid-cols-3 lg:grid-cols-5 gap-3"
+        className="grid grid-cols-1 lg:grid-cols-5 gap-3"
       >
         <Field label="이름·연락처·차량번호">
           <input className={input} value={form.keyword || ""} onChange={set("keyword")} />
@@ -318,7 +329,7 @@ function Members() {
       {action.error && <Message error>{action.error}</Message>}
       <Loaded request={request}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-body-4">
+          <table className="w-full text-left text-body-5 md:text-body-4">
             <thead>
               <tr>
                 {["선택", "이름", "직분 / 구역 / 부서", "연락처", "상태", "관리"].map((label) => (
@@ -347,7 +358,7 @@ function Members() {
                     <MemberNameLink
                       memberId={m.id}
                       name={m.name}
-                      className="text-blue-7 underline"
+                      className="text-primary underline"
                     />
                   </td>
                   <td className="p-3">
@@ -506,7 +517,7 @@ function MemberEditor({ id, onBack }) {
       <Loaded request={request}>
         {request.data && hydrated === request.data && (
           <>
-            <form onSubmit={save} className="grid sm:grid-cols-2 gap-4">
+            <form onSubmit={save} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {fields.map(([key, label, type]) => (
                 <Field key={key} label={label}>
                   <input
@@ -605,7 +616,7 @@ function MemberEditor({ id, onBack }) {
             {id && (
               <>
                 <section className="border-t pt-4 space-y-3">
-                  <h3 className="font-bold">가족 관계</h3>
+                  <h3 className="text-body-3 font-bold text-grey-10">가족 관계</h3>
                   <Field label="가족">
                     <select
                       className={input}
@@ -655,7 +666,7 @@ function MemberEditor({ id, onBack }) {
                   )}
                 </section>
                 <section className="border-t pt-4 space-y-3">
-                  <h3 className="font-bold">소속 지정</h3>
+                  <h3 className="text-body-3 font-bold text-grey-10">소속 지정</h3>
                   <p>구역·부서는 각각 1개, 봉사는 여러 개 선택할 수 있습니다.</p>
                   {Object.entries(types).map(([type, label]) => (
                     <fieldset key={type}>
@@ -707,7 +718,7 @@ function MemberEditor({ id, onBack }) {
                   </button>
                 </section>
                 <section className="border-t pt-4">
-                  <h3 className="font-bold">변경 이력</h3>
+                  <h3 className="text-body-3 font-bold text-grey-10">변경 이력</h3>
                   {request.data[4].length ? (
                     <ul>
                       {request.data[4].map((a) => (
@@ -764,9 +775,9 @@ function Families() {
             setSelected(f.id);
           });
         }}
-        className="flex gap-2"
+        className="flex flex-col lg:flex-row lg:items-end gap-2"
       >
-        <Field label="새 가족 이름">
+        <Field label="새 가족 이름" className="lg:flex-1">
           <input
             className={input}
             value={name}
@@ -801,7 +812,7 @@ function Families() {
         {current && (
           <div className="space-y-4">
             <form
-              className="flex gap-2"
+              className="flex flex-col lg:flex-row lg:items-end gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 action.run(async () => {
@@ -810,7 +821,7 @@ function Families() {
                 });
               }}
             >
-              <Field label="가족 이름 수정">
+              <Field label="가족 이름 수정" className="lg:flex-1">
                 <input
                   className={input}
                   value={rename}
@@ -829,7 +840,7 @@ function Families() {
                   <MemberNameLink
                     memberId={m.memberId}
                     name={m.name}
-                    className="text-blue-7 underline"
+                    className="text-primary underline"
                   />
                   <span>{m.relationship}</span>
                   <button
@@ -950,7 +961,7 @@ function Affiliations() {
             await request.refetch();
           });
         }}
-        className="grid sm:grid-cols-2 gap-3"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-3"
       >
         <Field label="소속 구분">
           <select className={input} disabled={!!editing} value={form.type} onChange={set("type")}>
@@ -1021,7 +1032,7 @@ function Affiliations() {
       <Loaded request={request}>
         {Object.entries(types).map(([type, label]) => (
           <section key={type}>
-            <h3 className="font-bold">{label}</h3>
+            <h3 className="text-body-3 font-bold text-grey-10">{label}</h3>
             <ul>
               {request.data
                 .filter((a) => a.type === type)
@@ -1034,7 +1045,7 @@ function Affiliations() {
                       <MemberNameLink
                         memberId={a.leaderMemberId}
                         name="담당 교적 보기"
-                        className="text-blue-7 underline"
+                        className="text-primary underline"
                       />
                     )}
                     <button
@@ -1101,7 +1112,7 @@ function Changes() {
               <MemberNameLink
                 memberId={r.memberId}
                 name={r.memberName}
-                className="font-bold text-blue-7 underline"
+                className="font-bold text-primary underline"
               />
               <p>
                 {new Date(r.requestedAt).toLocaleString("ko-KR")} · {r.status}
@@ -1192,7 +1203,7 @@ function Settings({ onPolicyChanged }) {
         {request.data && (
           <>
             <section>
-              <h3 className="font-bold mb-2">요람 공개 기본값</h3>
+              <h3 className="text-body-3 font-bold text-grey-10 mb-2">요람 공개 기본값</h3>
               <p className="mb-3 text-grey-6">개인이 따로 선택한 공개 설정을 우선 적용합니다.</p>
               {[
                 ["phonePublicDefault", "연락처"],
@@ -1223,7 +1234,7 @@ function Settings({ onPolicyChanged }) {
               </button>
             </section>
             <section className="border-t pt-4">
-              <h3 className="font-bold mb-3">교인 상태 설정</h3>
+              <h3 className="text-body-3 font-bold text-grey-10 mb-3">교인 상태 설정</h3>
               <ul>
                 {request.data[1].map((s) => (
                   <li key={s.code} className="flex gap-3 py-2">
@@ -1238,7 +1249,7 @@ function Settings({ onPolicyChanged }) {
                 ))}
               </ul>
               <form
-                className="grid sm:grid-cols-2 gap-3 mt-4"
+                className="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4"
                 onSubmit={(e) => {
                   e.preventDefault();
                   action.run(async () => {
