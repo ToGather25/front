@@ -39,6 +39,12 @@ export default function ChurchIntroManage() {
 
   return (
     <div>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
+          교회 콘텐츠 관리
+        </h1>
+      </div>
+
       <AdminTabBar tabs={TABS} activeTab={activeTab} onSelect={(tab) => setSearchParams({ tab })} />
 
       {TAB_CONTENT[activeTab]}

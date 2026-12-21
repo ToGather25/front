@@ -216,7 +216,7 @@ export default function InquiryTab({
       <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-600)]">
         {!inquiryWriteMode ? (
           <>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4 md:mb-6">
               <h2 className="text-sub-tit-4 font-bold text-grey-11">문의</h2>
               <button
                 onClick={() => {

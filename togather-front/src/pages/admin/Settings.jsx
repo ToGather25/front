@@ -90,7 +90,7 @@ export default function Settings() {
   return (
     <div>
       {leaveGuardModal}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">사이트 기본 설정</h1>
       </div>
 

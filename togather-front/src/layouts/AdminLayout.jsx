@@ -15,8 +15,8 @@ import { WORSHIP_TABS, CHURCH_INTRO_TABS, MEMBER_TABS } from "@/constants/adminT
 
 const MENU = [
   { label: "대시보드", to: "/admin", end: true, icon: IcoChart },
-  { label: "교인 관리", to: "/admin/members", icon: IcoUsers, tabs: MEMBER_TABS },
-  { label: "기도 / 문의 답변", to: "/admin/inquiries", icon: IcoAnnounce },
+  { label: "교적부 관리", to: "/admin/members", icon: IcoUsers, tabs: MEMBER_TABS },
+  { label: "기도 / 상담 / 문의 답변", to: "/admin/inquiries", icon: IcoAnnounce },
   { label: "예배 및 설교 관리", to: "/admin/worship", icon: IcoBook, tabs: WORSHIP_TABS },
   { label: "스마트 주보 관리", to: "/admin/jubo", icon: IcoFile },
   { label: "교회일정 관리", to: "/admin/events", icon: IcoCalendar },

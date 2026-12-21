@@ -236,7 +236,7 @@ export default function InfoTab({
       <div className="hidden md:block space-y-5">
         {/* 내 프로필 */}
         <section className="bg-white border border-grey-3 rounded-2xl p-8">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4 md:mb-6">
             <h2 className="text-sub-tit-4 font-bold text-grey-11">내 프로필</h2>
             <button
               onClick={() => setModal("withdraw-confirm")}

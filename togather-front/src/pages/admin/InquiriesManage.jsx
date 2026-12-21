@@ -285,9 +285,9 @@ export default function InquiriesManage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
-          기도 / 문의 답변 관리
+          기도 / 상담 / 문의 답변 관리
         </h1>
       </div>
 
@@ -296,7 +296,7 @@ export default function InquiriesManage() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-body-5 font-semibold transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 md:px-4 md:py-2 rounded-full text-body-5 font-semibold transition-colors ${
               tab === t.key ? "bg-primary text-white" : "border border-grey-3 text-grey-7 bg-white"
             }`}
           >

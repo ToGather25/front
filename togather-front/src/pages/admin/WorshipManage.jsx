@@ -621,7 +621,7 @@ export default function WorshipManage() {
         />
       )}
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
           예배 및 설교 관리
         </h1>

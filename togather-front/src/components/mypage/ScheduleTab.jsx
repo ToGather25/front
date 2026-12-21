@@ -351,7 +351,7 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
 
       {/* ── Desktop ── */}
       <div className="hidden md:flex bg-white border border-grey-3 rounded-2xl p-8 flex-col min-h-[var(--size-750)]">
-        <div className="flex items-center justify-between mb-6 shrink-0">
+        <div className="flex items-center justify-between mb-4 md:mb-6 shrink-0">
           <div className="flex items-center gap-3">
             <span className="text-body-3 font-bold text-grey-9">
               {year}년 {month + 1}월

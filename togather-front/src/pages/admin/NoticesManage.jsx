@@ -198,7 +198,7 @@ export default function NoticesManage() {
         />
       )}
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">공지사항 관리</h1>
         <button
           onClick={() => setModal("new")}
@@ -223,7 +223,7 @@ export default function NoticesManage() {
         </div>
         <div className="lg:ml-auto relative">
           <input
-            className="border border-grey-3 rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full lg:w-64"
+            className="border border-grey-3 bg-white rounded-xl pl-9 pr-4 py-2 text-body-5 md:text-body-4 text-grey-9 focus:outline-none focus:border-primary w-full lg:w-64"
             placeholder="제목 검색"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}

@@ -66,7 +66,7 @@ export default function DeptTab({ profile }) {
       <section className="bg-white border border-grey-3 rounded-2xl p-8">
         {!deptChangeMode ? (
           <>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4 md:mb-6">
               <h2 className="text-sub-tit-4 font-bold text-grey-11">부서 / 직책 정보</h2>
               {!pendingLoading &&
                 (pendingRequest ? (
