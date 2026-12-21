@@ -10,8 +10,8 @@ export async function getAdminPrayers() {
 }
 
 /** 기도/상담 답변 저장 (관리자) @param {number} id @param {string} author 답변 작성자 이름 @param {string} text */
-export async function replyToPrayer(id, author, text) {
-  const res = await api.put(`/church/admin/prayers/${id}/reply`, { author, text });
+export async function replyToPrayer(id, author, text,memberId) {
+  const res = await api.put(`/church/admin/prayers/${id}/reply`, { author, text,...(memberId!==undefined?{memberId}:{}) });
   return res.data.data;
 }
 
@@ -24,7 +24,7 @@ export async function getAdminMemberInquiries() {
 }
 
 /** 교인 문의 답변 저장 (관리자) @param {number} id @param {string} author 답변 작성자 이름 @param {string} answer */
-export async function answerMemberInquiry(id, author, answer) {
-  const res = await api.put(`/church/admin/member-inquiries/${id}/answer`, { author, answer });
+export async function answerMemberInquiry(id, author, answer,memberId) {
+  const res = await api.put(`/church/admin/member-inquiries/${id}/answer`, { author, answer,...(memberId!==undefined?{memberId}:{}) });
   return res.data.data;
 }

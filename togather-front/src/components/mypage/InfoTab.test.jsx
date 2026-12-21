@@ -9,6 +9,7 @@ vi.mock("@/services/api", () => ({
 }));
 
 import api from "@/services/api";
+beforeEach(() => api.get.mockResolvedValue({data:{data:[]}}));
 
 describe("InfoTab — 회원탈퇴", () => {
   beforeEach(() => {
@@ -95,14 +96,14 @@ describe("InfoTab — 내 정보 저장", () => {
     localStorage.setItem("user", JSON.stringify({ email: "hong@example.com" }));
   });
 
-  it("전화번호가 비어있어도 이름만 바꿔서 저장할 수 있다", async () => {
+  it("전화번호가 비어있으면 주소만 요청하고 이름은 전송하지 않는다", async () => {
     api.patch.mockResolvedValue({ data: { data: { name: "김철수" } } });
     const onProfileSaved = vi.fn();
     const user = userEvent.setup();
     renderWithChurch(
       <InfoTab
         profile={{ name: "홍길동", phone: "", address: "" }}
-        userForm={{ name: "김철수", phone: "", address: "" }}
+        userForm={{ name: "김철수", phone: "", address: "서울" }}
         setUserForm={() => {}}
         onNavigateDept={() => {}}
         onProfileSaved={onProfileSaved}
@@ -113,10 +114,10 @@ describe("InfoTab — 내 정보 저장", () => {
     await user.click(screen.getAllByRole("button", { name: "저장하기" })[0]);
 
     await waitFor(() =>
-      expect(api.patch).toHaveBeenCalledWith("/my/profile", { name: "김철수", address: "" }),
+      expect(api.patch).toHaveBeenCalledWith("/my/profile", { phone:undefined,address: "서울" }),
     );
     expect(onProfileSaved).toHaveBeenCalled();
-    expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
+    expect(await screen.findByText("수정 요청을 제출했습니다. 관리자 승인 후 반영됩니다.")).toBeInTheDocument();
   });
 
   it("저장 전에는 입력 중인 이름이 아니라 저장된 프로필 이름을 보여준다", () => {

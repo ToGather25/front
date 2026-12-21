@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMyInquiry } from "@/services/myPageService";
@@ -24,7 +25,7 @@ const ANSWER_PREVIEW_THRESHOLD = 24;
 /** 문의 답변 — 한 줄로 접어두고, 한 줄을 넘는 답변만 화살표를 보여준다(짧은 답변은
  * 눌러도 아무 일도 안 일어나는 장식 아이콘이 되지 않도록). 눌러서 펼치면 화살표가
  * 아래를 가리키게 90도 돈다. */
-function AnswerPreview({ answer, author }) {
+function AnswerPreview({ answer, author,memberId }) {
   const [expanded, setExpanded] = useState(false);
   if (!answer) return null;
   const isLong = answer.length > ANSWER_PREVIEW_THRESHOLD;
@@ -32,7 +33,7 @@ function AnswerPreview({ answer, author }) {
     <div className="mt-2.5">
       <div className="flex items-center gap-1.5">
         <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-        <span className="text-body-5 font-semibold text-grey-8">{author ?? "문의 답변"}</span>
+        <span className="text-body-5 font-semibold text-grey-8"><MemberNameLink memberId={memberId} name={author ?? "문의 답변"} /></span>
       </div>
       <div className="flex items-start justify-between gap-2 mt-1">
         <p
@@ -159,7 +160,7 @@ export default function InquiryTab({
                   >
                     {formatDotDate(item.createdAt?.slice(0, 10))}
                   </p>
-                  <AnswerPreview answer={item.answer} author={item.answerAuthor} />
+                  <AnswerPreview answer={item.answer} author={item.answerAuthor} memberId={item.answerMemberId} />
                 </div>
               ))}
             </div>
@@ -266,7 +267,7 @@ export default function InquiryTab({
                           <div className="flex items-center gap-2">
                             <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
                             <span className="text-body-5 font-semibold text-grey-8">
-                              {item.answerAuthor ?? "문의 답변"}
+                              <MemberNameLink memberId={item.answerMemberId} name={item.answerAuthor ?? "문의 답변"} />
                             </span>
                           </div>
                           <p className="text-body-5 text-grey-6 mt-1.5">{item.answer}</p>

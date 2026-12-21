@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useChurch } from "@/contexts/ChurchContext";
 import FallbackImage from "./FallbackImage";
 import ChurchLogo from "@/components/common/ChurchLogo";
@@ -44,7 +45,7 @@ export default function Greeting() {
             }
           />
           <p className="text-body-3 text-grey-7 text-right">
-            {signature.church} {signature.title} <span className="text-body-1 font-bold text-primary pl-5 pr-1">{signature.name}</span>
+            {signature.church} {signature.title} <span className="text-body-1 font-bold text-primary pl-5 pr-1"><MemberNameLink memberId={signature.memberId} name={signature.name} /></span>
           </p>
         </div>
       </div>

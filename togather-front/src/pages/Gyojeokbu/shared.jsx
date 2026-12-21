@@ -1,6 +1,6 @@
 // 교적부 목록(Gyojeokbu)과 상세 페이지(GyojeokbuDetail)가 함께 쓰는 조각.
 
-export function Avatar({ name, size = "sm" }) {
+export function Avatar({ name, size = "sm",photoUrl }) {
   const dim =
     size === "xl"
       ? "w-24 h-24 text-headline-4"
@@ -9,7 +9,7 @@ export function Avatar({ name, size = "sm" }) {
         : "w-9 h-9 text-body-3";
   return (
     <div className={`${dim} rounded-full flex items-center justify-center font-bold shrink-0 bg-blue-3 text-white`}>
-      {(name || "?").slice(0, 1)}
+      {photoUrl ? <img src={photoUrl} alt={`${name || "교인"} 사진`} className="w-full h-full object-cover rounded-full" onError={(event) => {event.currentTarget.hidden=true;}} /> : (name || "?").slice(0, 1)}
     </div>
   );
 }

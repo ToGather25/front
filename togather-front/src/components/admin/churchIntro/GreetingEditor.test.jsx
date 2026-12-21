@@ -27,7 +27,7 @@ describe("GreetingEditor", () => {
     renderWithChurch(<GreetingEditor />, { church: CHURCH });
 
     expect(screen.getByDisplayValue("할렐루야!")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("임재호")).toBeInTheDocument();
+    expect(screen.getByRole("button",{name:/임재호/})).toBeInTheDocument();
     // 미리보기(실제 Greeting/GreetingTab 컴포넌트)는 "미리보기" 버튼을 눌러야 뜨는 모달
     // 안에 있고, DevicePreviewFrame이 매체쿼리 격리를 위해 별도 document의 iframe으로
     // 렌더한다. 모바일/데스크톱 버전이 md: 분기로 둘 다 DOM에 존재하므로(jsdom은 실제

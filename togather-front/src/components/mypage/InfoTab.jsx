@@ -14,6 +14,7 @@ import ImgUpload from "@/assets/web-icon/mypage-img-upload.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
 import { ReadonlyField, InputField, ModalOverlay } from "./shared";
+import MyRegistryPanel from "./MyRegistryPanel";
 
 const GROUP_TYPE_LABEL = { REGION: "구역", DEPARTMENT: "부서", SMALL_GROUP: "소그룹" };
 
@@ -35,6 +36,7 @@ export default function InfoTab({
   const pushToast = useToast();
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
+  const [registryOpen, setRegistryOpen] = useState(false);
 
   // 모바일 "교적 정보" 섹션은 데스크톱의 별도 부서/직책 탭 내용을 병합해 보여준다.
   const { data: groups, loading: groupsLoading } = useFetch(() => getMyGroups(), [church.id], []);
@@ -52,14 +54,13 @@ export default function InfoTab({
     setSaving(true);
     try {
       await updateMyProfile({
-        name: userForm.name,
         // 백엔드는 빈 문자열("")을 유효성 오류로 보고, null/필드 생략만 "변경 없음"으로
         // 받아들인다 — 전화번호를 아직 등록하지 않은 사용자가 이름만 바꿔도 항상
         // 400으로 저장이 막히던 원인이 이것이었다.
         phone: userForm.phone.trim() || undefined,
         address: userForm.address,
       });
-      pushToast("저장되었습니다");
+      pushToast("수정 요청을 제출했습니다. 관리자 승인 후 반영됩니다.");
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 내 정보 저장 실패:", err);
@@ -80,6 +81,7 @@ export default function InfoTab({
     setPhotoUploading(true);
     try {
       await uploadMyProfilePhoto(file);
+      pushToast("사진 변경 요청을 제출했습니다. 관리자 승인 후 반영됩니다.");
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 프로필 사진 업로드 실패:", err);
@@ -101,6 +103,8 @@ export default function InfoTab({
 
   return (
     <>
+      <button type="button" className="border rounded-lg px-4 py-2 mb-4 text-blue-7" onClick={() => setRegistryOpen((open) => !open)} aria-expanded={registryOpen}>내 교적·가족·공개 설정</button>
+      {registryOpen && <MyRegistryPanel />}
       {/* ── Mobile ── */}
       <div className="md:hidden space-y-4">
         <section className="bg-bluegrey-1 rounded-xl p-4 flex items-center gap-3">
@@ -134,10 +138,10 @@ export default function InfoTab({
         <section className="bg-white border border-bluegrey-2 rounded-xl p-4">
           <h2 className="text-body-3 font-bold text-grey-11 mb-3.5">기본 정보</h2>
           <div className="space-y-3">
-            <InputField
+            <ReadonlyField
               label="이름"
-              value={userForm.name}
-              onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
+              value={profile?.name ?? userForm.name}
+              note="이름은 교회 관리자에게 변경을 요청해 주세요."
             />
             <ReadonlyField label="이메일" value={profile?.email ?? "-"} />
             <ReadonlyField label="생년월일" value={formatDotDate(profile?.birthDate) || "-"} />
@@ -273,10 +277,10 @@ export default function InfoTab({
           <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-6">기본 정보</h2>
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <InputField
+              <ReadonlyField
                 label="이름"
-                value={userForm.name}
-                onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
+                value={profile?.name ?? userForm.name}
+                note="이름은 교회 관리자에게 변경을 요청해 주세요."
               />
               <ReadonlyField
                 label="생년월일"

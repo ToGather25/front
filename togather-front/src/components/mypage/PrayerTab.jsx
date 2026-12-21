@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { addMyPrayer } from "@/services/myPageService";
@@ -31,7 +32,7 @@ function ReplyPreview({ reply }) {
     <div className="mt-2.5">
       <div className="flex items-center gap-1.5">
         <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
-        <span className="text-body-5 font-semibold text-grey-8">{reply.author}</span>
+        <span className="text-body-5 font-semibold text-grey-8"><MemberNameLink memberId={reply.memberId} name={reply.author} /></span>
       </div>
       <div className="flex items-start justify-between gap-2 mt-1">
         <p
@@ -318,7 +319,7 @@ export default function PrayerTab({ profile, prayers, setPrayers, loading, loadE
                             <div className="flex items-center gap-2">
                               <img src={IcoReply} className="w-4 h-4 shrink-0" alt="" />
                               <span className="text-body-5 font-semibold text-grey-8">
-                                {reply.author}
+                                <MemberNameLink memberId={reply.memberId} name={reply.author} />
                               </span>
                             </div>
                             <p className="text-body-5 text-grey-6 mt-1.5">{reply.text}</p>

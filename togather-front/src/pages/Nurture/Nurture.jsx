@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
@@ -373,7 +374,7 @@ export default function Nurture() {
                       {selectedPost.title}
                     </h2>
                     <div className="flex items-center gap-4 text-body-5 text-grey-6">
-                      <span>{selectedPost.author}</span>
+                      <span><MemberNameLink memberId={selectedPost.authorMemberId} name={selectedPost.author} /></span>
                       <span>·</span>
                       <span>{selectedPost.date}</span>
                     </div>
@@ -414,7 +415,7 @@ export default function Nurture() {
                         <span className="text-center">날짜</span>
                       </div>
                       {boardPosts.map((post) => (
-                        <button
+                        <div role="group" tabIndex={0} onKeyDown={(event) => { if(event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault();event.currentTarget.click(); } }}
                           key={post.id}
                           onClick={() => setSelectedPost(post)}
                           className="w-full grid grid-cols-[var(--grid-nurture-mobile)] md:grid-cols-[var(--grid-nurture-desktop)] items-center border-b border-grey-3 last:border-b-0 hover:bg-bluegrey-2 transition-colors px-2 py-2.5 md:px-4 md:py-4 text-left"
@@ -430,12 +431,12 @@ export default function Nurture() {
                             {post.title}
                           </span>
                           <span className="text-body-6 md:text-body-5 text-grey-6 text-center">
-                            {post.author}
+                            <MemberNameLink memberId={post.authorMemberId} name={post.author} />
                           </span>
                           <span className="text-body-6 md:text-body-5 text-grey-5 text-center">
                             {post.date}
                           </span>
-                        </button>
+                        </div>
                       ))}
                     </div>
 

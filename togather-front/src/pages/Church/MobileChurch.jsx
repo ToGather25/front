@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState, useEffect, useRef } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -74,7 +75,7 @@ export function GreetingTab({ church }) {
       </div>
       <p className="text-body-5 text-grey-7 text-right">
         {signature.church} {signature.title}{" "}
-        <span className="font-bold text-primary">{signature.name}</span>
+        <span className="font-bold text-primary"><MemberNameLink memberId={signature.memberId} name={signature.name} /></span>
       </p>
     </div>
   );
@@ -265,7 +266,7 @@ function StaffCardMobile({ person, highlight = false }) {
         {person.image && <img src={person.image} alt="" className="w-full h-full object-cover" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-body-4 font-bold text-grey-11 truncate">{person.name}</p>
+        <p className="text-body-4 font-bold text-grey-11 truncate"><MemberNameLink memberId={person.memberId} name={person.name} /></p>
         {(person.tel || person.email) && (
           <p className="text-caption text-grey-6 mt-0.5">
             {person.tel}
@@ -820,7 +821,7 @@ export function TransportTab({ church }) {
           <h3 className="text-body-3 font-bold text-grey-11 mb-3">문의</h3>
           <div className="flex items-center justify-between p-4 rounded-xl border border-bluegrey-2">
             <div>
-              <p className="text-body-4 font-bold text-grey-11">{contact.name}</p>
+              <p className="text-body-4 font-bold text-grey-11"><MemberNameLink memberId={contact.memberId} name={contact.name} /></p>
               <p className="text-caption text-grey-6 mt-0.5">{contact.phone}</p>
             </div>
             <a

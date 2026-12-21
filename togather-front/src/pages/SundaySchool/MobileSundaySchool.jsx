@@ -1,3 +1,4 @@
+import MemberNameLink from "@/components/common/MemberNameLink";
 import { useState } from "react";
 import { Link } from "react-router";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -143,7 +144,7 @@ export default function MobileSundaySchool({ departments, dept, onSelect, galler
                 fallback={<div className="w-11 h-11 rounded-full bg-grey-3 shrink-0" />}
               />
               <div>
-                <p className="text-body-4 font-semibold text-grey-10">{dept.pastor.name}</p>
+                <p className="text-body-4 font-semibold text-grey-10"><MemberNameLink memberId={dept.pastor.memberId} name={dept.pastor.name} /></p>
                 {dept.pastor.tel && <p className="text-body-6 text-grey-6">{dept.pastor.tel}</p>}
               </div>
             </div>

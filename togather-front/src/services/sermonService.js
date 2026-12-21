@@ -39,7 +39,11 @@ export async function createSermon(churchId, payload) {
 export async function updateSermon(churchId, publicId, payload) {
   const { title, scripture, preacher, worshipType, youtubeVideoId, sermonDate } = payload;
   const fields = { title, scripture, preacher, worshipType, youtubeVideoId, sermonDate };
+  if(payload.preacherMemberId) fields.preacherMemberId=payload.preacherMemberId;
   const res = await api.patch(`/church/admin/sermons/${publicId}`, fields);
+  if(Object.prototype.hasOwnProperty.call(payload,"preacherMemberId") && !payload.preacherMemberId) {
+    await api.put(`/church/admin/sermons/${publicId}/preacher`,{memberId:null});
+  }
   return res.data.data;
 }
 

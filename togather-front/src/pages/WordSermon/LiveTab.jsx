@@ -36,11 +36,13 @@ function SermonInfoBlock({ sermon, juboOnClick }) {
       </div>
       {(sermon.scripture || sermon.preacher) && (
         <div className="flex items-center gap-2 text-body-5 md:text-body-4 text-grey-6 mt-1.5">
-          {sermon.scripture && (
-            <span className="text-primary font-medium">{sermon.scripture}</span>
-          )}
+          {sermon.scripture && <span className="text-primary font-medium">{sermon.scripture}</span>}
           {sermon.scripture && sermon.preacher && <span className="text-grey-4">·</span>}
-          {sermon.preacher && <span>{sermon.preacher}</span>}
+          {sermon.preacher && (
+            <span>
+              <MemberNameLink memberId={sermon.preacherMemberId} name={sermon.preacher} />
+            </span>
+          )}
         </div>
       )}
     </div>

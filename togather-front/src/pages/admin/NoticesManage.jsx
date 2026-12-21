@@ -10,6 +10,8 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MemberPicker from "@/components/admin/common/MemberPicker";
+import MemberNameLink from "@/components/common/MemberNameLink";
 
 const TABS = ["전체", "공지", "행사", "소식"];
 
@@ -23,6 +25,7 @@ const PAGE_SIZE = 10;
 const FILTER_FETCH_LIMIT = 1000;
 
 function NoticeModal({ notice, onClose, onSave }) {
+  const {church}=useChurch();
   const isEdit = !!notice;
   const [form, setForm] = useState(
     notice ?? { type: "공지", title: "", body: "", author: "", featured: false },
@@ -79,18 +82,7 @@ function NoticeModal({ notice, onClose, onSave }) {
             </div>
             <div>
               <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">작성자</label>
-              {isEdit ? (
-                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-6">
-                  {form.author}
-                </p>
-              ) : (
-                <input
-                  className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary"
-                  value={form.author}
-                  onChange={(e) => setForm((p) => ({ ...p, author: e.target.value }))}
-                  placeholder="작성자"
-                />
-              )}
+              <MemberPicker churchId={church.id} label="작성자 교적 연결" value={form.author} onChange={(name,memberId) => setForm((p) => ({...p,author:name,authorMemberId:memberId}))} />
             </div>
           </div>
           <div>
@@ -273,7 +265,7 @@ export default function NoticesManage() {
                   )}
                 </div>
                 <div className="text-body-6 text-grey-5 mb-3">
-                  {n.author} · {n.date?.replace(/-/g, ".")}
+                  <MemberNameLink memberId={n.authorMemberId} name={n.author} /> · {n.date?.replace(/-/g, ".")}
                 </div>
                 <div className="flex gap-1.5">
                   <button
@@ -334,7 +326,7 @@ export default function NoticesManage() {
                   {n.title}
                 </span>
                 <span className="min-w-0 text-body-5 text-grey-6 text-center truncate">
-                  {n.author}
+                  <MemberNameLink memberId={n.authorMemberId} name={n.author} />
                 </span>
                 <span className="min-w-0 text-body-5 text-grey-6 text-center truncate">
                   {n.date?.replace(/-/g, ".")}
