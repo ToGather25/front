@@ -68,16 +68,18 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
   const [page, setPage] = useState(1);
   const pagedIssues = issues.slice((page - 1) * ISSUE_PAGE_SIZE, page * ISSUE_PAGE_SIZE);
   return (
-    <div className="bg-white rounded-2xl border border-grey-2 p-6">
+    <div>
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-sub-tit-5 md:text-sub-tit-3 font-bold text-grey-10">주보 목록</h2>
       </div>
       {loading ? (
-        <div className="flex justify-center py-10">
+        <div className="bg-white rounded-2xl border border-grey-2 flex justify-center py-16">
           <BubbleLoader size="sm" />
         </div>
       ) : issues.length === 0 ? (
-        <p className="text-center text-body-5 text-grey-5 py-10">작성된 주보가 없습니다.</p>
+        <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
+          작성된 주보가 없습니다.
+        </div>
       ) : (
         <>
           {/* 모바일: 카드 목록 */}
@@ -115,66 +117,71 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
           </div>
 
           {/* 데스크톱: 표 */}
-          <div className="hidden md:block overflow-x-auto" data-testid="jubo-desktop-table">
-            <table className="w-full border-collapse min-w-[var(--size-500)]">
-              <thead>
-                <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">
-                  <th className="text-left px-4 py-3">호수</th>
-                  <th className="text-left px-4 py-3">날짜</th>
-                  <th className="text-center px-4 py-3 w-32">상태</th>
-                  <th className="text-center px-4 py-3 w-36">관리</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagedIssues.map((issue, i) => (
-                  <tr
-                    key={issue.id}
-                    onClick={() => onOpenIssue(issue)}
-                    className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < pagedIssues.length - 1 ? "border-b border-grey-2" : ""}`}
-                  >
-                    <td className="text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
-                      {issue.issueNo}
-                    </td>
-                    <td className="text-body-5 text-grey-6 px-4 py-3.5">{issue.juboDate}</td>
-                    <td className="text-center px-4 py-3.5">
-                      <StatusBadge
-                        published={issue.published}
-                        current={issue.id === currentIssueId}
-                      />
-                    </td>
-                    <td className="text-center px-4 py-3.5">
-                      <div className="flex items-center justify-center gap-2 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenIssue(issue);
-                          }}
-                          className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                        >
-                          수정
-                        </button>
-                        {/* 이미 발행된 호는 백엔드가 삭제를 거부하므로(409 JB003) 작성중(초안)인
-                            호에만 삭제 버튼을 보여준다. */}
-                        {!issue.published && (
+          <div
+            className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden"
+            data-testid="jubo-desktop-table"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse min-w-[var(--size-500)]">
+                <thead>
+                  <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">
+                    <th className="text-left px-4 py-3">호수</th>
+                    <th className="text-left px-4 py-3">날짜</th>
+                    <th className="text-center px-4 py-3 w-32">상태</th>
+                    <th className="text-center px-4 py-3 w-36">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedIssues.map((issue, i) => (
+                    <tr
+                      key={issue.id}
+                      onClick={() => onOpenIssue(issue)}
+                      className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < pagedIssues.length - 1 ? "border-b border-grey-2" : ""}`}
+                    >
+                      <td className="text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
+                        {issue.issueNo}
+                      </td>
+                      <td className="text-body-5 text-grey-6 px-4 py-3.5">{issue.juboDate}</td>
+                      <td className="text-center px-4 py-3.5">
+                        <StatusBadge
+                          published={issue.published}
+                          current={issue.id === currentIssueId}
+                        />
+                      </td>
+                      <td className="text-center px-4 py-3.5">
+                        <div className="flex items-center justify-center gap-2 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              onDeleteIssue(issue);
+                              onOpenIssue(issue);
                             }}
-                            disabled={deletingIssueId === issue.id}
-                            className="px-2.5 py-1 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                            className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
                           >
-                            {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
+                            수정
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          {/* 이미 발행된 호는 백엔드가 삭제를 거부하므로(409 JB003) 작성중(초안)인
+                              호에만 삭제 버튼을 보여준다. */}
+                          {!issue.published && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDeleteIssue(issue);
+                              }}
+                              disabled={deletingIssueId === issue.id}
+                              className="px-2.5 py-1 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                            >
+                              {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <NumberedPagination
@@ -552,7 +559,7 @@ export default function JuboManage() {
           }}
         />
       )}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
           스마트 주보 관리
         </h1>
