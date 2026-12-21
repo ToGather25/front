@@ -21,4 +21,11 @@ export const CHURCH_INTRO_TABS = [
   "양육프로그램",
 ];
 
-export const MEMBER_TABS = ["교인 목록", "변경 요청", "승인 대기"];
+export const MEMBER_TABS = [
+  "교인 목록",
+  "교인 변경 요청",
+  "가입 승인 대기",
+  "소속",
+  "교적부 설정",
+  "엑셀 이관",
+];

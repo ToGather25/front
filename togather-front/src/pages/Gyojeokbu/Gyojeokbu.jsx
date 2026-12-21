@@ -59,7 +59,7 @@ function MemberCard({ m, searchQ, onClick }) {
           <div className="flex items-center gap-1 text-caption text-grey-5 truncate">
             <span className="truncate">
               {[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}
-              {m.phone ? ` · ${m.phone}` : ""}
+              {m.phone ? `${m.phone}` : ""}
             </span>
           </div>
         </div>
@@ -89,7 +89,7 @@ function MemberCard({ m, searchQ, onClick }) {
 }
 
 /* ── Table row ── */
-function MemberRow({ m, isAlt, searchQ, onClick }) {
+function MemberRow({ m, isAlt, isLast, searchQ, onClick }) {
   const pushToast = useToast();
 
   // 명부 테이블에서 바로 전화 연결 — PC는 번호 복사를 지원한다(기획서 4-1(5)).
@@ -121,24 +121,24 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
   return (
     <tr
       onClick={onClick}
-      className={`h-[var(--size-87)] cursor-pointer border-b border-bluegrey-3 transition-colors [&>td]:align-middle ${rowBg} hover:bg-blue-1`}
+      className={`h-16 cursor-pointer transition-colors [&>td]:align-middle ${rowBg} hover:bg-blue-1 ${isLast ? "" : "border-b border-bluegrey-3"}`}
     >
-      <td className="pl-10 pr-4 text-center text-body-2 font-semibold whitespace-nowrap text-grey-12">
+      <td className="pl-10 pr-4 text-center text-body-4 font-semibold whitespace-nowrap text-grey-12">
         {highlight(m.name)}
       </td>
       <td className="px-4 whitespace-nowrap text-center">
         <RoleChip role={m.role} />
       </td>
-      <td className="px-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
+      <td className="px-4 whitespace-nowrap text-center text-body-4 font-semibold text-grey-9">
         {highlight(m.region) || "-"}
       </td>
-      <td className="px-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
+      <td className="px-4 whitespace-nowrap text-center text-body-4 font-semibold text-grey-9">
         {m.department || "-"}
       </td>
-      <td className="pl-4 whitespace-nowrap text-center text-body-2 font-semibold text-grey-9">
+      <td className="pl-4 whitespace-nowrap text-center text-body-4 font-semibold text-grey-9">
         {highlight(m.smallGroup) || "-"}
       </td>
-      <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-3 font-semibold text-grey-9">
+      <td className="pl-4 pr-10 whitespace-nowrap text-center text-body-5 font-semibold text-grey-9">
         {m.phone ? (
           <button
             onClick={handleCopyPhone}
@@ -146,7 +146,6 @@ function MemberRow({ m, isAlt, searchQ, onClick }) {
             className="inline-flex items-center gap-1.5 hover:text-blue-7 transition-colors"
           >
             {highlight(m.phone)}
-            <img src={IcoPhone} className="w-3.5 h-3.5" alt="" />
           </button>
         ) : (
           "-"
@@ -350,11 +349,9 @@ export default function Gyojeokbu({ onOpenMember }) {
               <div className="md:hidden">
                 <EmptyState message={emptyTitle} className="min-h-60" />
               </div>
-              <div className="hidden md:block py-24 text-center border-y border-bluegrey-5">
-                <div className="text-body-3 text-grey-5 tracking-[var(--size-neg-0-5)] mb-2">
-                  {emptyTitle}
-                </div>
-                {emptyDesc && <div className="text-body-3 text-grey-5">{emptyDesc}</div>}
+              <div className="hidden md:block rounded-2xl border border-bluegrey-3 py-24 text-center">
+                <div className="text-body-4 text-grey-5 mb-2">{emptyTitle}</div>
+                {emptyDesc && <div className="text-body-4 text-grey-5">{emptyDesc}</div>}
               </div>
             </>
           ) : (
@@ -377,34 +374,37 @@ export default function Gyojeokbu({ onOpenMember }) {
               </div>
 
               {/* 데스크탑: 테이블 */}
-              <div className="hidden md:block overflow-x-auto border-y border-bluegrey-5">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="bg-bluegrey-1">
-                      {["이름", "직분", "구역", "부서", "소그룹", "전화번호"].map((h, i, arr) => (
-                        <th
-                          key={h}
-                          className={`text-center text-body-2 font-semibold text-bluegrey-8 tracking-[var(--size-neg-1)] py-5 whitespace-nowrap ${
-                            i === 0 ? "pl-10 pr-4" : i === arr.length - 1 ? "pl-4 pr-10" : "px-4"
-                          }`}
-                        >
-                          {h}
-                        </th>
+              <div className="hidden md:block rounded-2xl border border-bluegrey-3 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-bluegrey-1">
+                        {["이름", "직분", "구역", "부서", "소그룹", "전화번호"].map((h, i, arr) => (
+                          <th
+                            key={h}
+                            className={`text-center text-body-5 font-semibold text-bluegrey-8 py-4 whitespace-nowrap ${
+                              i === 0 ? "pl-10 pr-4" : i === arr.length - 1 ? "pl-4 pr-10" : "px-4"
+                            }`}
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pageItems.map((m, i) => (
+                        <MemberRow
+                          key={m.id}
+                          m={m}
+                          isAlt={i % 2 === 1}
+                          isLast={i === pageItems.length - 1}
+                          searchQ={q}
+                          onClick={() => openMember(m.id)}
+                        />
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pageItems.map((m, i) => (
-                      <MemberRow
-                        key={m.id}
-                        m={m}
-                        isAlt={i % 2 === 1}
-                        searchQ={q}
-                        onClick={() => openMember(m.id)}
-                      />
-                    ))}
-                  </tbody>
-                </table>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </>
           )}

@@ -167,7 +167,7 @@ export default function MyRegistryPanel() {
         </button>
       </form>
       <section>
-        <h3 className="font-bold mb-2">요람 공개 설정</h3>
+        <h3 className="font-bold mb-2">교적부 공개 설정</h3>
         <p className="text-grey-6 mb-2">로그인한 같은 교회 교인에게 공개할 항목을 선택합니다.</p>
         <div className="flex flex-wrap gap-4">
           {[

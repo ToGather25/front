@@ -23,8 +23,6 @@ export const registryApi = {
     api.put(`${admin}/families/${family}/members/${member}`, { relationship }).then(unwrap),
   removeFamilyMember: (family, member) =>
     api.delete(`${admin}/families/${family}/members/${member}`).then(unwrap),
-  mergeFamily: (source, targetFamilyId) =>
-    api.post(`${admin}/families/${source}/merge`, { targetFamilyId }).then(unwrap),
   affiliations: () => api.get(`${admin}/affiliations`).then(unwrap),
   saveAffiliation: (id, body) =>
     (id
@@ -38,8 +36,12 @@ export const registryApi = {
   saveStatus: (body) => api.put(`${admin}/member-status-settings`, body).then(unwrap),
   settings: () => api.get(`${admin}/registry/settings`).then(unwrap),
   saveSettings: (body) => api.put(`${admin}/registry/settings`, body).then(unwrap),
+  // status가 빈 문자열("전체")이면 쿼리에서 아예 빼야 한다 — 백엔드가 빈 문자열을
+  // 유효하지 않은 상태값으로 보고 400을 돌려준다.
   changes: (status) =>
-    api.get(`${admin}/profile-change-requests`, { params: { status } }).then(unwrap),
+    api
+      .get(`${admin}/profile-change-requests`, { params: { status: status || undefined } })
+      .then(unwrap),
   approve: (id) => api.post(`${admin}/profile-change-requests/${id}/approve`).then(unwrap),
   reject: (id, reason) =>
     api.post(`${admin}/profile-change-requests/${id}/reject`, { reason }).then(unwrap),

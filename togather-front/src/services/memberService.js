@@ -111,37 +111,3 @@ export async function deleteMember(churchId, publicId) {
   await api.delete(`/church/admin/members/${publicId}`);
 }
 
-/** @typedef {{id:number, memberId:string, memberName:string, status:string, currentRegion:string|null, currentDepartment:string|null, currentSmallGroup:string|null, requestedRegion:string|null, requestedDepartment:string|null, requestedSmallGroup:string|null, requestedAt:string}} MemberChangeRequestItem */
-
-/**
- * 처리 대기 중인 부서/직책(구역·소그룹) 변경 신청 목록 (관리자, CHURCH_ADMIN 전용)
- * @returns {Promise<MemberChangeRequestItem[]>}
- */
-export async function getMemberChangeRequests() {
-  const res = await api.get(`/church/admin/member-change-requests`);
-  return res.data.data;
-}
-
-/**
- * 변경 신청 승인 — 교적부에 바로 반영된다. (관리자, CHURCH_ADMIN 전용)
- * @param {number} requestId
- * @param {string} processedBy - 처리한 관리자 이름(표시용)
- */
-export async function approveMemberChangeRequest(requestId, processedBy) {
-  const res = await api.post(`/church/admin/member-change-requests/${requestId}/approve`, {
-    processedBy,
-  });
-  return res.data.data;
-}
-
-/**
- * 변경 신청 거절 — 교적부는 건드리지 않는다. (관리자, CHURCH_ADMIN 전용)
- * @param {number} requestId
- * @param {string} processedBy
- */
-export async function rejectMemberChangeRequest(requestId, processedBy) {
-  const res = await api.post(`/church/admin/member-change-requests/${requestId}/reject`, {
-    processedBy,
-  });
-  return res.data.data;
-}
