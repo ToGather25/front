@@ -54,7 +54,7 @@ const PrayerTopicsSectionEditor = forwardRef(function PrayerTopicsSectionEditor(
       {prefillLoading && <div className="flex justify-center py-2"><BubbleLoader size="sm" /></div>}
       <div className="flex flex-col gap-2 mb-4">
         {rows.map((row, i) => (
-          <div key={i} className="flex items-center gap-2">
+          <div key={i} className="flex flex-col lg:flex-row lg:items-center gap-2 border border-grey-2 rounded-xl p-2.5 lg:border-0 lg:p-0">
             <input
               className={inputCls}
               placeholder="제목 (예: 다음 세대를 위한 기도)"
@@ -78,7 +78,7 @@ const PrayerTopicsSectionEditor = forwardRef(function PrayerTopicsSectionEditor(
             />
             <button
               onClick={() => removeRow(i)}
-              className="shrink-0 text-caption text-grey-5 hover:text-red-500"
+              className="shrink-0 self-end lg:self-auto text-caption text-grey-5 hover:text-red-500"
               type="button"
             >
               삭제

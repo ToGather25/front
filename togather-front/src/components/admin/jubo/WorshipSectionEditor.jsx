@@ -104,9 +104,9 @@ function ScriptureOrderField({ value, onChange }) {
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-1.5 items-center">
+    <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5">
       <select
-        className={`${inputCls} bg-white px-2`}
+        className={`${inputCls} bg-white px-2 flex-1 min-w-[5.5rem] lg:flex-initial`}
         aria-label="성경 책"
         value={parts.book}
         onChange={(e) => update("book", e.target.value)}
@@ -118,23 +118,23 @@ function ScriptureOrderField({ value, onChange }) {
       <input
         type="number"
         min="1"
-        className={`${inputCls} w-16 px-2`}
+        className={`${inputCls} w-16 px-2 shrink-0`}
         placeholder="장"
         aria-label="장"
         value={parts.chapter}
         onChange={(e) => update("chapter", e.target.value)}
       />
-      <span className="text-grey-5">:</span>
+      <span className="text-grey-5 shrink-0">:</span>
       <input
         type="number"
         min="1"
-        className={`${inputCls} w-16 px-2`}
+        className={`${inputCls} w-16 px-2 shrink-0`}
         placeholder="절"
         aria-label="절"
         value={parts.verseStart}
         onChange={(e) => update("verseStart", e.target.value)}
       />
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         <span className="text-grey-5">~</span>
         <input
           type="number"
@@ -342,7 +342,7 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
       )}
       <div className="flex flex-col gap-2 mb-6">
         {services.map((s) => (
-          <div key={s.id} className="flex items-center gap-2">
+          <div key={s.id} className="flex flex-col lg:flex-row lg:items-center gap-2 border border-grey-2 rounded-xl p-2.5 lg:border-0 lg:p-0">
             <input
               className={inputCls}
               placeholder="예배명 (예: 주일 오전예배)"
@@ -359,7 +359,7 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
             />
             <button
               onClick={() => removeService(s.id)}
-              className="shrink-0 text-caption text-grey-5 hover:text-red-500"
+              className="shrink-0 self-end lg:self-auto text-caption text-grey-5 hover:text-red-500"
               type="button"
             >
               삭제
