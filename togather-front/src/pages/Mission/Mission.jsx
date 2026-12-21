@@ -330,7 +330,7 @@ export default function Mission() {
                     )}
 
                     {content?.items?.length > 0 ? (
-                      <div className="grid grid-cols-3 md:grid-cols-2 gap-3 md:gap-4">
+                      <div className="grid grid-cols-2 gap-3 md:gap-4">
                         {content.items.map(({ name, schedule, location }) => (
                           <div
                             key={name}
