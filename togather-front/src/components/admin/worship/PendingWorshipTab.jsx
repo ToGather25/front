@@ -216,7 +216,7 @@ export default function PendingWorshipTab({ onRegister }) {
         {showSkipped && (
           <div className="flex flex-col gap-2 mt-3">
             {skips.length === 0 ? (
-              <p className="text-body-5 text-grey-5">휴회 처리된 예배가 없습니다.</p>
+              <p className="text-body-5 text-grey-5 text-center">휴회 처리된 예배가 없습니다.</p>
             ) : (
               skips.map((s) => (
                 <div
