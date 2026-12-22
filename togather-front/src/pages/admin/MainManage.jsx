@@ -27,7 +27,7 @@ export default function MainManage() {
 
   const { data: initialProfile } = useFetch(() => getChurchProfile(church.id), [church.id], null);
 
-  const [banner, setBanner] = useState({ representativeImageUrl: "", instagramUrl: "" });
+  const [banner, setBanner] = useState({ representativeImageUrl: "", slogan: "", instagramUrl: "" });
   const [appIconUrl, setAppIconUrl] = useState("");
   const [offering, setOffering] = useState({
     bankName: "",
@@ -44,6 +44,7 @@ export default function MainManage() {
       markLoaded();
       setBanner({
         representativeImageUrl: initialProfile.representativeImageUrl ?? "",
+        slogan: initialProfile.slogan ?? "",
         instagramUrl: initialProfile.instagramUrl ?? "",
       });
       setAppIconUrl(initialProfile.appIconUrl ?? "");
@@ -63,6 +64,7 @@ export default function MainManage() {
       // 프로필을 통째 교체 — 교회 프로필 편집 화면이 이 한 곳뿐이므로 모든 필드를 여기서 싣는다.
       await updateChurchProfile(church.id, {
         representativeImageUrl: banner.representativeImageUrl || null,
+        slogan: banner.slogan || null,
         instagramUrl: banner.instagramUrl || null,
         offeringBankName: offering.bankName || null,
         offeringAccountNumber: offering.accountNumber || null,
@@ -91,14 +93,30 @@ export default function MainManage() {
 
       <div className="grid gap-5">
         <Card title="홈 배너" description="홈 화면 히어로 영역의 대표 이미지와 슬로건입니다.">
-          <ImageUploadField
-            id="banner-image"
-            label="배너 이미지"
-            value={banner.representativeImageUrl}
-            onChange={(url) => setBanner((p) => ({ ...p, representativeImageUrl: url }))}
-            hint="* 비워두면 기본 배너 이미지가 표시됩니다"
-            aspect={21 / 9}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <ImageUploadField
+              id="banner-image"
+              label="배너 이미지"
+              value={banner.representativeImageUrl}
+              onChange={(url) => setBanner((p) => ({ ...p, representativeImageUrl: url }))}
+              hint="* 비워두면 기본 배너 이미지가 표시됩니다"
+              aspect={21 / 9}
+              wide
+              maxWidthClass=""
+            />
+            <div>
+              <label className={labelCls} htmlFor="banner-slogan">
+                슬로건
+              </label>
+              <input
+                id="banner-slogan"
+                className={inputCls}
+                value={banner.slogan}
+                onChange={(e) => setBanner((p) => ({ ...p, slogan: e.target.value }))}
+                placeholder="예) 함께 걸어가는 믿음의 공동체"
+              />
+            </div>
+          </div>
         </Card>
 
         <Card
