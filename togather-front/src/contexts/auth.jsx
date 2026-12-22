@@ -102,10 +102,11 @@ export function AuthProvider({ children }) {
    * @returns {Promise<{status:"LOGIN"}|{status:"REGISTRATION_REQUIRED", provider:string,
    *   registrationTicket:string, registrationTicketExpiresIn:number, name:string, email:string|null}>}
    */
-  async function oauthLogin(provider, code) {
+  async function oauthLogin(provider, code, state) {
     const res = await api.post(`/auth/oauth/${provider}`, {
       code,
       redirectUri: getOAuthRedirectUri(),
+      ...(state ? { state } : {}),
     });
     const data = res.data;
     if (data.status === "LOGIN") {

@@ -51,6 +51,7 @@ describe("OAuthCallback", () => {
     expect(api.post).toHaveBeenCalledWith("/auth/oauth/google", {
       code: "abc123",
       redirectUri: expect.stringContaining("/login/oauth/callback"),
+      state: "match-state",
     });
   });
 
@@ -70,5 +71,10 @@ describe("OAuthCallback", () => {
     renderCallback("?code=abc123&state=match-state");
 
     expect(await screen.findByText("가입 폼 진입 확인용 마커")).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/auth/oauth/naver", {
+      code: "abc123",
+      redirectUri: expect.stringContaining("/login/oauth/callback"),
+      state: "match-state",
+    });
   });
 });

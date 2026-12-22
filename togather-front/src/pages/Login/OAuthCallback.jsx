@@ -33,7 +33,7 @@ export default function OAuthCallback() {
       return;
     }
 
-    oauthLogin(provider, code)
+    oauthLogin(provider, code, returnedState)
       .then((result) => {
         if (result.status === "REGISTRATION_REQUIRED") {
           // 이미 가입 방법(이 provider)을 고른 뒤라 선택 화면(/register)을 다시 거치지
