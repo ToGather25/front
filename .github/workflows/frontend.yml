@@ -50,7 +50,7 @@ jobs:
           provenance: false
           build-args: |
             VITE_KAKAO_MAP_KEY=${{ secrets.KAKAO_MAP_JAVASCRIPT_KEY }}
-            VITE_GOOGLE_OAUTH_CLIENT_ID=
+            VITE_GOOGLE_OAUTH_CLIENT_ID=${{ secrets.VITE_GOOGLE_OAUTH_CLIENT_ID }}
             VITE_KAKAO_OAUTH_CLIENT_ID=${{ secrets.VITE_KAKAO_OAUTH_CLIENT_ID }}
             VITE_NAVER_OAUTH_CLIENT_ID=${{ secrets.VITE_NAVER_OAUTH_CLIENT_ID }}
           tags: ghcr.io/togather25/front:sha-${{ github.sha }}
