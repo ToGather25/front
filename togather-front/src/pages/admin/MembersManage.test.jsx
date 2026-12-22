@@ -130,7 +130,7 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByRole("button", { name: "김은혜" });
 
-    await user.click(screen.getByRole("button", { name: "소속" }));
+    await user.click(screen.getByRole("button", { name: "소속 관리" }));
     expect(await screen.findByRole("button", { name: "소속 추가" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "소속 추가" }));
     expect(await screen.findByLabelText("소속 이름")).toBeInTheDocument();
