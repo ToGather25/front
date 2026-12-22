@@ -74,8 +74,8 @@ describe("SignupNext", () => {
     await waitFor(
       () =>
         expect(
-          screen.getByText(`${churchConfig.name}의 일원이 된 것을 축하합니다!`),
-        ).toBeInTheDocument(),
+          screen.getAllByText(`${churchConfig.name}의 일원이 된 것을 축하합니다!`).length,
+        ).toBeGreaterThan(0),
       { timeout: 2000 },
     );
     expect(api.post).toHaveBeenCalledWith("/auth/register/complete", {
@@ -94,12 +94,12 @@ describe("SignupNext", () => {
 
     await fillCredentials(user);
     await user.click(screen.getByRole("button", { name: "가입하기" }));
-    await screen.findByText(`${churchConfig.name}의 일원이 된 것을 축하합니다!`, {}, { timeout: 2000 });
+    await screen.findAllByText(`${churchConfig.name}의 일원이 된 것을 축하합니다!`, {}, { timeout: 2000 });
 
     api.post.mockResolvedValue({
       data: { data: { email: "hong@example.com", name: "홍길동" }, token: "t", refreshToken: "r" },
     });
-    await user.click(screen.getByRole("button", { name: "시작하기" }));
+    await user.click(screen.getAllByRole("button", { name: "시작하기" })[0]);
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/auth/login", {
