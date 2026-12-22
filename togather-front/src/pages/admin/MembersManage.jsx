@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { MEMBER_TABS } from "@/constants/adminTabs";
 import { useToast } from "@/contexts/ToastContext";
 import { useFetch } from "@/hooks/useFetch";
-import { registryApi } from "@/services/registryService";
+import { registryApi, memberChangeRequestApi } from "@/services/registryService";
 import {
   getSignupRequests,
   approveSignupRequest,
@@ -41,8 +41,13 @@ export default function MembersManage() {
     refetch: refetchPending,
   } = useFetch(() => getSignupRequests("PENDING"), [], []);
 
+  // "교인 변경 요청" 탭은 프로필 수정 요청과 부서/직책 변경 신청(옛
+  // member-change-request)을 합쳐서 보여주므로, 배지 건수도 둘을 합산한다.
   const { data: pendingChangeCount } = useFetch(
-    () => registryApi.changes("PENDING").then((list) => list.length),
+    () =>
+      Promise.all([registryApi.changes("PENDING"), memberChangeRequestApi.list()]).then(
+        ([profileChanges, deptChanges]) => profileChanges.length + deptChanges.length,
+      ),
     [],
     0,
   );

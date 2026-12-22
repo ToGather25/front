@@ -43,11 +43,14 @@ function mockGets({
   members = MEMBERS_RESPONSE,
   pending = PENDING_RESPONSE,
   changes = CHANGE_REQUEST_RESPONSE,
+  deptChanges = [],
 } = {}) {
   api.get.mockImplementation((url) => {
     if (url === "/church/admin/signup-requests") return Promise.resolve({ data: { data: pending } });
     if (url === "/church/admin/profile-change-requests")
       return Promise.resolve({ data: { data: changes } });
+    if (url === "/church/admin/member-change-requests")
+      return Promise.resolve({ data: { data: deptChanges } });
     if (url === "/church/admin/registry/members")
       return Promise.resolve({ data: { data: members } });
     return Promise.resolve({ data: { data: [] } });
@@ -64,6 +67,27 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     renderWithChurch(<MembersManage />, { withRouter: true });
     expect((await screen.findAllByRole("button", { name: "김은혜" })).length).toBeGreaterThan(0);
     expect(api.get).toHaveBeenCalledWith("/church/admin/registry/members", expect.any(Object));
+  });
+
+  it("교인 변경 요청 배지 건수는 프로필 수정 요청과 부서/직책 변경 신청을 합산한다", async () => {
+    mockGets({
+      changes: CHANGE_REQUEST_RESPONSE, // 1건
+      deptChanges: [
+        {
+          id: 301,
+          memberId: "abc-123",
+          memberName: "김은혜",
+          currentRegion: "1구역",
+          requestedRegion: "2구역",
+          requestedAt: "2026-07-08T09:00:00Z",
+        },
+      ], // 1건
+    });
+    renderWithChurch(<MembersManage />, { withRouter: true });
+    await screen.findAllByRole("button", { name: "김은혜" });
+
+    const tab = await screen.findByRole("button", { name: /교인 변경 요청/ });
+    expect(tab).toHaveTextContent("2");
   });
 
   it("교인 변경 요청 탭은 profile-change-requests 결과를 보여준다", async () => {

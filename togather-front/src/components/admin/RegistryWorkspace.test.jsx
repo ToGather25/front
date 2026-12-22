@@ -249,9 +249,12 @@ describe("교적부 관리 — 교인 변경 요청", () => {
     ]);
     memberChangeRequestApi.approve.mockResolvedValue({});
     renderWithChurch(<Changes />, { withRouter: true, withAuth: true });
-    expect(await screen.findByText("부서 / 직책 변경 신청")).toBeInTheDocument();
+    // 별도 섹션이 아니라 프로필 수정 요청과 같은 목록에 "부서/직책" 배지로 섞여 들어간다.
+    expect(await screen.findByText("부서/직책")).toBeInTheDocument();
     expect(screen.getByText("2구역")).toBeInTheDocument();
     expect(screen.getByText("성가대")).toBeInTheDocument();
+    // 반려 사유는 프로필 수정 요청에만 있는 입력칸이라, 부서/직책 신청에는 없어야 한다.
+    expect(screen.queryByLabelText("반려 사유")).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "승인", exact: true }));
     await waitFor(() => expect(memberChangeRequestApi.approve).toHaveBeenCalledWith(1, "김관리자"));

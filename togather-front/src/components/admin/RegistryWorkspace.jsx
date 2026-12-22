@@ -1189,102 +1189,127 @@ const fieldNames = {
   photoUrl: "사진",
   vehicleNumbers: "차량번호",
   maritalStatus: "결혼 여부",
+  region: "구역",
+  department: "부서",
+  smallGroup: "봉사",
 };
 const CHANGE_REQUEST_STATUS_LABELS = { PENDING: "승인 대기", APPROVED: "승인", REJECTED: "반려", "": "전체" };
+const CHANGE_REQUEST_KIND_LABEL = { profile: "프로필", dept: "부서/직책" };
 
-// 부서/직책 변경 신청 — 교적부 self-service API가 아니라 옛 member-change-request
-// 시스템을 그대로 쓴다(MyRegistryPanel.jsx의 "변경 신청하기" 참고). 승인/반려만 있고
-// 사유 입력은 백엔드 계약에 없어 받지 않는다 — processedBy로 현재 관리자 이름만 싣는다.
-function DeptChangeRequests() {
-  const currentUser = useAuth()?.currentUser;
-  const request = useFetch(memberChangeRequestApi.list, [], []);
-  const action = useAction();
-  const fields = [
-    ["구역", "currentRegion", "requestedRegion"],
-    ["부서", "currentDepartment", "requestedDepartment"],
-    ["봉사", "currentSmallGroup", "requestedSmallGroup"],
-  ];
+/** 변경 전(회색 박스)·변경 후(진한 색 박스)를 나란히 보여주는 한 줄 — 사진은 이미지로. */
+function ChangeFieldRow({ label, before, after }) {
+  const isPhoto = label === fieldNames.photoUrl;
   return (
-    <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-3">
-      <h3 className="text-body-3 font-bold text-grey-10">부서 / 직책 변경 신청</h3>
-      <Loaded request={request}>
-        {request.data.length ? (
-          <div className="flex flex-col gap-3">
-            {request.data.map((r) => (
-              <div key={r.id} className="border border-grey-2 rounded-xl p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <MemberNameLink
-                    memberId={r.memberId}
-                    name={r.memberName}
-                    className="text-body-4 font-semibold text-grey-10"
-                  />
-                  <span className="text-body-6 text-grey-5">
-                    {new Date(r.requestedAt).toLocaleDateString("ko-KR")} 신청
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-body-5">
-                  {fields.map(([label, beforeKey, afterKey]) => (
-                    <div key={label} className="flex items-center gap-2">
-                      <span className="text-grey-6 shrink-0 w-10">{label}</span>
-                      <span className="text-grey-7 line-through truncate">
-                        {r[beforeKey] || "미입력"}
-                      </span>
-                      <span className="text-grey-4">→</span>
-                      <span className="text-primary font-semibold truncate">
-                        {r[afterKey] || "미입력"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2 justify-end">
-                  <button
-                    className="px-4 py-1.5 rounded-lg border border-grey-3 text-grey-7 text-body-5 font-semibold hover:border-red-400 hover:text-red-500 disabled:opacity-50 transition-colors"
-                    disabled={action.busy}
-                    onClick={() =>
-                      action.run(async () => {
-                        await memberChangeRequestApi.reject(r.id, currentUser?.name || "관리자");
-                        await request.refetch();
-                      })
-                    }
-                  >
-                    반려
-                  </button>
-                  <button
-                    className="px-4 py-1.5 rounded-lg bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-                    disabled={action.busy}
-                    onClick={() =>
-                      action.run(async () => {
-                        await memberChangeRequestApi.approve(r.id, currentUser?.name || "관리자");
-                        await request.refetch();
-                      })
-                    }
-                  >
-                    승인
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+    <div className="flex items-center gap-2 text-body-5">
+      <span className="text-grey-6 shrink-0 w-14">{label}</span>
+      {isPhoto ? (
+        before ? (
+          <img
+            src={before}
+            alt="변경 전 사진"
+            className="w-9 h-9 rounded-lg object-cover border border-grey-3 shrink-0"
+          />
         ) : (
-          <p className="text-body-5 text-grey-6 text-center py-6">
-            대기 중인 부서 / 직책 변경 신청이 없습니다.
-          </p>
-        )}
-      </Loaded>
-      {action.error && <Message error>{action.error}</Message>}
+          <span className="rounded-lg bg-grey-1 text-grey-5 px-3 py-1.5 shrink-0">미입력</span>
+        )
+      ) : (
+        <span className="flex-1 min-w-0 truncate rounded-lg bg-grey-1 text-grey-6 px-3 py-1.5">
+          {before || "미입력"}
+        </span>
+      )}
+      <span className="text-grey-4 shrink-0">→</span>
+      {isPhoto ? (
+        after ? (
+          <img
+            src={after}
+            alt="변경 후 사진"
+            className="w-9 h-9 rounded-lg object-cover border border-primary shrink-0"
+          />
+        ) : (
+          <span className="rounded-lg bg-grey-1 text-grey-5 px-3 py-1.5 shrink-0">미입력</span>
+        )
+      ) : (
+        <span className="flex-1 min-w-0 truncate rounded-lg bg-primary text-white font-semibold px-3 py-1.5">
+          {after || "미입력"}
+        </span>
+      )}
     </div>
   );
 }
 
+// 부서/직책(구역·부서·봉사) 변경 신청은 교적부 self-service API가 아니라 옛
+// member-change-request 시스템을 그대로 쓴다(MyRegistryPanel.jsx의 "변경 신청하기"
+// 참고) — 별도 섹션으로 두지 않고 프로필 수정 요청과 같은 목록에 합쳐서 보여준다.
+// 다만 이 옛 시스템은 승인 대기 목록만 내려주고 승인/반려 이력 조회가 없어(백엔드
+// listPending()만 존재), "승인 대기"/"전체" 조회일 때만 같이 섞인다.
 export function Changes() {
+  const currentUser = useAuth()?.currentUser;
   const [status, setStatus] = useState("PENDING"),
     [reasons, setReasons] = useState({});
-  const request = useFetch(() => api.changes(status), [status], []);
+  const profileRequest = useFetch(() => api.changes(status), [status], []);
+  const includeDept = status === "PENDING" || status === "";
+  const deptRequest = useFetch(
+    () => (includeDept ? memberChangeRequestApi.list() : Promise.resolve([])),
+    [status, includeDept],
+    [],
+  );
   const action = useAction();
+  const loading = profileRequest.loading || deptRequest.loading;
+  const error = profileRequest.error || deptRequest.error;
+  const refetchAll = () => Promise.all([profileRequest.refetch(), deptRequest.refetch()]);
+
+  const items = [
+    ...profileRequest.data.map((r) => ({
+      id: `profile-${r.id}`,
+      rawId: r.id,
+      kind: "profile",
+      memberId: r.memberId,
+      memberName: r.memberName,
+      status: r.status,
+      requestedAt: r.requestedAt,
+      rejectReason: r.rejectReason,
+      fields: Object.entries(r.changes).map(([key, value]) => ({
+        label: fieldNames[key] || key,
+        before: typeof r.before[key] === "object" ? null : r.before[key],
+        after: typeof value === "object" ? null : value,
+      })),
+    })),
+    ...deptRequest.data.map((r) => ({
+      id: `dept-${r.id}`,
+      rawId: r.id,
+      kind: "dept",
+      memberId: r.memberId,
+      memberName: r.memberName,
+      status: "PENDING",
+      requestedAt: r.requestedAt,
+      fields: [
+        ["region", r.currentRegion, r.requestedRegion],
+        ["department", r.currentDepartment, r.requestedDepartment],
+        ["smallGroup", r.currentSmallGroup, r.requestedSmallGroup],
+      ]
+        .filter(([, before, after]) => (before || "") !== (after || ""))
+        .map(([key, before, after]) => ({ label: fieldNames[key], before, after })),
+    })),
+  ].sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+
+  function approve(r) {
+    void action.run(async () => {
+      if (r.kind === "dept") await memberChangeRequestApi.approve(r.rawId, currentUser?.name || "관리자");
+      else await api.approve(r.rawId);
+      await refetchAll();
+    });
+  }
+  function reject(r) {
+    void action.run(async () => {
+      if (r.kind === "dept") await memberChangeRequestApi.reject(r.rawId, currentUser?.name || "관리자");
+      else await api.reject(r.rawId, reasons[r.id]);
+      await refetchAll();
+    });
+  }
+
   return (
     <div>
-      <DeptChangeRequests />
-      <div className="bg-white rounded-2xl border border-grey-2 p-6 mb-4 mt-4">
+      <div className="bg-white rounded-2xl border border-grey-2 p-6 mb-4">
         <Field label="요청 상태" className="max-w-xs">
           <select className={input} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="PENDING">승인 대기</option>
@@ -1294,91 +1319,54 @@ export function Changes() {
           </select>
         </Field>
       </div>
-      <Loaded request={request}>
-        {request.data.length ? (
+      <Loaded request={{ loading, error, refetch: refetchAll }}>
+        {items.length ? (
           <div className="flex flex-col gap-3">
-            {request.data.map((r) => (
+            {items.map((r) => (
               <div key={r.id} className="bg-white rounded-2xl border border-grey-2 p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <MemberNameLink
-                    memberId={r.memberId}
-                    name={r.memberName}
-                    className="text-body-4 font-semibold text-grey-10"
-                  />
+                  <div className="flex items-center gap-2">
+                    <MemberNameLink
+                      memberId={r.memberId}
+                      name={r.memberName}
+                      className="text-body-4 font-semibold text-grey-10"
+                    />
+                    <span className="text-body-6 text-grey-5 bg-grey-1 rounded-full px-2 py-0.5">
+                      {CHANGE_REQUEST_KIND_LABEL[r.kind]}
+                    </span>
+                  </div>
                   <span className="text-body-6 text-grey-5">
                     {new Date(r.requestedAt).toLocaleDateString("ko-KR")} 신청
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-body-5">
-                  {Object.entries(r.changes).map(([key, value]) =>
-                    key === "photoUrl" ? (
-                      <div key={key} className="flex items-center gap-2">
-                        <span className="text-grey-6 text-body-4 shrink-0 w-20">{fieldNames[key] || key} 변경 </span>
-                        {r.before[key] ? (
-                          <img
-                            src={r.before[key]}
-                            alt="변경 전 사진"
-                            className="w-9 h-9 rounded-lg object-cover border border-grey-3 shrink-0"
-                          />
-                        ) : (
-                          <span className="text-grey-7 text-body-5">미입력</span>
-                        )}
-                        <span className="text-grey-4 shrink-0">→</span>
-                        {value ? (
-                          <img
-                            src={value}
-                            alt="변경 후 사진"
-                            className="w-9 h-9 rounded-lg object-cover border border-primary shrink-0"
-                          />
-                        ) : (
-                          <span className="text-grey-7 text-body-6">미입력</span>
-                        )}
-                      </div>
-                    ) : (
-                      <div key={key} className="flex items-center gap-2">
-                        <span className="text-grey-6 shrink-0 w-14">{fieldNames[key] || key}</span>
-                        <span className="text-grey-7 line-through truncate">
-                          <JsonValue value={r.before[key]} />
-                        </span>
-                        <span className="text-grey-4">→</span>
-                        <span className="text-primary font-semibold truncate">
-                          <JsonValue value={value} />
-                        </span>
-                      </div>
-                    ),
-                  )}
+                <div className="flex flex-col gap-2 mb-4">
+                  {r.fields.map((f) => (
+                    <ChangeFieldRow key={f.label} {...f} />
+                  ))}
                 </div>
                 {r.status === "PENDING" ? (
                   <>
-                    <Field label="반려 사유" className="mb-3">
-                      <input
-                        className={input}
-                        value={reasons[r.id] || ""}
-                        onChange={(e) => setReasons((f) => ({ ...f, [r.id]: e.target.value }))}
-                      />
-                    </Field>
+                    {r.kind === "profile" && (
+                      <Field label="반려 사유" className="mb-3">
+                        <input
+                          className={input}
+                          value={reasons[r.id] || ""}
+                          onChange={(e) => setReasons((f) => ({ ...f, [r.id]: e.target.value }))}
+                        />
+                      </Field>
+                    )}
                     <div className="flex gap-2 justify-end">
                       <button
                         className="px-4 py-1.5 rounded-lg border border-grey-3 text-grey-7 text-body-5 font-semibold hover:border-red-400 hover:text-red-500 disabled:opacity-50 transition-colors"
-                        disabled={action.busy || !reasons[r.id]?.trim()}
-                        onClick={() =>
-                          action.run(async () => {
-                            await api.reject(r.id, reasons[r.id]);
-                            await request.refetch();
-                          })
-                        }
+                        disabled={action.busy || (r.kind === "profile" && !reasons[r.id]?.trim())}
+                        onClick={() => reject(r)}
                       >
                         반려
                       </button>
                       <button
                         className="px-4 py-1.5 rounded-lg bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
                         disabled={action.busy}
-                        onClick={() =>
-                          action.run(async () => {
-                            await api.approve(r.id);
-                            await request.refetch();
-                          })
-                        }
+                        onClick={() => approve(r)}
                       >
                         승인
                       </button>
