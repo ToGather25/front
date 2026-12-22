@@ -2,21 +2,10 @@ import { useState, useRef } from "react";
 import { useAuth } from "@/contexts/auth";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useToast } from "@/contexts/ToastContext";
-import { useFetch } from "@/hooks/useFetch";
-import {
-  withdrawAccount,
-  updateMyProfile,
-  uploadMyProfilePhoto,
-  getMyGroups,
-} from "@/services/myPageService";
+import { withdrawAccount, updateMyProfile, uploadMyProfilePhoto } from "@/services/myPageService";
 import { formatDotDate } from "@/utils/date";
 import ImgUpload from "@/assets/web-icon/mypage-img-upload.svg";
-import BubbleLoader from "@/components/common/BubbleLoader";
-import EmptyState from "@/components/common/EmptyState";
 import { ReadonlyField, InputField, ModalOverlay } from "./shared";
-import MyRegistryPanel from "./MyRegistryPanel";
-
-const GROUP_TYPE_LABEL = { REGION: "구역", DEPARTMENT: "부서", SMALL_GROUP: "소그룹" };
 
 function IconUpload() {
   return <img src={ImgUpload} className="w-4 h-4" alt="" />;
@@ -36,10 +25,6 @@ export default function InfoTab({
   const pushToast = useToast();
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
-  const [registryOpen, setRegistryOpen] = useState(false);
-
-  // 모바일 "교적 정보" 섹션은 데스크톱의 별도 부서/직책 탭 내용을 병합해 보여준다.
-  const { data: groups, loading: groupsLoading } = useFetch(() => getMyGroups(), [church.id], []);
 
   async function handleWithdraw() {
     try {
@@ -64,7 +49,10 @@ export default function InfoTab({
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 내 정보 저장 실패:", err);
-      pushToast("저장 실패, 다시 시도해 주세요.", "error");
+      pushToast(
+        err.response?.data?.message || "저장 실패, 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -85,7 +73,10 @@ export default function InfoTab({
       onProfileSaved?.();
     } catch (err) {
       console.error("[InfoTab] 프로필 사진 업로드 실패:", err);
-      pushToast("업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        err.response?.data?.message || "업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setPhotoUploading(false);
     }
@@ -103,8 +94,6 @@ export default function InfoTab({
 
   return (
     <>
-      <button type="button" className="border rounded-lg px-4 py-2 mb-4 text-blue-7" onClick={() => setRegistryOpen((open) => !open)} aria-expanded={registryOpen}>내 교적·가족·공개 설정</button>
-      {registryOpen && <MyRegistryPanel />}
       {/* ── Mobile ── */}
       <div className="md:hidden space-y-4">
         <section className="bg-bluegrey-1 rounded-xl p-4 flex items-center gap-3">
@@ -131,7 +120,8 @@ export default function InfoTab({
               <span className="font-normal text-body-5 text-grey-7 ml-0.5">님</span>
             </p>
             <p className="text-body-6 text-grey-6 mt-0.5 truncate">
-              {profile?.role ?? "-"} | {profile?.region ?? "-"} | {profile?.smallGroup ?? "-"}
+              {[profile?.role, profile?.region, profile?.smallGroup].filter(Boolean).join(" | ") ||
+                "-"}
             </p>
           </div>
         </section>
@@ -141,7 +131,7 @@ export default function InfoTab({
             <ReadonlyField
               label="이름"
               value={profile?.name ?? userForm.name}
-              note="이름은 교회 관리자에게 변경을 요청해 주세요."
+              note="※ 이름은 관리자에게 문의하여 변경 가능합니다."
             />
             <ReadonlyField label="이메일" value={profile?.email ?? "-"} />
             <ReadonlyField label="생년월일" value={formatDotDate(profile?.birthDate) || "-"} />
@@ -163,37 +153,13 @@ export default function InfoTab({
           <div className="space-y-3">
             <ReadonlyField label="등록일" value={formatDotDate(profile?.registeredAt) || "-"} />
             <ReadonlyField label="세례일" value={formatDotDate(profile?.baptismDate) || "-"} />
-            <ReadonlyField
-              label="직분 및 소속"
-              value={
-                [profile?.role, profile?.region, profile?.smallGroup].filter(Boolean).join(" | ") ||
-                "-"
-              }
-            />
-            <div>
-              <label className="block text-body-6 text-grey-7 mb-1">참여 중인 부서</label>
-              <div className="border border-grey-3 rounded-lg bg-bluegrey-1 divide-y divide-grey-2">
-                {groupsLoading ? (
-                  <div className="flex justify-center py-4">
-                    <BubbleLoader size="sm" />
-                  </div>
-                ) : groups.length === 0 ? (
-                  <EmptyState
-                    message="참여 중인 부서 / 모임이 없습니다."
-                    className="border-none min-h-0 py-3"
-                  />
-                ) : (
-                  groups.map((g, i) => (
-                    <div key={i} className="flex items-center justify-between px-4 py-2.5">
-                      <span className="text-body-5 text-grey-9">{g.name}</span>
-                      <span className="text-body-6 text-grey-5">
-                        {GROUP_TYPE_LABEL[g.type] ?? g.type}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <p className="text-body-5 text-grey-7">
+              ※ 직분 · 소속 · 참여 중인 부서 정보는{" "}
+              <button onClick={onNavigateDept} className="font-semibold text-grey-9 underline">
+                내 교적
+              </button>{" "}
+              탭에서 확인하실 수 있습니다.
+            </p>
           </div>
         </section>
 
@@ -280,12 +246,12 @@ export default function InfoTab({
               <ReadonlyField
                 label="이름"
                 value={profile?.name ?? userForm.name}
-                note="이름은 교회 관리자에게 변경을 요청해 주세요."
+                note="※ 이름은 관리자에게 문의하여 변경 가능합니다."
               />
               <ReadonlyField
                 label="생년월일"
                 value={formatDotDate(profile?.birthDate) || "-"}
-                note="※ 생년월일은 문의로 변경 가능합니다."
+                note="※ 생년월일은 관리자에게 문의하여 변경 가능합니다."
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -313,9 +279,9 @@ export default function InfoTab({
               <ReadonlyField label="세례일" value={formatDotDate(profile?.baptismDate) || "-"} />
             </div>
             <p className="text-body-5 text-grey-7">
-              ※ 부서 · 직책 정보는 좌측{" "}
+              ※ 직분 · 소속 · 참여 중인 부서 정보는 좌측{" "}
               <button onClick={onNavigateDept} className="font-semibold text-grey-9 underline">
-                부서 / 직책
+                내 교적
               </button>{" "}
               메뉴에서 확인하실 수 있습니다.
             </p>

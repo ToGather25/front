@@ -51,9 +51,20 @@ export const registryApi = {
       .then((r) => r.data),
   me: () => api.get("/my/registry").then(unwrap),
   myFamily: () => api.get("/my/registry/family").then(unwrap),
+  myAffiliations: () => api.get("/my/registry/affiliations").then(unwrap),
   myChanges: () => api.get("/my/registry/change-requests").then(unwrap),
   requestChange: (body) => api.post("/my/registry/change-requests", body).then(unwrap),
   visibility: (body) => api.put("/my/registry/visibility", body).then(unwrap),
+};
+
+// 부서/직책(구역·소그룹) 변경 신청 — 교적부 self-service API(SELF_FIELDS)가 아니라
+// 옛 member-change-request 시스템을 그대로 쓴다(MyRegistryPanel.jsx의 변경 신청하기 참고).
+export const memberChangeRequestApi = {
+  list: () => api.get(`${admin}/member-change-requests`).then(unwrap),
+  approve: (id, processedBy) =>
+    api.post(`${admin}/member-change-requests/${id}/approve`, { processedBy }).then(unwrap),
+  reject: (id, processedBy) =>
+    api.post(`${admin}/member-change-requests/${id}/reject`, { processedBy }).then(unwrap),
 };
 
 export function downloadRegistryFile(blob, filename) {

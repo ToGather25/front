@@ -93,12 +93,16 @@ export default function Register() {
 
   if (status === "done") {
     return (
-      <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center bg-grey-1 px-6">
-        <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-bluegrey-3 p-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
+      <>
+        {/* 모바일: 전체 화면(팝업 카드가 아니라 화면 자체로 보여준다) */}
+        <div
+          data-testid="mobile-register-done"
+          className="md:hidden min-h-[var(--h-viewport-minus-header)] flex flex-col items-center justify-center px-6 text-center"
+        >
+          <div className="w-14 h-14 rounded-full bg-blue-1 flex items-center justify-center mb-5">
             <svg
-              width="28"
-              height="28"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
               fill="none"
               stroke="#3B5280"
@@ -109,7 +113,7 @@ export default function Register() {
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
-          <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-3">가입 신청이 완료되었습니다</h2>
+          <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-3">가입 신청이 완료되었습니다</h2>
           <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
             성도 확인을 위해 관리자 승인 대기 중입니다.
             <br />
@@ -119,12 +123,49 @@ export default function Register() {
           </p>
           <Link
             to="/login"
-            className="inline-block w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+            className="w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
           >
             로그인으로 돌아가기
           </Link>
         </div>
-      </div>
+
+        {/* 데스크톱: 카드형 팝업 느낌 유지 */}
+        <div
+          data-testid="desktop-register-done"
+          className="hidden md:flex min-h-[var(--h-viewport-minus-header)] items-center justify-center bg-grey-1 px-6"
+        >
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-bluegrey-3 p-12 text-center">
+            <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#3B5280"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-3">가입 신청이 완료되었습니다</h2>
+            <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
+              성도 확인을 위해 관리자 승인 대기 중입니다.
+              <br />
+              {oauth
+                ? `승인이 완료되면 ${OAUTH_PROVIDER_NAMES[oauth.provider]} 로그인 버튼으로 다시 로그인해 주세요.`
+                : "승인이 완료되면 입력하신 번호로 가입 링크가 발송됩니다."}
+            </p>
+            <Link
+              to="/login"
+              className="inline-block w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+            >
+              로그인으로 돌아가기
+            </Link>
+          </div>
+        </div>
+      </>
     );
   }
 

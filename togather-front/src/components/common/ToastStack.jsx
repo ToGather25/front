@@ -36,10 +36,10 @@ export default function ToastStack({ toasts }) {
         <div
           key={t.id}
           role="status"
-          className="flex items-center gap-2 max-w-[92vw] px-4 py-3 rounded-2xl bg-grey-11 text-white text-body-4 font-medium shadow-lg animate-fadeIn"
+          className="flex items-start gap-2 max-w-[92vw] px-4 py-3 rounded-2xl bg-grey-11 text-white text-body-4 font-medium shadow-lg animate-fadeIn"
         >
-          <span className="shrink-0 w-5 h-5">{ICONS[t.tone] ?? ICONS.success}</span>
-          <span className="truncate">{t.message}</span>
+          <span className="shrink-0 w-5 h-5 mt-0.5">{ICONS[t.tone] ?? ICONS.success}</span>
+          <span className="text-left">{t.message}</span>
         </div>
       ))}
     </div>

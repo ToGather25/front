@@ -44,7 +44,7 @@ describe("SignupChoice — 회원가입 방법 선택", () => {
     vi.stubEnv("VITE_GOOGLE_OAUTH_CLIENT_ID", "");
     renderWithChurch(<SignupChoice />, { withRouter: true });
     await userEvent.click(screen.getByRole("button", { name: "구글로 시작하기" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("구글 로그인은 준비 중");
+    expect(await screen.findByText(/구글 로그인은 준비 중/)).toBeInTheDocument();
     expect(sessionStorage.getItem("oauth_state")).toBeNull();
     expect(sessionStorage.getItem("oauth_provider")).toBeNull();
   });

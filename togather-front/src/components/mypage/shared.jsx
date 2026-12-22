@@ -22,7 +22,7 @@ export function ReadonlyField({ label, value, note }) {
   return (
     <div>
       <label className="block text-body-5 text-grey-7 mb-1">{label}</label>
-      <div className="border border-grey-3 rounded-lg px-4 py-3 text-body-4 text-grey-8 bg-bluegrey-1 cursor-not-allowed select-none break-words">
+      <div className="min-h-11 border border-grey-3 rounded-lg px-4 py-3 text-body-4 text-grey-8 bg-bluegrey-1 cursor-not-allowed select-none break-words">
         {value}
       </div>
       {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}
@@ -288,7 +288,7 @@ export function InputField({ label, value, onChange, placeholder, type = "text",
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="w-full border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors"
+        className="w-full min-h-11 border border-grey-4 rounded-lg px-4 py-3 text-body-4 text-grey-10 bg-white outline-none focus:border-primary transition-colors"
       />
       {note && <p className="text-body-5 text-grey-6 mt-1">{note}</p>}
     </div>
@@ -428,7 +428,7 @@ export function StatusBadge({ status }) {
   };
   return (
     <span
-      className={`text-body-6 font-semibold rounded-full px-2.5 py-1 whitespace-nowrap ${styles[status] ?? "text-grey-7 bg-grey-2"}`}
+      className={`text-body-6 font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${styles[status] ?? "text-grey-7 bg-grey-2"}`}
     >
       {status}
     </span>

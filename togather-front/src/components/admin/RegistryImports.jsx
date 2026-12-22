@@ -66,7 +66,7 @@ export default function RegistryImports() {
     button =
       "rounded-xl bg-primary text-white px-4 py-2 md:px-5 md:py-2.5 text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors",
     secondary =
-      "rounded-xl border border-grey-3 bg-white text-grey-7 px-3 py-2 md:px-4 md:py-2 text-body-5 md:text-body-4 font-medium hover:border-primary hover:text-primary disabled:opacity-50 transition-colors";
+      "rounded-xl border border-grey-3 bg-white text-grey-7 px-4 py-2 md:px-5 md:py-2.5 text-body-5 md:text-body-4 font-medium hover:border-primary hover:text-primary disabled:opacity-50 transition-colors";
   return (
     <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-6">
       <div>
@@ -107,7 +107,7 @@ export default function RegistryImports() {
             sessionStorage.removeItem(key);
           }}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 p-3 border border-grey-2 rounded-xl">
           <button
             type="button"
             className={secondary}
@@ -154,7 +154,7 @@ export default function RegistryImports() {
 
       {job && (
         <div className="space-y-4">
-          <p className={stepLabel}>4. 결과 확인 · 반영</p>
+          <p className={stepLabel}>4. 결과 확인 및 반영</p>
           <div
             role="status"
             className="rounded-xl bg-blue-1 p-4 text-body-5 md:text-body-4 text-grey-9"
@@ -168,7 +168,7 @@ export default function RegistryImports() {
                 FAILED: "반영 실패",
               }[job.status]
             }{" "}
-            · 전체 {job.total}명 / 정상 {job.valid}명 / 오류 {job.failed}명
+            : 전체 {job.total}명 / 정상 {job.valid}명 / 오류 {job.failed}명
             {job.status !== "PREVIEW" && ` / 처리 ${job.processed}명`}
           </div>
           {running && (
@@ -188,7 +188,7 @@ export default function RegistryImports() {
             <>
               <details className="border border-grey-2 rounded-xl p-3">
                 <summary className="cursor-pointer text-body-5 md:text-body-4 font-semibold text-grey-8">
-                  엑셀 항목 연결 확인·수정
+                  엑셀 항목 연결 확인 및 수정
                 </summary>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-3">
                   {Object.entries(fields.data).map(([field, label]) => (
@@ -225,6 +225,10 @@ export default function RegistryImports() {
                 />
                 오류 행을 제외하고 정상 행만 반영
               </label>
+            </>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {job.status === "PREVIEW" && (
               <button
                 type="button"
                 className={button}
@@ -238,33 +242,60 @@ export default function RegistryImports() {
               >
                 검증한 교적 {onlyValid ? job.valid : job.total}명 반영
               </button>
-            </>
-          )}
-          {job.failed > 0 && (
-            <button
-              type="button"
-              className={secondary}
-              disabled={busy}
-              onClick={() =>
-                run(async () =>
-                  downloadRegistryFile(await api.errors(job.id), "교적부-오류행.xlsx"),
-                )
-              }
-            >
-              오류 행 다운로드
-            </button>
-          )}
-          {job.status !== "PREVIEW" && (
-            <button
-              type="button"
-              className={`${secondary} ml-2`}
-              disabled={busy}
-              onClick={() => run(async () => setJob(await api.job(job.id)))}
-            >
-              진행 상황 다시 확인
-            </button>
-          )}
-          <div className="bg-white rounded-2xl border border-grey-2 overflow-hidden overflow-x-auto">
+            )}
+            {job.failed > 0 && (
+              <button
+                type="button"
+                className={secondary}
+                disabled={busy}
+                onClick={() =>
+                  run(async () =>
+                    downloadRegistryFile(await api.errors(job.id), "교적부-오류행.xlsx"),
+                  )
+                }
+              >
+                오류 행 다운로드
+              </button>
+            )}
+            {job.status !== "PREVIEW" && (
+              <button
+                type="button"
+                className={secondary}
+                disabled={busy}
+                onClick={() => run(async () => setJob(await api.job(job.id)))}
+              >
+                진행 상황 다시 확인
+              </button>
+            )}
+          </div>
+
+          {/* 모바일: 카드 목록 */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            {job.rows.slice(0, 100).map((row) => (
+              <div
+                key={row.number}
+                className={`rounded-xl border p-4 ${
+                  row.errors.length ? "border-red-300 bg-red-50" : "border-grey-2 bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-body-5 font-semibold text-grey-10">
+                    {row.values.name || "(이름 없음)"}
+                  </span>
+                  <span className="text-body-6 text-grey-5">{row.number}행</span>
+                </div>
+                <div className="text-body-5 text-grey-6 font-mono mb-2">
+                  {row.values.phone} · {row.values.birthDate}
+                </div>
+                <p className={`text-body-5 ${row.errors.length ? "text-red-7" : "text-grey-6"}`}>
+                  {row.errors.join(" / ") || "정상"}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* 데스크톱: 표 */}
+          <div className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden overflow-x-auto">
             <table className="w-full border-collapse text-left text-body-5 md:text-body-4">
               <thead>
                 <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">

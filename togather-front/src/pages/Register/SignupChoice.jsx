@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { useToast } from "@/contexts/ToastContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import googleIcon from "@/assets/oAuth/google.png";
 import kakaoIcon from "@/assets/oAuth/kakao.png";
@@ -32,18 +32,17 @@ const OAUTH_PROVIDERS = [
 /** 회원가입 진입점 — 소셜(카카오/구글/네이버)로 가입할지, 일반 회원가입으로 갈지 먼저 고른다. */
 export default function SignupChoice() {
   const { church } = useChurch();
-  const [oauthError, setOAuthError] = useState("");
+  const pushToast = useToast();
 
   function handleOAuthClick(providerKey) {
     try {
-      setOAuthError("");
       const state = crypto.randomUUID();
       const url = getOAuthAuthorizeUrl(providerKey, state);
       sessionStorage.setItem("oauth_state", state);
       sessionStorage.setItem("oauth_provider", providerKey);
       window.location.href = url;
     } catch (error) {
-      setOAuthError(error.message);
+      pushToast(error.message, "error");
     }
   }
 
@@ -94,7 +93,6 @@ export default function SignupChoice() {
             </div>
 
             <div className="flex flex-col gap-3">
-              {oauthError && <p role="alert" className="text-body-4 text-red-7">{oauthError}</p>}
               {OAUTH_PROVIDERS.map((provider) => (
                 <button
                   key={provider.key}

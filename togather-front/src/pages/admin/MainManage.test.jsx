@@ -12,6 +12,7 @@ import api from "@/services/api";
 
 const PROFILE = {
   representativeImageUrl: "https://example.com/hero.jpg",
+  slogan: "함께 걸어가는 믿음의 공동체",
   instagramUrl: "https://www.instagram.com/okgil",
   offeringBankName: "국민은행",
   offeringAccountNumber: "000-000000-00-000",
@@ -36,6 +37,7 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
     renderWithChurch(<MainManage />);
 
     expect(await screen.findByAltText("")).toHaveAttribute("src", "https://example.com/hero.jpg");
+    expect(screen.getByDisplayValue("함께 걸어가는 믿음의 공동체")).toBeInTheDocument();
     expect(screen.getByDisplayValue("https://www.instagram.com/okgil")).toBeInTheDocument();
     expect(screen.getByDisplayValue("국민은행")).toBeInTheDocument();
     expect(screen.getByDisplayValue("000-000000-00-000")).toBeInTheDocument();
@@ -52,6 +54,7 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
     renderWithChurch(<MainManage />);
 
     const bankInput = await screen.findByLabelText("은행명");
+    await user.type(screen.getByLabelText("슬로건"), "함께 걸어가는 믿음의 공동체");
     await user.type(bankInput, "신한은행");
     await user.type(screen.getByLabelText("안내 문구"), "현장 헌금함을 이용해 주세요.");
     await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
@@ -59,6 +62,7 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith("/church/admin/profile", {
         representativeImageUrl: null,
+        slogan: "함께 걸어가는 믿음의 공동체",
         instagramUrl: null,
         offeringBankName: "신한은행",
         offeringAccountNumber: null,

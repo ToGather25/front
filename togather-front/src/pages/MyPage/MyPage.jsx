@@ -22,22 +22,24 @@ import HeartHandWhite from "@/assets/web-icon/mypage-heart-hand-white.svg";
 import ChatBlue from "@/assets/web-icon/mypage-chat-blue.svg";
 import ChatWhite from "@/assets/web-icon/mypage-chat-white.svg";
 import InfoTab from "@/components/mypage/InfoTab";
-import DeptTab from "@/components/mypage/DeptTab";
+import MyRegistryPanel from "@/components/mypage/MyRegistryPanel";
 import ScheduleTab from "@/components/mypage/ScheduleTab";
 import PrayerTab from "@/components/mypage/PrayerTab";
 import InquiryTab from "@/components/mypage/InquiryTab";
 
 const TABS = [
   { key: "info", label: "내 정보", iconActive: UserWhite, iconInactive: UserBlue },
-  { key: "dept", label: "부서 / 직책", iconActive: ChurchIcon, iconInactive: ChurchIcon },
+  { key: "dept", label: "내 교적", iconActive: ChurchIcon, iconInactive: ChurchIcon },
   { key: "schedule", label: "일정", iconActive: CalWhite, iconInactive: CalBlue },
   { key: "prayer", label: "기도 / 상담", iconActive: HeartHandWhite, iconInactive: HeartHandBlue },
   { key: "inquiry", label: "문의하기", iconActive: ChatWhite, iconInactive: ChatBlue },
 ];
 
-// 모바일은 "부서/직책" 탭을 따로 두지 않고 그 내용을 내 정보 탭에 병합한다.
+// 모바일/데스크톱 탭 구성을 동일하게 맞춘다 — 데스크톱 사이드바(TABS)와 라벨만
+// 다르고(아이콘 없음) key 구성은 같아야 한다.
 const MOBILE_TABS = [
   { key: "info", label: "내 정보" },
+  { key: "dept", label: "내 교적" },
   { key: "schedule", label: "일정" },
   { key: "prayer", label: "기도/상담" },
   { key: "inquiry", label: "문의 내역" },
@@ -189,11 +191,7 @@ export default function MyPage() {
           탭바의 containing block이 짧으면(헤더만 감싸는 wrapper) sticky가 그 높이만큼만
           유지되고 사라진다 — 콘텐츠와 같은 긴 부모(min-h-screen 루트) 아래 형제로 둬야
           스크롤 내내 고정된다. */}
-      <TabBar
-        tabs={MOBILE_TABS}
-        activeKey={(key) => activeTab === key || (key === "info" && activeTab === "dept")}
-        onSelect={setActiveTab}
-      />
+      <TabBar tabs={MOBILE_TABS} activeKey={activeTab} onSelect={setActiveTab} />
 
       <div className="max-w-6xl mx-auto px-4 pt-7 pb-36 md:px-8 md:pt-10 md:pb-40">
         <h1 className="hidden md:block text-headline-4 font-bold text-grey-11 mb-8">마이페이지</h1>
@@ -212,8 +210,16 @@ export default function MyPage() {
                     <span className="font-normal text-body-4 text-grey-7 ml-0.5">님</span>
                   </p>
                   <p className="text-body-5 text-grey-4 mt-0.5 truncate">
-                    <span className="text-primary font-bold pr-2">{profile?.role ?? "-"}</span>{" "}
-                    {profile?.region ?? "-"} · {profile?.smallGroup ?? "-"}
+                    {profile?.role || profile?.region || profile?.smallGroup ? (
+                      <>
+                        {profile?.role && (
+                          <span className="text-primary font-bold pr-2">{profile.role}</span>
+                        )}
+                        {[profile?.region, profile?.smallGroup].filter(Boolean).join(" · ")}
+                      </>
+                    ) : (
+                      "-"
+                    )}
                   </p>
                 </div>
               </div>
@@ -273,7 +279,9 @@ export default function MyPage() {
                     onProfileSaved={refetchProfile}
                   />
                 )}
-                {activeTab === "dept" && <DeptTab profile={profile} />}
+                {activeTab === "dept" && (
+                  <MyRegistryPanel onNavigateInfo={() => setActiveTab("info")} />
+                )}
               </>
             )}
             {activeTab === "schedule" && (

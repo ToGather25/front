@@ -29,10 +29,10 @@ describe("MyPage — 로그인 가드 + 탭 전환", () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
     renderWithChurch(<MyPage />, { withAuth: true });
 
-    // 주의: "부서 / 직책"은 사이드바 탭 버튼과 InfoTab 내부의 "메뉴에서 확인" 링크가
-    // 같은 라벨을 쓰므로 getByRole은 "multiple elements"로 실패한다.
+    // 주의: "내 교적"은 사이드바 탭 버튼, 모바일 하단 탭, InfoTab 내부의 "메뉴에서
+    // 확인" 링크가 같은 라벨을 쓰므로 getByRole은 "multiple elements"로 실패한다.
     // getAllByRole로 존재 여부만 확인한다(다른 4개는 원래도 1개뿐이라 안전).
-    ["내 정보", "부서 / 직책", "일정", "기도 / 상담", "문의하기"].forEach((label) => {
+    ["내 정보", "내 교적", "일정", "기도 / 상담", "문의하기"].forEach((label) => {
       expect(screen.getAllByRole("button", { name: label }).length).toBeGreaterThan(0);
     });
     // "내 정보" 콘텐츠는 /my/profile 조회가 끝난 뒤에 뜬다(그 전엔 로딩 스피너).

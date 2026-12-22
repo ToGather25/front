@@ -61,7 +61,7 @@ describe("Register", () => {
     await user.click(submitBtn);
 
     await waitFor(
-      () => expect(screen.getByText("가입 신청이 완료되었습니다")).toBeInTheDocument(),
+      () => expect(screen.getAllByText("가입 신청이 완료되었습니다").length).toBeGreaterThan(0),
       { timeout: 2000 },
     );
     expect(api.post).toHaveBeenCalledWith(

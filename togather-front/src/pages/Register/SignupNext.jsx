@@ -305,14 +305,17 @@ export default function SignupNext() {
         </div>
       </div>
 
-      {/* 완료 모달 */}
+      {/* 완료 — 모바일은 팝업이 아니라 전체 화면으로 보여준다 */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center">
-            <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
+        <>
+          <div
+            data-testid="mobile-signup-next-done"
+            className="md:hidden fixed inset-0 bg-white z-50 flex flex-col items-center justify-center px-6 text-center"
+          >
+            <div className="w-14 h-14 rounded-full bg-blue-1 flex items-center justify-center mb-5">
               <svg
-                width="28"
-                height="28"
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#3B5280"
@@ -323,7 +326,7 @@ export default function SignupNext() {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+            <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-3">
               {church?.name ?? "교회"}의 일원이 된 것을 축하합니다!
             </h2>
             <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
@@ -331,12 +334,46 @@ export default function SignupNext() {
             </p>
             <button
               onClick={handleComplete}
-              className="w-full py-3 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+              className="w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
             >
               시작하기
             </button>
           </div>
-        </div>
+
+          <div
+            data-testid="desktop-signup-next-done"
+            className="hidden md:flex fixed inset-0 bg-black/50 items-center justify-center z-50 px-4"
+          >
+            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center">
+              <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#3B5280"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-3">
+                {church?.name ?? "교회"}의 일원이 된 것을 축하합니다!
+              </h2>
+              <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
+                이제 모든 교회 서비스를 이용할 수 있습니다.
+              </p>
+              <button
+                onClick={handleComplete}
+                className="w-full py-3 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+              >
+                시작하기
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </>
   );
