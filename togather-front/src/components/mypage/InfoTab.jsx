@@ -121,7 +121,7 @@ export default function InfoTab({
             </p>
             <p className="text-body-6 text-grey-6 mt-0.5 truncate">
               {[profile?.role, profile?.region, profile?.smallGroup].filter(Boolean).join(" | ") ||
-                "-"}
+                "정보 없음"}
             </p>
           </div>
         </section>

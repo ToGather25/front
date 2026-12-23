@@ -218,7 +218,7 @@ export default function MyPage() {
                         {[profile?.region, profile?.smallGroup].filter(Boolean).join(" · ")}
                       </>
                     ) : (
-                      "-"
+                      "정보 없음"
                     )}
                   </p>
                 </div>

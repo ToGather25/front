@@ -33,6 +33,13 @@ const INQUIRIES = [
   },
 ];
 
+// 답변자는 기본적으로 교적부 검색 버튼이라 타이핑이 안 된다 — "직접 입력"을 눌러야
+// 자유 텍스트 입력칸(placeholder: "답변자 이름 직접 입력 (교적부에 없는 사람)")이 뜬다.
+async function typeAuthor(user, name) {
+  await user.click(screen.getByText("직접 입력"));
+  await user.type(screen.getByPlaceholderText("답변자 이름 직접 입력 (교적부에 없는 사람)"), name);
+}
+
 describe("InquiriesManage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -52,7 +59,7 @@ describe("InquiriesManage", () => {
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
-    await user.type(screen.getByPlaceholderText("답변자 이름"), "담당 교역자");
+    await typeAuthor(user, "담당 교역자");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "함께 기도합니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 
@@ -74,7 +81,7 @@ describe("InquiriesManage", () => {
     await user.click(screen.getByRole("button", { name: "문의 답변" }));
     expect(await screen.findByText("주차 문의")).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText("답변자 이름"), "사무실");
+    await typeAuthor(user, "사무실");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "본당 옆 주차장입니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 
@@ -92,7 +99,7 @@ describe("InquiriesManage", () => {
     renderWithChurch(<InquiriesManage />);
 
     expect(await screen.findByText("건강을 위해 기도합니다")).toBeInTheDocument();
-    await user.type(screen.getByPlaceholderText("답변자 이름"), "담당 교역자");
+    await typeAuthor(user, "담당 교역자");
     await user.type(screen.getByPlaceholderText("답변을 입력하세요."), "함께 기도합니다");
     await user.click(screen.getByRole("button", { name: "답변 저장" }));
 

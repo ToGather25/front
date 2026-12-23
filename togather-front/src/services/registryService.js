@@ -63,8 +63,8 @@ export const memberChangeRequestApi = {
   list: () => api.get(`${admin}/member-change-requests`).then(unwrap),
   approve: (id, processedBy) =>
     api.post(`${admin}/member-change-requests/${id}/approve`, { processedBy }).then(unwrap),
-  reject: (id, processedBy) =>
-    api.post(`${admin}/member-change-requests/${id}/reject`, { processedBy }).then(unwrap),
+  reject: (id, reason, processedBy) =>
+    api.post(`${admin}/member-change-requests/${id}/reject`, { reason, processedBy }).then(unwrap),
 };
 
 export function downloadRegistryFile(blob, filename) {

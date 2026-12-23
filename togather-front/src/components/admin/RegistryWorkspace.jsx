@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useFetch } from "@/hooks/useFetch";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
@@ -14,9 +15,12 @@ import {
   memberChangeRequestApi,
   downloadRegistryFile,
 } from "@/services/registryService";
+import { josaI } from "@/utils/korean";
+import IcoClose from "@/assets/web-icon/popup-close.svg";
+import IcoPencil from "@/assets/web-icon/pencil-line.png";
 
 const input =
-  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
+  "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 bg-white text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const button =
   "rounded-xl bg-primary text-white px-4 py-2 md:px-5 md:py-2.5 text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors";
 const secondary =
@@ -40,12 +44,6 @@ function formatPhone(phone) {
   const digits = (phone ?? "").replace(/[^0-9]/g, "");
   if (digits.length !== 11) return phone;
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-}
-/** 마지막 글자 받침 유무로 "이/가" 조사를 고른다 (예: "직분" → 이, "부서" → 가). */
-function josaI(word) {
-  const code = word?.charCodeAt(word.length - 1) - 0xac00;
-  const hasBatchim = code >= 0 && code <= 11171 && code % 28 !== 0;
-  return hasBatchim ? "이" : "가";
 }
 const errorText = (error) =>
   error?.response?.data?.error?.message ||
@@ -202,10 +200,12 @@ function HistoryDifference({ before = {}, after = {}, statusLabels = {} }) {
 export function Members() {
   const categories = useFetch(api.affiliations, [], []);
   const statuses = useFetch(api.statuses, [], []);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [form, setForm] = useState({}),
     [query, setQuery] = useState({}),
     [page, setPage] = useState(0),
     [editing, setEditing] = useState(null),
+    [viewing, setViewing] = useState(null),
     [selected, setSelected] = useState([]),
     [showAdvanced, setShowAdvanced] = useState(false);
   const request = useFetch(
@@ -214,6 +214,23 @@ export function Members() {
     { content: [], pageInfo: {} },
   );
   const action = useAction();
+  // 교인 변경 요청 탭에서 이름을 눌러 이 탭으로 넘어오면(memberId 쿼리) 목록이 아니라
+  // 그 사람의 보기 화면을 바로 연다(수정 화면이 아니라) — 한 번만 열고 주소는 깨끗하게
+  // 되돌린다.
+  useEffect(() => {
+    const focusId = searchParams.get("memberId");
+    if (!focusId) return;
+    setViewing(focusId);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("memberId");
+        return next;
+      },
+      { replace: true },
+    );
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const set = (key) => (event) =>
     setForm((f) => ({ ...f, [key]: event.target.value || undefined }));
   const statusLabels = Object.fromEntries(statuses.data.map((s) => [s.code, s.name]));
@@ -230,6 +247,18 @@ export function Members() {
         onBack={() => {
           setEditing(null);
           request.refetch();
+        }}
+      />
+    );
+  if (viewing !== null)
+    return (
+      <MemberEditor
+        id={viewing}
+        readOnly
+        onBack={() => setViewing(null)}
+        onEdit={() => {
+          setEditing(viewing);
+          setViewing(null);
         }}
       />
     );
@@ -379,7 +408,7 @@ export function Members() {
                       />
                       <button
                         type="button"
-                        onClick={() => setEditing(m.id)}
+                        onClick={() => setViewing(m.id)}
                         className="truncate text-body-5 md:text-body-3 font-semibold text-grey-10 hover:text-primary transition-colors text-left"
                       >
                         {m.name}
@@ -454,7 +483,7 @@ export function Members() {
                         <td className="text-center text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
                           <button
                             type="button"
-                            onClick={() => setEditing(m.id)}
+                            onClick={() => setViewing(m.id)}
                             className="hover:text-primary transition-colors"
                           >
                             {m.name}
@@ -518,7 +547,7 @@ const emptyMember = {
   registrationType: "REGULAR",
   status: "ACTIVE",
 };
-function MemberEditor({ id, onBack }) {
+function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
   const { church } = useChurch();
   const [hydrated, setHydrated] = useState(null);
   const [form, setForm] = useState(emptyMember),
@@ -612,8 +641,7 @@ function MemberEditor({ id, onBack }) {
   }
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-10">{id ? "교인 수정" : "교인 등록"}</h2>
+      <div className="relative flex items-center justify-between">
         <button
           type="button"
           onClick={onBack}
@@ -621,6 +649,19 @@ function MemberEditor({ id, onBack }) {
         >
           ← 교인 목록으로
         </button>
+        <h2 className="absolute left-1/2 -translate-x-1/2 text-sub-tit-4 md:text-headline-5 font-bold text-grey-10">
+          {readOnly ? "교인 정보" : id ? "교인 수정" : "교인 등록"}
+        </h2>
+        {readOnly && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex items-center gap-1.5 rounded-full bg-blue-1 border border-primary/30 text-primary px-4 py-1.5 text-body-5 font-semibold hover:bg-blue-2 hover:border-primary transition-colors"
+          >
+            <img src={IcoPencil} className="w-3.5 h-3.5" alt="" />
+            수정
+          </button>
+        )}
       </div>
       <Loaded request={request}>
         {request.data && hydrated === request.data && (
@@ -635,19 +676,33 @@ function MemberEditor({ id, onBack }) {
                     required={key === "name" || key === "phone"}
                     value={form[key] || ""}
                     onChange={set(key)}
+                    disabled={readOnly}
                   />
                 </Field>
               ))}
-              <ImageUploadField
-                id="member-photo"
-                label="교인 사진"
-                value={form.photoUrl}
-                onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))}
-                aspect={3 / 4}
-                maxWidthClass="max-w-[8rem]"
-              />
+              {readOnly ? (
+                <div>
+                  <label className="block text-body-5 md:text-body-4 font-semibold text-grey-7 mb-2">
+                    교인 사진
+                  </label>
+                  <div className="w-full max-w-[8rem] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden" style={{ aspectRatio: 3 / 4 }}>
+                    {form.photoUrl && (
+                      <img src={form.photoUrl} alt="" className="w-full h-full object-cover" />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <ImageUploadField
+                  id="member-photo"
+                  label="교인 사진"
+                  value={form.photoUrl}
+                  onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))}
+                  aspect={3 / 4}
+                  maxWidthClass="max-w-[8rem]"
+                />
+              )}
               <Field label="성별">
-                <select className={input} value={form.gender || ""} onChange={set("gender")}>
+                <select className={input} value={form.gender || ""} onChange={set("gender")} disabled={readOnly}>
                   <option value="">미입력</option>
                   <option value="MALE">남</option>
                   <option value="FEMALE">여</option>
@@ -659,6 +714,7 @@ function MemberEditor({ id, onBack }) {
                   className={input}
                   value={form.baptismType || ""}
                   onChange={set("baptismType")}
+                  disabled={readOnly}
                 >
                   <option value="">미입력</option>
                   <option value="BAPTISM">세례</option>
@@ -670,6 +726,7 @@ function MemberEditor({ id, onBack }) {
                   className={input}
                   value={form.maritalStatus || ""}
                   onChange={set("maritalStatus")}
+                  disabled={readOnly}
                 >
                   <option value="">미입력</option>
                   <option value="SINGLE">미혼</option>
@@ -682,13 +739,14 @@ function MemberEditor({ id, onBack }) {
                   className={input}
                   value={form.registrationType}
                   onChange={set("registrationType")}
+                  disabled={readOnly}
                 >
                   <option value="REGULAR">일반</option>
                   <option value="TRANSFER_IN">전입</option>
                 </select>
               </Field>
               <Field label="교인 상태">
-                <select className={input} value={form.status} onChange={set("status")}>
+                <select className={input} value={form.status} onChange={set("status")} disabled={readOnly}>
                   {request.data[3]
                     .filter((s) => s.active || s.code === form.status)
                     .map((s) => (
@@ -699,20 +757,22 @@ function MemberEditor({ id, onBack }) {
                 </select>
               </Field>
               <Field label="관리자 메모">
-                <textarea className={input} value={form.note || ""} onChange={set("note")} />
+                <textarea className={input} value={form.note || ""} onChange={set("note")} disabled={readOnly} />
               </Field>
-              <div className="lg:col-span-2 flex justify-end pt-4">
-                <button className={button} disabled={action.busy}>
-                  저장
-                </button>
-              </div>
+              {!readOnly && (
+                <div className="lg:col-span-2 flex justify-end pt-4">
+                  <button className={button} disabled={action.busy}>
+                    저장
+                  </button>
+                </div>
+              )}
             </form>
             </div>
             {id && (
               <>
                 <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-3">
                   <h3 className="text-body-3 font-bold text-grey-10">가족 관계</h3>
-                  {currentFamily?.members?.filter((m) => m.memberId !== id).length > 0 && (
+                  {currentFamily?.members?.filter((m) => m.memberId !== id).length > 0 ? (
                     <ul className="space-y-2">
                       {currentFamily.members
                         .filter((m) => m.memberId !== id)
@@ -724,189 +784,226 @@ function MemberEditor({ id, onBack }) {
                               className="text-primary underline"
                             />
                             <span className="text-grey-6">{m.relationship || "관계 미입력"}</span>
-                            <button
-                              className={secondary}
-                              disabled={action.busy}
-                              onClick={() =>
-                                action.run(async () => {
-                                  await api.removeFamilyMember(currentFamily.id, m.memberId);
-                                  await request.refetch();
-                                })
-                              }
-                            >
-                              분리
-                            </button>
+                            {!readOnly && (
+                              <button
+                                className={secondary}
+                                disabled={action.busy}
+                                onClick={() =>
+                                  action.run(async () => {
+                                    await api.removeFamilyMember(currentFamily.id, m.memberId);
+                                    await request.refetch();
+                                  })
+                                }
+                              >
+                                분리
+                              </button>
+                            )}
                           </li>
                         ))}
                     </ul>
+                  ) : (
+                    readOnly && <p className="text-body-5 text-grey-6">연결된 가족이 없습니다.</p>
                   )}
-                  <div className="flex flex-col gap-4">
-                    {newFamilyRows.map((row, i) => (
-                      <div key={i} className="flex flex-col lg:flex-row lg:items-end gap-4">
-                        <div className="lg:flex-1">
-                          <MemberPicker
-                            churchId={church.id}
-                            label="가족으로 추가할 교인"
-                            value={row.member?.name || ""}
-                            onChange={(name, pickedId) =>
-                              updateNewFamilyRow(i, {
-                                member: pickedId ? { name, id: pickedId } : null,
-                              })
-                            }
-                          />
-                        </div>
-                        <Field label="추가할 교인과의 관계" className="lg:w-40">
-                          <select
-                            className={input}
-                            value={row.relationship}
-                            onChange={(e) =>
-                              updateNewFamilyRow(i, { relationship: e.target.value })
-                            }
-                          >
-                            <option value="">선택</option>
-                            {FAMILY_RELATIONSHIPS.map((r) => (
-                              <option key={r} value={r}>
-                                {r}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
-                        {newFamilyRows.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeNewFamilyRow(i)}
-                            className="shrink-0 self-end lg:self-auto text-body-5 text-grey-5 hover:text-red-500 transition-colors"
-                          >
-                            삭제
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={addNewFamilyRow}
-                      className="text-body-5 text-primary font-semibold hover:underline w-fit"
-                    >
-                      + 가족 구성원 추가
-                    </button>
-                  </div>
-                  <div className="flex justify-end">
-                    <button
-                      className={secondary}
-                      disabled={!newFamilyRows.some((r) => r.member) || action.busy}
-                      onClick={() =>
-                        action.run(async () => {
-                          const toAdd = newFamilyRows.filter((r) => r.member);
-                          let familyId = request.data[0].family?.id;
-                          if (!familyId) {
-                            const created = await api.saveFamily(null, `${form.name} 가족`);
-                            familyId = created.id;
-                            await api.addFamilyMember(familyId, id, "");
-                          }
-                          for (const row of toAdd) {
-                            await api.addFamilyMember(familyId, row.member.id, row.relationship);
-                          }
-                          setNewFamilyRows([{ member: null, relationship: "" }]);
-                          await request.refetch();
-                        })
-                      }
-                    >
-                      가족 구성원 저장
-                    </button>
-                  </div>
-                </div>
-                <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
-                  <div>
-                    <h3 className="text-body-3 font-bold text-grey-10">소속 지정</h3>
-                    <p className="text-body-5 text-grey-6 mt-1">
-                      직분·구역·부서는 단일 선택, 봉사는 다중 선택할 수 있습니다.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                    {Object.entries(types).map(([type, label]) => {
-                      const multi = type === "SERVICE";
-                      const options = request.data[2].filter(
-                        (a) => a.type === type && (a.active || memberships.includes(a.id)),
-                      );
-                      const otherIds = options.map((a) => a.id);
-                      return (
-                        <fieldset key={type} className="border border-grey-2 rounded-xl p-4">
-                          <legend className="text-body-5 font-bold text-grey-8 mb-2 px-1">
-                            {label}
-                          </legend>
-                          <div className="flex flex-col gap-2">
-                            {!multi && (
-                              <label className="flex items-center gap-2 text-body-5 text-grey-6">
-                                <input
-                                  type="radio"
-                                  name={`affiliation-${type}`}
-                                  className="w-4 h-4 accent-primary"
-                                  checked={!options.some((a) => memberships.includes(a.id))}
-                                  onChange={() =>
-                                    setMemberships((ids) => ids.filter((v) => !otherIds.includes(v)))
-                                  }
-                                />
-                                없음
-                              </label>
-                            )}
-                            {options.map((a) => (
-                              <label
-                                key={a.id}
-                                className="flex items-center gap-2 text-body-5 text-grey-8"
+                  {!readOnly && (
+                    <>
+                      <div className="flex flex-col gap-4">
+                        {newFamilyRows.map((row, i) => (
+                          <div key={i} className="flex flex-col lg:flex-row lg:items-end gap-4">
+                            <div className="lg:flex-1">
+                              <MemberPicker
+                                churchId={church.id}
+                                label="가족으로 추가할 교인"
+                                value={row.member?.name || ""}
+                                onChange={(name, pickedId) =>
+                                  updateNewFamilyRow(i, {
+                                    member: pickedId ? { name, id: pickedId } : null,
+                                  })
+                                }
+                              />
+                            </div>
+                            <Field label="추가할 교인과의 관계" className="lg:w-40">
+                              <select
+                                className={input}
+                                value={row.relationship}
+                                onChange={(e) =>
+                                  updateNewFamilyRow(i, { relationship: e.target.value })
+                                }
                               >
-                                <input
-                                  type={multi ? "checkbox" : "radio"}
-                                  name={multi ? undefined : `affiliation-${type}`}
-                                  className="w-4 h-4 accent-primary"
-                                  checked={memberships.includes(a.id)}
-                                  disabled={!a.active && !memberships.includes(a.id)}
-                                  onChange={(e) =>
-                                    setMemberships((ids) =>
-                                      multi
-                                        ? e.target.checked
-                                          ? [...ids, a.id]
-                                          : ids.filter((v) => v !== a.id)
-                                        : [...ids.filter((v) => !otherIds.includes(v)), a.id],
-                                    )
-                                  }
-                                />
-                                {a.name}
-                                {!a.active && " (사용 중지)"}
-                              </label>
-                            ))}
+                                <option value="">선택</option>
+                                {FAMILY_RELATIONSHIPS.map((r) => (
+                                  <option key={r} value={r}>
+                                    {r}
+                                  </option>
+                                ))}
+                              </select>
+                            </Field>
+                            {newFamilyRows.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeNewFamilyRow(i)}
+                                className="shrink-0 self-end lg:self-auto text-body-5 text-grey-5 hover:text-red-500 transition-colors"
+                              >
+                                삭제
+                              </button>
+                            )}
                           </div>
-                        </fieldset>
-                      );
-                    })}
-                  </div>
-                  <Field label="소속 변경 사유">
-                    <input
-                      className={input}
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                    />
-                  </Field>
-                  <div className="flex justify-end">
-                    <button
-                      className={secondary}
-                      disabled={!reason.trim() || action.busy}
-                      onClick={() =>
-                        action.run(async () => {
-                          await api.assign(id, memberships, reason);
-                          await request.refetch();
-                        })
-                      }
-                    >
-                      소속 저장
-                    </button>
-                  </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={addNewFamilyRow}
+                          className="text-body-5 text-primary font-semibold hover:underline w-fit"
+                        >
+                          + 가족 구성원 추가
+                        </button>
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          className={secondary}
+                          disabled={!newFamilyRows.some((r) => r.member) || action.busy}
+                          onClick={() =>
+                            action.run(async () => {
+                              const toAdd = newFamilyRows.filter((r) => r.member);
+                              let familyId = request.data[0].family?.id;
+                              if (!familyId) {
+                                const created = await api.saveFamily(null, `${form.name} 가족`);
+                                familyId = created.id;
+                                await api.addFamilyMember(familyId, id, "");
+                              }
+                              for (const row of toAdd) {
+                                await api.addFamilyMember(familyId, row.member.id, row.relationship);
+                              }
+                              setNewFamilyRows([{ member: null, relationship: "" }]);
+                              await request.refetch();
+                            })
+                          }
+                        >
+                          가족 구성원 저장
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
+                {readOnly ? (
+                  <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
+                    <h3 className="text-body-3 font-bold text-grey-10">소속</h3>
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                      {Object.entries(types).map(([type, label]) => {
+                        const assigned = (request.data[0].affiliations || []).filter(
+                          (a) => a.type === type,
+                        );
+                        return (
+                          <div key={type} className="border border-grey-2 rounded-xl p-4">
+                            <p className="text-body-5 font-bold text-grey-8 mb-2">{label}</p>
+                            {assigned.length ? (
+                              <ul className="space-y-1">
+                                {assigned.map((a) => (
+                                  <li key={a.id} className="text-body-5 text-grey-10">
+                                    {a.name}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="text-body-5 text-grey-5">없음</p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
+                    <div>
+                      <h3 className="text-body-3 font-bold text-grey-10">소속 지정</h3>
+                      <p className="text-body-5 text-grey-6 mt-1">
+                        직분·구역·부서는 단일 선택, 봉사는 다중 선택할 수 있습니다.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                      {Object.entries(types).map(([type, label]) => {
+                        const multi = type === "SERVICE";
+                        const options = request.data[2].filter(
+                          (a) => a.type === type && (a.active || memberships.includes(a.id)),
+                        );
+                        const otherIds = options.map((a) => a.id);
+                        return (
+                          <fieldset key={type} className="border border-grey-2 rounded-xl p-4">
+                            <legend className="text-body-5 font-bold text-grey-8 mb-2 px-1">
+                              {label}
+                            </legend>
+                            <div className="flex flex-col gap-2">
+                              {!multi && (
+                                <label className="flex items-center gap-2 text-body-5 text-grey-6">
+                                  <input
+                                    type="radio"
+                                    name={`affiliation-${type}`}
+                                    className="w-4 h-4 accent-primary"
+                                    checked={!options.some((a) => memberships.includes(a.id))}
+                                    onChange={() =>
+                                      setMemberships((ids) => ids.filter((v) => !otherIds.includes(v)))
+                                    }
+                                  />
+                                  없음
+                                </label>
+                              )}
+                              {options.map((a) => (
+                                <label
+                                  key={a.id}
+                                  className="flex items-center gap-2 text-body-5 text-grey-8"
+                                >
+                                  <input
+                                    type={multi ? "checkbox" : "radio"}
+                                    name={multi ? undefined : `affiliation-${type}`}
+                                    className="w-4 h-4 accent-primary"
+                                    checked={memberships.includes(a.id)}
+                                    disabled={!a.active && !memberships.includes(a.id)}
+                                    onChange={(e) =>
+                                      setMemberships((ids) =>
+                                        multi
+                                          ? e.target.checked
+                                            ? [...ids, a.id]
+                                            : ids.filter((v) => v !== a.id)
+                                          : [...ids.filter((v) => !otherIds.includes(v)), a.id],
+                                      )
+                                    }
+                                  />
+                                  {a.name}
+                                  {!a.active && " (사용 중지)"}
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        );
+                      })}
+                    </div>
+                    <Field label="소속 변경 사유">
+                      <input
+                        className={input}
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                      />
+                    </Field>
+                    <div className="flex justify-end">
+                      <button
+                        className={secondary}
+                        disabled={!reason.trim() || action.busy}
+                        onClick={() =>
+                          action.run(async () => {
+                            await api.assign(id, memberships, reason);
+                            await request.refetch();
+                          })
+                        }
+                      >
+                        소속 저장
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div className="bg-white rounded-2xl border border-grey-2 p-6">
                   <h3 className="text-body-3 font-bold text-grey-10 mb-2">변경 이력</h3>
                   {request.data[4].length ? (
                     <ul>
                       {request.data[4].map((a) => (
-                        <li className="py-3 border-b border-grey-2 text-body-5" key={a.id}>
+                        <li className="py-3 text-body-5" key={a.id}>
                           <div className="text-grey-7">
                             <time className="text-grey-5">
                               {new Date(a.createdAt).toLocaleString("ko-KR")}
@@ -921,9 +1018,9 @@ function MemberEditor({ id, onBack }) {
                               />
                             </span>
                           </div>
-                          <details className="mt-1">
+                          <details className="mt-2">
                             <summary className="text-primary cursor-pointer">
-                              변경 전·후 확인
+                              변경 이력 확인
                             </summary>
                             <HistoryDifference
                               before={a.before}
@@ -1084,7 +1181,7 @@ export function Affiliations() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 md:gap-5">
       <div className="flex items-center justify-end">
         <button
           type="button"
@@ -1194,45 +1291,56 @@ const fieldNames = {
   smallGroup: "봉사",
 };
 const CHANGE_REQUEST_STATUS_LABELS = { PENDING: "승인 대기", APPROVED: "승인", REJECTED: "반려", "": "전체" };
-const CHANGE_REQUEST_KIND_LABEL = { profile: "프로필", dept: "부서/직책" };
+const CHANGES_PAGE_SIZE = 10;
 
-/** 변경 전(회색 박스)·변경 후(진한 색 박스)를 나란히 보여주는 한 줄 — 사진은 이미지로. */
-function ChangeFieldRow({ label, before, after }) {
-  const isPhoto = label === fieldNames.photoUrl;
+/** 표의 "변경 전/후 내용" 한 칸 — 사진은 작은 썸네일(누르면 큰 비교 팝업), 그 외는
+ * 텍스트(변경 전은 회색, 변경 후는 진한 색)로 보여준다. */
+function ChangeValueCell({ label, value, tone, onViewPhoto }) {
+  if (label === fieldNames.photoUrl) {
+    return value ? (
+      <button type="button" onClick={onViewPhoto} aria-label={`${tone === "before" ? "변경 전" : "변경 후"} 사진 크게 보기`}>
+        <img
+          src={value}
+          alt={tone === "before" ? "변경 전 사진" : "변경 후 사진"}
+          className={`w-9 h-9 rounded-lg object-cover border ${tone === "before" ? "border-grey-3" : "border-primary"}`}
+        />
+      </button>
+    ) : (
+      <span className="text-grey-5">미입력</span>
+    );
+  }
   return (
-    <div className="flex items-center gap-2 text-body-5">
-      <span className="text-grey-6 shrink-0 w-14">{label}</span>
-      {isPhoto ? (
-        before ? (
-          <img
-            src={before}
-            alt="변경 전 사진"
-            className="w-9 h-9 rounded-lg object-cover border border-grey-3 shrink-0"
-          />
-        ) : (
-          <span className="rounded-lg bg-grey-1 text-grey-5 px-3 py-1.5 shrink-0">미입력</span>
-        )
-      ) : (
-        <span className="flex-1 min-w-0 truncate rounded-lg bg-grey-1 text-grey-6 px-3 py-1.5">
-          {before || "미입력"}
-        </span>
-      )}
-      <span className="text-grey-4 shrink-0">→</span>
-      {isPhoto ? (
-        after ? (
-          <img
-            src={after}
-            alt="변경 후 사진"
-            className="w-9 h-9 rounded-lg object-cover border border-primary shrink-0"
-          />
-        ) : (
-          <span className="rounded-lg bg-grey-1 text-grey-5 px-3 py-1.5 shrink-0">미입력</span>
-        )
-      ) : (
-        <span className="flex-1 min-w-0 truncate rounded-lg bg-primary text-white font-semibold px-3 py-1.5">
-          {after || "미입력"}
-        </span>
-      )}
+    <span className={tone === "before" ? "text-grey-6" : "text-grey-10 font-semibold"}>
+      {value || "미입력"}
+    </span>
+  );
+}
+
+/** 변경 요청 처리(승인/반려) 버튼 — 반려 사유는 프로필 수정/부서·직책 변경 모두 필수. */
+function ChangeDecisionButtons({ reason, onReasonChange, busy, onApprove, onReject }) {
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        aria-label="반려 사유"
+        className="w-full border border-grey-3 rounded-lg px-3.5 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary transition-colors"
+        placeholder="반려 사유"
+        value={reason || ""}
+        onChange={(e) => onReasonChange(e.target.value)}
+      />
+      <button
+        className="shrink-0 whitespace-nowrap px-3.5 py-2 text-body-5 rounded-lg border border-grey-3 text-grey-7 font-semibold hover:border-red-400 hover:text-red-500 disabled:opacity-50 transition-colors"
+        disabled={busy || !reason?.trim()}
+        onClick={onReject}
+      >
+        반려
+      </button>
+      <button
+        className="shrink-0 whitespace-nowrap px-3.5 py-2 text-body-5 rounded-lg bg-primary text-white font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+        disabled={busy}
+        onClick={onApprove}
+      >
+        승인
+      </button>
     </div>
   );
 }
@@ -1244,8 +1352,11 @@ function ChangeFieldRow({ label, before, after }) {
 // listPending()만 존재), "승인 대기"/"전체" 조회일 때만 같이 섞인다.
 export function Changes() {
   const currentUser = useAuth()?.currentUser;
+  const [, setSearchParams] = useSearchParams();
   const [status, setStatus] = useState("PENDING"),
-    [reasons, setReasons] = useState({});
+    [page, setPage] = useState(1),
+    [reasons, setReasons] = useState({}),
+    [viewing, setViewing] = useState(null);
   const profileRequest = useFetch(() => api.changes(status), [status], []);
   const includeDept = status === "PENDING" || status === "";
   const deptRequest = useFetch(
@@ -1258,6 +1369,8 @@ export function Changes() {
   const error = profileRequest.error || deptRequest.error;
   const refetchAll = () => Promise.all([profileRequest.refetch(), deptRequest.refetch()]);
 
+  // 프로필 수정 요청과 부서/직책(구역·부서·봉사) 변경 신청을 종류로 나누지 않고
+  // 날짜순 한 표에 합쳐서 보여준다 — kind는 승인/반려 API 호출을 구분할 때만 쓴다.
   const items = [
     ...profileRequest.data.map((r) => ({
       id: `profile-${r.id}`,
@@ -1274,23 +1387,40 @@ export function Changes() {
         after: typeof value === "object" ? null : value,
       })),
     })),
-    ...deptRequest.data.map((r) => ({
-      id: `dept-${r.id}`,
-      rawId: r.id,
-      kind: "dept",
-      memberId: r.memberId,
-      memberName: r.memberName,
-      status: "PENDING",
-      requestedAt: r.requestedAt,
-      fields: [
+    ...deptRequest.data.map((r) => {
+      const fields = [
         ["region", r.currentRegion, r.requestedRegion],
         ["department", r.currentDepartment, r.requestedDepartment],
         ["smallGroup", r.currentSmallGroup, r.requestedSmallGroup],
-      ]
-        .filter(([, before, after]) => (before || "") !== (after || ""))
-        .map(([key, before, after]) => ({ label: fieldNames[key], before, after })),
-    })),
+      ].filter(([, before, after]) => (before || "") !== (after || ""));
+      return {
+        id: `dept-${r.id}`,
+        rawId: r.id,
+        kind: "dept",
+        memberId: r.memberId,
+        memberName: r.memberName,
+        status: "PENDING",
+        requestedAt: r.requestedAt,
+        // 셋 다 같아 필터로 다 빠지는 경우는 거의 없지만, 혹시 그렇더라도 행 자체가
+        // 사라지지 않도록 원본 3개를 그대로 보여준다.
+        fields: (fields.length ? fields : [
+          ["region", r.currentRegion, r.requestedRegion],
+          ["department", r.currentDepartment, r.requestedDepartment],
+          ["smallGroup", r.currentSmallGroup, r.requestedSmallGroup],
+        ]).map(([key, before, after]) => ({ label: fieldNames[key], before, after })),
+      };
+    }),
   ].sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+
+  const totalPages = Math.max(1, Math.ceil(items.length / CHANGES_PAGE_SIZE));
+  const pageItems = items.slice((page - 1) * CHANGES_PAGE_SIZE, page * CHANGES_PAGE_SIZE);
+  // 엑셀처럼 요청 하나당 변경 항목 수만큼 행을 펼친다 — 이름/날짜/처리는 rowSpan으로 합친다.
+  const rows = pageItems.flatMap((r) => r.fields.map((f, i) => ({ r, f, first: i === 0 })));
+
+  function changeStatus(next) {
+    setStatus(next);
+    setPage(1);
+  }
 
   function approve(r) {
     void action.run(async () => {
@@ -1301,85 +1431,163 @@ export function Changes() {
   }
   function reject(r) {
     void action.run(async () => {
-      if (r.kind === "dept") await memberChangeRequestApi.reject(r.rawId, currentUser?.name || "관리자");
-      else await api.reject(r.rawId, reasons[r.id]);
+      if (r.kind === "dept") {
+        await memberChangeRequestApi.reject(r.rawId, reasons[r.id], currentUser?.name || "관리자");
+      } else {
+        await api.reject(r.rawId, reasons[r.id]);
+      }
       await refetchAll();
     });
   }
 
   return (
     <div>
-      <div className="bg-white rounded-2xl border border-grey-2 p-6 mb-4">
-        <Field label="요청 상태" className="max-w-xs">
-          <select className={input} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="PENDING">승인 대기</option>
-            <option value="APPROVED">승인</option>
-            <option value="REJECTED">반려</option>
-            <option value="">전체</option>
-          </select>
-        </Field>
+      <div className="max-w-xs mb-4">
+        <select className={input} value={status} onChange={(e) => changeStatus(e.target.value)}>
+          <option value="PENDING">승인 대기</option>
+          <option value="APPROVED">승인</option>
+          <option value="REJECTED">반려</option>
+          <option value="">전체</option>
+        </select>
       </div>
       <Loaded request={{ loading, error, refetch: refetchAll }}>
         {items.length ? (
-          <div className="flex flex-col gap-3">
-            {items.map((r) => (
-              <div key={r.id} className="bg-white rounded-2xl border border-grey-2 p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <MemberNameLink
-                      memberId={r.memberId}
-                      name={r.memberName}
-                      className="text-body-4 font-semibold text-grey-10"
-                    />
-                    <span className="text-body-6 text-grey-5 bg-grey-1 rounded-full px-2 py-0.5">
-                      {CHANGE_REQUEST_KIND_LABEL[r.kind]}
+          <>
+            {/* 모바일: 카드 목록 — 표의 rowSpan 구조(이름/날짜/처리를 여러 변경 항목 행에 걸쳐 합침)가
+                좁은 화면에서는 읽기 어려워, 요청 1건당 카드 1개로 바꿔 변경 항목을 안에 나열한다. */}
+            <div className="md:hidden flex flex-col gap-2.5">
+              {pageItems.map((r) => (
+                <div key={r.id} className="bg-white rounded-xl border border-grey-2 p-4">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => setSearchParams({ tab: "교인 목록", memberId: r.memberId })}
+                      className="text-body-5 font-semibold text-grey-10 hover:text-primary hover:underline transition-colors"
+                    >
+                      {r.memberName}
+                    </button>
+                    <span className="shrink-0 text-body-6 text-grey-5">
+                      {new Date(r.requestedAt).toLocaleDateString("ko-KR")}
                     </span>
                   </div>
-                  <span className="text-body-6 text-grey-5">
-                    {new Date(r.requestedAt).toLocaleDateString("ko-KR")} 신청
-                  </span>
+                  <div className="flex flex-col gap-3 mb-3">
+                    {r.fields.map((f) => (
+                      <div key={f.label}>
+                        <span className="block text-body-6 text-grey-5 mb-1">{f.label}</span>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="rounded-lg border border-grey-3 bg-grey-1 px-3 py-2 text-body-5">
+                            <p className="text-body-6 text-grey-5 mb-0.5">변경 전</p>
+                            <ChangeValueCell
+                              label={f.label}
+                              value={f.before}
+                              tone="before"
+                              onViewPhoto={() => setViewing({ memberName: r.memberName, before: f.before, after: f.after })}
+                            />
+                          </div>
+                          <div className="rounded-lg border border-primary bg-blue-1 px-3 py-2 text-body-5">
+                            <p className="text-body-6 text-primary mb-0.5">변경 후</p>
+                            <ChangeValueCell
+                              label={f.label}
+                              value={f.after}
+                              tone="after"
+                              onViewPhoto={() => setViewing({ memberName: r.memberName, before: f.before, after: f.after })}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {r.status === "PENDING" ? (
+                    <ChangeDecisionButtons
+                      reason={reasons[r.id]}
+                      onReasonChange={(v) => setReasons((f2) => ({ ...f2, [r.id]: v }))}
+                      busy={action.busy}
+                      onApprove={() => approve(r)}
+                      onReject={() => reject(r)}
+                    />
+                  ) : (
+                    <span className="text-body-5 text-grey-6">{r.rejectReason || "승인 완료"}</span>
+                  )}
                 </div>
-                <div className="flex flex-col gap-2 mb-4">
-                  {r.fields.map((f) => (
-                    <ChangeFieldRow key={f.label} {...f} />
-                  ))}
-                </div>
-                {r.status === "PENDING" ? (
-                  <>
-                    {r.kind === "profile" && (
-                      <Field label="반려 사유" className="mb-3">
-                        <input
-                          className={input}
-                          value={reasons[r.id] || ""}
-                          onChange={(e) => setReasons((f) => ({ ...f, [r.id]: e.target.value }))}
+              ))}
+            </div>
+
+            {/* 데스크톱: 표 */}
+            <div className="hidden md:block bg-white rounded-2xl border border-grey-2 overflow-hidden overflow-x-auto">
+              <table className="w-full border-collapse text-left text-body-5 md:text-body-4">
+                <thead>
+                  <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">
+                    <th className="px-4 py-3">이름</th>
+                    <th className="px-4 py-3">변경 항목</th>
+                    <th className="px-4 py-3">변경 전 내용</th>
+                    <th className="px-4 py-3">변경 후 내용</th>
+                    <th className="px-4 py-3">날짜</th>
+                    <th className="px-4 py-3">처리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ r, f, first }, i) => (
+                    <tr key={`${r.id}-${f.label}`} className={i < rows.length - 1 ? "border-b border-grey-2" : ""}>
+                      {first && (
+                        <td className="px-4 py-3.5 align-top whitespace-nowrap" rowSpan={r.fields.length}>
+                          <button
+                            type="button"
+                            onClick={() => setSearchParams({ tab: "교인 목록", memberId: r.memberId })}
+                            className="font-semibold text-grey-10 hover:text-primary hover:underline transition-colors"
+                          >
+                            {r.memberName}
+                          </button>
+                        </td>
+                      )}
+                      <td className="px-4 py-3.5 align-middle text-grey-7 whitespace-nowrap">{f.label}</td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <ChangeValueCell
+                          label={f.label}
+                          value={f.before}
+                          tone="before"
+                          onViewPhoto={() => setViewing({ memberName: r.memberName, before: f.before, after: f.after })}
                         />
-                      </Field>
-                    )}
-                    <div className="flex gap-2 justify-end">
-                      <button
-                        className="px-4 py-1.5 rounded-lg border border-grey-3 text-grey-7 text-body-5 font-semibold hover:border-red-400 hover:text-red-500 disabled:opacity-50 transition-colors"
-                        disabled={action.busy || (r.kind === "profile" && !reasons[r.id]?.trim())}
-                        onClick={() => reject(r)}
-                      >
-                        반려
-                      </button>
-                      <button
-                        className="px-4 py-1.5 rounded-lg bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-                        disabled={action.busy}
-                        onClick={() => approve(r)}
-                      >
-                        승인
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-body-5 text-grey-6">
-                    {r.rejectReason || "승인되어 교적에 반영되었습니다."}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <ChangeValueCell
+                          label={f.label}
+                          value={f.after}
+                          tone="after"
+                          onViewPhoto={() => setViewing({ memberName: r.memberName, before: f.before, after: f.after })}
+                        />
+                      </td>
+                      {first && (
+                        <td className="px-4 py-3.5 align-top text-grey-6 whitespace-nowrap" rowSpan={r.fields.length}>
+                          {new Date(r.requestedAt).toLocaleDateString("ko-KR")}
+                        </td>
+                      )}
+                      {first && (
+                        <td className="px-4 py-3.5 align-top" rowSpan={r.fields.length}>
+                          {r.status === "PENDING" ? (
+                            <ChangeDecisionButtons
+                              reason={reasons[r.id]}
+                              onReasonChange={(v) => setReasons((f2) => ({ ...f2, [r.id]: v }))}
+                              busy={action.busy}
+                              onApprove={() => approve(r)}
+                              onReject={() => reject(r)}
+                            />
+                          ) : (
+                            <span className="text-grey-6">{r.rejectReason || "승인 완료"}</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <NumberedPagination
+              total={items.length}
+              perPage={CHANGES_PAGE_SIZE}
+              current={Math.min(page, totalPages)}
+              onChange={setPage}
+            />
+          </>
         ) : (
           <div className="bg-white rounded-2xl border border-grey-2 py-16 text-center text-grey-5 text-body-5 md:text-body-3">
             {CHANGE_REQUEST_STATUS_LABELS[status] ?? status} 상태의 수정 요청이 없습니다.
@@ -1387,6 +1595,61 @@ export function Changes() {
         )}
       </Loaded>
       {action.error && <Message error>{action.error}</Message>}
+      {viewing && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: "rgba(0,0,0,.45)" }}
+        >
+          <div className="relative bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setViewing(null)}
+              aria-label="닫기"
+              className="absolute top-4 right-4 text-grey-5 hover:text-grey-8 transition-colors"
+            >
+              <img src={IcoClose} className="w-4 h-4" alt="" />
+            </button>
+            <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
+              {viewing.memberName} 프로필 사진
+            </h3>
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div>
+                <p className="text-body-5 text-grey-6 mb-2">변경 전</p>
+                {viewing.before ? (
+                  <img
+                    src={viewing.before}
+                    alt="변경 전 사진"
+                    className="w-full aspect-square rounded-xl object-cover border border-grey-3"
+                  />
+                ) : (
+                  <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
+                    미입력
+                  </div>
+                )}
+              </div>
+              <div>
+                <p className="text-body-5 text-primary font-semibold mb-2">변경 후</p>
+                {viewing.after ? (
+                  <img
+                    src={viewing.after}
+                    alt="변경 후 사진"
+                    className="w-full aspect-square rounded-xl object-cover border border-primary"
+                  />
+                ) : (
+                  <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
+                    미입력
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="button" className={button} onClick={() => setViewing(null)}>
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

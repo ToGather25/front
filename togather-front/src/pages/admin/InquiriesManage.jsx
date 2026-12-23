@@ -85,19 +85,9 @@ function AnswerForm({ id, initialValue, initialAuthor, initialMemberId, placehol
   return (
     <div className="mt-3 pt-3 border-t border-grey-2">
       {leaveGuardModal}
-      <input
-        type="text"
-        className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary mb-2"
-        value={author}
-        onChange={(e) => {
-          setAuthor(e.target.value);
-          setAuthorMemberId(null);
-        }}
-        placeholder="답변자 이름"
-      />
       <MemberPicker
         churchId={church.id}
-        label="답변자 교적 연결(선택)"
+        label="답변자"
         value={author}
         onChange={(name, memberId) => {
           setAuthor(name);
@@ -105,7 +95,7 @@ function AnswerForm({ id, initialValue, initialAuthor, initialMemberId, placehol
         }}
       />
       <textarea
-        className="w-full border border-grey-3 rounded-lg px-3 py-2 text-body-5 text-grey-10 focus:outline-none focus:border-primary"
+        className="w-full border border-grey-3 rounded-xl px-3 py-2 mt-3 text-body-5 text-grey-10 focus:outline-none focus:border-primary"
         rows={3}
         value={value}
         onChange={(e) => setValue(e.target.value)}

@@ -107,7 +107,7 @@ export default function RegistryImports() {
             sessionStorage.removeItem(key);
           }}
         />
-        <div className="flex items-center gap-3 p-3 border border-grey-2 rounded-xl">
+        <div className="flex items-center gap-3 p-3 border border-grey-2 rounded-2xl">
           <button
             type="button"
             className={secondary}
@@ -227,7 +227,7 @@ export default function RegistryImports() {
               </label>
             </>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             {job.status === "PREVIEW" && (
               <button
                 type="button"

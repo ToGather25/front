@@ -14,7 +14,7 @@
  */
 export default function AdminTabBar({ tabs, activeTab, onSelect }) {
   return (
-    <div className="flex overflow-x-auto gap-1 mb-6 border-b border-grey-2">
+    <div className="flex overflow-x-auto gap-1 mb-4 md:mb-5 border-b border-grey-2">
       {tabs.map((t) => {
         const tab = typeof t === "string" ? { key: t, label: t } : t;
         return (
