@@ -45,10 +45,10 @@ describe("교적부 관리 — 엑셀 이관", () => {
       }),
     );
     await userEvent.click(screen.getByRole("button", { name: "미리보기 검증" }));
-    expect(await screen.findByRole("button", { name: "검증한 교적 2명 반영" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "검증 교인 2명 반영" })).toBeDisabled();
     expect(imports.commit).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("checkbox", { name: "오류 행을 제외하고 정상 행만 반영" }));
-    await userEvent.click(screen.getByRole("button", { name: "검증한 교적 1명 반영" }));
+    await userEvent.click(screen.getByRole("button", { name: "검증 교인 1명 반영" }));
     await waitFor(() => expect(imports.commit).toHaveBeenCalledWith(familyId, true));
   });
 });

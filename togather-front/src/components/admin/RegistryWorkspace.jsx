@@ -17,7 +17,7 @@ import {
 } from "@/services/registryService";
 import { josaI } from "@/utils/korean";
 import IcoClose from "@/assets/web-icon/popup-close.svg";
-import IcoPencil from "@/assets/web-icon/pencil-line.png";
+import Disclosure from "@/components/admin/common/Disclosure";
 
 const input =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 bg-white text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -714,7 +714,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
   }
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative flex items-center justify-between">
+      <div className="relative flex items-center justify-between py-3">
         <button
           type="button"
           onClick={onBack}
@@ -726,12 +726,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
           {readOnly ? "교인 정보" : id ? "교인 수정" : "교인 등록"}
         </h2>
         {readOnly && (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex items-center gap-1.5 rounded-full bg-blue-1 border border-primary/30 text-primary px-4 py-1.5 text-body-5 font-semibold hover:bg-blue-2 hover:border-primary transition-colors"
-          >
-            {/* <img src={IcoPencil} className="w-3.5 h-3.5" alt="" /> */}
+          <button type="button" onClick={onEdit} className={smallSecondary}>
             수정
           </button>
         )}
@@ -1174,33 +1169,36 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     변경 이력
                   </h3>
                   {request.data[4].length ? (
-                    <ul>
+                    <ul className="divide-y divide-grey-2">
                       {request.data[4].map((a) => (
-                        <li className="py-3 text-body-5" key={a.id}>
-                          <div className="text-grey-7">
-                            <time className="text-grey-5">
+                        <li className="py-3" key={a.id}>
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <time className="text-body-6 text-grey-5">
                               {new Date(a.createdAt).toLocaleString("ko-KR")}
-                            </time>{" "}
-                            · {a.reason}
-                            <span className="ml-2 text-grey-6">
-                              처리자{"  "}
-                              <MemberNameLink
-                                memberId={a.actorMemberId}
-                                name={a.actorName || "관리자"}
-                                className="text-primary underline"
-                              />
+                            </time>
+                            <span className="text-body-5 font-semibold text-grey-9">
+                              {a.reason}
                             </span>
                           </div>
-                          <details className="mt-2">
-                            <summary className="text-primary cursor-pointer">
-                              변경 이력 확인
-                            </summary>
+                          <div className="mt-0.5 text-body-6 text-grey-6">
+                            처리자{" "}
+                            <MemberNameLink
+                              memberId={a.actorMemberId}
+                              name={a.actorName || "관리자"}
+                              className="text-primary underline"
+                            />
+                          </div>
+                          <Disclosure
+                            className="mt-2"
+                            buttonClassName="text-body-5 text-primary"
+                            summary="변경 이력 확인"
+                          >
                             <HistoryDifference
                               before={a.before}
                               after={a.after}
                               statusLabels={statusLabels}
                             />
-                          </details>
+                          </Disclosure>
                         </li>
                       ))}
                     </ul>

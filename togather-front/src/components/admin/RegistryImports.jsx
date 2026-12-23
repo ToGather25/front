@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { registryImportApi as api, downloadRegistryFile } from "@/services/registryService";
+import Disclosure from "@/components/admin/common/Disclosure";
 
 const stepLabel = "text-body-5 md:text-body-4 font-bold text-primary";
 
@@ -161,7 +162,7 @@ export default function RegistryImports() {
           >
             {
               {
-                PREVIEW: "미리보기",
+                PREVIEW: "결과 요약",
                 QUEUED: "반영 대기",
                 RUNNING: "반영 중",
                 COMPLETED: "반영 완료",
@@ -185,88 +186,92 @@ export default function RegistryImports() {
             </p>
           )}
           {job.status === "PREVIEW" && (
-            <>
-              <details className="border border-grey-2 rounded-xl p-3">
-                <summary className="cursor-pointer text-body-5 md:text-body-4 font-semibold text-grey-8">
-                  엑셀 항목 연결 확인 및 수정
-                </summary>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-3">
-                  {Object.entries(fields.data).map(([field, label]) => (
-                    <label
-                      key={field}
-                      className="flex flex-col gap-1.5 text-body-5 md:text-body-4 font-semibold text-grey-7"
+            <Disclosure
+              className="border border-grey-2 rounded-xl p-3"
+              buttonClassName="justify-between w-full text-body-5 md:text-body-4 font-semibold text-grey-8"
+              summary="엑셀 항목 연결 확인 및 수정"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {Object.entries(fields.data).map(([field, label]) => (
+                  <label
+                    key={field}
+                    className="flex flex-col gap-1.5 text-body-5 md:text-body-4 font-semibold text-grey-7"
+                  >
+                    {label}
+                    <select
+                      className={input}
+                      value={mapping[field] || ""}
+                      disabled={!file}
+                      onChange={(e) => setMapping((m) => ({ ...m, [field]: e.target.value }))}
                     >
-                      {label}
-                      <select
-                        className={input}
-                        value={mapping[field] || ""}
-                        disabled={!file}
-                        onChange={(e) => setMapping((m) => ({ ...m, [field]: e.target.value }))}
-                      >
-                        <option value="">연결 안 함</option>
-                        {job.headers.map((header) => (
-                          <option key={header} value={header}>
-                            {header}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ))}
-                </div>
-                <p className="mt-2 text-body-5 text-grey-6">
-                  항목 연결을 바꾼 후 ‘다시 검증’을 눌러 주세요.
-                </p>
-              </details>
-              <label className="flex items-center gap-2 text-body-5 text-grey-8">
+                      <option value="">연결 안 함</option>
+                      {job.headers.map((header) => (
+                        <option key={header} value={header}>
+                          {header}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-body-5 text-grey-6">
+                항목 연결을 바꾼 후 ‘다시 검증’을 눌러 주세요.
+              </p>
+            </Disclosure>
+          )}
+          <div className="space-y-3">
+            {job.status === "PREVIEW" && job.failed > 0 && (
+              <label className="flex items-center gap-2 text-body-5 md:text-body-4 text-grey-8">
                 <input
                   type="checkbox"
                   checked={onlyValid}
                   onChange={(e) => setOnlyValid(e.target.checked)}
+                  className="w-4 h-4 accent-primary"
                 />
                 오류 행을 제외하고 정상 행만 반영
               </label>
-            </>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            {job.status === "PREVIEW" && (
-              <button
-                type="button"
-                className={button}
-                disabled={
-                  busy ||
-                  !job.valid ||
-                  (job.failed > 0 && !onlyValid) ||
-                  JSON.stringify(mapping) !== JSON.stringify(job.mapping)
-                }
-                onClick={() => run(async () => setJob(await api.commit(job.id, onlyValid)))}
-              >
-                검증한 교적 {onlyValid ? job.valid : job.total}명 반영
-              </button>
             )}
-            {job.failed > 0 && (
-              <button
-                type="button"
-                className={secondary}
-                disabled={busy}
-                onClick={() =>
-                  run(async () =>
-                    downloadRegistryFile(await api.errors(job.id), "교적부-오류행.xlsx"),
-                  )
-                }
-              >
-                오류 행 다운로드
-              </button>
-            )}
-            {job.status !== "PREVIEW" && (
-              <button
-                type="button"
-                className={secondary}
-                disabled={busy}
-                onClick={() => run(async () => setJob(await api.job(job.id)))}
-              >
-                진행 상황 다시 확인
-              </button>
-            )}
+            <div className="flex gap-2 md:flex-wrap md:justify-end">
+              {job.status === "PREVIEW" && (
+                <button
+                  type="button"
+                  className={`${button} flex-1 md:flex-none`}
+                  disabled={
+                    busy ||
+                    !job.valid ||
+                    (job.failed > 0 && !onlyValid) ||
+                    JSON.stringify(mapping) !== JSON.stringify(job.mapping)
+                  }
+                  onClick={() => run(async () => setJob(await api.commit(job.id, onlyValid)))}
+                >
+                  검증 교인 {onlyValid ? job.valid : job.total}명 반영
+                </button>
+              )}
+              {job.failed > 0 && (
+                <button
+                  type="button"
+                  className={`${secondary} flex-1 md:flex-none`}
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () =>
+                      downloadRegistryFile(await api.errors(job.id), "교적부-오류행.xlsx"),
+                    )
+                  }
+                >
+                  오류 행 다운로드
+                </button>
+              )}
+              {job.status !== "PREVIEW" && (
+                <button
+                  type="button"
+                  className={`${secondary} flex-1 md:flex-none`}
+                  disabled={busy}
+                  onClick={() => run(async () => setJob(await api.job(job.id)))}
+                >
+                  진행 상황 다시 확인
+                </button>
+              )}
+            </div>
           </div>
 
           {/* 모바일: 카드 목록 */}
