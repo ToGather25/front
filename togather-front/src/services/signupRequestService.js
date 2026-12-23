@@ -23,9 +23,18 @@ export async function getSignupRequests(status = "PENDING") {
   return res.data.data;
 }
 
-/** 가입 승인 — 계정이 생성된다. @param {number} requestId */
-export async function approveSignupRequest(requestId) {
-  const res = await api.post(`/church/admin/signup-requests/${requestId}/approve`);
+/**
+ * 가입 승인 — 이름+생년월일로 교적부를 대조한다. 후보가 정확히 1명이면 바로 계정이 생성되지만(status
+ * "APPROVED"), 후보가 없으면("NEEDS_REGISTRATION_CONFIRM") confirmNewRegistration:true로, 2명
+ * 이상이면("NEEDS_CANDIDATE_SELECTION", candidates 중 하나) memberRegistryId로 다시 호출해야 승인된다.
+ * @param {number} requestId
+ * @param {{memberRegistryId?: number, confirmNewRegistration?: boolean}} [options]
+ * @returns {Promise<{accountId:number|null, completionToken:string|null,
+ *   status:"APPROVED"|"NEEDS_REGISTRATION_CONFIRM"|"NEEDS_CANDIDATE_SELECTION",
+ *   candidates:Array<{memberRegistryId:number, name:string, birthDate:string, phone:string}>}>}
+ */
+export async function approveSignupRequest(requestId, options) {
+  const res = await api.post(`/church/admin/signup-requests/${requestId}/approve`, options);
   return res.data.data;
 }
 

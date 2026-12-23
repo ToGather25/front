@@ -329,7 +329,7 @@
   --grid-nurture-desktop: 100px 1fr 140px 120px;
   --grid-jubolist-row: 72px 1fr 140px 140px;
   --grid-floor-guide: 300px 1fr;
-  --grid-admin-members: 48px 100px 120px 150px 120px 170px;
+  --grid-admin-members: 64px 1fr 1fr 1fr 1fr 180px;
   --grid-admin-notices-desktop: 48px 80px 1fr 80px 100px 80px 120px;
   --grid-admin-worship-desktop: 110px 110px 1fr 140px 100px 90px 220px;
   --grid-admin-events-desktop: 48px 90px 1fr 130px 120px 110px 200px;

@@ -119,8 +119,8 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     });
   });
 
-  it("승인을 누르면 approve를 호출하고 목록을 다시 불러온다", async () => {
-    api.post.mockResolvedValue({ data: { data: {} } });
+  it("승인을 누르면 approve를 호출하고(이름+생년월일 후보가 1명이라 바로 승인됨) 목록을 다시 불러온다", async () => {
+    api.post.mockResolvedValue({ data: { data: { status: "APPROVED" } } });
     const user = userEvent.setup();
     renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByRole("button", { name: "김은혜" });
@@ -131,9 +131,77 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     await user.click(screen.getAllByRole("button", { name: "승인" })[0]);
 
     await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith("/church/admin/signup-requests/101/approve"),
+      expect(api.post).toHaveBeenCalledWith(
+        "/church/admin/signup-requests/101/approve",
+        undefined,
+      ),
     );
     expect(await screen.findByText("대기 중인 가입 신청이 없습니다.")).toBeInTheDocument();
+  });
+
+  it("교적부 후보가 없으면 등록 확인 모달을 보여주고, 등록 및 승인하기를 누르면 confirmNewRegistration과 함께 다시 승인 요청한다", async () => {
+    api.post.mockResolvedValueOnce({
+      data: { data: { status: "NEEDS_REGISTRATION_CONFIRM", candidates: [] } },
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<MembersManage />, { withRouter: true });
+    await screen.findAllByRole("button", { name: "김은혜" });
+    await user.click(screen.getByRole("button", { name: /가입 승인 대기/ }));
+    await screen.findAllByText("홍길동");
+
+    await user.click(screen.getAllByRole("button", { name: "승인" })[0]);
+
+    expect(
+      await screen.findByText("교적부에 등록되어 있지 않은 성도입니다. 등록하시겠습니까?", {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+
+    api.post.mockResolvedValueOnce({ data: { data: { status: "APPROVED" } } });
+    await user.click(screen.getByRole("button", { name: "등록 및 승인하기" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/church/admin/signup-requests/101/approve", {
+        confirmNewRegistration: true,
+      }),
+    );
+  });
+
+  it("동명이인 후보가 여러 명이면 선택 모달을 보여주고, 고른 뒤 승인하기를 누르면 memberRegistryId와 함께 다시 승인 요청한다", async () => {
+    api.post.mockResolvedValueOnce({
+      data: {
+        data: {
+          status: "NEEDS_CANDIDATE_SELECTION",
+          candidates: [
+            { memberRegistryId: 10, name: "홍길동", birthDate: "1990-05-12", phone: "010-1111-2222" },
+            { memberRegistryId: 11, name: "홍길동", birthDate: "1990-05-12", phone: "010-9999-8888" },
+          ],
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderWithChurch(<MembersManage />, { withRouter: true });
+    await screen.findAllByRole("button", { name: "김은혜" });
+    await user.click(screen.getByRole("button", { name: /가입 승인 대기/ }));
+    await screen.findAllByText("홍길동");
+
+    await user.click(screen.getAllByRole("button", { name: "승인" })[0]);
+
+    const approveInModal = await screen.findByRole("button", { name: "승인하기" });
+    expect(approveInModal).toBeDisabled();
+
+    const radios = screen.getAllByRole("radio");
+    await user.click(radios[1]);
+    expect(approveInModal).toBeEnabled();
+
+    api.post.mockResolvedValueOnce({ data: { data: { status: "APPROVED" } } });
+    await user.click(approveInModal);
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/church/admin/signup-requests/101/approve", {
+        memberRegistryId: 11,
+      }),
+    );
   });
 
   it("거절이 실패하면 에러 메시지를 보여준다", async () => {
