@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { within, waitFor } from "@testing-library/react";
+import { within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import FindPassword from "./FindPassword";
@@ -18,12 +18,10 @@ function renderFindPassword() {
   return { ...result, desktop };
 }
 
-async function verifyIdentity(user, desktop) {
-  await user.type(desktop.getByPlaceholderText("example@email.com"), "member@example.com");
-  await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1234-5678");
-  await user.click(desktop.getByRole("button", { name: "전송" }));
-  await user.type(desktop.getByPlaceholderText("인증번호 6자리"), "123456");
-  await user.click(desktop.getByRole("button", { name: "재설정 링크 받기" }));
+async function fillForm(user, desktop) {
+  await user.type(desktop.getByLabelText("이메일"), "member@example.com");
+  await user.type(desktop.getByLabelText("휴대폰 번호"), "010-1234-5678");
+  await user.click(desktop.getByRole("button", { name: "재설정 메일 받기" }));
 }
 
 describe("FindPassword", () => {
@@ -31,70 +29,29 @@ describe("FindPassword", () => {
     vi.clearAllMocks();
   });
 
-  it("본인 확인에 성공하면 새 비밀번호 입력 단계로 넘어간다", async () => {
-    api.post.mockResolvedValue({ data: { data: { resetToken: "tok-1", expiresIn: 600 } } });
+  it("본인 확인에 성공하면 직접가입 이메일로 재설정 메일을 보내고 완료 화면을 보여준다", async () => {
+    api.post.mockResolvedValue({ data: { data: { provider: null, email: "member@example.com" } } });
     const user = userEvent.setup();
     const { desktop } = renderFindPassword();
 
-    await verifyIdentity(user, desktop);
+    await fillForm(user, desktop);
 
-    expect(await desktop.findByText("새 비밀번호 설정")).toBeInTheDocument();
-    expect(api.post).toHaveBeenCalledWith("/auth/find-password/verify", {
+    expect(await desktop.findByText("재설정 메일을 보냈습니다")).toBeInTheDocument();
+    expect(desktop.getByText("memb**@example.com")).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/auth/find-password", {
       email: "member@example.com",
       phone: "010-1234-5678",
     });
   });
 
-  it("새 비밀번호를 제출하면 재설정 토큰과 함께 보내고 완료 화면을 보여준다", async () => {
-    api.post.mockResolvedValue({ data: { data: { resetToken: "tok-1", expiresIn: 600 } } });
+  it("OAuth로 가입한 계정이면 안내 문구를 함께 보여준다", async () => {
+    api.post.mockResolvedValue({ data: { data: { provider: "google", email: "user@gmail.com" } } });
     const user = userEvent.setup();
     const { desktop } = renderFindPassword();
-    await verifyIdentity(user, desktop);
-    await desktop.findByText("새 비밀번호 설정");
 
-    api.post.mockResolvedValue({ data: { data: null } });
-    await user.type(desktop.getByLabelText("새 비밀번호"), "newpassword1");
-    await user.click(desktop.getByRole("button", { name: "비밀번호 변경" }));
+    await fillForm(user, desktop);
 
-    await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith("/auth/reset-password", {
-        resetToken: "tok-1",
-        newPassword: "newpassword1",
-      }),
-    );
-    expect(await desktop.findByText("비밀번호가 변경되었습니다")).toBeInTheDocument();
-  });
-
-  it("8자 미만 비밀번호는 서버에 보내지 않고 안내만 한다", async () => {
-    api.post.mockResolvedValue({ data: { data: { resetToken: "tok-1", expiresIn: 600 } } });
-    const user = userEvent.setup();
-    const { desktop } = renderFindPassword();
-    await verifyIdentity(user, desktop);
-    await desktop.findByText("새 비밀번호 설정");
-    api.post.mockClear();
-
-    await user.type(desktop.getByLabelText("새 비밀번호"), "short");
-    await user.click(desktop.getByRole("button", { name: "비밀번호 변경" }));
-
-    expect(await desktop.findByText("비밀번호는 8자 이상 입력해 주세요.")).toBeInTheDocument();
-    expect(api.post).not.toHaveBeenCalled();
-  });
-
-  it("재설정 토큰이 만료되면(404) 본인 확인 단계로 되돌린다", async () => {
-    api.post.mockResolvedValue({ data: { data: { resetToken: "tok-1", expiresIn: 600 } } });
-    const user = userEvent.setup();
-    const { desktop } = renderFindPassword();
-    await verifyIdentity(user, desktop);
-    await desktop.findByText("새 비밀번호 설정");
-
-    api.post.mockRejectedValue({ response: { status: 404, data: { code: "AR002" } } });
-    await user.type(desktop.getByLabelText("새 비밀번호"), "newpassword1");
-    await user.click(desktop.getByRole("button", { name: "비밀번호 변경" }));
-
-    expect(
-      await desktop.findByText("재설정 시간이 만료되었습니다. 본인 확인부터 다시 진행해 주세요."),
-    ).toBeInTheDocument();
-    expect(desktop.getByRole("button", { name: "재설정 링크 받기" })).toBeInTheDocument();
+    expect(await desktop.findByText(/구글 계정으로 가입하셨어요/)).toBeInTheDocument();
   });
 
   it("계정 정보가 일치하지 않으면(404) 확인 안내를 보여준다", async () => {
@@ -102,12 +59,24 @@ describe("FindPassword", () => {
     const user = userEvent.setup();
     const { desktop } = renderFindPassword();
 
-    await verifyIdentity(user, desktop);
+    await fillForm(user, desktop);
 
     expect(
       await desktop.findByText(
-        "계정 정보를 확인할 수 없습니다. 이메일과 휴대폰 번호를 확인해 주세요.",
+        "일치하는 계정을 찾을 수 없습니다. 이메일과 휴대폰 번호를 확인해 주세요.",
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("서버 오류(500)는 계정 없음과 다른 문구로 안내한다", async () => {
+    api.post.mockRejectedValue({ response: { status: 500 } });
+    const user = userEvent.setup();
+    const { desktop } = renderFindPassword();
+
+    await fillForm(user, desktop);
+
+    expect(
+      await desktop.findByText("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),
     ).toBeInTheDocument();
   });
 
@@ -116,7 +85,7 @@ describe("FindPassword", () => {
     const user = userEvent.setup();
     const { desktop } = renderFindPassword();
 
-    await verifyIdentity(user, desktop);
+    await fillForm(user, desktop);
 
     expect(desktop.getByRole("button", { name: "확인 중..." })).toBeDisabled();
   });

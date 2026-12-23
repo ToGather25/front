@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { within, waitFor } from "@testing-library/react";
+import { within, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import FindId from "./FindId";
@@ -20,10 +20,9 @@ function renderFindId() {
 
 async function fillForm(user, desktop) {
   await user.type(desktop.getByPlaceholderText("홍길동"), "홍길동");
+  fireEvent.change(desktop.getByLabelText("생년월일"), { target: { value: "1990-01-01" } });
   await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1234-5678");
-  await user.click(desktop.getByRole("button", { name: "전송" }));
-  await user.type(desktop.getByPlaceholderText("인증번호 6자리"), "123456");
-  await user.click(desktop.getByRole("button", { name: "아이디 찾기" }));
+  await user.click(desktop.getByRole("button", { name: "이메일 찾기" }));
 }
 
 describe("FindId", () => {
@@ -31,27 +30,34 @@ describe("FindId", () => {
     vi.clearAllMocks();
   });
 
-  it("이름·휴대폰 번호를 제출하면 POST /auth/find-id 결과를 마스킹해 보여준다", async () => {
-    api.post.mockResolvedValue({
-      data: { data: { loginId: "test1234", email: "test@example.com" } },
-    });
+  it("이름·생년월일·휴대폰 번호를 제출하면 직접가입 이메일을 마스킹해 보여준다", async () => {
+    api.post.mockResolvedValue({ data: { data: { provider: null, email: "test@example.com" } } });
     const user = userEvent.setup();
     const { desktop } = renderFindId();
 
     await fillForm(user, desktop);
 
-    await waitFor(() => expect(desktop.getByText("test****")).toBeInTheDocument(), {
+    await waitFor(() => expect(desktop.getByText("te**@example.com")).toBeInTheDocument(), {
       timeout: 2000,
     });
-    expect(api.post).toHaveBeenCalledWith("/auth/find-id", {
+    expect(api.post).toHaveBeenCalledWith("/auth/find-email", {
       name: "홍길동",
+      birthdate: "1990-01-01",
       phone: "010-1234-5678",
     });
-    expect(desktop.getByText("아이디를 찾았습니다")).toBeInTheDocument();
-    expect(desktop.getByRole("link", { name: "로그인으로 돌아가기" })).toHaveAttribute(
-      "href",
-      "/login",
-    );
+    expect(desktop.getByText("이메일을 찾았습니다")).toBeInTheDocument();
+    expect(desktop.getByRole("link", { name: "비밀번호 찾기" })).toBeInTheDocument();
+  });
+
+  it("OAuth로 가입한 계정이면 가입 플랫폼을 함께 보여주고 비밀번호 찾기 링크는 숨긴다", async () => {
+    api.post.mockResolvedValue({ data: { data: { provider: "kakao", email: "user@kakao.com" } } });
+    const user = userEvent.setup();
+    const { desktop } = renderFindId();
+
+    await fillForm(user, desktop);
+
+    expect(await desktop.findByText(/카카오 계정으로 가입하셨어요/)).toBeInTheDocument();
+    expect(desktop.queryByRole("link", { name: "비밀번호 찾기" })).not.toBeInTheDocument();
   });
 
   it("일치하는 계정이 없으면(404) 확인 안내를 보여준다", async () => {
@@ -63,7 +69,7 @@ describe("FindId", () => {
 
     expect(
       await desktop.findByText(
-        "일치하는 계정을 찾을 수 없습니다. 이름과 휴대폰 번호를 확인해 주세요.",
+        "일치하는 계정을 찾을 수 없습니다. 이름·생년월일·휴대폰 번호를 확인해 주세요.",
       ),
     ).toBeInTheDocument();
   });

@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vite-plus/test";
-import { maskLoginId, checkPasswordRules } from "./accountRecovery";
+import { maskEmail, checkPasswordRules } from "./accountRecovery";
 
-describe("maskLoginId", () => {
-  it("이메일 형식이면 로컬파트 뒤 2글자만 가리고 도메인은 그대로 보여준다", () => {
-    expect(maskLoginId("lyb0320@naver.com")).toBe("lyb03**@naver.com");
+describe("maskEmail", () => {
+  it("로컬파트 뒤 2글자만 가리고 도메인은 그대로 보여준다", () => {
+    expect(maskEmail("lyb0320@naver.com")).toBe("lyb03**@naver.com");
   });
 
-  it("일반 아이디는 앞 4글자만 보여준다", () => {
-    expect(maskLoginId("test1234")).toBe("test****");
+  it("로컬파트가 2글자 이하면 전체를 가린다", () => {
+    expect(maskEmail("ab@naver.com")).toBe("**@naver.com");
   });
 });
 

@@ -16,6 +16,7 @@ import Login from "@/pages/Login/Login";
 import OAuthCallback from "@/pages/Login/OAuthCallback";
 import FindPassword from "@/pages/FindPassword/FindPassword";
 import FindId from "@/pages/FindId/FindId";
+import ResetPassword from "@/pages/ResetPassword/ResetPassword";
 import Register from "@/pages/Register/Register";
 import SignupChoice from "@/pages/Register/SignupChoice";
 import SignupNext from "@/pages/Register/SignupNext";
@@ -87,6 +88,7 @@ export const routes = [
       { path: "login/oauth/callback", element: <OAuthCallback /> },
       { path: "find-password", element: <FindPassword /> },
       { path: "find-id", element: <FindId /> },
+      { path: "reset-password", element: <ResetPassword /> },
       { path: "register", element: <SignupChoice /> },
       { path: "register/form", element: <Register /> },
       { path: "register/next", element: <SignupNext /> },
