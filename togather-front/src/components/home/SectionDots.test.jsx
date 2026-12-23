@@ -66,7 +66,7 @@ describe("SectionDots — 데스크톱 섹션 스냅 스크롤", () => {
     const user = userEvent.setup();
     renderSections([0, 800, 1600]);
 
-    await user.click(await screen.findByRole("button", { name: "섹션 3로 이동" }));
+    await user.click(await screen.findByRole("button", { name: "섹션 3으로 이동" }));
 
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 1600, behavior: "smooth" });
   });

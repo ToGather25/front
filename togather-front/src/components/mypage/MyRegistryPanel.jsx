@@ -8,14 +8,7 @@ import MemberNameLink from "@/components/common/MemberNameLink";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
 import { ReadonlyField, StatusBadge } from "./shared";
-
-/** 마지막 글자 받침 유무로 "로/으로" 조사를 고른다(받침 없거나 ㄹ받침이면 "로"). */
-function josaRo(word) {
-  const code = word?.charCodeAt(word.length - 1) - 0xac00;
-  if (!(code >= 0 && code <= 11171)) return "로";
-  const batchim = code % 28;
-  return batchim === 0 || batchim === 8 ? "로" : "으로";
-}
+import { josaRo } from "@/utils/korean";
 
 const card = "bg-white border border-bluegrey-2 md:border-grey-3 rounded-xl md:rounded-2xl p-4 md:p-8";
 const sectionTitle = "text-body-3 md:text-sub-tit-4 font-bold text-grey-11 mb-3.5 md:mb-6";

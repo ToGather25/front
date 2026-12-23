@@ -6,6 +6,7 @@ import googleIcon from "@/assets/oAuth/google.png";
 import kakaoIcon from "@/assets/oAuth/kakao.png";
 import naverIcon from "@/assets/oAuth/naver.png";
 import { getOAuthAuthorizeUrl } from "@/services/oauthProviders";
+import { josaRo } from "@/utils/korean";
 
 // 버튼 배경은 각 provider 공식 브랜드 컬러를 따른다(카카오 노랑/구글 흰색/네이버 초록).
 const OAUTH_PROVIDERS = [
@@ -101,7 +102,7 @@ export default function SignupChoice() {
                   className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-body-3 font-semibold active:scale-[0.99] transition-all ${provider.className}`}
                 >
                   <img src={provider.icon} alt="" className="w-5 h-5 rounded-full object-cover" />
-                  {provider.name}로 시작하기
+                  {provider.name}{josaRo(provider.name)} 시작하기
                 </button>
               ))}
 

@@ -7,6 +7,8 @@ import googleIcon from "@/assets/oAuth/google.png";
 import kakaoIcon from "@/assets/oAuth/kakao.png";
 import naverIcon from "@/assets/oAuth/naver.png";
 import { getOAuthAuthorizeUrl } from "@/services/oauthProviders";
+import { getErrorMessage } from "@/utils/apiErrors";
+import { josaRo } from "@/utils/korean";
 import eyeIcon from "@/assets/web-icon/eye.svg";
 import eyeOffIcon from "@/assets/web-icon/eye-off.svg";
 
@@ -46,8 +48,8 @@ export default function LoginPage() {
     startTransition(async () => {
       try {
         await login({ email, password });
-      } catch {
-        pushToast("이메일 또는 비밀번호가 일치하지 않습니다.", "error");
+      } catch (error) {
+        pushToast(getErrorMessage(error), "error");
       }
     });
   }
@@ -133,7 +135,7 @@ export default function LoginPage() {
               <div className="flex items-center gap-5 text-body-5 text-grey-7">
                 <label className="flex items-center gap-1.5 cursor-pointer select-none">
                   <input type="checkbox" name="saveId" className="accent-blue-7 w-4 h-4" />
-                  아이디 저장
+                  이메일 저장
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer select-none">
                   <input type="checkbox" name="keepLogin" className="accent-blue-7 w-4 h-4" />
@@ -144,7 +146,7 @@ export default function LoginPage() {
                 to="/find-id"
                 className="text-body-5 text-blue-6 hover:text-blue-8 transition-colors"
               >
-                아이디/비밀번호 찾기
+                이메일/비밀번호 찾기
               </Link>
             </div>
 
@@ -169,7 +171,7 @@ export default function LoginPage() {
                 key={provider.key}
                 type="button"
                 onClick={() => handleOAuthClick(provider.key)}
-                aria-label={`${provider.name}로 로그인`}
+                aria-label={`${provider.name}${josaRo(provider.name)} 로그인`}
                 className="w-12 h-12 rounded-full border border-grey-2 flex items-center justify-center overflow-hidden hover:brightness-95 active:scale-95 transition-all"
               >
                 <img

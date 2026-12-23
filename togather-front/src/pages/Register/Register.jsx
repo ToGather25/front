@@ -7,7 +7,14 @@ import { useToast } from "@/contexts/ToastContext";
 import { OAUTH_PROVIDER_NAMES } from "@/services/oauthProviders";
 import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import MobileRegister from "@/pages/Register/MobileRegister";
-import { YEAR_OPTIONS, MONTH_OPTIONS, daysInMonth } from "@/pages/Register/registerFields";
+import {
+  YEAR_OPTIONS,
+  MONTH_OPTIONS,
+  daysInMonth,
+} from "@/pages/Register/registerFields";
+
+const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
 
 export default function Register() {
   const { church } = useChurch();
@@ -24,8 +31,12 @@ export default function Register() {
     birthMonth: "",
     birthDay: "",
     phone: "",
+    email: oauth?.email ?? "",
+    password: "",
+    confirm: "",
     agreePrivacy: false,
   });
+  const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -42,7 +53,34 @@ export default function Register() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    const nextValue = type === "checkbox" ? checked : value;
+    setForm((prev) => {
+      const next = { ...prev, [name]: nextValue };
+
+      if (name === "email") {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          email: value && !EMAIL_RULE.test(value) ? "이메일 형식으로 입력해 주세요." : "",
+        }));
+      }
+      if (name === "password") {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          password:
+            value && !PW_RULE.test(value) ? "영문·숫자·특수문자 조합 8자 이상이어야 합니다." : "",
+          confirm:
+            next.confirm && next.confirm !== value ? "비밀번호가 일치하지 않습니다." : "",
+        }));
+      }
+      if (name === "confirm") {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          confirm: value && value !== next.password ? "비밀번호가 일치하지 않습니다." : "",
+        }));
+      }
+
+      return next;
+    });
   };
 
   const handleBirthSelectChange = (e) => {
@@ -65,8 +103,12 @@ export default function Register() {
         name: form.name,
         birthdate,
         phone: form.phone,
+        email: form.email,
         agreePrivacy: form.agreePrivacy,
       };
+      if (!oauth) {
+        payload.password = form.password;
+      }
       if (oauth) {
         await oauthRegister(oauth.provider, {
           ...payload,
@@ -86,6 +128,12 @@ export default function Register() {
     }
   };
 
+  const canSubmit =
+    form.agreePrivacy &&
+    EMAIL_RULE.test(form.email) &&
+    (oauth || (PW_RULE.test(form.password) && form.password === form.confirm)) &&
+    status !== "submitting";
+
   const inputCls =
     "w-full px-4 py-3 border border-bluegrey-3 rounded-xl text-body-3 text-grey-10 placeholder:text-grey-5 focus:border-blue-7 outline-none transition-all";
   const birthSelectCls =
@@ -93,13 +141,9 @@ export default function Register() {
 
   if (status === "done") {
     return (
-      <>
-        {/* 모바일: 전체 화면(팝업 카드가 아니라 화면 자체로 보여준다) */}
-        <div
-          data-testid="mobile-register-done"
-          className="md:hidden min-h-[var(--h-viewport-minus-header)] flex flex-col items-center justify-center px-6 text-center"
-        >
-          <div className="w-14 h-14 rounded-full bg-blue-1 flex items-center justify-center mb-5">
+      <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center px-6">
+        <div className="w-full max-w-sm text-center">
+          <div className="w-14 h-14 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-5">
             <svg
               width="24"
               height="24"
@@ -113,59 +157,26 @@ export default function Register() {
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
-          <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-3">가입 신청이 완료되었습니다</h2>
-          <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
+          <h2 className="text-body-3 md:text-body-1 font-bold text-grey-11 mb-3">
+            가입 신청이 완료되었습니다
+          </h2>
+          <p className="text-body-4 text-grey-7 leading-relaxed mb-8">
             성도 확인을 위해 관리자 승인 대기 중입니다.
             <br />
+            승인이 완료되면 입력하신 이메일로 안내 메일이 발송됩니다.
+            <br />
             {oauth
-              ? `승인이 완료되면 ${OAUTH_PROVIDER_NAMES[oauth.provider]} 로그인 버튼으로 다시 로그인해 주세요.`
-              : "승인이 완료되면 입력하신 번호로 가입 링크가 발송됩니다."}
+              ? `메일의 링크에서 정보 입력을 마치시면 ${OAUTH_PROVIDER_NAMES[oauth.provider]} 로그인 버튼으로 로그인하실 수 있어요.`
+              : "메일의 링크에서 정보 입력을 마치시면 로그인하실 수 있어요."}
           </p>
           <Link
             to="/login"
-            className="w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+            className="inline-block w-2/3 md:w-full py-2.5 md:py-3.5 bg-blue-7 text-white rounded-xl text-body-5 md:text-body-4 md:text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
           >
             로그인으로 돌아가기
           </Link>
         </div>
-
-        {/* 데스크톱: 카드형 팝업 느낌 유지 */}
-        <div
-          data-testid="desktop-register-done"
-          className="hidden md:flex min-h-[var(--h-viewport-minus-header)] items-center justify-center bg-grey-1 px-6"
-        >
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-bluegrey-3 p-12 text-center">
-            <div className="w-16 h-16 rounded-full bg-blue-1 flex items-center justify-center mx-auto mb-6">
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#3B5280"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h2 className="text-sub-tit-2 font-bold text-grey-11 mb-3">가입 신청이 완료되었습니다</h2>
-            <p className="text-body-3 text-grey-7 leading-relaxed mb-8">
-              성도 확인을 위해 관리자 승인 대기 중입니다.
-              <br />
-              {oauth
-                ? `승인이 완료되면 ${OAUTH_PROVIDER_NAMES[oauth.provider]} 로그인 버튼으로 다시 로그인해 주세요.`
-                : "승인이 완료되면 입력하신 번호로 가입 링크가 발송됩니다."}
-            </p>
-            <Link
-              to="/login"
-              className="inline-block w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
-            >
-              로그인으로 돌아가기
-            </Link>
-          </div>
-        </div>
-      </>
+      </div>
     );
   }
 
@@ -193,7 +204,9 @@ export default function Register() {
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </div>
-            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-3">신청을 확인해 주세요</h3>
+            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-3">
+              신청을 확인해 주세요
+            </h3>
             <p className="text-body-3 text-grey-7 leading-relaxed mb-6">
               이미 등록된 정보거나
               <br />
@@ -219,226 +232,24 @@ export default function Register() {
         ) : (
           <MobileRegister
             form={form}
+            errors={errors}
             status={status}
             submitError={submitError}
             onChange={handleChange}
             onSubmit={handleSubmit}
-            oauthProviderName={oauth ? OAUTH_PROVIDER_NAMES[oauth.provider] : null}
+            oauthProviderName={
+              oauth ? OAUTH_PROVIDER_NAMES[oauth.provider] : null
+            }
           />
         )}
       </div>
 
-      <div data-testid="desktop-register" className="hidden md:flex min-h-[var(--h-viewport-minus-header)]">
-        {/* 왼쪽 브랜드 패널 */}
-        <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
-
-          <div className="relative">
-            <h1 className="text-headline-4 font-bold text-white mb-3">
-              {church?.name ?? "ToGather"}
-            </h1>
-            <p className="text-body-2 text-white/70 leading-relaxed">
-              교회 성도님들을 위한
-              <br />
-              커뮤니티 서비스 회원가입
-            </p>
-          </div>
-
-          <div className="relative">
-            <div className="border-t border-white/20 pt-8">
-              <p className="text-body-4 text-white/50 mb-5">가입 절차</p>
-              <ol className="flex flex-col gap-4">
-                {[
-                  { step: "01", text: "정보 입력 및 가입 신청" },
-                  { step: "02", text: "관리자 승인 후 가입 링크 발송" },
-                  { step: "03", text: "링크를 통해 계정 생성 완료" },
-                ].map(({ step, text }) => (
-                  <li key={step} className="flex items-center gap-3">
-                    <span className="text-body-5 font-bold text-blue-4 w-8 shrink-0">{step}</span>
-                    <span className="text-body-4 text-white/80">{text}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-
-        {/* 오른쪽 폼 영역 */}
-        <div className="flex-1 flex items-center justify-center bg-white px-8 py-12 overflow-y-auto">
-          <div className="w-full max-w-md">
-            {/* 단계 표시 */}
-            <div className="hidden md:flex items-center gap-2 mb-8">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-blue-7 text-white text-body-5 font-bold flex items-center justify-center">
-                  1
-                </span>
-                <span className="text-body-4 font-semibold text-blue-7">정보 입력</span>
-              </div>
-              <div className="flex-1 h-px bg-bluegrey-2 mx-1" />
-              <div className="flex items-center gap-2 opacity-40">
-                <span className="w-6 h-6 rounded-full bg-bluegrey-3 text-white text-body-5 font-bold flex items-center justify-center">
-                  2
-                </span>
-                <span className="text-body-4 text-grey-6">계정 생성</span>
-              </div>
-            </div>
-
-            <div className="hidden md:block mb-8">
-              <h2 className="text-headline-5 font-bold text-grey-11 mb-2">회원가입</h2>
-              <p className="text-body-3 text-grey-6">
-                {oauth
-                  ? `${OAUTH_PROVIDER_NAMES[oauth.provider]} 계정으로 가입을 진행합니다. 나머지 정보만 입력해 주세요.`
-                  : `${church?.name ?? "교회"} 성도이신가요? 먼저 정보를 입력해 주세요.`}
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <div>
-                <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                  이름 <span className="text-red-400">*</span>
-                </label>
-                <input
-                  name="name"
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="이름을 입력하세요"
-                  className={inputCls}
-                />
-              </div>
-
-              <div>
-                <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                  생년월일 <span className="text-red-400">*</span>
-                </label>
-                <div className="flex items-center gap-2">
-                  <select
-                    name="birthYear"
-                    required
-                    value={form.birthYear}
-                    onChange={handleBirthSelectChange}
-                    className={`${birthSelectCls} flex-1`}
-                  >
-                    <option value="" disabled>
-                      년도
-                    </option>
-                    {YEAR_OPTIONS.map((y) => (
-                      <option key={y} value={y}>
-                        {y}년
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    name="birthMonth"
-                    required
-                    value={form.birthMonth}
-                    onChange={handleBirthSelectChange}
-                    className={`${birthSelectCls} flex-1`}
-                  >
-                    <option value="" disabled>
-                      월
-                    </option>
-                    {MONTH_OPTIONS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}월
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    name="birthDay"
-                    required
-                    value={form.birthDay}
-                    onChange={handleChange}
-                    className={`${birthSelectCls} flex-1`}
-                  >
-                    <option value="" disabled>
-                      일
-                    </option>
-                    {Array.from(
-                      { length: daysInMonth(form.birthYear, form.birthMonth) },
-                      (_, i) => i + 1,
-                    ).map((d) => (
-                      <option key={d} value={d}>
-                        {d}일
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                  휴대폰 번호 <span className="text-red-400">*</span>
-                </label>
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="010-0000-0000"
-                  className={inputCls}
-                />
-              </div>
-
-              <div className="flex items-start gap-3 py-1">
-                <input
-                  id="agreePrivacy"
-                  name="agreePrivacy"
-                  type="checkbox"
-                  required
-                  checked={form.agreePrivacy}
-                  onChange={handleChange}
-                  className="w-4 h-4 mt-0.5 accent-blue-7 shrink-0"
-                />
-                <label
-                  htmlFor="agreePrivacy"
-                  className="text-body-4 text-grey-7 cursor-pointer select-none leading-relaxed"
-                >
-                  <span className="text-red-400">*</span> 개인정보 수집·이용에 동의합니다. 수집된
-                  정보는 교회 구성원 관리 목적으로만 사용됩니다.{" "}
-                  <Link to="/privacy" className="text-blue-6 hover:underline">
-                    개인정보처리방침
-                  </Link>
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={status === "submitting" || !form.agreePrivacy}
-                className="w-full py-3.5 mt-1 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-              >
-                {status === "submitting" ? "신청 중..." : "가입 신청하기"}
-              </button>
-              {submitError && (
-                <p className="text-body-4 text-red-500 bg-red-50 rounded-xl px-4 py-3">
-                  {submitError}
-                </p>
-              )}
-            </form>
-
-            <p className="text-center text-body-4 text-grey-6 mt-8 border-t border-grey-2 pt-6">
-              이미 계정이 있으신가요?{" "}
-              <Link to="/login" className="text-blue-12 hover:underline font-semibold">
-                로그인
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 중복 신청 모달 — 데스크톱 전용(모바일은 위에서 전체 화면으로 보여준다) */}
-      {showDuplicateModal && (
+      {showDuplicateModal ? (
         <div
-          data-testid="desktop-duplicate-modal"
-          className="hidden md:flex fixed inset-0 bg-black/50 items-center justify-center z-50 px-4"
-          onClick={() => setShowDuplicateModal(false)}
+          data-testid="desktop-duplicate-screen"
+          className="hidden md:flex min-h-[var(--h-viewport-minus-header)] items-center justify-center px-6"
         >
-          <div
-            className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-sm text-center">
             <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-5">
               <svg
                 width="24"
@@ -455,8 +266,10 @@ export default function Register() {
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </div>
-            <h3 className="text-sub-tit-4 font-bold text-grey-11 mb-3">신청을 확인해 주세요</h3>
-            <p className="text-body-3 text-grey-7 leading-relaxed mb-6">
+            <h3 className="text-body-3 md:text-body-1 font-bold text-grey-11 mb-3">
+              신청을 확인해 주세요
+            </h3>
+            <p className="text-body-4 text-grey-7 leading-relaxed mb-8">
               이미 등록된 정보거나
               <br />
               승인 대기 중인 휴대폰 번호입니다.
@@ -473,10 +286,283 @@ export default function Register() {
             </button>
             <button
               onClick={() => setShowDuplicateModal(false)}
-              className="w-full py-3 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+              className="w-2/3 md:w-full mx-auto block py-2.5 md:py-3.5 bg-blue-7 text-white rounded-xl text-body-5 md:text-body-4 md:text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
             >
               확인
             </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          data-testid="desktop-register"
+          className="hidden md:flex min-h-[var(--h-viewport-minus-header)]"
+        >
+          {/* 왼쪽 브랜드 패널 */}
+          <div className="hidden lg:flex lg:w-[45%] bg-blue-9 flex-col justify-between p-14 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-10 via-blue-9 to-blue-7 opacity-90" />
+
+            <div className="relative">
+              <h1 className="text-headline-4 font-bold text-white mb-3">
+                {church?.name ?? "ToGather"}
+              </h1>
+              <p className="text-body-2 text-white/70 leading-relaxed">
+                교회 성도님들을 위한
+                <br />
+                커뮤니티 서비스 회원가입
+              </p>
+            </div>
+
+            <div className="relative">
+              <div className="border-t border-white/20 pt-8">
+                <p className="text-body-4 text-white/50 mb-5">가입 절차</p>
+                <ol className="flex flex-col gap-4">
+                  {[
+                    { step: "01", text: "정보 입력 및 가입 신청" },
+                    { step: "02", text: "관리자 승인 후 이메일로 안내 발송" },
+                    { step: "03", text: "메일의 링크에서 정보 입력 완료" },
+                  ].map(({ step, text }) => (
+                    <li key={step} className="flex items-center gap-3">
+                      <span className="text-body-5 font-bold text-blue-4 w-8 shrink-0">
+                        {step}
+                      </span>
+                      <span className="text-body-4 text-white/80">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          {/* 오른쪽 폼 영역 */}
+          <div className="flex-1 flex items-center justify-center bg-white px-8 py-12 overflow-y-auto">
+            <div className="w-full max-w-md">
+              {/* 단계 표시 */}
+              <div className="hidden md:flex items-center gap-2 mb-8">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-7 text-white text-body-5 font-bold flex items-center justify-center">
+                    1
+                  </span>
+                  <span className="text-body-4 font-semibold text-blue-7">
+                    정보 입력
+                  </span>
+                </div>
+                <div className="flex-1 h-px bg-bluegrey-2 mx-1" />
+                <div className="flex items-center gap-2 opacity-40">
+                  <span className="w-6 h-6 rounded-full bg-bluegrey-3 text-white text-body-5 font-bold flex items-center justify-center">
+                    2
+                  </span>
+                  <span className="text-body-4 text-grey-6">정보 입력 완료</span>
+                </div>
+              </div>
+
+              <div className="hidden md:block mb-8">
+                <h2 className="text-headline-5 font-bold text-grey-11 mb-2">
+                  회원가입
+                </h2>
+                <p className="text-body-3 text-grey-6">
+                  {oauth
+                    ? `${OAUTH_PROVIDER_NAMES[oauth.provider]} 계정으로 가입을 진행합니다. 나머지 정보만 입력해 주세요.`
+                    : `${church?.name ?? "교회"} 성도이신가요? 먼저 정보를 입력해 주세요.`}
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <div>
+                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                    이름 <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    name="name"
+                    type="text"
+                    required
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="이름을 입력하세요"
+                    className={inputCls}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                    생년월일 <span className="text-red-400">*</span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <select
+                      name="birthYear"
+                      required
+                      value={form.birthYear}
+                      onChange={handleBirthSelectChange}
+                      className={`${birthSelectCls} flex-1`}
+                    >
+                      <option value="" disabled>
+                        년도
+                      </option>
+                      {YEAR_OPTIONS.map((y) => (
+                        <option key={y} value={y}>
+                          {y}년
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      name="birthMonth"
+                      required
+                      value={form.birthMonth}
+                      onChange={handleBirthSelectChange}
+                      className={`${birthSelectCls} flex-1`}
+                    >
+                      <option value="" disabled>
+                        월
+                      </option>
+                      {MONTH_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}월
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      name="birthDay"
+                      required
+                      value={form.birthDay}
+                      onChange={handleChange}
+                      className={`${birthSelectCls} flex-1`}
+                    >
+                      <option value="" disabled>
+                        일
+                      </option>
+                      {Array.from(
+                        {
+                          length: daysInMonth(form.birthYear, form.birthMonth),
+                        },
+                        (_, i) => i + 1,
+                      ).map((d) => (
+                        <option key={d} value={d}>
+                          {d}일
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                    휴대폰 번호 <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    name="phone"
+                    type="tel"
+                    required
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="010-0000-0000"
+                    className={inputCls}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                    이메일 <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="example@email.com"
+                    className={inputCls}
+                  />
+                  <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">
+                    {errors.email}
+                  </p>
+                </div>
+
+                {!oauth && (
+                  <>
+                    <div>
+                      <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                        비밀번호 <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        name="password"
+                        type="password"
+                        required
+                        value={form.password}
+                        onChange={handleChange}
+                        placeholder="영문·숫자·특수문자 조합 8자 이상"
+                        className={inputCls}
+                      />
+                      <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">
+                        {errors.password}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                        비밀번호 확인 <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        name="confirm"
+                        type="password"
+                        required
+                        value={form.confirm}
+                        onChange={handleChange}
+                        placeholder="비밀번호를 한 번 더 입력하세요"
+                        className={inputCls}
+                      />
+                      <p className="mt-1 h-[var(--size-18)] text-body-5 text-red-500">
+                        {errors.confirm}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                <div className="flex items-start gap-3 py-1">
+                  <input
+                    id="agreePrivacy"
+                    name="agreePrivacy"
+                    type="checkbox"
+                    required
+                    checked={form.agreePrivacy}
+                    onChange={handleChange}
+                    className="w-4 h-4 mt-0.5 accent-blue-7 shrink-0"
+                  />
+                  <label
+                    htmlFor="agreePrivacy"
+                    className="text-body-4 text-grey-7 cursor-pointer select-none leading-relaxed"
+                  >
+                    <span className="text-red-400">*</span> 개인정보 수집·이용에
+                    동의합니다. 수집된 정보는 교회 구성원 관리 목적으로만
+                    사용됩니다.{" "}
+                    <Link to="/privacy" className="text-blue-6 hover:underline">
+                      개인정보처리방침
+                    </Link>
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  className="w-full py-3.5 mt-1 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+                >
+                  {status === "submitting" ? "신청 중..." : "가입 신청하기"}
+                </button>
+                {submitError && (
+                  <p className="text-body-4 text-red-500 bg-red-50 rounded-xl px-4 py-3 whitespace-pre-line">
+                    {submitError}
+                  </p>
+                )}
+              </form>
+
+              <p className="text-center text-body-4 text-grey-6 mt-8 border-t border-grey-2 pt-6">
+                이미 계정이 있으신가요?{" "}
+                <Link
+                  to="/login"
+                  className="text-blue-12 hover:underline font-semibold"
+                >
+                  로그인
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       )}

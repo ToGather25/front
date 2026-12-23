@@ -32,6 +32,8 @@ describe("OAuthCallback", () => {
     sessionStorage.setItem("oauth_provider", "kakao");
     renderCallback("?code=abc123&state=tampered-state");
 
+    // 메시지에 "\n"이 들어 있어 화면에선 whitespace-pre-line으로 줄바꿈되지만,
+    // RTL의 기본 정규화는 공백을 한 칸으로 합치므로 매칭 문자열은 공백으로 적는다.
     expect(
       await screen.findByText("로그인 요청이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요."),
     ).toBeInTheDocument();

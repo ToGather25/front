@@ -17,6 +17,7 @@ import {
   FUTURE_WEEKS,
 } from "@/utils/pendingWorship";
 import { useToast } from "@/contexts/ToastContext";
+import { josaI } from "@/utils/korean";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 
@@ -180,7 +181,7 @@ export default function PendingWorshipTab({ onRegister }) {
           </div>
           {visibleRows.length === 0 ? (
             <p className="text-body-5 text-grey-5 py-4">
-              {activeGroupDef.label}가 없습니다.
+              {activeGroupDef.label}{josaI(activeGroupDef.label)} 없습니다.
             </p>
           ) : (
             <div className="flex flex-col gap-2">

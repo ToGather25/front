@@ -165,7 +165,7 @@ export default function Contact() {
               </div>
 
               {error && (
-                <p role="alert" className="text-body-4 text-red-500">
+                <p role="alert" className="text-body-4 text-red-500 whitespace-pre-line">
                   {error}
                 </p>
               )}

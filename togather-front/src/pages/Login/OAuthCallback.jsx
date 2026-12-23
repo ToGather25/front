@@ -29,7 +29,7 @@ export default function OAuthCallback() {
     sessionStorage.removeItem("oauth_provider");
 
     if (!code || !provider || !returnedState || returnedState !== expectedState) {
-      setError("로그인 요청이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요.");
+      setError("로그인 요청이 올바르지 않거나 만료되었습니다.\n다시 시도해 주세요.");
       return;
     }
 
@@ -49,10 +49,28 @@ export default function OAuthCallback() {
     <div className="min-h-[var(--h-viewport-minus-header)] flex items-center justify-center px-6">
       {error ? (
         <div className="w-full max-w-sm text-center">
-          <p className="text-body-3 text-grey-8 mb-6">{error}</p>
+          <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#ef4444"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <p className="text-body-3 md:text-body-1 font-bold text-grey-11 mb-10 whitespace-pre-line">
+            {error}
+          </p>
           <Link
             to="/login"
-            className="inline-block w-full py-3.5 bg-blue-7 text-white rounded-xl text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
+            className="inline-block w-2/3 md:w-full py-2.5 md:py-3.5 bg-blue-7 text-white rounded-xl text-body-5 md:text-body-4 md:text-btn-normal font-semibold hover:bg-blue-8 transition-colors"
           >
             로그인으로 돌아가기
           </Link>

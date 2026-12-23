@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
+import { josaI } from "@/utils/korean";
 import FallbackImage from "./FallbackImage";
 import EmptyState from "@/components/common/EmptyState";
 import AvatarIcon from "@/assets/web-icon/mypage-user-blue.svg";
@@ -190,7 +191,11 @@ export default function Staff() {
         <div className="flex-1 w-full min-w-0">
           {isEmpty ? (
             <EmptyState
-              message={isSearching ? "검색 결과가 없습니다." : `해당하는 ${activeChip}가 없습니다.`}
+              message={
+                isSearching
+                  ? "검색 결과가 없습니다."
+                  : `해당하는 ${activeChip}${josaI(activeChip)} 없습니다.`
+              }
               className="border-none"
             />
           ) : (

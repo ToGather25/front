@@ -22,16 +22,23 @@ function renderRegister() {
 }
 
 function desktopModal(container) {
-  return within(container.querySelector('[data-testid="desktop-duplicate-modal"]'));
+  return within(container.querySelector('[data-testid="desktop-duplicate-screen"]'));
 }
 
-async function fillBasicFields(user, desktopEl, { name = "김철수", phone = "010-1111-2222" } = {}) {
+async function fillBasicFields(
+  user,
+  desktopEl,
+  { name = "김철수", phone = "010-1111-2222", email = "kim@example.com" } = {},
+) {
   const desktop = within(desktopEl);
   await user.type(desktop.getByPlaceholderText("이름을 입력하세요"), name);
   await user.selectOptions(desktopEl.querySelector('select[name="birthYear"]'), "1995");
   await user.selectOptions(desktopEl.querySelector('select[name="birthMonth"]'), "5");
   await user.selectOptions(desktopEl.querySelector('select[name="birthDay"]'), "10");
   await user.type(desktop.getByPlaceholderText("010-0000-0000"), phone);
+  await user.type(desktop.getByPlaceholderText("example@email.com"), email);
+  await user.type(desktop.getByPlaceholderText("영문·숫자·특수문자 조합 8자 이상"), "Passw0rd!");
+  await user.type(desktop.getByPlaceholderText("비밀번호를 한 번 더 입력하세요"), "Passw0rd!");
   await user.click(desktop.getByLabelText(/개인정보 수집.*동의합니다/));
 }
 
@@ -70,6 +77,8 @@ describe("Register", () => {
         name: "김철수",
         birthdate: "1995-05-10",
         phone: "010-1111-2222",
+        email: "kim@example.com",
+        password: "Passw0rd!",
         agreePrivacy: true,
       }),
     );
@@ -103,6 +112,7 @@ describe("Register", () => {
     await user.selectOptions(desktopEl.querySelector('select[name="birthMonth"]'), "5");
     await user.selectOptions(desktopEl.querySelector('select[name="birthDay"]'), "10");
     await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
+    await user.type(desktop.getByPlaceholderText("example@email.com"), "hong@example.com");
     await user.click(desktop.getByLabelText(/개인정보 수집.*동의합니다/));
     await user.click(desktop.getByRole("button", { name: "가입 신청하기" }));
 
@@ -113,9 +123,12 @@ describe("Register", () => {
           name: "홍길동",
           registrationTicket: "signed-ticket",
           phone: "010-1111-2222",
+          email: "hong@example.com",
         }),
       ),
     );
+    // oauth 가입은 비밀번호 입력 칸 자체가 없다
+    expect(desktop.queryByPlaceholderText("영문·숫자·특수문자 조합 8자 이상")).not.toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ providerUserId: expect.anything() }),
@@ -156,7 +169,7 @@ describe("Register", () => {
     expect(mobileScreen.className).not.toMatch(/\bhidden\b/);
 
     // 데스크톱 모달은 모바일에서 숨겨져 있어야 한다(hidden md:flex)
-    const desktopModalEl = container.querySelector('[data-testid="desktop-duplicate-modal"]');
+    const desktopModalEl = container.querySelector('[data-testid="desktop-duplicate-screen"]');
     expect(desktopModalEl.className).toMatch(/\bhidden\b/);
   });
 

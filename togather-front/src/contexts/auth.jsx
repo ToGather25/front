@@ -126,10 +126,10 @@ export function AuthProvider({ children }) {
 
   /**
    * 소셜 가입 — oauthLogin이 REGISTRATION_REQUIRED를 반환했을 때 Register.jsx가 호출한다.
-   * 일반 register()와 달리 완결 토큰 단계 없이, 관리자 승인 즉시 계정이 만들어진다
-   * (이후 로그인은 다시 소셜 버튼으로).
+   * 승인되면 일반 가입과 마찬가지로 계정이 즉시 만들어지지만, 교적부 상세정보 입력(완결)을 마치기 전까지는
+   * 로그인(소셜 버튼 포함)이 막힌다.
    * @param {"kakao"|"google"|"naver"} provider
-   * @param {{registrationTicket:string, name:string, birthdate:string, phone:string,
+   * @param {{registrationTicket:string, name:string, birthdate:string, phone:string, email:string,
    *   isNewcomer:boolean, agreePrivacy:boolean}} payload - 신원은 서버 서명 티켓으로만
    *   검증한다(providerUserId를 클라이언트가 보내는 방식은 쓰지 않음).
    */
@@ -138,8 +138,13 @@ export function AuthProvider({ children }) {
     return res.data.data;
   }
 
-  async function completeRegistration({ token, username, password }) {
-    const res = await api.post("/auth/register/complete", { token, username, password });
+  /**
+   * 가입 완결 — 승인 메일의 링크(token)로 들어와 교적부 상세정보를 입력하면 로그인이 열린다.
+   * @param {{token:string, role?:string, region?:string, department?:string, smallGroup?:string,
+   *   address?:string, baptismDate?:string}} payload
+   */
+  async function completeRegistration(payload) {
+    const res = await api.post("/auth/register/complete", payload);
     return res.data;
   }
 

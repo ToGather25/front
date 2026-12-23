@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { numberJosaRo } from "@/utils/korean";
 import floatingDefault from "@/assets/web-icon/floating-default.svg";
 import floatingHover from "@/assets/web-icon/floating-hover.svg";
 
@@ -157,7 +158,7 @@ export default function SectionDots() {
           <button
             key={idx}
             onClick={() => scrollToSectionRef(idx)}
-            aria-label={`섹션 ${idx + 1}로 이동`}
+            aria-label={`섹션 ${idx + 1}${numberJosaRo(idx + 1)} 이동`}
             className={`w-2 h-2 rounded-full transition-all ${
               currentIndex === idx
                 ? dotVariant === "white"

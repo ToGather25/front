@@ -40,7 +40,7 @@ describe("Login", () => {
     });
 
     expect(
-      screen.queryByText("이메일 또는 비밀번호가 일치하지 않습니다."),
+      screen.queryByText("이메일 또는 비밀번호가 올바르지 않습니다."),
     ).not.toBeInTheDocument();
   });
 
@@ -54,13 +54,13 @@ describe("Login", () => {
     await user.click(screen.getByRole("button", { name: "로그인" }));
 
     await waitFor(() =>
-      expect(screen.getByText("이메일 또는 비밀번호가 일치하지 않습니다.")).toBeInTheDocument(),
+      expect(screen.getByText("이메일 또는 비밀번호가 올바르지 않습니다.")).toBeInTheDocument(),
     );
   });
 
-  it("아이디/비밀번호 찾기 링크가 올바른 경로를 가리킨다", () => {
+  it("이메일/비밀번호 찾기 링크가 올바른 경로를 가리킨다", () => {
     renderLogin();
-    expect(screen.getByRole("link", { name: "아이디/비밀번호 찾기" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "이메일/비밀번호 찾기" })).toHaveAttribute(
       "href",
       "/find-id",
     );

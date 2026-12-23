@@ -14,15 +14,30 @@ function Harness({ onSubmit = vi.fn(), status = "idle", submitError = "" }) {
     birthMonth: "",
     birthDay: "",
     phone: "",
+    email: "",
+    password: "",
+    confirm: "",
     agreePrivacy: false,
   });
+  const [errors, setErrors] = useState({});
   const onChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    const nextValue = type === "checkbox" ? checked : value;
+    setForm((prev) => {
+      const next = { ...prev, [name]: nextValue };
+      if (name === "password") {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          confirm: next.confirm && next.confirm !== value ? "비밀번호가 일치하지 않습니다." : "",
+        }));
+      }
+      return next;
+    });
   };
   return (
     <MobileRegister
       form={form}
+      errors={errors}
       status={status}
       submitError={submitError}
       onChange={onChange}
@@ -57,6 +72,22 @@ async function setBirthDate(container, { year, month, day }) {
   await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
 
   fireEvent.click(screen.getByRole("button", { name: "확인" }));
+}
+
+// 이름 → 생년월일 → 휴대폰 → 이메일 → 비밀번호/확인까지 전부 채우고 "다음"을 눌러
+// 약관 동의 화면 직전까지 진행한다(이 Harness는 oauth가 아니므로 비밀번호 단계도 있다).
+async function proceedToAgreements(user, container, { phone = "010-1111-2222" } = {}) {
+  await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
+  await user.click(screen.getByRole("button", { name: "다음" }));
+  await setBirthDate(container, { year: 1995, month: 5, day: 10 });
+  await user.click(screen.getByRole("button", { name: "다음" }));
+  await user.type(screen.getByPlaceholderText("010-0000-0000"), phone);
+  await user.click(screen.getByRole("button", { name: "다음" }));
+  await user.type(screen.getByPlaceholderText("example@email.com"), "kim@example.com");
+  await user.click(screen.getByRole("button", { name: "다음" }));
+  await user.type(screen.getByPlaceholderText("영문·숫자·특수문자 조합 8자 이상"), "Passw0rd!");
+  await user.type(screen.getByPlaceholderText("비밀번호를 한 번 더 입력하세요"), "Passw0rd!");
+  await user.click(screen.getByRole("button", { name: "다음" }));
 }
 
 describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가입", () => {
@@ -130,12 +161,7 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
     const user = userEvent.setup();
     const { container } = renderMobileRegister();
 
-    await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await setBirthDate(container, { year: 1995, month: 5, day: 10 });
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await user.type(screen.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
-    await user.click(screen.getByRole("button", { name: "다음" }));
+    await proceedToAgreements(user, container);
 
     // 이전 질문들은 더 이상 화면에 남아있지 않아야 한다(쌓이지 않고 전환됨)
     expect(screen.getByText("약관 전체동의")).toBeInTheDocument();
@@ -154,12 +180,7 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
     const onSubmit = vi.fn();
     const { container } = renderMobileRegister({ onSubmit });
 
-    await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await setBirthDate(container, { year: 1995, month: 5, day: 10 });
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await user.type(screen.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
-    await user.click(screen.getByRole("button", { name: "다음" }));
+    await proceedToAgreements(user, container);
 
     const submitBtn = screen.getByRole("button", { name: "가입 신청하기" });
     expect(submitBtn).toBeDisabled();
@@ -179,6 +200,8 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
         birthMonth: "5",
         birthDay: "10",
         phone: "010-1111-2222",
+        email: "kim@example.com",
+        password: "Passw0rd!",
         agreePrivacy: true,
       }),
     );
@@ -188,12 +211,7 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
     const user = userEvent.setup();
     const { container } = renderMobileRegister();
 
-    await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await setBirthDate(container, { year: 1995, month: 5, day: 10 });
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await user.type(screen.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
-    await user.click(screen.getByRole("button", { name: "다음" }));
+    await proceedToAgreements(user, container);
 
     await user.click(screen.getByRole("button", { name: "약관 전체동의" }));
     expect(screen.getByLabelText("[선택] 마케팅 및 광고 활용")).toBeChecked();
@@ -210,12 +228,7 @@ describe("MobileRegister — 질문이 아래로 쌓이는 모바일 회원가�
       submitError: "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     });
 
-    await user.type(screen.getByPlaceholderText("이름을 입력하세요"), "김철수");
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await setBirthDate(container, { year: 1995, month: 5, day: 10 });
-    await user.click(screen.getByRole("button", { name: "다음" }));
-    await user.type(screen.getByPlaceholderText("010-0000-0000"), "010-1111-2222");
-    await user.click(screen.getByRole("button", { name: "다음" }));
+    await proceedToAgreements(user, container);
 
     expect(
       screen.getByText("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),

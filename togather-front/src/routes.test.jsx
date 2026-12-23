@@ -204,7 +204,7 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
     expect(screen.getByRole("heading", { name: "회원가입" })).toBeInTheDocument();
   });
 
-  it("/register/next?token=... 진입 시 크래시 없이 계정 생성 폼이 렌더된다", () => {
+  it("/register/next?token=... 진입 시 크래시 없이 교적부 상세정보 입력 폼이 렌더된다", () => {
     const router = createMemoryRouter(routes, {
       initialEntries: ["/register/next?token=test-token"],
     });
@@ -215,7 +215,9 @@ describe("routes — /register, /register/next의 Provider 트리 확인", () =>
         </ChurchProvider>
       </ToastProvider>,
     );
-    expect(screen.getByRole("heading", { name: "계정 만들기" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "교적부 정보를 입력해 주세요" }),
+    ).toBeInTheDocument();
   });
 });
 

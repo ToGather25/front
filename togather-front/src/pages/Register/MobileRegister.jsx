@@ -4,8 +4,11 @@ import { YEAR_OPTIONS, MONTH_OPTIONS, daysInMonth } from "@/pages/Register/regis
 
 const inputCls =
   "w-full px-4 py-3 border border-bluegrey-3 rounded-xl text-body-3 text-grey-10 placeholder:text-grey-5 focus:border-blue-7 outline-none transition-all";
+const errorCls = "mt-1 h-[var(--size-18)] text-body-5 text-red-500";
 
-const STEP_COUNT = 4;
+const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+
 const WHEEL_ITEM_HEIGHT = 44;
 const WHEEL_VISIBLE_COUNT = 5;
 const WHEEL_PADDING = (WHEEL_ITEM_HEIGHT * (WHEEL_VISIBLE_COUNT - 1)) / 2;
@@ -163,6 +166,7 @@ function BackButton({ onClick }) {
 
 export default function MobileRegister({
   form,
+  errors = {},
   status,
   submitError,
   onChange,
@@ -170,6 +174,8 @@ export default function MobileRegister({
   oauthProviderName = null,
 }) {
   const navigate = useNavigate();
+  // oauth 가입은 비밀번호가 필요 없으므로(로그인은 계속 소셜 버튼으로) 그 단계를 건너뛴다.
+  const STEP_COUNT = oauthProviderName ? 5 : 6;
   // 하나 답하면 다음 화면으로 넘어가는 대신, 토스 회원가입처럼 질문이 아래로 쌓인다 —
   // revealedCount는 지금까지 화면에 쌓인 질문 개수다. 확인 버튼은 화면 하단에 고정되고,
   // 마지막 질문에서는 실제 제출 버튼으로 바뀐다.
@@ -223,6 +229,10 @@ export default function MobileRegister({
     form.name.trim() !== "",
     Boolean(form.birthYear && form.birthMonth && form.birthDay),
     form.phone.trim() !== "",
+    EMAIL_RULE.test(form.email),
+    ...(oauthProviderName
+      ? []
+      : [PW_RULE.test(form.password) && form.password === form.confirm]),
     form.agreePrivacy,
   ];
 
@@ -296,7 +306,9 @@ export default function MobileRegister({
               </Link>
             </p>
             {submitError && (
-              <p className="text-body-4 text-red-500 bg-red-50 rounded-xl px-4 py-3">{submitError}</p>
+              <p className="text-body-4 text-red-500 bg-red-50 rounded-xl px-4 py-3 whitespace-pre-line">
+                {submitError}
+              </p>
             )}
           </div>
         </div>
@@ -357,19 +369,67 @@ export default function MobileRegister({
           )}
 
           {revealedCount > 2 && (
-            <div ref={latestBlockRef} className="flex flex-col gap-5">
+            <div ref={revealedCount === 3 ? latestBlockRef : undefined}>
+              <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                휴대폰 번호 <span className="text-red-400">*</span>
+              </label>
+              <input
+                name="phone"
+                type="tel"
+                value={form.phone}
+                onChange={onChange}
+                placeholder="010-0000-0000"
+                className={inputCls}
+              />
+            </div>
+          )}
+
+          {revealedCount > 3 && (
+            <div ref={revealedCount === 4 ? latestBlockRef : undefined}>
+              <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                이메일 <span className="text-red-400">*</span>
+              </label>
+              <input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={onChange}
+                placeholder="example@email.com"
+                className={inputCls}
+              />
+              <p className={errorCls}>{errors.email}</p>
+            </div>
+          )}
+
+          {!oauthProviderName && revealedCount > 4 && (
+            <div ref={revealedCount === 5 ? latestBlockRef : undefined} className="flex flex-col gap-5">
               <div>
                 <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
-                  휴대폰 번호 <span className="text-red-400">*</span>
+                  비밀번호 <span className="text-red-400">*</span>
                 </label>
                 <input
-                  name="phone"
-                  type="tel"
-                  value={form.phone}
+                  name="password"
+                  type="password"
+                  value={form.password}
                   onChange={onChange}
-                  placeholder="010-0000-0000"
+                  placeholder="영문·숫자·특수문자 조합 8자 이상"
                   className={inputCls}
                 />
+                <p className={errorCls}>{errors.password}</p>
+              </div>
+              <div>
+                <label className="block text-body-4 font-semibold text-grey-8 mb-1.5">
+                  비밀번호 확인 <span className="text-red-400">*</span>
+                </label>
+                <input
+                  name="confirm"
+                  type="password"
+                  value={form.confirm}
+                  onChange={onChange}
+                  placeholder="비밀번호를 한 번 더 입력하세요"
+                  className={inputCls}
+                />
+                <p className={errorCls}>{errors.confirm}</p>
               </div>
             </div>
           )}
