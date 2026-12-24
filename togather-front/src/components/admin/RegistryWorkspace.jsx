@@ -9,6 +9,7 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import { useToast } from "@/contexts/ToastContext";
 import {
   registryApi as api,
@@ -33,6 +34,22 @@ const types = {
   DEPARTMENT: "부서",
   SERVICE: "봉사",
 };
+
+/** 거주지 주소 입력칸 오른쪽의 돋보기 핀 — 누르면 카카오맵 주소 검색 팝업이 열린다
+ * (church/churchIntro의 DirectionEditor/ShuttleEditor와 같은 아이콘). 직접 타이핑도
+ * 여전히 되고, 검색은 보조 수단이다. */
+function PinSearchIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+      />
+      <circle cx="12" cy="10.5" r="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 const FAMILY_RELATIONSHIPS = [
   "배우자",
   "자녀",
@@ -124,7 +141,7 @@ const historyLabels = {
   ...Object.fromEntries([
     ["name", "이름"],
     ["phone", "연락처"],
-    ["address", "주소"],
+    ["address", "거주지 주소"],
     ["birthDate", "생년월일"],
     ["role", "직분"],
     ["region", "구역"],
@@ -628,7 +645,8 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
       { member: null, relationship: "" },
     ]),
     [memberships, setMemberships] = useState([]),
-    [reason, setReason] = useState("");
+    [reason, setReason] = useState(""),
+    [addressPicker, setAddressPicker] = useState(false);
   function updateNewFamilyRow(index, patch) {
     setNewFamilyRows((rows) =>
       rows.map((r, i) => (i === index ? { ...r, ...patch } : r)),
@@ -673,7 +691,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
   }, [request.data]);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const fields = [
-    ["address", "주소", "text"],
     ["role", "직분", "text"],
     ["region", "구역", "text"],
     ["department", "부서", "text"],
@@ -779,7 +796,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                           setForm((f) => ({ ...f, photoUrl: url }))
                         }
                         aspect={3 / 4}
-                        maxWidthClass="max-w-[50%]"
+                        maxWidthClass="max-w-[40%]"
                       />
                     </div>
                   )}
@@ -824,6 +841,27 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     </Field>
                   </div>
                 </div>
+                <Field label="거주지 주소">
+                  <div className="relative">
+                    <input
+                      className={`${input} pr-10`}
+                      type="text"
+                      value={form.address || ""}
+                      onChange={set("address")}
+                      disabled={readOnly}
+                    />
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setAddressPicker(true)}
+                        aria-label="거주지 주소 검색"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+                      >
+                        <PinSearchIcon className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </Field>
                 {fields.map(([key, label, type]) => (
                   <Field key={key} label={label}>
                     <input
@@ -1237,21 +1275,18 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                             className="absolute left-0 top-1 w-[11px] h-[11px] rounded-full bg-primary ring-4 ring-blue-1"
                           />
                           <div className="bg-white border border-grey-2 rounded-xl p-4">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <time className="text-body-6 text-grey-5">
-                                {new Date(a.createdAt).toLocaleString("ko-KR")}
-                              </time>
-                              <span className="text-body-5 font-semibold text-grey-9">
-                                {a.reason}
+                            <p className="text-body-5 font-semibold text-grey-9">{a.reason}</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body-6 text-grey-5">
+                              <time>{new Date(a.createdAt).toLocaleString("ko-KR")}</time>
+                              <span>·</span>
+                              <span>
+                                처리자{" "}
+                                <MemberNameLink
+                                  memberId={a.actorMemberId}
+                                  name={a.actorName || "관리자"}
+                                  className="text-primary underline"
+                                />
                               </span>
-                            </div>
-                            <div className="mt-0.5 text-body-6 text-grey-6">
-                              처리자{" "}
-                              <MemberNameLink
-                                memberId={a.actorMemberId}
-                                name={a.actorName || "관리자"}
-                                className="text-primary underline"
-                              />
                             </div>
                             <Disclosure
                               className="mt-2"
@@ -1278,6 +1313,16 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
         )}
       </Loaded>
       {action.error && <Message error>{action.error}</Message>}
+      {addressPicker && (
+        <KakaoAddressSearchModal
+          title="거주지 주소 검색"
+          onCancel={() => setAddressPicker(false)}
+          onConfirm={({ label }) => {
+            setForm((f) => ({ ...f, address: label }));
+            setAddressPicker(false);
+          }}
+        />
+      )}
     </div>
   );
 }
