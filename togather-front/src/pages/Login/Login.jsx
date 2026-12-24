@@ -132,7 +132,7 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-5 text-body-5 text-grey-7">
+              <div className="flex items-center gap-2 text-body-5 text-grey-7">
                 <label className="flex items-center gap-1.5 cursor-pointer select-none">
                   <input type="checkbox" name="saveId" className="accent-blue-7 w-4 h-4" />
                   이메일 저장
