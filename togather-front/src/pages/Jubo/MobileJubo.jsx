@@ -226,6 +226,18 @@ function WorshipPane({ issue, onOpenVerse }) {
   const weekdayServices = services.filter((s) => isWeekdayService(s.label));
 
   const [selected, setSelected] = useState(mainServices[0]?.label ?? "");
+  // useState의 초깃값은 최초 마운트 시점에만 평가된다 — issue가 이후(예: church.id가
+  // placeholder에서 실제 값으로 바뀌며 재조회되는 과정 등)에 다른 내용으로 갱신돼도
+  // selected는 그대로 멈춰 있어, 처음 골랐던 라벨이 새 worshipOrder 맵에 없으면 순서가
+  // 계속 비어 보인다(수동으로 다른 예배를 눌렀다 돌아오면 그제서야 다시 고르며 고쳐짐).
+  // issue가 바뀔 때마다 현재 selected가 여전히 유효한 라벨인지 확인해, 아니면 첫 번째
+  // 예배로 다시 맞춘다.
+  useEffect(() => {
+    if (mainServices.length > 0 && !mainServices.some((s) => s.label === selected)) {
+      setSelected(mainServices[0].label);
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [issue]);
   const order = issue.sections.worshipOrder[selected] ?? [];
   const sermon = issue.sections.sermonNote?.title
     ? issue.sections.sermonNote
@@ -799,7 +811,11 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
 
   const { data: issues = [] } = useFetch(() => getJuboIssues(church.id), [church.id], []);
 
-  if (!issue) {
+  // issue가 한 번 세팅된 뒤에도(예: church.id가 placeholder에서 실제 값으로 바뀌며
+  // 다시 조회되는 등) loading이 다시 true가 될 수 있다 — 그때도 이전 issue를 그대로
+  // 보여주면 교체되는 순간까지 내용이 비거나 섞여 보일 수 있어, loading 중에는 항상
+  // 로더만 보여주고 issue가 준비된 뒤에만 본문을 그린다.
+  if (!issue || loading) {
     return (
       <div className="relative w-full min-h-[var(--h-dvh-minus-header-nav)]">
         <MobilePageHeader title="스마트 주보" />
