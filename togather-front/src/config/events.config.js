@@ -90,6 +90,34 @@ const COMMUNITY_PALETTE = [
     text: "text-[#14B8A6]",
     vivid: "#14B8A6",
   },
+  {
+    chip: "bg-[#FCE7F3] text-[#EC4899]",
+    chipBg: "bg-[#FCE7F3]",
+    dot: "bg-[#EC4899]",
+    text: "text-[#EC4899]",
+    vivid: "#EC4899",
+  },
+  {
+    chip: "bg-[#E0E7FF] text-[#6366F1]",
+    chipBg: "bg-[#E0E7FF]",
+    dot: "bg-[#6366F1]",
+    text: "text-[#6366F1]",
+    vivid: "#6366F1",
+  },
+  {
+    chip: "bg-[#E0F2FE] text-[#0EA5E9]",
+    chipBg: "bg-[#E0F2FE]",
+    dot: "bg-[#0EA5E9]",
+    text: "text-[#0EA5E9]",
+    vivid: "#0EA5E9",
+  },
+  {
+    chip: "bg-[#FDECD8] text-[#C2703D]",
+    chipBg: "bg-[#FDECD8]",
+    dot: "bg-[#C2703D]",
+    text: "text-[#C2703D]",
+    vivid: "#C2703D",
+  },
 ];
 
 /**
@@ -100,7 +128,7 @@ const COMMUNITY_PALETTE = [
 export const getDepartmentStyle = (dept, extras) => {
   if (DEPARTMENT_STYLES[dept]) return DEPARTMENT_STYLES[dept];
   if (extras) {
-    const idx = extras.findIndex((c) => (typeof c === "string" ? c : c.name) === dept);
+    const idx = extras.findIndex((c) => (typeof c === "string" ? c : c?.name) === dept);
     if (idx !== -1) return COMMUNITY_PALETTE[idx % COMMUNITY_PALETTE.length];
   }
   return DEFAULT_DEPARTMENT_STYLE;

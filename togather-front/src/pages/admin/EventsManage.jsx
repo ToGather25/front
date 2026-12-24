@@ -608,7 +608,7 @@ export default function EventsManage() {
           {/* 모바일: 카드 목록 */}
           <div className="md:hidden flex flex-col gap-2.5" data-testid="events-mobile-cards">
             {pagedFiltered.map((e) => {
-              const ds = getDepartmentStyle(e.department);
+              const ds = getDepartmentStyle(e.department, categories.slice(2));
               const regState = getRegistrationState(e);
               return (
                 <div key={e.id} className="bg-white rounded-xl border border-grey-2 p-4">
@@ -680,7 +680,7 @@ export default function EventsManage() {
               <span className="text-center">관리</span>
             </div>
             {pagedFiltered.map((e, i) => {
-              const ds = getDepartmentStyle(e.department);
+              const ds = getDepartmentStyle(e.department, categories.slice(2));
               const regState = getRegistrationState(e);
               return (
                 <div
