@@ -7,6 +7,20 @@ import { useFetch } from "@/hooks/useFetch";
 import { registryApi } from "@/services/registryService";
 import { getErrorMessage } from "@/utils/apiErrors";
 import MultiSelectDropdown from "@/components/common/MultiSelectDropdown";
+import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
+
+function PinSearchIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+      />
+      <circle cx="12" cy="10.5" r="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function SignupNext() {
   const [searchParams] = useSearchParams();
@@ -31,6 +45,7 @@ export default function SignupNext() {
     baptismDate: "",
   });
   const [status, setStatus] = useState("idle"); // idle | submitting | done | invalid
+  const [addressPicker, setAddressPicker] = useState(false);
 
   useEffect(() => {
     if (!token) setStatus("invalid");
@@ -316,17 +331,27 @@ export default function SignupNext() {
                 htmlFor="signup-next-address"
                 className="block text-body-4 font-semibold text-grey-8 mb-1.5"
               >
-                주소
+                거주지 주소
               </label>
-              <input
-                id="signup-next-address"
-                name="address"
-                type="text"
-                value={form.address}
-                onChange={handleChange}
-                placeholder="주소를 입력하세요"
-                className={inputCls}
-              />
+              <div className="relative">
+                <input
+                  id="signup-next-address"
+                  name="address"
+                  type="text"
+                  value={form.address}
+                  onChange={handleChange}
+                  placeholder="주소를 입력하세요"
+                  className={`${inputCls} pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setAddressPicker(true)}
+                  aria-label="거주지 주소 검색"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-5 hover:text-blue-7 transition-colors"
+                >
+                  <PinSearchIcon className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div>
@@ -356,6 +381,16 @@ export default function SignupNext() {
           </form>
         </div>
       </div>
+      {addressPicker && (
+        <KakaoAddressSearchModal
+          title="거주지 주소 검색"
+          onCancel={() => setAddressPicker(false)}
+          onConfirm={({ label }) => {
+            setForm((prev) => ({ ...prev, address: label }));
+            setAddressPicker(false);
+          }}
+        />
+      )}
     </div>
   );
 }

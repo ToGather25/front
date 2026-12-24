@@ -42,7 +42,7 @@ describe("SignupNext", () => {
     expect(screen.getByLabelText("구역")).toBeInTheDocument();
     expect(screen.getByLabelText("부서")).toBeInTheDocument();
     expect(screen.getByText("봉사 (복수 선택)")).toBeInTheDocument();
-    expect(screen.getByLabelText("주소")).toBeInTheDocument();
+    expect(screen.getByLabelText("거주지 주소")).toBeInTheDocument();
     expect(screen.getByLabelText("세례일")).toBeInTheDocument();
   });
 
