@@ -757,7 +757,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         교인 사진
                       </label>
                       <div
-                        className="w-full max-w-[46%] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden"
+                        className="w-full max-w-[40%] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden"
                         style={{ aspectRatio: 3 / 4 }}
                       >
                         {form.photoUrl && (
@@ -1236,33 +1236,35 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                             aria-hidden
                             className="absolute left-0 top-1 w-[11px] h-[11px] rounded-full bg-primary ring-4 ring-blue-1"
                           />
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <time className="text-body-6 text-grey-5">
-                              {new Date(a.createdAt).toLocaleString("ko-KR")}
-                            </time>
-                            <span className="text-body-5 font-semibold text-grey-9">
-                              {a.reason}
-                            </span>
+                          <div className="bg-white border border-grey-2 rounded-xl p-4">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <time className="text-body-6 text-grey-5">
+                                {new Date(a.createdAt).toLocaleString("ko-KR")}
+                              </time>
+                              <span className="text-body-5 font-semibold text-grey-9">
+                                {a.reason}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-body-6 text-grey-6">
+                              처리자{" "}
+                              <MemberNameLink
+                                memberId={a.actorMemberId}
+                                name={a.actorName || "관리자"}
+                                className="text-primary underline"
+                              />
+                            </div>
+                            <Disclosure
+                              className="mt-2"
+                              buttonClassName="text-body-5 text-primary"
+                              summary="변경 이력 확인"
+                            >
+                              <HistoryDifference
+                                before={a.before}
+                                after={a.after}
+                                statusLabels={statusLabels}
+                              />
+                            </Disclosure>
                           </div>
-                          <div className="mt-0.5 text-body-6 text-grey-6">
-                            처리자{" "}
-                            <MemberNameLink
-                              memberId={a.actorMemberId}
-                              name={a.actorName || "관리자"}
-                              className="text-primary underline"
-                            />
-                          </div>
-                          <Disclosure
-                            className="mt-2"
-                            buttonClassName="text-body-5 text-primary"
-                            summary="변경 이력 확인"
-                          >
-                            <HistoryDifference
-                              before={a.before}
-                              after={a.after}
-                              statusLabels={statusLabels}
-                            />
-                          </Disclosure>
                         </li>
                       ))}
                     </ul>
