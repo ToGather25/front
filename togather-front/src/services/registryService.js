@@ -10,6 +10,7 @@ export const registryApi = {
       ? api.patch(`${admin}/registry/members/${id}`, body)
       : api.post(`${admin}/registry/members`, body)
     ).then(unwrap),
+  deleteMember: (id) => api.delete(`${admin}/registry/members/${id}`),
   profile: (id, changes, reason) =>
     api.patch(`${admin}/members/${id}/profile`, { changes, reason }).then(unwrap),
   history: (id) => api.get(`${admin}/members/${id}/history`).then(unwrap),

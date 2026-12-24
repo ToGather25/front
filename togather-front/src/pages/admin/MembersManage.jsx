@@ -180,6 +180,9 @@ export default function MembersManage() {
   // 교적부 설정에서 교인 상태 종류를 바꾸면 교인 목록의 상태 필터 옵션도
   // 새로 반영돼야 하므로, key로 교인 목록을 강제로 다시 마운트한다.
   const [refresh, setRefresh] = useState(0);
+  // 교인 목록에서 한 명의 상세(보기/수정) 화면으로 들어가면, 그건 더 이상 "교적부 관리"
+  // 탭 화면이 아니라 그 안의 진입 페이지이므로 제목/탭바를 숨긴다.
+  const [inMemberDetail, setInMemberDetail] = useState(false);
 
   const {
     data: pendingList,
@@ -258,35 +261,41 @@ export default function MembersManage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
-          교적부 관리
-        </h1>
-      </div>
+      {!inMemberDetail && (
+        <>
+          <div className="flex items-center justify-between mb-4 md:mb-6">
+            <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
+              교적부 관리
+            </h1>
+          </div>
 
-      <AdminTabBar
-        tabs={[
-          TAB_LIST,
-          {
-            key: TAB_CHANGES,
-            label: TAB_CHANGES,
-            badgeCount: pendingChangeCount,
-          },
-          {
-            key: TAB_PENDING,
-            label: TAB_PENDING,
-            badgeCount: pendingList.length,
-          },
-          TAB_AFFILIATIONS,
-          TAB_SETTINGS,
-          TAB_IMPORTS,
-        ]}
-        activeTab={activeTab}
-        onSelect={setActiveTab}
-      />
+          <AdminTabBar
+            tabs={[
+              TAB_LIST,
+              {
+                key: TAB_CHANGES,
+                label: TAB_CHANGES,
+                badgeCount: pendingChangeCount,
+              },
+              {
+                key: TAB_PENDING,
+                label: TAB_PENDING,
+                badgeCount: pendingList.length,
+              },
+              TAB_AFFILIATIONS,
+              TAB_SETTINGS,
+              TAB_IMPORTS,
+            ]}
+            activeTab={activeTab}
+            onSelect={setActiveTab}
+          />
+        </>
+      )}
 
       {/* ── 교인 목록 탭 ── */}
-      {activeTab === TAB_LIST && <RegistryMembers key={refresh} />}
+      {activeTab === TAB_LIST && (
+        <RegistryMembers key={refresh} onDetailModeChange={setInMemberDetail} />
+      )}
 
       {/* ── 교인 변경 요청 탭 ── */}
       {activeTab === TAB_CHANGES && <Changes />}

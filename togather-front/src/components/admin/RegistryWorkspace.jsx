@@ -17,7 +17,9 @@ import {
   downloadRegistryFile,
 } from "@/services/registryService";
 import { josaI } from "@/utils/korean";
+import { formatPhone } from "@/utils/phone";
 import IcoClose from "@/assets/web-icon/popup-close.svg";
+import ChevronLeft from "@/assets/mob-icon/chevron-left.svg";
 import Disclosure from "@/components/admin/common/Disclosure";
 
 const input =
@@ -50,6 +52,32 @@ function PinSearchIcon({ className }) {
     </svg>
   );
 }
+
+/** 계정이 없는 교인(아직 가입 신청을 한 적 없음)은 "계정 확인 필요"로 표시한다.
+ * 계정이 있을 때만 교적 정보 입력 완료/전을 구분한다. */
+function ProfileStatusBadge({ hasAccount, incomplete, className = "" }) {
+  if (!hasAccount)
+    return (
+      <span
+        className={`text-body-6 font-medium text-grey-7 bg-grey-2 rounded-full px-2 py-0.5 whitespace-nowrap ${className}`}
+      >
+        계정 확인 필요
+      </span>
+    );
+  return incomplete ? (
+    <span
+      className={`text-body-6 font-medium text-red bg-red-bg rounded-full px-2 py-0.5 whitespace-nowrap ${className}`}
+    >
+      입력 전
+    </span>
+  ) : (
+    <span
+      className={`text-body-6 font-medium text-green bg-green/10 rounded-full px-2 py-0.5 whitespace-nowrap ${className}`}
+    >
+      입력 완료
+    </span>
+  );
+}
 const FAMILY_RELATIONSHIPS = [
   "배우자",
   "자녀",
@@ -60,13 +88,6 @@ const FAMILY_RELATIONSHIPS = [
   "기타",
 ];
 const MEMBERS_PAGE_SIZE = 20;
-/** "01012345678" → "010-1234-5678" (전화번호가 저장된 형식 그대로인 11자리 숫자만
- * 대상 — 이미 형식이 다르거나 자릿수가 다르면 원본을 그대로 보여준다). */
-function formatPhone(phone) {
-  const digits = (phone ?? "").replace(/[^0-9]/g, "");
-  if (digits.length !== 11) return phone;
-  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-}
 const errorText = (error) =>
   error?.response?.data?.error?.message ||
   error?.response?.data?.message ||
@@ -118,9 +139,6 @@ function Loaded({ request, children }) {
     return (
       <div className="bg-white rounded-2xl border border-grey-2 py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
         <p>정보를 불러오지 못했습니다.</p>
-        <button className={secondary} onClick={request.refetch}>
-          다시 시도
-        </button>
       </div>
     );
   return children;
@@ -129,7 +147,7 @@ function JsonValue({ value }) {
   return (
     <span className="break-words">
       {value == null || value === ""
-        ? "미입력"
+        ? "입력 전"
         : Array.isArray(value)
           ? value.join(", ")
           : String(value)}
@@ -181,7 +199,7 @@ function HistoryDifference({ before = {}, after = {}, statusLabels = {} }) {
       JSON.stringify(before[key]) !== JSON.stringify(after[key]),
   );
   const display = (value, key) => {
-    if (value == null || value === "") return "미입력";
+    if (value == null || value === "") return "입력 전";
     if (typeof value === "boolean") return value ? "공개" : "비공개";
     if (Array.isArray(value))
       return value.map((v) => display(v, key)).join(", ");
@@ -214,11 +232,35 @@ function HistoryDifference({ before = {}, after = {}, statusLabels = {} }) {
           </dt>
           <dd className="break-words">
             <span className="sr-only">변경 전 </span>
-            {display(before[key], key)}
+            {key === "photoUrl" ? (
+              before[key] ? (
+                <img
+                  src={before[key]}
+                  alt="변경 전 사진"
+                  className="w-9 h-9 rounded-lg object-cover border border-grey-3"
+                />
+              ) : (
+                "입력 전"
+              )
+            ) : (
+              display(before[key], key)
+            )}
           </dd>
           <dd className="break-words text-grey-10">
             <span className="sr-only">변경 후 </span>
-            {display(after[key], key)}
+            {key === "photoUrl" ? (
+              after[key] ? (
+                <img
+                  src={after[key]}
+                  alt="변경 후 사진"
+                  className="w-9 h-9 rounded-lg object-cover border border-primary"
+                />
+              ) : (
+                "입력 전"
+              )
+            ) : (
+              display(after[key], key)
+            )}
           </dd>
         </div>
       ))}
@@ -228,17 +270,33 @@ function HistoryDifference({ before = {}, after = {}, statusLabels = {} }) {
   );
 }
 
-export function Members() {
+export function Members({ onDetailModeChange } = {}) {
   const categories = useFetch(api.affiliations, [], []);
   const statuses = useFetch(api.statuses, [], []);
   const [searchParams, setSearchParams] = useSearchParams();
+  // 수정 화면은 로컬 state가 아니라 URL(edit 쿼리)로 관리한다 — 그래야 들어갈 때
+  // 히스토리에 한 단계가 쌓여서, 크롬 뒤로가기를 눌러도(우리 쪽 뒤로가기 버튼과 똑같이)
+  // 목록으로 돌아간다. editing은 "" 이면 신규 등록, null이면 목록 화면.
+  const editing = searchParams.has("edit") ? searchParams.get("edit") : null;
+  function openEdit(id) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("edit", id ?? "");
+      return next;
+    });
+  }
   const [form, setForm] = useState({}),
     [query, setQuery] = useState({}),
     [page, setPage] = useState(0),
-    [editing, setEditing] = useState(null),
-    [viewing, setViewing] = useState(null),
     [selected, setSelected] = useState([]),
     [showAdvanced, setShowAdvanced] = useState(false);
+  // 수정 화면으로 들어가면 부모(MembersManage)에게 알려 탭바를 숨기게 한다 —
+  // 이 화면을 벗어나거나(언마운트) 목록으로 돌아가면 다시 false로 되돌린다.
+  useEffect(() => {
+    onDetailModeChange?.(editing !== null);
+    return () => onDetailModeChange?.(false);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
   const request = useFetch(
     () => api.members({ ...query, page, size: MEMBERS_PAGE_SIZE }),
     [query, page],
@@ -246,16 +304,15 @@ export function Members() {
   );
   const action = useAction();
   // 교인 변경 요청 탭에서 이름을 눌러 이 탭으로 넘어오면(memberId 쿼리) 목록이 아니라
-  // 그 사람의 보기 화면을 바로 연다(수정 화면이 아니라) — 한 번만 열고 주소는 깨끗하게
-  // 되돌린다.
+  // 그 사람의 수정 화면을 바로 연다 — 한 번만 열고 주소는 깨끗하게 되돌린다.
   useEffect(() => {
     const focusId = searchParams.get("memberId");
     if (!focusId) return;
-    setViewing(focusId);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         next.delete("memberId");
+        next.set("edit", focusId);
         return next;
       },
       { replace: true },
@@ -273,32 +330,30 @@ export function Members() {
   function toggleSelectAll(checked) {
     setSelected(checked ? request.data.content.map((m) => m.id) : []);
   }
+  // navigate(-1)은 데이터 라우터 + 메모리 히스토리 조합에서 위치가 실제로
+  // 바뀌지 않는 경우가 있어(react-router 내부 POP 처리 이슈) 대신 edit 쿼리를
+  // 직접 지운다 — 크롬의 실제 뒤로가기는 브라우저 자체 히스토리로 동작하므로
+  // 이 버튼이 push를 쓰든 영향받지 않는다.
+  function backToList() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("edit");
+      return next;
+    });
+    request.refetch();
+  }
   if (editing !== null)
     return (
       <MemberEditor
         id={editing || null}
-        onBack={() => {
-          setEditing(null);
-          request.refetch();
-        }}
-      />
-    );
-  if (viewing !== null)
-    return (
-      <MemberEditor
-        id={viewing}
-        readOnly
-        onBack={() => setViewing(null)}
-        onEdit={() => {
-          setEditing(viewing);
-          setViewing(null);
-        }}
+        onBack={backToList}
+        onDeleted={backToList}
       />
     );
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap justify-end gap-2">
-        <button className={button} onClick={() => setEditing("")}>
+        <button className={button} onClick={() => openEdit("")}>
           교인 등록
         </button>
         <button
@@ -454,7 +509,8 @@ export function Members() {
               {request.data.content.map((m) => (
                 <div
                   key={m.id}
-                  className="bg-white rounded-xl border border-grey-2 p-4"
+                  onClick={() => openEdit(m.id)}
+                  className="bg-white rounded-xl border border-grey-2 p-4 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2 min-w-0">
@@ -462,6 +518,7 @@ export function Members() {
                         type="checkbox"
                         aria-label={`${m.name} 선택`}
                         checked={selected.includes(m.id)}
+                        onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
                           setSelected((ids) =>
                             e.target.checked
@@ -472,16 +529,16 @@ export function Members() {
                       />
                       <button
                         type="button"
-                        onClick={() => setViewing(m.id)}
+                        onClick={() => openEdit(m.id)}
                         className="truncate text-body-5 md:text-body-3 font-semibold text-grey-10 hover:text-primary transition-colors text-left"
                       >
                         {m.name}
                       </button>
-                      {m.profileIncomplete && (
-                        <span className="shrink-0 text-body-6 font-medium text-point-7 bg-point-1 rounded-full px-2 py-0.5 whitespace-nowrap">
-                          교적 정보 미입력
-                        </span>
-                      )}
+                      <ProfileStatusBadge
+                        hasAccount={m.hasAccount}
+                        incomplete={m.profileIncomplete}
+                        className="shrink-0"
+                      />
                     </div>
                     {m.status && (
                       <span className="shrink-0 text-body-6 text-grey-5">
@@ -498,15 +555,6 @@ export function Members() {
                     <span className="font-mono">
                       {formatPhone(m.phone) || "미등록"}
                     </span>
-                  </div>
-                  <div className="flex gap-1.5 mt-3">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(m.id)}
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                    >
-                      수정
-                    </button>
                   </div>
                 </div>
               ))}
@@ -527,22 +575,26 @@ export function Members() {
                         />
                       </th>
                       <th className="text-center px-4 py-3">이름</th>
+                      <th className="text-center px-4 py-3">교적 정보</th>
                       <th className="text-center px-4 py-3">직분</th>
                       <th className="text-center px-4 py-3">구역</th>
                       <th className="text-center px-4 py-3">부서</th>
                       <th className="text-center px-4 py-3">봉사</th>
                       <th className="text-center px-4 py-3">연락처</th>
                       <th className="text-center px-4 py-3">상태</th>
-                      <th className="text-center px-4 py-3 w-32">관리</th>
                     </tr>
                   </thead>
                   <tbody>
                     {request.data.content.map((m, i) => (
                       <tr
                         key={m.id}
-                        className={`hover:bg-grey-1 transition-colors ${i < request.data.content.length - 1 ? "border-b border-grey-2" : ""}`}
+                        onClick={() => openEdit(m.id)}
+                        className={`cursor-pointer hover:bg-grey-1 transition-colors ${i < request.data.content.length - 1 ? "border-b border-grey-2" : ""}`}
                       >
-                        <td className="text-center px-4 py-3.5">
+                        <td
+                          className="text-center px-4 py-3.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <input
                             type="checkbox"
                             aria-label={`${m.name} 선택`}
@@ -559,16 +611,17 @@ export function Members() {
                         <td className="text-center text-body-5 md:text-body-4 font-semibold text-grey-10 px-4 py-3.5">
                           <button
                             type="button"
-                            onClick={() => setViewing(m.id)}
+                            onClick={() => openEdit(m.id)}
                             className="hover:text-primary transition-colors"
                           >
                             {m.name}
                           </button>
-                          {m.profileIncomplete && (
-                            <span className="block mt-1 text-body-6 font-medium text-point-7 bg-point-1 rounded-full px-2 py-0.5 whitespace-nowrap">
-                              교적 정보 미입력
-                            </span>
-                          )}
+                        </td>
+                        <td className="text-center px-4 py-3.5">
+                          <ProfileStatusBadge
+                            hasAccount={m.hasAccount}
+                            incomplete={m.profileIncomplete}
+                          />
                         </td>
                         <td className="text-center text-body-5 text-grey-7 px-4 py-3.5">
                           {m.role || "-"}
@@ -582,19 +635,14 @@ export function Members() {
                         <td className="text-center text-body-5 text-grey-7 px-4 py-3.5">
                           {m.smallGroup || "-"}
                         </td>
-                        <td className="text-center text-body-5 text-grey-6 font-mono px-4 py-3.5">
+                        <td
+                          className="text-center text-body-5 text-grey-6 font-mono px-4 py-3.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <a href={`tel:${m.phone}`}>{formatPhone(m.phone)}</a>
                         </td>
                         <td className="text-center text-body-5 text-grey-6 px-4 py-3.5">
                           {statusLabels[m.status] || m.status}
-                        </td>
-                        <td className="text-center px-4 py-3.5">
-                          <button
-                            onClick={() => setEditing(m.id)}
-                            className="px-2.5 py-1 rounded-lg border border-grey-3 text-body-5 text-grey-7 hover:border-primary hover:text-primary transition-colors"
-                          >
-                            수정
-                          </button>
                         </td>
                       </tr>
                     ))}
@@ -625,6 +673,7 @@ const emptyMember = {
   smallGroup: "",
   email: "",
   address: "",
+  addressDetail: "",
   baptismDate: "",
   note: "",
   gender: "",
@@ -637,13 +686,11 @@ const emptyMember = {
   registrationType: "REGULAR",
   status: "ACTIVE",
 };
-function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
+function MemberEditor({ id, onBack, onDeleted }) {
   const { church } = useChurch();
   const [hydrated, setHydrated] = useState(null);
   const [form, setForm] = useState(emptyMember),
-    [newFamilyRows, setNewFamilyRows] = useState([
-      { member: null, relationship: "" },
-    ]),
+    [newFamilyRows, setNewFamilyRows] = useState([]),
     [memberships, setMemberships] = useState([]),
     [reason, setReason] = useState(""),
     [addressPicker, setAddressPicker] = useState(false);
@@ -727,7 +774,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
         department: form.department || null,
         smallGroup: form.smallGroup || null,
         email: form.email || null,
-        address: form.address || null,
+        address: [form.address, form.addressDetail].filter(Boolean).join(" ") || null,
         baptismDate: form.baptismDate || null,
         note: form.note || null,
         profile,
@@ -741,22 +788,18 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
         <button
           type="button"
           onClick={onBack}
-          className="text-body-5 text-grey-5 hover:text-grey-8 transition-colors"
+          aria-label="교인 목록으로"
+          className="text-grey-5 hover:text-grey-8 transition-colors"
         >
-          ← 교인 목록으로
+          <img src={ChevronLeft} alt="" className="w-5 h-5" />
         </button>
         <h2 className="absolute left-1/2 -translate-x-1/2 text-sub-tit-4 md:text-headline-5 font-bold text-grey-10">
-          {readOnly ? "교인 정보" : id ? "교인 수정" : "교인 등록"}
+          {id ? "교인 수정" : "교인 등록"}
         </h2>
-        {readOnly && (
-          <button type="button" onClick={onEdit} className={smallSecondary}>
-            수정
-          </button>
-        )}
       </div>
-      {readOnly && form.profileIncomplete && (
-        <p className="text-center text-body-5 font-medium text-point-7 bg-point-1 rounded-xl py-2.5">
-          교적 정보 미입력 — 가입 승인 메일의 완결 링크로 아직 상세정보를 입력하지 않았습니다.
+      {form.profileIncomplete && (
+        <p className="text-center text-body-5 font-medium text-red bg-red-bg rounded-xl py-2.5">
+          현재 교적 상세정보를 입력하지 않은 상태입니다.
         </p>
       )}
       <Loaded request={request}>
@@ -768,38 +811,20 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                 className="grid grid-cols-1 lg:grid-cols-2 gap-4"
               >
                 <div className="lg:col-span-2 flex flex-col lg:flex-row gap-4">
-                  {readOnly ? (
-                    <div className="flex-1">
-                      <label className="block text-body-5 md:text-body-4 font-semibold text-grey-7 mb-2">
-                        교인 사진
-                      </label>
-                      <div
-                        className="w-full max-w-[40%] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden"
-                        style={{ aspectRatio: 3 / 4 }}
-                      >
-                        {form.photoUrl && (
-                          <img
-                            src={form.photoUrl}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex-1">
-                      <ImageUploadField
-                        id="member-photo"
-                        label="교인 사진"
-                        value={form.photoUrl}
-                        onChange={(url) =>
-                          setForm((f) => ({ ...f, photoUrl: url }))
-                        }
-                        aspect={3 / 4}
-                        maxWidthClass="max-w-[40%]"
-                      />
-                    </div>
-                  )}
+                  <div className="flex-1">
+                    <label className="block text-body-5 md:text-body-4 font-semibold text-grey-7 mb-2">
+                      교인 사진
+                    </label>
+                    <ImageUploadField
+                      id="member-photo"
+                      value={form.photoUrl}
+                      onChange={(url) =>
+                        setForm((f) => ({ ...f, photoUrl: url }))
+                      }
+                      aspect={3 / 4}
+                      maxWidthClass="max-w-[40%]"
+                    />
+                  </div>
                   <div className="flex-1 flex flex-col gap-4">
                     <Field label="이름">
                       <input
@@ -808,7 +833,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         required
                         value={form.name || ""}
                         onChange={set("name")}
-                        disabled={readOnly}
                       />
                     </Field>
                     <Field label="연락처">
@@ -818,7 +842,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         required
                         value={form.phone || ""}
                         onChange={set("phone")}
-                        disabled={readOnly}
                       />
                     </Field>
                     <Field label="생년월일">
@@ -827,7 +850,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         type="date"
                         value={form.birthDate || ""}
                         onChange={set("birthDate")}
-                        disabled={readOnly}
                       />
                     </Field>
                     <Field label="이메일">
@@ -836,7 +858,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         type="email"
                         value={form.email || ""}
                         onChange={set("email")}
-                        disabled={readOnly}
                       />
                     </Field>
                   </div>
@@ -848,19 +869,24 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                       type="text"
                       value={form.address || ""}
                       onChange={set("address")}
-                      disabled={readOnly}
                     />
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => setAddressPicker(true)}
-                        aria-label="거주지 주소 검색"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
-                      >
-                        <PinSearchIcon className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setAddressPicker(true)}
+                      aria-label="거주지 주소 검색"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+                    >
+                      <PinSearchIcon className="w-4 h-4" />
+                    </button>
                   </div>
+                  <input
+                    className={`${input} mt-2`}
+                    type="text"
+                    placeholder="상세 주소 (아파트/동/호수 등)"
+                    aria-label="상세 주소"
+                    value={form.addressDetail || ""}
+                    onChange={set("addressDetail")}
+                  />
                 </Field>
                 {fields.map(([key, label, type]) => (
                   <Field key={key} label={label}>
@@ -869,7 +895,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                       type={type}
                       value={form[key] || ""}
                       onChange={set(key)}
-                      disabled={readOnly}
                     />
                   </Field>
                 ))}
@@ -878,9 +903,8 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.gender || ""}
                     onChange={set("gender")}
-                    disabled={readOnly}
                   >
-                    <option value="">미입력</option>
+                    <option value="">입력 전</option>
                     <option value="MALE">남</option>
                     <option value="FEMALE">여</option>
                     <option value="OTHER">기타</option>
@@ -891,9 +915,8 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.baptismType || ""}
                     onChange={set("baptismType")}
-                    disabled={readOnly}
                   >
-                    <option value="">미입력</option>
+                    <option value="">입력 전</option>
                     <option value="BAPTISM">세례</option>
                     <option value="CONFIRMATION">입교</option>
                   </select>
@@ -903,9 +926,8 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.maritalStatus || ""}
                     onChange={set("maritalStatus")}
-                    disabled={readOnly}
                   >
-                    <option value="">미입력</option>
+                    <option value="">입력 전</option>
                     <option value="SINGLE">미혼</option>
                     <option value="MARRIED">기혼</option>
                     <option value="OTHER">기타</option>
@@ -916,7 +938,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.registrationType}
                     onChange={set("registrationType")}
-                    disabled={readOnly}
                   >
                     <option value="REGULAR">일반</option>
                     <option value="TRANSFER_IN">전입</option>
@@ -927,7 +948,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.status}
                     onChange={set("status")}
-                    disabled={readOnly}
                   >
                     {request.data[3]
                       .filter((s) => s.active || s.code === form.status)
@@ -943,16 +963,13 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     className={input}
                     value={form.note || ""}
                     onChange={set("note")}
-                    disabled={readOnly}
                   />
                 </Field>
-                {!readOnly && (
-                  <div className="lg:col-span-2 flex justify-end pt-4">
-                    <button className={button} disabled={action.busy}>
-                      저장
-                    </button>
-                  </div>
-                )}
+                <div className="lg:col-span-2 flex justify-end pt-4">
+                  <button className={button} disabled={action.busy}>
+                    저장
+                  </button>
+                </div>
               </form>
             </div>
             {id && (
@@ -969,46 +986,38 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                         .map((m) => (
                           <li
                             key={m.memberId}
-                            className="flex items-center gap-3"
+                            className="flex items-center justify-between gap-3 border border-grey-2 rounded-xl px-4 py-2.5"
                           >
-                            <MemberNameLink
-                              memberId={m.memberId}
-                              name={m.name}
-                              className="text-primary underline"
-                            />
-                            <span className="text-grey-6">
-                              {m.relationship || "관계 미입력"}
-                            </span>
-                            {!readOnly && (
-                              <button
-                                className={secondary}
-                                disabled={action.busy}
-                                onClick={() =>
-                                  action.run(async () => {
-                                    await api.removeFamilyMember(
-                                      currentFamily.id,
-                                      m.memberId,
-                                    );
-                                    await request.refetch();
-                                  })
-                                }
-                              >
-                                분리
-                              </button>
-                            )}
+                            <div className="flex items-center gap-2 min-w-0">
+                              <MemberNameLink
+                                memberId={m.memberId}
+                                name={m.name}
+                                className="text-primary underline text-body-4 font-semibold truncate"
+                              />
+                              <span className="shrink-0 text-body-5 text-grey-6">
+                                관계: {m.relationship || "관계 입력 전"}
+                              </span>
+                            </div>
+                            <button
+                              className={`${smallSecondary} shrink-0`}
+                              disabled={action.busy}
+                              onClick={() =>
+                                action.run(async () => {
+                                  await api.removeFamilyMember(
+                                    currentFamily.id,
+                                    m.memberId,
+                                  );
+                                  await request.refetch();
+                                })
+                              }
+                            >
+                              분리
+                            </button>
                           </li>
                         ))}
                     </ul>
-                  ) : (
-                    readOnly && (
-                      <p className="text-body-5 text-grey-6">
-                        연결된 가족이 없습니다.
-                      </p>
-                    )
-                  )}
-                  {!readOnly && (
-                    <>
-                      <div className="flex flex-col gap-4">
+                  ) : null}
+                  <div className="flex flex-col gap-4">
                         {newFamilyRows.map((row, i) => (
                           <div
                             key={i}
@@ -1070,14 +1079,15 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                       </div>
                       <div className="flex justify-end">
                         <button
-                          className={secondary}
+                          className={button}
                           disabled={
-                            !newFamilyRows.some((r) => r.member) || action.busy
+                            !newFamilyRows.some((r) => r.member && r.relationship) ||
+                            action.busy
                           }
                           onClick={() =>
                             action.run(async () => {
                               const toAdd = newFamilyRows.filter(
-                                (r) => r.member,
+                                (r) => r.member && r.relationship,
                               );
                               let familyId = request.data[0].family?.id;
                               if (!familyId) {
@@ -1086,7 +1096,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                                   `${form.name} 가족`,
                                 );
                                 familyId = created.id;
-                                await api.addFamilyMember(familyId, id, "");
+                                await api.addFamilyMember(familyId, id, "본인");
                               }
                               for (const row of toAdd) {
                                 await api.addFamilyMember(
@@ -1102,48 +1112,10 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                             })
                           }
                         >
-                          가족 구성원 저장
+                          저장
                         </button>
                       </div>
-                    </>
-                  )}
                 </div>
-                {readOnly ? (
-                  <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
-                    <h3 className="text-body-3 font-bold text-grey-10">소속</h3>
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                      {Object.entries(types).map(([type, label]) => {
-                        const assigned = (
-                          request.data[0].affiliations || []
-                        ).filter((a) => a.type === type);
-                        return (
-                          <div
-                            key={type}
-                            className="border border-grey-2 rounded-xl p-4"
-                          >
-                            <p className="text-body-5 font-bold text-grey-8 mb-2">
-                              {label}
-                            </p>
-                            {assigned.length ? (
-                              <ul className="space-y-1">
-                                {assigned.map((a) => (
-                                  <li
-                                    key={a.id}
-                                    className="text-body-5 text-grey-10"
-                                  >
-                                    {a.name}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="text-body-5 text-grey-5">없음</p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
                   <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
                     <div>
                       <h3 className="text-body-3 font-bold text-grey-10">
@@ -1242,7 +1214,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     </Field>
                     <div className="flex justify-end">
                       <button
-                        className={secondary}
+                        className={button}
                         disabled={!reason.trim() || action.busy}
                         onClick={() =>
                           action.run(async () => {
@@ -1251,11 +1223,10 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                           })
                         }
                       >
-                        소속 저장
+                        저장
                       </button>
                     </div>
                   </div>
-                )}
                 <div className="bg-white rounded-2xl border border-grey-2 p-6">
                   <h3 className="text-body-3 font-bold text-grey-10 mb-2">
                     변경 이력
@@ -1280,7 +1251,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                               <time>{new Date(a.createdAt).toLocaleString("ko-KR")}</time>
                               <span>·</span>
                               <span>
-                                처리자{" "}
+                                <span className="mr-1">처리자</span>
                                 <MemberNameLink
                                   memberId={a.actorMemberId}
                                   name={a.actorName || "관리자"}
@@ -1306,6 +1277,24 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                   ) : (
                     <Message>변경 이력이 없습니다.</Message>
                   )}
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    className="text-body-5 md:text-body-4 font-medium text-red/50 hover:text-red transition-colors pr-1"
+                    disabled={action.busy}
+                    onClick={() =>
+                      confirm(
+                        `${form.name} 교인을 삭제하시겠습니까? 삭제 후에는 되돌릴 수 없습니다.`,
+                      ) &&
+                      action.run(async () => {
+                        await api.deleteMember(id);
+                        onDeleted();
+                      })
+                    }
+                  >
+                    교인 삭제하기
+                  </button>
                 </div>
               </>
             )}
@@ -1619,7 +1608,7 @@ function ChangeValueCell({ label, value, tone, onViewPhoto }) {
         />
       </button>
     ) : (
-      <span className="text-grey-5">미입력</span>
+      <span className="text-grey-5">입력 전</span>
     );
   }
   return (
@@ -1628,7 +1617,7 @@ function ChangeValueCell({ label, value, tone, onViewPhoto }) {
         tone === "before" ? "text-grey-6" : "text-grey-10 font-semibold"
       }
     >
-      {value || "미입력"}
+      {value || "입력 전"}
     </span>
   );
 }
@@ -1897,8 +1886,8 @@ export function Changes() {
                   <tr className="text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2">
                     <th className="px-4 py-3">이름</th>
                     <th className="px-4 py-3">변경 항목</th>
-                    <th className="px-4 py-3">변경 전 내용</th>
-                    <th className="px-4 py-3">변경 후 내용</th>
+                    <th className="px-4 py-3">변경 전</th>
+                    <th className="px-4 py-3">변경 후</th>
                     <th className="px-4 py-3">날짜</th>
                     <th className="px-4 py-3">처리</th>
                   </tr>
@@ -2039,7 +2028,7 @@ export function Changes() {
                   />
                 ) : (
                   <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
-                    미입력
+                    입력 전
                   </div>
                 )}
               </div>
@@ -2055,7 +2044,7 @@ export function Changes() {
                   />
                 ) : (
                   <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
-                    미입력
+                    입력 전
                   </div>
                 )}
               </div>

@@ -217,7 +217,7 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     ).toBeInTheDocument();
   });
 
-  it("교인 변경 요청 표에서 이름을 누르면 교인 목록 탭으로 넘어가 그 사람의 보기 화면이 바로 열린다", async () => {
+  it("교인 변경 요청 표에서 이름을 누르면 교인 목록 탭으로 넘어가 그 사람의 수정 화면이 바로 열린다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<MembersManage />, { withRouter: true });
     await screen.findAllByRole("button", { name: "김은혜" });
@@ -225,9 +225,7 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     await user.click(screen.getByRole("button", { name: /교인 변경 요청/ }));
     await user.click((await screen.findAllByRole("button", { name: "김은혜" }))[0]);
 
-    // 수정 화면이 아니라 읽기 전용 보기 화면으로 연다.
-    expect(await screen.findByText("교인 정보")).toBeInTheDocument();
-    expect(screen.queryByText("교인 수정")).not.toBeInTheDocument();
+    expect(await screen.findByText("교인 수정")).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/church/admin/registry/members/abc-123");
   });
 

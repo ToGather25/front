@@ -8,6 +8,7 @@ vi.mock("@/services/registryService", () => ({
     members: vi.fn(),
     member: vi.fn(),
     saveMember: vi.fn(),
+    deleteMember: vi.fn(),
     families: vi.fn(),
     saveFamily: vi.fn(),
     addFamilyMember: vi.fn(),
@@ -52,7 +53,7 @@ beforeEach(() => {
   });
 });
 describe("교적부 관리 — 교인 목록", () => {
-  it("이름을 누르면 (공개 교적부도, 바로 수정 화면도 아니라) 읽기 전용 보기 화면으로 이동하고, 수정 버튼을 눌러야 수정 화면이 열린다", async () => {
+  it("이름을 누르면 바로 수정 화면이 열린다", async () => {
     api.member.mockResolvedValue({ id, name: "홍길동" });
     const user = userEvent.setup();
     renderWithChurch(<Members />, { withRouter: true });
@@ -61,12 +62,48 @@ describe("교적부 관리 — 교인 목록", () => {
     const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
     expect(nameButtons.length).toBeGreaterThan(0);
     await user.click(nameButtons[0]);
-    expect(await screen.findByText("교인 정보")).toBeInTheDocument();
-    expect(screen.queryByText("교인 수정")).not.toBeInTheDocument();
-    expect(api.member).toHaveBeenCalledWith(id);
-
-    await user.click(screen.getByRole("button", { name: "수정" }));
     expect(await screen.findByText("교인 수정")).toBeInTheDocument();
+    expect(api.member).toHaveBeenCalledWith(id);
+  });
+
+  it("뒤로가기 아이콘을 누르면 목록으로 돌아간다", async () => {
+    api.member.mockResolvedValue({ id, name: "홍길동" });
+    const user = userEvent.setup();
+    renderWithChurch(<Members />, { withRouter: true });
+    const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
+    await user.click(nameButtons[0]);
+    await screen.findByText("교인 수정");
+    await user.click(screen.getByRole("button", { name: "교인 목록으로" }));
+    expect(await screen.findByRole("button", { name: "교인 등록" })).toBeInTheDocument();
+  });
+
+  it("교인 삭제하기를 누르면 확인 팝업을 띄우고, 확인하면 목록으로 돌아간다", async () => {
+    api.member.mockResolvedValue({ id, name: "홍길동" });
+    api.deleteMember.mockResolvedValue();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderWithChurch(<Members />, { withRouter: true });
+    const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
+    await user.click(nameButtons[0]);
+    await screen.findByText("교인 수정");
+
+    await user.click(screen.getByRole("button", { name: "교인 삭제하기" }));
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("홍길동"));
+    await waitFor(() => expect(api.deleteMember).toHaveBeenCalledWith(id));
+    expect(await screen.findByRole("button", { name: "교인 등록" })).toBeInTheDocument();
+  });
+
+  it("교인 삭제하기에서 취소하면 삭제 요청을 보내지 않는다", async () => {
+    api.member.mockResolvedValue({ id, name: "홍길동" });
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    renderWithChurch(<Members />, { withRouter: true });
+    const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
+    await user.click(nameButtons[0]);
+    await screen.findByText("교인 수정");
+
+    await user.click(screen.getByRole("button", { name: "교인 삭제하기" }));
+    expect(api.deleteMember).not.toHaveBeenCalled();
   });
 
   it("봉사 필터를 선택하면 ID를 서버에 전달한다", async () => {
@@ -120,21 +157,24 @@ describe("교적부 관리 — 교인 수정 화면에서 가족 연결", () => 
 
     const user = userEvent.setup();
     renderWithChurch(<Members />, { withRouter: true });
-    // 가족 연결 추가는 수정 화면에서만 가능하다 — 이름(보기 화면)이 아니라 수정 버튼으로 들어간다.
-    const editButtons = await screen.findAllByRole("button", { name: "수정" });
-    await user.click(editButtons[0]);
+    const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
+    await user.click(nameButtons[0]);
     await screen.findByText("교인 수정");
 
+    await user.click(screen.getByRole("button", { name: "+ 가족 구성원 추가" }));
     await user.click(screen.getByText("교적부에서 검색"));
     await user.type(screen.getByPlaceholderText("이름으로 교적부 검색"), "김영희");
     await user.click(screen.getByRole("button", { name: "검색" }));
     await user.click(await screen.findByRole("button", { name: "김영희" }));
 
     await user.selectOptions(screen.getByLabelText("추가할 교인과의 관계"), "배우자");
-    await user.click(screen.getByRole("button", { name: "가족 구성원 저장" }));
+    const familyCard = screen.getByRole("heading", { name: "가족 관계" }).closest("div");
+    await user.click(within(familyCard).getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(api.saveFamily).toHaveBeenCalledWith(null, "홍길동 가족"));
-    await waitFor(() => expect(api.addFamilyMember).toHaveBeenCalledWith(familyId, id, ""));
+    await waitFor(() =>
+      expect(api.addFamilyMember).toHaveBeenCalledWith(familyId, id, "본인"),
+    );
     await waitFor(() =>
       expect(api.addFamilyMember).toHaveBeenCalledWith(familyId, otherId, "배우자"),
     );
@@ -157,9 +197,8 @@ describe("교적부 관리 — 교인 수정 화면에서 소속 지정", () => 
     api.assign.mockResolvedValue({});
     const user = userEvent.setup();
     renderWithChurch(<Members />, { withRouter: true });
-    // 소속 지정도 수정 화면에서만 가능하다.
-    const editButtons = await screen.findAllByRole("button", { name: "수정" });
-    await user.click(editButtons[0]);
+    const nameButtons = await screen.findAllByRole("button", { name: "홍길동" });
+    await user.click(nameButtons[0]);
     await screen.findByText("교인 수정");
 
     const positionGroup = within(await screen.findByRole("group", { name: "직분" }));
@@ -175,7 +214,10 @@ describe("교적부 관리 — 교인 수정 화면에서 소속 지정", () => 
     expect(serviceGroup.getByRole("checkbox", { name: "방송팀" })).toBeChecked();
 
     await user.type(screen.getByLabelText("소속 변경 사유"), "직분 변경");
-    await user.click(screen.getByRole("button", { name: "소속 저장" }));
+    const affiliationCard = screen.getByRole("heading", { name: "소속 지정" }).closest(
+      ".space-y-4",
+    );
+    await user.click(within(affiliationCard).getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.assign).toHaveBeenCalledWith(
