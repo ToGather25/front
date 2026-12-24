@@ -222,7 +222,7 @@ export default function MainManage() {
           disabled={saving}
           className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
         >
-          {saving ? "저장 중..." : "변경사항 저장"}
+          {saving ? "저장 중..." : "저장"}
         </button>
       </div>
     </div>

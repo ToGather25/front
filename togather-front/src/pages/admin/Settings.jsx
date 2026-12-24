@@ -88,7 +88,7 @@ export default function Settings() {
   }
 
   return (
-    <div>
+    <div className="pb-20">
       {leaveGuardModal}
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">사이트 기본 설정</h1>
@@ -119,19 +119,22 @@ export default function Settings() {
                   <Field key={key} label={label} value={form[key] ?? ""} onChange={(v) => update(key, v)} />
                 ))}
               </div>
-              <div className="flex items-center gap-3 mt-5">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="shrink-0 whitespace-nowrap px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold disabled:opacity-50 transition-colors"
-                >
-                  {saving ? "저장 중..." : "저장"}
-                </button>
-              </div>
             </>
           )}
         </Section>
+      </div>
+
+      {/* 액션 바 — 다른 관리자 화면(메뉴 관리, 메인 페이지 관리, 교회 콘텐츠 관리)과
+          같은 패턴으로 화면 하단에 고정한다. */}
+      <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-sm)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving || !form}
+          className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
+        >
+          {saving ? "저장 중..." : "저장"}
+        </button>
       </div>
     </div>
   );

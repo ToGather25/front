@@ -67,7 +67,7 @@ describe("MenusManage", () => {
     expect(checkboxes[0]).not.toBeChecked();
     expect(checkboxes[1]).not.toBeChecked(); // 하위도 같이 꺼진다
 
-    await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith("/church/admin/menus", [
@@ -118,7 +118,7 @@ describe("MenusManage", () => {
     await desktop.findByDisplayValue("INTRO");
 
     await user.click(desktop.getAllByRole("button", { name: "아래로 이동" })[0]);
-    await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith(

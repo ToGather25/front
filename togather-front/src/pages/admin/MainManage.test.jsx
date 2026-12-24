@@ -57,7 +57,7 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
     await user.type(screen.getByLabelText("슬로건"), "함께 걸어가는 믿음의 공동체");
     await user.type(bankInput, "신한은행");
     await user.type(screen.getByLabelText("안내 문구"), "현장 헌금함을 이용해 주세요.");
-    await user.click(screen.getByRole("button", { name: "변경사항 저장" }));
+    await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith("/church/admin/profile", {
