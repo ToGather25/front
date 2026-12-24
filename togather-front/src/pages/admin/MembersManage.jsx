@@ -1,5 +1,6 @@
 import { useState } from "react";
 import IcoClose from "@/assets/web-icon/popup-close.svg";
+import ModalBackButton from "@/components/admin/common/ModalBackButton";
 import { useSearchParams } from "react-router";
 import { MEMBER_TABS } from "@/constants/adminTabs";
 import { useToast } from "@/contexts/ToastContext";
@@ -50,16 +51,22 @@ function MemberMatchModal({
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-420)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-520)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sub-tit-4 font-bold text-grey-11">
+        <div className="flex items-center gap-1 mb-5">
+          <ModalBackButton onClick={onClose} />
+          <h3 className="flex-1 text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
             {status === "NEEDS_REGISTRATION_CONFIRM"
               ? "교적부 등록 확인"
               : "동명이인 확인"}
           </h3>
-          <button type="button" onClick={onClose} aria-label="닫기">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="hidden md:inline-flex"
+          >
             <img src={IcoClose} className="w-5 h-5" alt="" />
           </button>
         </div>
