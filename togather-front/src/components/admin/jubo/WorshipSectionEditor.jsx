@@ -19,6 +19,10 @@ const BOOKS = [...OT, ...NT].map((abbr) => BOOK_MAP[abbr]);
  * 어긋나지 않아야 하므로), 커스텀 순서와 함께 자유롭게 위아래로 옮길 수 있다. */
 const HOST_ROLE = "사회";
 const LOCKED_SEQUENCE_ROLES = ["대표기도", "설교", "성경봉독"];
+/** 사회/대표기도/설교는 특히 매 예배 기본으로 들어가야 하는 핵심 역할이라 — 역할명
+ * 고정(LOCKED_SEQUENCE_ROLES)은 성경봉독까지 셋이지만, 색 구분은 이 셋만 한다 —
+ * 다른 카드와 구분되게 배경색을 다르게 준다. */
+const HIGHLIGHT_ROLES = ["사회", "대표기도", "설교"];
 
 /** 관리자가 직접 입력하지 않아도 되도록 미리 주는 역할 이름 — 실제 주보 양식(1부/2부
  * 순서표)에서 공통으로 쓰이는 이름들. 사회/대표기도/설교/성경봉독은 항상 고정 순서로
@@ -254,7 +258,7 @@ function RoleField({ value, onChange }) {
         }
       }}
     >
-      <option value="">역할 선택</option>
+      <option value="">순서 선택</option>
       {ROLE_PRESETS.map((r) => (
         <option key={r} value={r}>
           {r}
@@ -453,7 +457,7 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
           {/* 사회 — 예배 전체를 맡는 역할이라 순서 목록과는 분리해서 담당자만 받는다.
               공개 화면 "순서" 목록에는 표시되지 않는다(위에 이름만 따로 보여준다). */}
           {hostRow && (
-            <div className="mb-4 flex flex-col gap-2 border border-grey-2 rounded-xl p-3">
+            <div className="mb-4 flex flex-col gap-2 border border-blue-3 bg-bluegrey-1 rounded-xl p-3">
               <span className="text-caption font-bold text-grey-8">사회</span>
               <MemberPicker
                 churchId={churchId}
@@ -487,10 +491,13 @@ const WorshipSectionEditor = forwardRef(function WorshipSectionEditor(
             {sequenceRows.map((row, j) => {
               const i = j + 1; // activeRows(= 전체 배열) 기준 실제 인덱스
               const isLocked = LOCKED_SEQUENCE_ROLES.includes(row.role);
+              const isHighlighted = HIGHLIGHT_ROLES.includes(row.role);
               return (
                 <div
                   key={isLocked ? row.role : i}
-                  className="flex flex-col gap-2 border border-grey-2 rounded-xl p-3"
+                  className={`flex flex-col gap-2 rounded-xl p-3 border ${
+                    isHighlighted ? "border-blue-3 bg-bluegrey-1" : "border-grey-2"
+                  }`}
                 >
                   <div className="flex items-center gap-2">
                     {isLocked ? (

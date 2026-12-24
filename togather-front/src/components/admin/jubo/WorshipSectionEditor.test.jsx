@@ -91,9 +91,22 @@ describe("WorshipSectionEditor — 순서 이동(사회 제외)", () => {
     render(<WorshipSectionEditor churchId="church-1" juboId={1} />);
     await screen.findByDisplayValue("주일 오전예배");
 
-    const hostCard = screen.getByText("사회").closest(".border-grey-2");
+    const hostCard = screen.getByText("사회").closest(".rounded-xl");
     expect(within(hostCard).queryByText("↑")).not.toBeInTheDocument();
     expect(within(hostCard).queryByText("삭제")).not.toBeInTheDocument();
+  });
+
+  it("사회/대표기도/설교 카드는 다른 색으로 구분되고, 성경봉독·커스텀 순서는 그대로다", async () => {
+    render(<WorshipSectionEditor churchId="church-1" juboId={1} />);
+    await screen.findByDisplayValue("주일 오전예배");
+
+    expect(screen.getByText("사회").closest(".rounded-xl")).toHaveClass("bg-bluegrey-1");
+    expect(screen.getByText("대표기도").closest(".rounded-xl")).toHaveClass("bg-bluegrey-1");
+    expect(screen.getByText("설교").closest(".rounded-xl")).toHaveClass("bg-bluegrey-1");
+    expect(screen.getByText("성경봉독").closest(".rounded-xl")).not.toHaveClass("bg-bluegrey-1");
+    expect(screen.getByDisplayValue("예배 부름").closest(".rounded-xl")).not.toHaveClass(
+      "bg-bluegrey-1",
+    );
   });
 
   it("↑ 버튼을 누르면 성경봉독이 설교보다 앞으로 이동하고 getDraft에도 반영된다", async () => {
