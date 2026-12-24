@@ -5,8 +5,23 @@ import { useFetch } from "@/hooks/useFetch";
 import { getNotices, createNotice, updateNotice, deleteNotice } from "@/services/noticeService";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import IcoPin from "@/assets/mob-icon/pin-02.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
+
+/** pin-02.svg를 <img>로 쓰면 고정 색(#ACB6CC)이라 CSS로 진하게/옅게 바꿀
+ * 수 없다 — 같은 경로를 stroke="currentColor"로 inline SVG화해서 text-* 클래스로
+ * 색을 직접 조절한다. */
+function PinIcon({ className }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M5.58374 10.411L1.8125 14.1822M7.79553 4.42796L6.75494 5.46855C6.67005 5.55343 6.62761 5.59587 6.57926 5.6296C6.53634 5.65953 6.49004 5.68431 6.44133 5.70341C6.38645 5.72494 6.32759 5.73671 6.20988 5.76025L3.7669 6.24885C3.13204 6.37582 2.8146 6.43931 2.66609 6.60668C2.53672 6.75249 2.47764 6.94761 2.5044 7.1407C2.53513 7.36233 2.76404 7.59124 3.22185 8.04905L7.94567 12.7729C8.40348 13.2307 8.63239 13.4596 8.85402 13.4903C9.04711 13.5171 9.24224 13.458 9.38804 13.3286C9.55541 13.1801 9.6189 12.8627 9.74587 12.2278L10.2345 9.78484C10.258 9.66713 10.2698 9.60828 10.2913 9.55339C10.3104 9.50468 10.3352 9.45838 10.3651 9.41546C10.3988 9.36711 10.4413 9.32467 10.5262 9.23979L11.5668 8.19919C11.621 8.14492 11.6482 8.11779 11.678 8.0941C11.7045 8.07305 11.7326 8.05405 11.7619 8.03727C11.795 8.01837 11.8303 8.00325 11.9008 7.97302L13.5637 7.26035C14.0489 7.05243 14.2914 6.94848 14.4016 6.78049C14.498 6.63358 14.5324 6.45458 14.4975 6.2824C14.4576 6.0855 14.271 5.89889 13.8978 5.52568L10.469 2.09692C10.0958 1.7237 9.90922 1.53709 9.71232 1.49718C9.54014 1.46227 9.36114 1.49675 9.21424 1.5931C9.04625 1.70329 8.94229 1.94585 8.73437 2.43099L8.0217 4.09389C7.99147 4.16444 7.97635 4.19971 7.95746 4.23278C7.94067 4.26217 7.92167 4.29023 7.90062 4.31672C7.87693 4.34655 7.8498 4.37369 7.79553 4.42796Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        stroke="currentColor"
+      />
+    </svg>
+  );
+}
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
@@ -81,8 +96,7 @@ function NoticeModal({ notice, onClose, onSave }) {
               )}
             </div>
             <div>
-              <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">작성자</label>
-              <MemberPicker churchId={church.id} label="작성자 교적 연결" value={form.author} onChange={(name,memberId) => setForm((p) => ({...p,author:name,authorMemberId:memberId}))} />
+              <MemberPicker churchId={church.id} label="작성자" value={form.author} onChange={(name,memberId) => setForm((p) => ({...p,author:name,authorMemberId:memberId}))} />
             </div>
           </div>
           <div>
@@ -322,7 +336,6 @@ export default function NoticesManage() {
                   </span>
                 </span>
                 <span className="min-w-0 pl-2 text-body-4 text-grey-9 truncate flex items-center gap-1.5 pr-4">
-                  {n.featured && <img src={IcoPin} alt="" className="w-3 h-3 shrink-0" />}
                   {n.title}
                 </span>
                 <span className="min-w-0 text-body-5 text-grey-6 text-center truncate">
@@ -332,11 +345,17 @@ export default function NoticesManage() {
                   {n.date?.replace(/-/g, ".")}
                 </span>
                 <span className="text-center">
-                  {n.featured ? (
-                    <span className="text-body-5 font-semibold text-primary">O</span>
-                  ) : (
-                    <span className="text-body-5 text-grey-4">X</span>
-                  )}
+                  <span
+                    role="img"
+                    aria-label={n.featured ? "고정됨" : "고정 안 됨"}
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border ${
+                      n.featured
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-grey-3 bg-white text-grey-4"
+                    }`}
+                  >
+                    <PinIcon className="w-3.5 h-3.5" />
+                  </span>
                 </span>
                 <div className="flex gap-1.5 justify-center">
                   <button
