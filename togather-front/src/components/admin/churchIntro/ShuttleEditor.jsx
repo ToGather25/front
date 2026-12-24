@@ -327,7 +327,6 @@ export default function ShuttleEditor() {
 
       {picker && (
         <KakaoAddressSearchModal
-          title="경유지 주소 검색"
           onCancel={() => setPicker(null)}
           onConfirm={({ label, lat, lng }) => {
             updateWaypoint(picker.routeIdx, picker.wpIdx, { label, lat, lng });

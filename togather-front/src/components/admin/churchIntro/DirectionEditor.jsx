@@ -340,7 +340,6 @@ export default function DirectionEditor() {
 
       {picker !== null && (
         <KakaoAddressSearchModal
-          title="구간 주소 검색"
           onCancel={() => setPicker(null)}
           onConfirm={({ label, lat, lng }) => {
             updateLeg(picker.rowIndex, picker.legIndex, { label, lat, lng });
