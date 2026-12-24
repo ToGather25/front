@@ -664,7 +664,13 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
 
     await user.click(screen.getByRole("button", { name: "임시저장" }));
 
-    expect(await screen.findByText("임시저장 완료 (이 기기에 백업됨)")).toBeInTheDocument();
+    // 일반 임시저장과 같은 "임시저장 완료" 문구를 쓰면 서버에 반영된 것으로 착각하기
+    // 쉬워, 공개 화면엔 반영 안 됐다는 걸 명시한 문구를 따로 쓴다.
+    expect(
+      await screen.findByText(
+        "이 기기에만 백업됨 — 공개 화면에 반영하려면 '저장' 버튼을 눌러주세요",
+      ),
+    ).toBeInTheDocument();
     // 발행된 호는 백엔드 임시저장 엔드포인트(PUT .../draft)가 400으로 거부하므로
     // 아예 호출하지 않는다 — 이 기기 백업(localStorage)만으로 끝난다.
     expect(api.put).not.toHaveBeenCalledWith(

@@ -497,7 +497,10 @@ export default function JuboManage() {
     if (isReeditingPublished) {
       setDraftSaving(false);
       setSecondsUntilAutoSave(AUTO_SAVE_INTERVAL_SEC);
-      pushToast("임시저장 완료 (이 기기에 백업됨)");
+      // 서버에는 전혀 반영되지 않는데 일반 임시저장과 같은 문구("임시저장 완료")를
+      // 쓰면 저장된 것으로 착각하기 쉽다 — 공개 화면에 반영하려면 "저장"을 눌러야
+      // 한다는 걸 토스트에서도 명확히 알린다.
+      pushToast("이 기기에만 백업됨 — 공개 화면에 반영하려면 '저장' 버튼을 눌러주세요");
       return;
     }
     try {
