@@ -195,8 +195,8 @@ export default function MyRegistryPanel({ onNavigateInfo }) {
                 <ReadonlyField label="봉사" value={serviceNames} />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <ReadonlyField label="생년월일" value={me.birthDate || "미입력"} />
-                <ReadonlyField label="세례/입교일" value={me.baptismDate || "미입력"} />
+                <ReadonlyField label="생년월일" value={me.birthDate || "입력 전"} />
+                <ReadonlyField label="세례/입교일" value={me.baptismDate || "입력 전"} />
               </div>
             </div>
             {pendingDeptRequest && (
@@ -340,7 +340,7 @@ export default function MyRegistryPanel({ onNavigateInfo }) {
                 disabled={pending}
                 onChange={(e) => setForm((f) => ({ ...f, maritalStatus: e.target.value }))}
               >
-                <option value="">미입력</option>
+                <option value="">입력 전</option>
                 <option value="SINGLE">미혼</option>
                 <option value="MARRIED">기혼</option>
                 <option value="OTHER">기타</option>

@@ -42,6 +42,7 @@ export default function SignupNext() {
     department: "",
     services: [],
     address: "",
+    addressDetail: "",
     baptismDate: "",
   });
   const [status, setStatus] = useState("idle"); // idle | submitting | done | invalid
@@ -66,7 +67,7 @@ export default function SignupNext() {
         region: form.region || null,
         department: form.department || null,
         smallGroup: form.services.join(", ") || null,
-        address: form.address || null,
+        address: [form.address, form.addressDetail].filter(Boolean).join(" ") || null,
         baptismDate: form.baptismDate || null,
       });
       setStatus("done");
@@ -352,6 +353,16 @@ export default function SignupNext() {
                   <PinSearchIcon className="w-4 h-4" />
                 </button>
               </div>
+              <input
+                id="signup-next-address-detail"
+                name="addressDetail"
+                type="text"
+                value={form.addressDetail}
+                onChange={handleChange}
+                placeholder="상세 주소 (아파트/동/호수 등)"
+                className={`${inputCls} mt-2`}
+                aria-label="상세 주소"
+              />
             </div>
 
             <div>

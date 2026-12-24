@@ -76,6 +76,8 @@ describe("SignupNext", () => {
 
     await user.selectOptions(await screen.findByLabelText("직분"), "집사");
     await user.selectOptions(screen.getByLabelText("구역"), "1구역");
+    await user.type(screen.getByLabelText("거주지 주소"), "서울시 강남구 테헤란로 1");
+    await user.type(screen.getByLabelText("상세 주소"), "101동 202호");
     await user.click(screen.getByLabelText("봉사 (복수 선택)"));
     await user.click(screen.getByRole("checkbox", { name: "찬양팀" }));
     await user.click(screen.getByRole("checkbox", { name: "주차봉사" }));
@@ -89,6 +91,7 @@ describe("SignupNext", () => {
           role: "집사",
           region: "1구역",
           smallGroup: "찬양팀, 주차봉사",
+          address: "서울시 강남구 테헤란로 1 101동 202호",
         }),
       ),
     );
