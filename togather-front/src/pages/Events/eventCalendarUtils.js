@@ -1,12 +1,12 @@
 import { getDaysInMonth, getFirstDayOfMonth, toDateKey } from "@/utils/date";
 
-/** 이전/당월/다음달을 합쳐 항상 6주(42칸) 그리드 셀 배열을 만든다 — 달마다 실제 주
- * 수(5주/6주)가 달라 캘린더 전체 높이가 오락가락하지 않도록 행 수를 고정한다. */
+/** 이전/당월/다음달을 합쳐 그 달에 실제로 필요한 만큼만(5주=35칸 또는 6주=42칸)
+ * 그리드 셀 배열을 만든다 — 달마다 주 수가 다르니 캘린더 높이도 그에 맞게 달라진다. */
 export function buildCalendarCells(year, month) {
   const daysInMonth = getDaysInMonth(year, month);
   const firstDay = getFirstDayOfMonth(year, month);
   const daysInPrevMonth = getDaysInMonth(year, month - 1);
-  const totalCells = 42;
+  const totalCells = firstDay + daysInMonth > 35 ? 42 : 35;
 
   const cells = [];
   for (let i = 0; i < firstDay; i++) {

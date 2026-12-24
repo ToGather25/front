@@ -1,9 +1,21 @@
 import { describe, it, expect } from "vite-plus/test";
-import { buildRegularWorshipEvents } from "./eventCalendarUtils";
+import { buildRegularWorshipEvents, buildCalendarCells } from "./eventCalendarUtils";
 
 // 2026년 4월: 1일(수)~30일(목), 주일은 5,12,19,26일.
 const YEAR = 2026;
 const MONTH = 3; // 0-based → 4월
+
+describe("buildCalendarCells", () => {
+  it("5주로 꽉 채워지는 달은 35칸(5행)만 만든다", () => {
+    // 2026년 4월: 1일이 수요일(firstDay=3), 30일 — 3+30=33 ≤ 35.
+    expect(buildCalendarCells(2026, 3)).toHaveLength(35);
+  });
+
+  it("6주가 필요한 달은 42칸(6행)을 만든다", () => {
+    // 2026년 5월: 1일이 금요일(firstDay=5), 31일 — 5+31=36 > 35.
+    expect(buildCalendarCells(2026, 4)).toHaveLength(42);
+  });
+});
 
 describe("buildRegularWorshipEvents", () => {
   it("기본 예배 시간표(주일 1~3부, 수요, 금요, 새벽)를 모두 캘린더 이벤트로 만든다", () => {
