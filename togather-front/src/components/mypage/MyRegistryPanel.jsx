@@ -7,6 +7,7 @@ import { getMyPendingDeptChangeRequest, requestDeptChange } from "@/services/myP
 import MemberNameLink from "@/components/common/MemberNameLink";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import EmptyState from "@/components/common/EmptyState";
+import MultiSelectDropdown from "@/components/common/MultiSelectDropdown";
 import { ReadonlyField, StatusBadge } from "./shared";
 import { josaRo } from "@/utils/korean";
 
@@ -252,34 +253,15 @@ export default function MyRegistryPanel({ onNavigateInfo }) {
                   </select>
                 </label>
               </div>
-              <fieldset>
-                <legend className="text-body-5 text-grey-7 mb-1.5">봉사 (복수 선택)</legend>
-                <div className="flex flex-wrap gap-4">
-                  {affiliationOptions
-                    .filter((a) => a.type === "SERVICE")
-                    .map((a) => (
-                      <label
-                        key={a.id}
-                        className="flex items-center gap-2 text-body-4 text-grey-8 cursor-pointer select-none"
-                      >
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 md:w-5 md:h-5 accent-primary"
-                          checked={deptForm.services.includes(a.name)}
-                          onChange={(e) =>
-                            setDeptForm((f) => ({
-                              ...f,
-                              services: e.target.checked
-                                ? [...f.services, a.name]
-                                : f.services.filter((v) => v !== a.name),
-                            }))
-                          }
-                        />
-                        {a.name}
-                      </label>
-                    ))}
-                </div>
-              </fieldset>
+              <label className="block">
+                <span className="block text-body-5 text-grey-7 mb-1">봉사 (복수 선택)</span>
+                <MultiSelectDropdown
+                  options={affiliationOptions.filter((a) => a.type === "SERVICE")}
+                  selected={deptForm.services}
+                  onChange={(services) => setDeptForm((f) => ({ ...f, services }))}
+                  className={fieldInput}
+                />
+              </label>
             </div>
             <div className="flex justify-end gap-3 mt-6">
               <button

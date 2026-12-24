@@ -3,7 +3,10 @@ import { useSearchParams, Link } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useAuth } from "@/contexts/auth";
 import { useToast } from "@/contexts/ToastContext";
+import { useFetch } from "@/hooks/useFetch";
+import { registryApi } from "@/services/registryService";
 import { getErrorMessage } from "@/utils/apiErrors";
+import MultiSelectDropdown from "@/components/common/MultiSelectDropdown";
 
 export default function SignupNext() {
   const [searchParams] = useSearchParams();
@@ -14,11 +17,16 @@ export default function SignupNext() {
 
   const memberName = searchParams.get("name") ?? null;
 
+  // 직분/구역/부서/봉사를 자유 입력 대신 그 교회가 실제 쓰는 소속 중에서 고르게 한다
+  // (봉사만 여러 개 겸할 수 있어 복수 선택).
+  const { data: affiliations } = useFetch(registryApi.registerAffiliations, [], []);
+  const optionsFor = (type) => affiliations.filter((a) => a.type === type);
+
   const [form, setForm] = useState({
     role: "",
     region: "",
     department: "",
-    smallGroup: "",
+    services: [],
     address: "",
     baptismDate: "",
   });
@@ -42,7 +50,7 @@ export default function SignupNext() {
         role: form.role || null,
         region: form.region || null,
         department: form.department || null,
-        smallGroup: form.smallGroup || null,
+        smallGroup: form.services.join(", ") || null,
         address: form.address || null,
         baptismDate: form.baptismDate || null,
       });
@@ -207,12 +215,12 @@ export default function SignupNext() {
             {memberName ? (
               <p className="text-body-3 text-grey-6">
                 <span className="font-semibold text-blue-7">{memberName}</span>{" "}
-                성도님, 환영합니다! 아래 정보는 나중에 마이페이지에서 다시
-                수정할 수 있어요.
+                성도님, 환영합니다! <br/>
+                아래 정보는 마이페이지에서 다시 수정할 수 있습니다.
               </p>
             ) : (
               <p className="text-body-3 text-grey-6">
-                아래 정보는 나중에 마이페이지에서 다시 수정할 수 있어요.
+                아래 정보는 마이페이지에서 다시 수정할 수 있습니다.
               </p>
             )}
           </div>
@@ -225,15 +233,20 @@ export default function SignupNext() {
               >
                 직분
               </label>
-              <input
+              <select
                 id="signup-next-role"
                 name="role"
-                type="text"
                 value={form.role}
                 onChange={handleChange}
-                placeholder="예: 집사, 권사, 성도"
                 className={inputCls}
-              />
+              >
+                <option value="">선택 안 함</option>
+                {optionsFor("POSITION").map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -243,15 +256,20 @@ export default function SignupNext() {
               >
                 구역
               </label>
-              <input
+              <select
                 id="signup-next-region"
                 name="region"
-                type="text"
                 value={form.region}
                 onChange={handleChange}
-                placeholder="예: 1구역"
                 className={inputCls}
-              />
+              >
+                <option value="">선택 안 함</option>
+                {optionsFor("DISTRICT").map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -261,31 +279,34 @@ export default function SignupNext() {
               >
                 부서
               </label>
-              <input
+              <select
                 id="signup-next-department"
                 name="department"
-                type="text"
                 value={form.department}
                 onChange={handleChange}
-                placeholder="예: 청년부"
                 className={inputCls}
-              />
+              >
+                <option value="">선택 안 함</option>
+                {optionsFor("DEPARTMENT").map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
               <label
-                htmlFor="signup-next-smallGroup"
+                htmlFor="signup-next-services"
                 className="block text-body-4 font-semibold text-grey-8 mb-1.5"
               >
-                봉사
+                봉사 (복수 선택)
               </label>
-              <input
-                id="signup-next-smallGroup"
-                name="smallGroup"
-                type="text"
-                value={form.smallGroup}
-                onChange={handleChange}
-                placeholder="예: 찬양팀"
+              <MultiSelectDropdown
+                id="signup-next-services"
+                options={optionsFor("SERVICE")}
+                selected={form.services}
+                onChange={(services) => setForm((prev) => ({ ...prev, services }))}
                 className={inputCls}
               />
             </div>

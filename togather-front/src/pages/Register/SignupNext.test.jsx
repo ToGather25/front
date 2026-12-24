@@ -15,9 +15,18 @@ function renderSignupNext(initialEntry) {
   return renderWithChurch(<SignupNext />, { initialEntries: [initialEntry], withAuth: true });
 }
 
+const AFFILIATIONS = [
+  { id: "p1", type: "POSITION", name: "집사" },
+  { id: "d1", type: "DISTRICT", name: "1구역" },
+  { id: "dep1", type: "DEPARTMENT", name: "청년부" },
+  { id: "s1", type: "SERVICE", name: "찬양팀" },
+  { id: "s2", type: "SERVICE", name: "주차봉사" },
+];
+
 describe("SignupNext", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    api.get.mockResolvedValue({ data: { data: AFFILIATIONS } });
   });
 
   it("URL에 token 파라미터가 없으면 잘못된 접근 화면을 보여준다", () => {
@@ -32,7 +41,7 @@ describe("SignupNext", () => {
     expect(screen.getByLabelText("직분")).toBeInTheDocument();
     expect(screen.getByLabelText("구역")).toBeInTheDocument();
     expect(screen.getByLabelText("부서")).toBeInTheDocument();
-    expect(screen.getByLabelText("봉사")).toBeInTheDocument();
+    expect(screen.getByText("봉사 (복수 선택)")).toBeInTheDocument();
     expect(screen.getByLabelText("주소")).toBeInTheDocument();
     expect(screen.getByLabelText("세례일")).toBeInTheDocument();
   });
@@ -65,14 +74,22 @@ describe("SignupNext", () => {
     const user = userEvent.setup();
     renderSignupNext("/register/next?token=test-token&name=홍길동");
 
-    await user.type(screen.getByLabelText("직분"), "집사");
-    await user.type(screen.getByLabelText("구역"), "1구역");
+    await user.selectOptions(await screen.findByLabelText("직분"), "집사");
+    await user.selectOptions(screen.getByLabelText("구역"), "1구역");
+    await user.click(screen.getByLabelText("봉사 (복수 선택)"));
+    await user.click(screen.getByRole("checkbox", { name: "찬양팀" }));
+    await user.click(screen.getByRole("checkbox", { name: "주차봉사" }));
     await user.click(screen.getByRole("button", { name: "입력 완료" }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith(
         "/auth/register/complete",
-        expect.objectContaining({ token: "test-token", role: "집사", region: "1구역" }),
+        expect.objectContaining({
+          token: "test-token",
+          role: "집사",
+          region: "1구역",
+          smallGroup: "찬양팀, 주차봉사",
+        }),
       ),
     );
     expect(

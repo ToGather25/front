@@ -52,6 +52,8 @@ export const registryApi = {
   me: () => api.get("/my/registry").then(unwrap),
   myFamily: () => api.get("/my/registry/family").then(unwrap),
   myAffiliations: () => api.get("/my/registry/affiliations").then(unwrap),
+  // 가입 완결(signup/next) 화면 전용 — 로그인 전(토큰만 있는 상태)에도 호출 가능하다.
+  registerAffiliations: () => api.get("/auth/register/affiliations").then(unwrap),
   myChanges: () => api.get("/my/registry/change-requests").then(unwrap),
   requestChange: (body) => api.post("/my/registry/change-requests", body).then(unwrap),
   visibility: (body) => api.put("/my/registry/visibility", body).then(unwrap),

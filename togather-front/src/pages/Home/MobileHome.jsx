@@ -178,56 +178,62 @@ function ThisWeekMessageSection({ sermon }) {
 }
 
 function NoticeAlertSection({ notices }) {
-  // 고정(featured) 공지가 있으면 맨 위에 오도록 먼저 정렬한다 — 그래야 핀 아이콘이
-  // 실제로 고정된 공지에만 붙는다(정렬 없이 그냥 맨 앞 항목에 핀을 달면, 최신순으로
-  // 받은 목록의 첫 항목이 고정이 아니어도 핀이 붙어 보인다).
-  const sorted = [...notices].sort((a, b) => {
-    if (a.featured && !b.featured) return -1;
-    if (!a.featured && b.featured) return 1;
-    return 0;
-  });
-  const [top, ...rest] = sorted;
+  // 맨 위 강조 줄은 고정(featured) 공지 전용 — 고정 공지가 아니면 거기에 올리지 않고
+  // "고정된 공지가 없습니다"로 비워 둔다. 고정이 아닌 나머지는 모두(고정 공지 자신만
+  // 빼고) 아래 흰 배경 목록에 들어간다.
+  const pinned = notices.find((n) => n.featured);
+  const rest = notices.filter((n) => n !== pinned);
   return (
     <section className="px-5 py-6">
       <SectionHeader title="공지 알림" to="/공지사항" />
-      {top && (
-        <Link
-          to={`/공지사항?id=${top.id}`}
-          className="flex items-center gap-2 rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3"
-        >
-          {top.featured && (
-            <img src={IcoPin} data-testid="notice-pin-icon" className="w-4 h-4 shrink-0" alt="" />
-          )}
-          <span className="flex-1 min-w-0 text-[length:var(--size-14)] font-medium text-grey-9 truncate">
-            {top.title}
-          </span>
-          <span className="text-[length:var(--size-12)] text-grey-6 shrink-0">{top.date}</span>
-        </Link>
-      )}
       {notices.length === 0 ? (
         <EmptyState message="등록된 공지가 없습니다." />
-      ) : rest.length === 0 ? null : (
-        <div className="flex flex-col rounded-xl bg-white px-4 shadow-[var(--shadow-card-md)]">
-          {rest.slice(0, 3).map((n, i) => (
+      ) : (
+        <>
+          {pinned ? (
             <Link
-              key={n.id}
-              to={`/공지사항?id=${n.id}`}
-              className={`flex gap-3 py-3.5 ${
-                i > 0 ? "border-t border-dashed border-bluegrey-3" : ""
-              }`}
+              to={`/공지사항?id=${pinned.id}`}
+              className="flex items-center gap-2 rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3"
             >
-              <span
-                className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`}
-              />
-              <div className="flex-1 min-w-0">
-                <p className="text-[length:var(--size-13)] font-bold text-grey-11 leading-snug truncate">
-                  {n.title}
-                </p>
-                <p className="text-[length:var(--size-12)] text-grey-6 mt-0.5">{n.date}</p>
-              </div>
+              <img src={IcoPin} data-testid="notice-pin-icon" className="w-4 h-4 shrink-0" alt="" />
+              <span className="flex-1 min-w-0 text-[length:var(--size-14)] font-medium text-grey-9 truncate">
+                {pinned.title}
+              </span>
+              <span className="text-[length:var(--size-12)] text-grey-6 shrink-0">
+                {pinned.date}
+              </span>
             </Link>
-          ))}
-        </div>
+          ) : (
+            <div className="flex items-center rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3">
+              <span className="text-[length:var(--size-14)] text-grey-6">
+                고정된 공지가 없습니다.
+              </span>
+            </div>
+          )}
+          {rest.length > 0 && (
+            <div className="flex flex-col rounded-xl bg-white px-4 shadow-[var(--shadow-card-md)]">
+              {rest.slice(0, 3).map((n, i) => (
+                <Link
+                  key={n.id}
+                  to={`/공지사항?id=${n.id}`}
+                  className={`flex gap-3 py-3.5 ${
+                    i > 0 ? "border-t border-dashed border-bluegrey-3" : ""
+                  }`}
+                >
+                  <span
+                    className={`w-1 h-4 rounded-full shrink-0 ${i === 0 ? "bg-primary" : "bg-blue-1"}`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[length:var(--size-13)] font-bold text-grey-11 leading-snug truncate">
+                      {n.title}
+                    </p>
+                    <p className="text-[length:var(--size-12)] text-grey-6 mt-0.5">{n.date}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

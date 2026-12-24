@@ -460,6 +460,11 @@ export function Members() {
                       >
                         {m.name}
                       </button>
+                      {m.profileIncomplete && (
+                        <span className="shrink-0 text-body-6 font-medium text-point-7 bg-point-1 rounded-full px-2 py-0.5 whitespace-nowrap">
+                          교적 정보 미입력
+                        </span>
+                      )}
                     </div>
                     {m.status && (
                       <span className="shrink-0 text-body-6 text-grey-5">
@@ -542,6 +547,11 @@ export function Members() {
                           >
                             {m.name}
                           </button>
+                          {m.profileIncomplete && (
+                            <span className="block mt-1 text-body-6 font-medium text-point-7 bg-point-1 rounded-full px-2 py-0.5 whitespace-nowrap">
+                              교적 정보 미입력
+                            </span>
+                          )}
                         </td>
                         <td className="text-center text-body-5 text-grey-7 px-4 py-3.5">
                           {m.role || "-"}
@@ -663,10 +673,6 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
   }, [request.data]);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const fields = [
-    ["name", "이름", "text"],
-    ["phone", "연락처", "tel"],
-    ["birthDate", "생년월일", "date"],
-    ["email", "이메일", "email"],
     ["address", "주소", "text"],
     ["role", "직분", "text"],
     ["region", "구역", "text"],
@@ -714,7 +720,7 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
   }
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative flex items-center justify-between py-3">
+      <div className="relative flex items-center justify-between pt-2">
         <button
           type="button"
           onClick={onBack}
@@ -731,6 +737,11 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
           </button>
         )}
       </div>
+      {readOnly && form.profileIncomplete && (
+        <p className="text-center text-body-5 font-medium text-point-7 bg-point-1 rounded-xl py-2.5">
+          교적 정보 미입력 — 가입 승인 메일의 완결 링크로 아직 상세정보를 입력하지 않았습니다.
+        </p>
+      )}
       <Loaded request={request}>
         {request.data && hydrated === request.data && (
           <div className="flex flex-col gap-6">
@@ -739,48 +750,91 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                 onSubmit={save}
                 className="grid grid-cols-1 lg:grid-cols-2 gap-4"
               >
+                <div className="lg:col-span-2 flex flex-col lg:flex-row gap-4">
+                  {readOnly ? (
+                    <div className="flex-1">
+                      <label className="block text-body-5 md:text-body-4 font-semibold text-grey-7 mb-2">
+                        교인 사진
+                      </label>
+                      <div
+                        className="w-full max-w-[46%] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden"
+                        style={{ aspectRatio: 3 / 4 }}
+                      >
+                        {form.photoUrl && (
+                          <img
+                            src={form.photoUrl}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1">
+                      <ImageUploadField
+                        id="member-photo"
+                        label="교인 사진"
+                        value={form.photoUrl}
+                        onChange={(url) =>
+                          setForm((f) => ({ ...f, photoUrl: url }))
+                        }
+                        aspect={3 / 4}
+                        maxWidthClass="max-w-[50%]"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1 flex flex-col gap-4">
+                    <Field label="이름">
+                      <input
+                        className={input}
+                        type="text"
+                        required
+                        value={form.name || ""}
+                        onChange={set("name")}
+                        disabled={readOnly}
+                      />
+                    </Field>
+                    <Field label="연락처">
+                      <input
+                        className={input}
+                        type="tel"
+                        required
+                        value={form.phone || ""}
+                        onChange={set("phone")}
+                        disabled={readOnly}
+                      />
+                    </Field>
+                    <Field label="생년월일">
+                      <input
+                        className={input}
+                        type="date"
+                        value={form.birthDate || ""}
+                        onChange={set("birthDate")}
+                        disabled={readOnly}
+                      />
+                    </Field>
+                    <Field label="이메일">
+                      <input
+                        className={input}
+                        type="email"
+                        value={form.email || ""}
+                        onChange={set("email")}
+                        disabled={readOnly}
+                      />
+                    </Field>
+                  </div>
+                </div>
                 {fields.map(([key, label, type]) => (
                   <Field key={key} label={label}>
                     <input
                       className={input}
                       type={type}
-                      required={key === "name" || key === "phone"}
                       value={form[key] || ""}
                       onChange={set(key)}
                       disabled={readOnly}
                     />
                   </Field>
                 ))}
-                {readOnly ? (
-                  <div>
-                    <label className="block text-body-5 md:text-body-4 font-semibold text-grey-7 mb-2">
-                      교인 사진
-                    </label>
-                    <div
-                      className="w-full max-w-[8rem] rounded-xl border border-grey-3 bg-grey-1 overflow-hidden"
-                      style={{ aspectRatio: 3 / 4 }}
-                    >
-                      {form.photoUrl && (
-                        <img
-                          src={form.photoUrl}
-                          alt=""
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <ImageUploadField
-                    id="member-photo"
-                    label="교인 사진"
-                    value={form.photoUrl}
-                    onChange={(url) =>
-                      setForm((f) => ({ ...f, photoUrl: url }))
-                    }
-                    aspect={3 / 4}
-                    maxWidthClass="max-w-[8rem]"
-                  />
-                )}
                 <Field label="성별">
                   <select
                     className={input}
@@ -1169,9 +1223,19 @@ function MemberEditor({ id, onBack, readOnly = false, onEdit }) {
                     변경 이력
                   </h3>
                   {request.data[4].length ? (
-                    <ul className="divide-y divide-grey-2">
-                      {request.data[4].map((a) => (
-                        <li className="py-3" key={a.id}>
+                    <ul>
+                      {request.data[4].map((a, i) => (
+                        <li className="relative pl-7 pb-5 last:pb-0" key={a.id}>
+                          {i < request.data[4].length - 1 && (
+                            <span
+                              aria-hidden
+                              className="absolute left-[5px] top-[18px] bottom-0 w-px bg-grey-3"
+                            />
+                          )}
+                          <span
+                            aria-hidden
+                            className="absolute left-0 top-1 w-[11px] h-[11px] rounded-full bg-primary ring-4 ring-blue-1"
+                          />
                           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                             <time className="text-body-6 text-grey-5">
                               {new Date(a.createdAt).toLocaleString("ko-KR")}

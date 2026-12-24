@@ -117,11 +117,14 @@ describe("부서 / 직책 — 내 교적 탭에 병합", () => {
     expect(screen.getByText("부서 / 직책 변경 신청")).toBeInTheDocument();
     expect(screen.queryByText("직분")).not.toBeInTheDocument();
 
+    await user.selectOptions(screen.getByLabelText("소속 부서"), "청년부");
+    await user.selectOptions(screen.getByLabelText("구역"), "3구역");
+
+    // 드롭다운 바깥을 누르면 닫히므로, 봉사 선택은 바깥 클릭 없이 마지막에 이어서 한다.
+    await user.click(screen.getByLabelText("봉사 (복수 선택)"));
     // "성가대"는 현재 봉사 소속이라 폼을 열 때 이미 체크된 상태 — 그대로 두고
     // "주차봉사"만 추가로 체크해 둘 다 신청되는지 확인한다.
     expect(screen.getByRole("checkbox", { name: "성가대" })).toBeChecked();
-    await user.selectOptions(screen.getByLabelText("소속 부서"), "청년부");
-    await user.selectOptions(screen.getByLabelText("구역"), "3구역");
     await user.click(screen.getByRole("checkbox", { name: "주차봉사" }));
     await user.click(screen.getByRole("button", { name: "신청하기" }));
 
