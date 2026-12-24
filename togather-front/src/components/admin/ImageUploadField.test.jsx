@@ -169,7 +169,7 @@ describe("ImageUploadField", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "이미지 옵션 열기" }));
-    const deleteBtn = screen.getByRole("button", { name: "이미지 삭제" });
+    const deleteBtn = screen.getByRole("button", { name: "삭제" });
     expect(deleteBtn).toBeInTheDocument();
 
     await user.click(deleteBtn);
@@ -191,7 +191,7 @@ describe("ImageUploadField", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "이미지 옵션 열기" }));
-    const deleteBtn = screen.getByRole("button", { name: "이미지 삭제" });
+    const deleteBtn = screen.getByRole("button", { name: "삭제" });
     expect(deleteBtn.className.split(" ")).toContain("opacity-100");
 
     await user.click(screen.getByRole("button", { name: "바깥 버튼" }));

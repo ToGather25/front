@@ -191,7 +191,7 @@ export default function ImageUploadField({
                 menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
               }`}
             >
-              이미지 변경
+              변경
             </button>
             <button
               type="button"
@@ -203,7 +203,7 @@ export default function ImageUploadField({
                 menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
               }`}
             >
-              이미지 삭제
+              삭제
             </button>
           </div>
         )}
