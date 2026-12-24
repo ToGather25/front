@@ -73,15 +73,15 @@ describe("Gyojeokbu — 로그인 가드", () => {
     expect(await screen.findByText("전화번호가 복사되었습니다")).toBeInTheDocument();
   });
 
-  it("모바일 카드의 전화 버튼은 tel: 링크다", async () => {
+  it("모바일 카드에는 전화 걸기 버튼이 없다", async () => {
     localStorage.setItem("user", JSON.stringify({ email: "test@togather.com", name: "홍길동" }));
     api.get.mockResolvedValue({
       data: { data: [{ ...DIRECTORY[0], phone: "010-1234-5678" }] },
     });
     renderWithChurch(<Gyojeokbu />, { withAuth: true });
+    await screen.findByRole("table");
 
-    const callLink = await screen.findByLabelText("김민수에게 전화 걸기");
-    expect(callLink).toHaveAttribute("href", "tel:01012345678");
+    expect(screen.queryByLabelText("김민수에게 전화 걸기")).not.toBeInTheDocument();
   });
 });
 
@@ -147,5 +147,41 @@ describe("Gyojeokbu — 검색·필터", () => {
 
     expect(await screen.findByText("교적부를 불러오지 못했습니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Gyojeokbu — 페이지네이션·전화번호 형식", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    localStorage.setItem("user", JSON.stringify({ email: "test@togather.com" }));
+  });
+
+  it("전화번호는 11자리 숫자를 010-xxxx-xxxx 형식으로 보여준다", async () => {
+    api.get.mockResolvedValue({
+      data: { data: [{ ...DIRECTORY[0], phone: "01012345678" }] },
+    });
+    renderWithChurch(<Gyojeokbu />, { withAuth: true });
+
+    expect(await screen.findByText("010-1234-5678")).toBeInTheDocument();
+  });
+
+  it("모바일 카드 목록도 데스크톱과 같은 페이지네이션으로 나뉜다", async () => {
+    const many = Array.from({ length: 9 }, (_, i) => ({
+      id: `m${i}`,
+      name: `교인${i}`,
+      role: "집사",
+      region: "1구역",
+    }));
+    api.get.mockResolvedValue({ data: { data: many } });
+    renderWithChurch(<Gyojeokbu />, { withAuth: true });
+    await screen.findByRole("table");
+
+    expect(screen.getAllByRole("button", { name: /교인\d/ })).toHaveLength(8);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "2" }));
+
+    expect(screen.getAllByRole("button", { name: /교인\d/ })).toHaveLength(1);
   });
 });

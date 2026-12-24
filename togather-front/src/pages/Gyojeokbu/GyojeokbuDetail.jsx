@@ -55,7 +55,7 @@ export default function GyojeokbuDetail() {
         member={m}
         index={0}
         total={1}
-        onBack={() => navigate("/교적부")}
+        onBack={() => navigate(-1)}
         onPrev={null}
         onNext={null}
       />

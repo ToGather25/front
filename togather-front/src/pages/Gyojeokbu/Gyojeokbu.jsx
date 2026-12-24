@@ -9,10 +9,10 @@ import LoginRequiredModal from "@/components/common/LoginRequiredModal";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import IcoPhone from "@/assets/web-icon/main-phone.svg";
 import SearchInput from "@/components/common/SearchInput";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import { formatPhone } from "@/utils/phone";
 import { Avatar, RoleChip } from "./shared";
 
 const PAGE_SIZE = 8;
@@ -43,10 +43,10 @@ function MemberCard({ m, searchQ, onClick }) {
   };
 
   return (
-    <div className="w-full flex items-center gap-3 px-4 py-3.5 mb-2.5 rounded-xl bg-white shadow-[var(--shadow-card-xs)] transition-colors">
+    <div className="w-full mb-2.5 rounded-xl bg-white shadow-[var(--shadow-card-xs)] transition-colors">
       <button
         onClick={onClick}
-        className="flex-1 min-w-0 flex items-center gap-3 text-left active:opacity-70"
+        className="w-full flex items-center gap-3 px-4 py-3.5 text-left active:opacity-70"
       >
         <Avatar name={m.name} />
         <div className="flex-1 min-w-0">
@@ -56,34 +56,22 @@ function MemberCard({ m, searchQ, onClick }) {
             </span>
             <RoleChip role={m.role} compact />
           </div>
-          <div className="flex items-center gap-1 text-caption text-grey-5 truncate">
-            <span className="truncate">
+          <div className="text-caption text-grey-5">
+            <p className="truncate">
               {[m.region, m.department, m.smallGroup].filter(Boolean).join(" · ")}
-              {m.phone ? `${m.phone}` : ""}
-            </span>
+            </p>
           </div>
         </div>
-      </button>
-      {/* 명부 목록에서 바로 전화 연결 — 모바일은 tel: 링크(기획서 4-1(5)) */}
-      {m.phone && (
-        <a
-          href={`tel:${m.phone.replace(/[^0-9+]/g, "")}`}
-          onClick={(e) => e.stopPropagation()}
-          aria-label={`${m.name}에게 전화 걸기`}
-          className="shrink-0 w-9 h-9 rounded-full bg-blue-1 flex items-center justify-center active:bg-blue-2 transition-colors"
+        <svg
+          className="w-4 h-4 text-grey-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
         >
-          <img src={IcoPhone} className="w-4 h-4" alt="" />
-        </a>
-      )}
-      <svg
-        className="w-4 h-4 text-grey-4 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        viewBox="0 0 24 24"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </button>
     </div>
   );
 }
@@ -145,7 +133,7 @@ function MemberRow({ m, isAlt, isLast, searchQ, onClick }) {
             title="전화번호 복사"
             className="inline-flex items-center gap-1.5 hover:text-blue-7 transition-colors"
           >
-            {highlight(m.phone)}
+            {highlight(formatPhone(m.phone))}
           </button>
         ) : (
           "-"
@@ -217,9 +205,9 @@ export default function Gyojeokbu({ onOpenMember }) {
       : `등록된 ${filter} 교인이 없습니다.`;
   const emptyDesc = q ? "이름, 구역, 부서, 소그룹명을 다시 확인해 주세요." : null;
 
-  // 모바일: 페이지 분할 없이 전체 목록을 초성별로 묶어서 보여준다(이름 가나다순).
+  // 모바일: 현재 페이지(pageItems)만 초성별로 묶어서 보여준다(이름 가나다순).
   const groupedByConsonant = useMemo(() => {
-    const sorted = [...matches].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const sorted = [...pageItems].sort((a, b) => a.name.localeCompare(b.name, "ko"));
     const groups = [];
     for (const m of sorted) {
       const key = getInitialConsonant(m.name);
@@ -228,7 +216,7 @@ export default function Gyojeokbu({ onOpenMember }) {
       else groups.push({ key, items: [m] });
     }
     return groups;
-  }, [matches]);
+  }, [pageItems]);
 
   if (!currentUser) {
     return (
@@ -248,7 +236,7 @@ export default function Gyojeokbu({ onOpenMember }) {
           교적부
         </h1>
 
-        <div className="bg-bluegrey-2 md:bg-transparent -mx-4 md:mx-0 px-4 md:px-0 pb-10 md:pb-0">
+        <div className="bg-bluegrey-2 md:bg-transparent -mx-4 md:mx-0 mt-3 px-4 md:px-0 pb-15 md:pb-0">
         {/* Search + Filter — 모바일: 검색이 위, 필터가 아래로 쌓임 / 데스크톱: 필터+검색 한 줄 */}
         <div className="md:hidden flex flex-col gap-3 pt-5 pb-5">
           <SearchInput
@@ -356,8 +344,8 @@ export default function Gyojeokbu({ onOpenMember }) {
             </>
           ) : (
             <>
-              {/* 모바일: 이름 초성별로 묶은 전체 목록 — 컬럼이 많은 테이블은 좁은 화면에서
-                  텍스트가 세로로 깨져 읽을 수 없어 카드 리스트로 대체한다 */}
+              {/* 모바일: 현재 페이지를 이름 초성별로 묶은 카드 목록 — 컬럼이 많은 테이블은
+                  좁은 화면에서 텍스트가 세로로 깨져 읽을 수 없어 카드 리스트로 대체한다 */}
               <div className="md:hidden">
                 {groupedByConsonant.map((group) => (
                   <div key={group.key}>
@@ -410,16 +398,14 @@ export default function Gyojeokbu({ onOpenMember }) {
           )}
         </div>
 
-        {/* Pagination — 모바일은 초성별 전체 목록이라 페이지 분할이 없다 */}
+        {/* Pagination — 모바일/데스크톱 모두 같은 디자인으로 페이지 분할한다. */}
         {matches.length > PAGE_SIZE && (
-          <div className="hidden md:block">
-            <NumberedPagination
-              total={matches.length}
-              perPage={PAGE_SIZE}
-              current={page}
-              onChange={setPage}
-            />
-          </div>
+          <NumberedPagination
+            total={matches.length}
+            perPage={PAGE_SIZE}
+            current={page}
+            onChange={setPage}
+          />
         )}
         </div>
       </div>

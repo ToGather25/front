@@ -657,6 +657,10 @@ const MOBILE_MAIN_TITLES = {
 // "뒤로가기/입력칸/다음 버튼이 한 화면에 다 안 들어오는" 문제의 원인이 되므로 숨긴다.
 const AUTH_LOGO_PAGES = ["/login"];
 const HIDE_FOOTER_ON_MOBILE = ["/login", "/register", "/find-id", "/find-password"];
+// 모바일에서 콘텐츠 영역에 배경색(bg-bluegrey-2 등)을 직접 칠하는 화면 — main의 공통
+// 하단 패딩(pb-15)을 그대로 두면 main 자신은 배경이 없어서 그 패딩만큼 흰 띠가 보인다.
+// 이런 화면은 main 쪽 패딩을 빼고, 페이지 자신의 색칠된 래퍼가 같은 여백을 대신 갖는다.
+const OWNS_MOBILE_BOTTOM_BACKGROUND = ["/교적부"];
 
 function BottomNav({ visible, onDark }) {
   // useLocation().pathname은 한글 경로에서 percent-encoding된 채로 오므로, 아래
@@ -822,6 +826,7 @@ function Layout() {
   // 모바일에서 푸터가 보이면 푸터 자신이 바텀 네비 높이만큼 하단 여백을 이미 두므로,
   // main에 또 같은 여백을 주면 콘텐츠와 푸터 사이에 빈 공간이 이중으로 생긴다.
   const footerVisibleOnMobile = !isBiblePage && !hideFooterOnMobile;
+  const ownsMobileBottomBackground = OWNS_MOBILE_BOTTOM_BACKGROUND.includes(pathname);
   const isHome = pathname === "/";
   // 홈 히어로 배너 위에서만(맨 위 근처) 헤더를 투명하게 — 배너가 헤더 뒤까지 차오르는 연출.
   const headerTransparent = isHome && atTop;
@@ -883,7 +888,9 @@ function Layout() {
           어차피 푸터가 없어 패딩이 필요 없음)은 두 브레이크포인트 전부 뺀다. 홈은 데스크톱만
           뺀다(이미 섹션 구조로 간격을 맞춰둬서 중복되지만, 모바일은 바텀탭 바로 위라 여백이
           그대로 필요함). 푸터가 모바일에서만 숨는 화면(이 레이아웃엔 해당 없지만 방어적으로)은
-          모바일에서 이 여백도 함께 뺀다. */}
+          모바일에서 이 여백도 함께 뺀다. OWNS_MOBILE_BOTTOM_BACKGROUND에 있는 화면(교적부 등)은
+          모바일 콘텐츠 자체가 배경색을 칠하는데 main은 배경이 없어 이 패딩만 흰 띠로 보이므로,
+          모바일 패딩은 빼고 그 화면 자신이 같은 여백을 색칠된 영역 안에서 대신 갖는다. */}
       <main
         className={`flex-1 ${
           showBottomNav && !footerVisibleOnMobile
@@ -892,9 +899,11 @@ function Layout() {
               ? ""
               : isHome
                 ? "pb-15 md:pb-0"
-                : footerVisibleOnMobile
-                  ? "pb-15 md:pb-20"
-                  : "max-md:pb-0 md:pb-20"
+                : ownsMobileBottomBackground
+                  ? "max-md:pb-0 md:pb-20"
+                  : footerVisibleOnMobile
+                    ? "pb-15 md:pb-20"
+                    : "max-md:pb-0 md:pb-20"
         }`}
       >
         <MobileDrawerProvider openDrawer={() => setDrawerOpen(true)}>
