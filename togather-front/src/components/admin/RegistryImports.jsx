@@ -219,9 +219,9 @@ export default function RegistryImports() {
               </p>
             </Disclosure>
           )}
-          <div className="space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center gap-3">
             {job.status === "PREVIEW" && job.failed > 0 && (
-              <label className="flex items-center gap-2 text-body-5 md:text-body-4 text-grey-8">
+              <label className="flex items-center gap-2 text-body-5 md:text-body-4 text-grey-8 md:mr-auto">
                 <input
                   type="checkbox"
                   checked={onlyValid}

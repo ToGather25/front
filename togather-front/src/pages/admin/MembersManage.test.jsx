@@ -152,9 +152,7 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     await user.click(screen.getAllByRole("button", { name: "승인" })[0]);
 
     expect(
-      await screen.findByText("교적부에 등록되어 있지 않은 성도입니다. 등록하시겠습니까?", {
-        exact: false,
-      }),
+      await screen.findByText("교적부에 등록되어 있지 않은 성도입니다.", { exact: false }),
     ).toBeInTheDocument();
 
     api.post.mockResolvedValueOnce({ data: { data: { status: "APPROVED" } } });

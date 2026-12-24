@@ -67,14 +67,16 @@ function MemberMatchModal({
             aria-label="닫기"
             className="hidden md:inline-flex"
           >
-            <img src={IcoClose} className="w-5 h-5" alt="" />
+            <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
 
         {status === "NEEDS_REGISTRATION_CONFIRM" ? (
           <>
             <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
-              교적부에 등록되어 있지 않은 성도입니다. 등록하시겠습니까?
+              교적부에 등록되어 있지 않은 성도입니다. 
+              <br />
+              등록하시겠습니까?
               <br />
               나머지 교적부 정보는 승인 후 성도가 직접 입력합니다.
             </p>
@@ -322,7 +324,7 @@ export default function MembersManage() {
                       </span>
                     </div>
                     <div className="text-body-5 text-grey-6 font-mono mb-3">
-                      {p.birthDate} · {p.phone}
+                      {p.birthDate} / {p.phone}
                     </div>
                     <div className="flex gap-1.5">
                       <button
