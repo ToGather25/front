@@ -1,5 +1,5 @@
 import api from "./api";
-import { formatKoreanDate } from "@/utils/date";
+import { formatKoreanDate, getCurrentWeekRange } from "@/utils/date";
 
 /**
  * @typedef {{ issueNo: string, date: string }} JuboInfo
@@ -259,6 +259,22 @@ export async function getJuboWithSections(churchId, juboId) {
       sermonNote: sectionTransforms.SERMON_NOTE(raw.SERMON_NOTE),
     },
   };
+}
+
+/**
+ * "이번 주 주보" 전용 — 발행된 주보 중 날짜가 이번 주(일요일~토요일)에 속하는 호를
+ * 찾아 그 호의 섹션 전체를 가져온다. getJuboWithSections(id 없이)는 그냥 가장 최신
+ * 발행본을 주기 때문에, 발행이 밀리거나 건너뛴 주에는 지난 주 주보가 그대로 나와
+ * "이번 주 주보"라고 보여주는 게 어색했다 — 주와 안 맞으면 아예 없는 것으로 본다.
+ * @param {string} churchId
+ * @returns {Promise<(JuboIssue & {sections: Record<string, any>})|null>}
+ */
+export async function getCurrentWeekJubo(churchId) {
+  const issues = await getJuboIssues(churchId);
+  const { start, end } = getCurrentWeekRange();
+  const match = issues.find((issue) => issue.date >= start && issue.date <= end);
+  if (!match) return null;
+  return getJuboWithSections(churchId, match.id);
 }
 
 /**

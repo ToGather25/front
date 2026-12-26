@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getLiveScreen, extractYoutubeVideoId } from "@/services/sermonService";
-import { getJuboWithSections } from "@/services/juboService";
+import { getCurrentWeekJubo } from "@/services/juboService";
 import MemberNameLink from "@/components/common/MemberNameLink";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 function YouTubeIcon({ className }) {
   return (
@@ -96,11 +97,10 @@ function isWeekdayService(label) {
   return WEEKDAY_KEYWORDS.some((kw) => (label ?? "").includes(kw));
 }
 
-/** 영상이 계속 재생되도록 모달은 오버레이일 뿐 영상 자체를 언마운트하지 않는다 —
- * 최신 발행 주보의 핵심 정보(주일예배 순서)만 간단히 보여주고, 전체 내용은 스마트
- * 주보 탭으로 이동해서 보게 한다. */
-function JuboPreviewModal({ churchId, onClose, onNavigate }) {
-  const { data: issue, loading } = useFetch(() => getJuboWithSections(churchId), [churchId], null);
+/** "이번 주 주보"(일~토) 핵심 정보(주일예배 순서)만 간단히 보여주는 본문 — 데스크톱
+ * 모달과 모바일 전체화면이 이 내용을 공유한다. 전체 내용은 스마트 주보 탭으로
+ * 이동해서 보게 한다. */
+function JuboWeekBody({ issue, loading, onNavigate }) {
   const mainService = (issue?.sections.worshipServices ?? []).find(
     (s) => !isWeekdayService(s.label),
   );
@@ -111,6 +111,44 @@ function JuboPreviewModal({ churchId, onClose, onNavigate }) {
     ["설교", findRoleEntry(order, "설교") ?? findRoleEntry(order, "말씀")],
   ];
 
+  if (loading) {
+    return <div className="py-8 text-center text-body-4 text-grey-5">불러오는 중...</div>;
+  }
+  if (!issue) {
+    return <div className="py-8 text-center text-body-4 text-grey-5">발행된 이번 주 주보가 없습니다.</div>;
+  }
+  return (
+    <>
+      <p className="text-body-5 text-grey-5 mb-1">
+        {issue.issueNo} · {issue.dateLabel}
+      </p>
+      {mainService && (
+        <div className="grid grid-cols-3 gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden">
+          {highlightRoles.map(([role, entry]) => (
+            <div key={role} className="px-2 py-3 text-center bg-bluegrey-1">
+              <span className="block text-caption text-grey-6">{role}</span>
+              <MemberNameLink
+                memberId={entry?.memberId}
+                name={entry?.name ?? "-"}
+                className="block text-body-4 font-bold text-grey-11 mt-0.5 hover:text-primary transition-colors"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      <button
+        onClick={onNavigate}
+        className="mt-5 w-full py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors"
+      >
+        전체 주보 보기
+      </button>
+    </>
+  );
+}
+
+/** 데스크톱 전용 — 영상이 계속 재생되도록 모달은 오버레이일 뿐 영상 자체를
+ * 언마운트하지 않는다. */
+function JuboPreviewModal({ issue, loading, onClose, onNavigate }) {
   return (
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4"
@@ -131,38 +169,21 @@ function JuboPreviewModal({ churchId, onClose, onNavigate }) {
           </button>
         </div>
         <div className="px-6 py-6">
-          {loading ? (
-            <div className="py-8 text-center text-body-4 text-grey-5">불러오는 중...</div>
-          ) : !issue ? (
-            <div className="py-8 text-center text-body-4 text-grey-5">발행된 주보가 없습니다.</div>
-          ) : (
-            <>
-              <p className="text-body-5 text-grey-5 mb-1">
-                {issue.issueNo} · {issue.dateLabel}
-              </p>
-              {mainService && (
-                <div className="grid grid-cols-3 gap-px mt-3 border border-bluegrey-2 rounded-lg overflow-hidden">
-                  {highlightRoles.map(([role, entry]) => (
-                    <div key={role} className="px-2 py-3 text-center bg-bluegrey-1">
-                      <span className="block text-caption text-grey-6">{role}</span>
-                      <MemberNameLink
-                        memberId={entry?.memberId}
-                        name={entry?.name ?? "-"}
-                        className="block text-body-4 font-bold text-grey-11 mt-0.5 hover:text-primary transition-colors"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-              <button
-                onClick={onNavigate}
-                className="mt-5 w-full py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 transition-colors"
-              >
-                전체 주보 보기
-              </button>
-            </>
-          )}
+          <JuboWeekBody issue={issue} loading={loading} onNavigate={onNavigate} />
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** 모바일 전용 — 팝업 대신 뒤로가기가 자연스러운 전체화면으로 띄운다(URL의 jubo=week
+ * 쿼리로 열려 있어, 브라우저 뒤로가기를 눌러도 실시간 탭으로 돌아간다). */
+function JuboWeekScreen({ issue, loading, onClose, onNavigate }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
+      <MobilePageHeader title="이번 주 주보" onBack={onClose} />
+      <div className="px-5 py-4">
+        <JuboWeekBody issue={issue} loading={loading} onNavigate={onNavigate} />
       </div>
     </div>
   );
@@ -172,7 +193,30 @@ export default function LiveTab() {
   const { church } = useChurch();
   const navigate = useNavigate();
   const channelUrl = church.social?.youtube;
-  const [juboOpen, setJuboOpen] = useState(false);
+  // "이번 주 주보" 화면은 URL(jubo=week 쿼리)로 열고 닫는다 — 모바일에서 팝업이 아니라
+  // 전체화면으로 바뀌면서, 브라우저 뒤로가기로도 자연스럽게 실시간 탭으로 돌아가게 하려면
+  // 열 때 히스토리에 한 단계가 쌓여야 한다.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const juboOpen = searchParams.get("jubo") === "week";
+  function openJubo() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("jubo", "week");
+      return next;
+    });
+  }
+  function closeJubo() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("jubo");
+      return next;
+    });
+  }
+  const { data: weekIssue, loading: weekLoading } = useFetch(
+    () => (juboOpen ? getCurrentWeekJubo(church.id) : Promise.resolve(null)),
+    [church.id, juboOpen],
+    null,
+  );
   const [screen, setScreen] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -220,29 +264,29 @@ export default function LiveTab() {
                 allowFullScreen
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-4 rounded-2xl">
-                <YouTubeIcon className="w-16 h-16 text-grey-5" />
-                <p className="text-grey-5 text-body-3">실시간 영상 정보를 불러올 수 없습니다.</p>
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 md:gap-4 rounded-2xl">
+                <YouTubeIcon className="w-10 h-10 md:w-16 md:h-16 text-grey-5" />
+                <p className="text-grey-5 text-body-5 md:text-body-3">실시간 영상 정보를 불러올 수 없습니다.</p>
                 {channelUrl && (
                   <a
                     href={channelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-full bg-red-600 text-white text-body-3 font-semibold hover:bg-red-700 transition-colors"
+                    className="px-3 md:px-5 py-1.5 md:py-2.5 rounded-full bg-red-600 text-white text-body-6 md:text-body-3 font-semibold hover:bg-red-700 transition-colors"
                   >
                     유튜브 채널에서 보기
                   </a>
                 )}
               </div>
             )}
-            <span className="absolute top-3 right-3 px-2.5 py-1 bg-red-500 text-white text-body-6 md:text-body-5 font-bold rounded-full">
+            <span className="absolute top-3 right-3 px-2 md:px-2.5 py-0.5 md:py-1 bg-red-500 text-white text-body-6 md:text-body-5 font-bold rounded-full">
               LIVE
             </span>
           </div>
           {screen.sermon && (
             <SermonInfoBlock
               sermon={screen.sermon}
-              juboOnClick={screen.bulletinAvailable ? () => setJuboOpen(true) : null}
+              juboOnClick={screen.bulletinAvailable ? () => openJubo() : null}
             />
           )}
         </section>
@@ -256,7 +300,7 @@ export default function LiveTab() {
           {screen.sermon && (
             <SermonInfoBlock
               sermon={screen.sermon}
-              juboOnClick={screen.bulletinAvailable ? () => setJuboOpen(true) : null}
+              juboOnClick={screen.bulletinAvailable ? () => openJubo() : null}
             />
           )}
         </section>
@@ -277,7 +321,7 @@ export default function LiveTab() {
               {screen.sermon && (
                 <SermonInfoBlock
                   sermon={screen.sermon}
-                  juboOnClick={screen.bulletinAvailable ? () => setJuboOpen(true) : null}
+                  juboOnClick={screen.bulletinAvailable ? () => openJubo() : null}
                 />
               )}
             </>
@@ -294,11 +338,24 @@ export default function LiveTab() {
       )}
 
       {juboOpen && (
-        <JuboPreviewModal
-          churchId={church.id}
-          onClose={() => setJuboOpen(false)}
-          onNavigate={() => navigate("/주보")}
-        />
+        <>
+          <div className="md:hidden">
+            <JuboWeekScreen
+              issue={weekIssue}
+              loading={weekLoading}
+              onClose={closeJubo}
+              onNavigate={() => navigate("/주보")}
+            />
+          </div>
+          <div className="hidden md:block">
+            <JuboPreviewModal
+              issue={weekIssue}
+              loading={weekLoading}
+              onClose={closeJubo}
+              onNavigate={() => navigate("/주보")}
+            />
+          </div>
+        </>
       )}
     </div>
   );

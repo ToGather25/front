@@ -88,6 +88,20 @@ export function formatShortDateWithWeekday(dateStr) {
   return `${d.getMonth() + 1}월 ${d.getDate()}일 (${getWeekdayLabel(d.getDay())})`;
 }
 
+/** 오늘이 속한 주(일요일~토요일) 범위를 "YYYY-MM-DD" 문자열로 반환한다 — 주보는
+ * 보통 주일에 발행돼 그 주 토요일까지 "이번 주 주보"로 본다. */
+export function getCurrentWeekRange(now = new Date()) {
+  const today = startOfDay(now);
+  const sunday = new Date(today);
+  sunday.setDate(today.getDate() - today.getDay());
+  const saturday = new Date(sunday);
+  saturday.setDate(sunday.getDate() + 6);
+  return {
+    start: toDateKey(sunday.getFullYear(), sunday.getMonth(), sunday.getDate()),
+    end: toDateKey(saturday.getFullYear(), saturday.getMonth(), saturday.getDate()),
+  };
+}
+
 /** 오늘 기준 D-day 라벨. 지난 날짜면 null */
 export function formatDday(dateStr, now = new Date()) {
   const target = parseLocalDate(dateStr);

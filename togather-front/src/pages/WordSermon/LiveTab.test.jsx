@@ -125,7 +125,14 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
     expect(await screen.findByText("현재 예정된 예배가 없습니다")).toBeInTheDocument();
   });
 
-  it("bulletinAvailable=true일 때만 '예배 주보 보기' 버튼이 뜨고, 클릭하면 최신 주보 요약 모달이 열린다", async () => {
+  it("bulletinAvailable=true일 때만 '예배 주보 보기' 버튼이 뜨고, 클릭하면 이번 주 주보 요약이 열린다", async () => {
+    // getCurrentWeekJubo는 실제 현재 시각 기준으로 이번 주(일~토)인지 가린다 — 시계를
+    // 고정하는 대신(waitFor와 fake timer를 같이 쓰면 교착되기 쉽다) 오늘 날짜를 그대로
+    // 발행 주보의 juboDate로 써서 항상 "이번 주"에 걸치게 한다.
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
+      today.getDate(),
+    ).padStart(2, "0")}`;
     mockLiveScreen({
       state: "LIVE",
       youtubeLiveUrl: "https://youtube.com/live/abc12345678",
@@ -163,7 +170,7 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
       if (url === "/church/broadcast/live")
         return Promise.resolve({ data: { data: DEFAULT_BROADCAST_LIVE } });
       if (url.endsWith("/jubo")) {
-        return Promise.resolve({ data: { data: [{ id: 7 }] } });
+        return Promise.resolve({ data: { data: [{ id: 7, juboDate: todayKey }] } });
       }
       if (url.endsWith("/jubo/7")) {
         return Promise.resolve({
@@ -171,7 +178,7 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
             data: {
               id: 7,
               issueNo: "제1호",
-              juboDate: "2026-05-25",
+              juboDate: todayKey,
               title: "부활의 능력",
               scripture: "롬 8:11",
               sections: {},
@@ -187,8 +194,9 @@ describe("LiveTab — 예배·방송 > 라이브", () => {
 
     expect(screen.queryByText("이번 주 주보")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "예배 주보 보기" }));
-    expect(screen.getByText("이번 주 주보")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText(/제1호/)).toBeInTheDocument());
+    // 모바일 전체화면/데스크톱 모달이 jsdom(미디어쿼리 미평가)에선 동시에 렌더된다.
+    expect(screen.getAllByText("이번 주 주보")).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByText(/제1호/)).toHaveLength(2));
   });
 
   it("수동 방송이 없어도(NONE) 백엔드 자동 감지가 라이브면 LIVE로 표시한다", async () => {

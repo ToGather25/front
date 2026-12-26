@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
 
 vi.mock("@/services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -22,6 +22,7 @@ import {
   createJuboIssue,
   updateJuboSection,
   publishJubo,
+  getCurrentWeekJubo,
 } from "./juboService";
 
 describe("juboService — 실 API 경로", () => {
@@ -130,5 +131,63 @@ describe("juboService — 실 API 경로", () => {
     const result = await publishJubo("church-1", 1);
     expect(api.post).toHaveBeenCalledWith("/church/admin/jubo/1/publish");
     expect(result.published).toBe(true);
+  });
+});
+
+describe("getCurrentWeekJubo", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 29)); // 화요일, 그 주는 12/27~01/02
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("발행 목록 중 이번 주(일~토) 날짜의 호를 찾아 섹션까지 가져온다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/churches/church-1/jubo") {
+        return Promise.resolve({
+          data: {
+            data: [
+              { id: 2, issueNo: "제10-9", juboDate: "2026-12-28" },
+              { id: 1, issueNo: "제10-8", juboDate: "2026-12-21" },
+            ],
+          },
+        });
+      }
+      if (url === "/churches/church-1/jubo/current") {
+        return Promise.resolve({ data: { data: { issueNo: "제10-9" } } });
+      }
+      if (url === "/churches/church-1/jubo/2") {
+        return Promise.resolve({
+          data: { data: { id: 2, issueNo: "제10-9", juboDate: "2026-12-28", sections: {} } },
+        });
+      }
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
+
+    const result = await getCurrentWeekJubo("church-1");
+    expect(result.id).toBe(2);
+    expect(api.get).toHaveBeenCalledWith("/churches/church-1/jubo/2");
+  });
+
+  it("발행된 호가 있어도 이번 주 날짜가 아니면 null을 반환하고 상세는 조회하지 않는다", async () => {
+    api.get.mockImplementation((url) => {
+      if (url === "/churches/church-1/jubo") {
+        return Promise.resolve({
+          data: { data: [{ id: 1, issueNo: "제10-8", juboDate: "2026-12-21" }] },
+        });
+      }
+      if (url === "/churches/church-1/jubo/current") {
+        return Promise.resolve({ data: { data: { issueNo: "제10-8" } } });
+      }
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
+
+    const result = await getCurrentWeekJubo("church-1");
+    expect(result).toBeNull();
+    expect(api.get).not.toHaveBeenCalledWith("/churches/church-1/jubo/1");
   });
 });
