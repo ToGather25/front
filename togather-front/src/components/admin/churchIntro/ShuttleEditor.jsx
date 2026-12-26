@@ -18,7 +18,16 @@ const WAYPOINT_FIELDS = [
   { key: "label", placeholder: "경유지(위치명)" },
   { key: "time", placeholder: "출발/도착 시각" },
 ];
-const defaultRoute = () => ({ name: "", color: "#3B5280", waypoints: [] });
+// 노선은 보통 교회에서 출발해 교회로 돌아오니, 새 노선을 추가하면 양 끝을 교회
+// 주소로 자동 채우고 관리자는 그 사이 경유지만 추가하면 되게 한다.
+const defaultRoute = ({ lat, lng }) => ({
+  name: "",
+  color: "#3B5280",
+  waypoints: [
+    { label: "교회 출발", time: "", lat, lng },
+    { label: "교회 도착", time: "", lat, lng },
+  ],
+});
 const emptyWaypoint = () => ({ label: "", time: "", lat: null, lng: null });
 
 function Card({ title, children, right }) {
@@ -104,7 +113,26 @@ export default function ShuttleEditor() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState(null); // { routeIdx, wpIdx } | null
+  const [churchCoords, setChurchCoords] = useState({ lat: null, lng: null });
   const { isDirty, markLoaded, markSaved } = useFormDirty([routes, notes]);
+
+  // 교회 주소를 한 번 좌표로 바꿔둔다 — 새 노선의 양 끝(교회 출발/도착)을 자동으로
+  // 채우는 데 쓴다. 실패해도(주소 미입력 등) 좌표 없이 라벨만 채운다.
+  useEffect(() => {
+    if (!church.address || !window.kakao?.maps) return;
+    let cancelled = false;
+    window.kakao.maps.load(() => {
+      if (cancelled) return;
+      const geocoder = new window.kakao.maps.services.Geocoder();
+      geocoder.addressSearch(church.address, (result, status) => {
+        if (cancelled || status !== window.kakao.maps.services.Status.OK || !result[0]) return;
+        setChurchCoords({ lat: Number(result[0].y), lng: Number(result[0].x) });
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [church.address]);
 
   // "+추가" 버튼을 눌렀을 때만 스크롤한다 — 길이가 늘어났는지로 판단하면(이전 방식)
   // 데이터 로드로 routes/waypoints가 빈 배열에서 채워질 때(탭을 열 때마다 0→N으로
@@ -190,18 +218,25 @@ export default function ShuttleEditor() {
       ),
     );
   }
+  // 경유지를 맨 끝(=보통 "교회 도착")이 아니라 그 바로 앞에 끼워 넣는다 — 노선이
+  // 교회에서 시작해 교회로 끝나는 걸 기본으로 보고, 새로 추가하는 건 항상 그 사이
+  // 경유지이기 때문이다.
   function addWaypoint(routeIdx) {
     shouldScrollWaypointRef.current[routeIdx] = true;
     setRoutes((prev) =>
-      prev.map((r, ri) =>
-        ri !== routeIdx ? r : { ...r, waypoints: [...r.waypoints, emptyWaypoint()] },
-      ),
+      prev.map((r, ri) => {
+        if (ri !== routeIdx) return r;
+        const insertAt = Math.max(r.waypoints.length - 1, 0);
+        const next = [...r.waypoints];
+        next.splice(insertAt, 0, emptyWaypoint());
+        return { ...r, waypoints: next };
+      }),
     );
   }
 
   function addRoute() {
     shouldScrollRouteRef.current = true;
-    setRoutes((prev) => [...prev, defaultRoute()]);
+    setRoutes((prev) => [...prev, defaultRoute(churchCoords)]);
   }
 
   async function handleSave() {
@@ -251,7 +286,7 @@ export default function ShuttleEditor() {
             </button>
           }
         >
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 mb-5">
+          <div className="grid grid-cols-[1fr_auto] gap-4 mb-5">
             <div>
               <label className={labelCls}>노선 이름</label>
               <input
@@ -267,11 +302,14 @@ export default function ShuttleEditor() {
                 type="color"
                 value={route.color}
                 onChange={(e) => updateRoute(i, { color: e.target.value })}
-                className="w-14 h-11 rounded-xl border border-grey-3 cursor-pointer p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch]:rounded-[10px] [&::-moz-color-swatch]:border-none [&::-moz-color-swatch]:rounded-[10px]"
+                className="w-10 h-8 md:w-14 md:h-11 rounded-xl border border-grey-3 cursor-pointer p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch]:rounded-[10px] [&::-moz-color-swatch]:border-none [&::-moz-color-swatch]:rounded-[10px]"
               />
             </div>
           </div>
           <label className={labelCls}>경유지</label>
+          {/* 노선은 교회 출발/도착으로 시작하니, 경유지 추가 버튼을 목록 맨 아래가
+              아니라 그 둘 사이(=마지막 바로 앞)에 둬서 실제로 끼워 넣는 위치와
+              버튼 위치가 같게 한다. */}
           <div className="flex flex-col gap-2 mb-2">
             {route.waypoints.map((wp, wi) => (
               <div
@@ -284,6 +322,19 @@ export default function ShuttleEditor() {
                     : undefined
                 }
               >
+                {wi === route.waypoints.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => addWaypoint(i)}
+                    className="flex items-center justify-center gap-2 w-full py-2.5 mb-2 rounded-xl border border-dashed border-grey-3 text-body-5 text-grey-6 hover:border-primary hover:text-primary transition-colors"
+                  >
+                    <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    경유지 추가
+                  </button>
+                )}
                 <WaypointRow
                   wp={wp}
                   index={wi}
@@ -295,14 +346,20 @@ export default function ShuttleEditor() {
                 />
               </div>
             ))}
+            {route.waypoints.length === 0 && (
+              <button
+                type="button"
+                onClick={() => addWaypoint(i)}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-dashed border-grey-3 text-body-5 text-grey-6 hover:border-primary hover:text-primary transition-colors"
+              >
+                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                경유지 추가
+              </button>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => addWaypoint(i)}
-            className="flex items-center gap-2 text-body-5 text-primary font-medium hover:underline w-fit"
-          >
-            + 경유지 추가
-          </button>
         </Card>
         </div>
       ))}

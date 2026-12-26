@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
@@ -88,5 +88,70 @@ describe("ShuttleEditor", () => {
     expect(
       screen.getByPlaceholderText("도로명, 지번 주소 또는 건물·장소명을 입력하세요"),
     ).toBeInTheDocument();
+  });
+
+  describe("교회 주소 자동 매핑", () => {
+    const CHURCH_WITH_ADDRESS = { ...CHURCH, address: "서울 중구 세종대로 110" };
+
+    function mockKakaoGeocoder(status = "OK", result = [{ x: "126.98", y: "37.56" }]) {
+      function Geocoder() {
+        // oxlint-disable-next-line no-this-in-sfc
+        this.addressSearch = (addr, cb) => cb(result, status);
+      }
+      window.kakao = {
+        maps: {
+          load: (cb) => cb(),
+          services: { Geocoder, Status: { OK: "OK" } },
+        },
+      };
+    }
+
+    afterEach(() => {
+      delete window.kakao;
+    });
+
+    it("새 노선을 추가하면 양 끝이 교회 출발/도착으로 자동 채워진다", async () => {
+      const user = userEvent.setup();
+      renderWithChurch(<ShuttleEditor />, { church: CHURCH_WITH_ADDRESS });
+
+      await user.click(screen.getByRole("button", { name: "+ 노선 추가" }));
+
+      expect(screen.getByRole("button", { name: "교회 출발" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "교회 도착" })).toBeInTheDocument();
+    });
+
+    it("경유지를 추가하면 교회 도착 앞(중간)에 끼워 넣는다", async () => {
+      const user = userEvent.setup();
+      renderWithChurch(<ShuttleEditor />, { church: CHURCH_WITH_ADDRESS });
+
+      await user.click(screen.getByRole("button", { name: "+ 노선 추가" }));
+      // 기존 "철산역 라인"에도 자기 경유지 추가 버튼이 있어 이름만으로는 모호하다 —
+      // 방금 추가한(맨 뒤) 노선의 버튼을 고른다.
+      await user.click(screen.getAllByRole("button", { name: "경유지 추가" }).at(-1));
+
+      const labels = screen.getAllByRole("button", { name: /교회 출발|교회 도착|주소 검색/ });
+      expect(labels.map((b) => b.textContent)).toEqual(["교회 출발", "주소 검색", "교회 도착"]);
+    });
+
+    it("교회 주소가 좌표로 변환되면 새 노선의 양 끝에도 반영돼 저장된다", async () => {
+      mockKakaoGeocoder();
+      api.put.mockResolvedValue({});
+      const user = userEvent.setup();
+      renderWithChurch(<ShuttleEditor />, { church: CHURCH_WITH_ADDRESS });
+
+      await waitFor(() => expect(window.kakao).toBeDefined());
+      await user.click(screen.getByRole("button", { name: "+ 노선 추가" }));
+      await user.type(screen.getAllByPlaceholderText("노선 명칭을 입력하세요").at(-1), "셔틀버스");
+      await user.click(screen.getByRole("button", { name: "저장" }));
+
+      await waitFor(() => {
+        const [, payload] = api.put.mock.calls.at(-1);
+        const newRoute = payload.routes.find((r) => r.name === "셔틀버스");
+        expect(newRoute.waypoints).toEqual([
+          { label: "교회 출발", time: "", lat: 37.56, lng: 126.98 },
+          { label: "교회 도착", time: "", lat: 37.56, lng: 126.98 },
+        ]);
+      });
+    });
   });
 });
