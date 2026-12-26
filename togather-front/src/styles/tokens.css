@@ -400,33 +400,33 @@
    조건(모바일 세로 화면은 제외)을 쓴다. */
 @media (max-height: 820px) and (min-width: 768px) {
   :root {
-    --text-headline-1: 2.75rem;
-    --text-headline-1--line-height: 3.125rem;
-    --text-headline-2: 2.35rem;
-    --text-headline-2--line-height: 2.5rem;
-    --text-headline-3: 1.75rem;
-    --text-headline-3--line-height: 2.15rem;
-    --text-headline-4: 1.55rem;
-    --text-headline-4--line-height: 1.55rem;
-    --text-headline-5: 1.2rem;
-    --text-headline-5--line-height: 1.2rem;
-    --text-section-title: 2rem;
-    --text-section-title--line-height: 2.5rem;
-    --text-sub-tit-1: 1.35rem;
-    --text-sub-tit-1--line-height: 2rem;
-    --text-sub-tit-2: 1.2rem;
-    --text-sub-tit-2--line-height: 1.6rem;
-    --text-sub-tit-3: 1rem;
-    --text-sub-tit-3--line-height: 1.4rem;
-    --text-sub-tit-4: 0.9rem;
-    --text-sub-tit-4--line-height: 1.2rem;
-    --text-sub-tit-5: 0.8rem;
-    --text-sub-tit-5--line-height: 1.2rem;
-    --text-body-1: 0.9rem;
-    --text-body-1--line-height: 1.4rem;
-    --text-body-2: 0.85rem;
-    --text-body-2--line-height: 1.2rem;
-    --text-body-3: 0.75rem;
-    --text-body-3--line-height: 1.1rem;
+    --text-headline-1: 2.35rem;
+    --text-headline-1--line-height: 2.65rem;
+    --text-headline-2: 2rem;
+    --text-headline-2--line-height: 2.1rem;
+    --text-headline-3: 1.5rem;
+    --text-headline-3--line-height: 1.8rem;
+    --text-headline-4: 1.3rem;
+    --text-headline-4--line-height: 1.3rem;
+    --text-headline-5: 1rem;
+    --text-headline-5--line-height: 1rem;
+    --text-section-title: 1.7rem;
+    --text-section-title--line-height: 2.1rem;
+    --text-sub-tit-1: 1.15rem;
+    --text-sub-tit-1--line-height: 1.7rem;
+    --text-sub-tit-2: 1rem;
+    --text-sub-tit-2--line-height: 1.35rem;
+    --text-sub-tit-3: 0.85rem;
+    --text-sub-tit-3--line-height: 1.2rem;
+    --text-sub-tit-4: 0.75rem;
+    --text-sub-tit-4--line-height: 1rem;
+    --text-sub-tit-5: 0.7rem;
+    --text-sub-tit-5--line-height: 1rem;
+    --text-body-1: 0.75rem;
+    --text-body-1--line-height: 1.2rem;
+    --text-body-2: 0.72rem;
+    --text-body-2--line-height: 1rem;
+    --text-body-3: 0.65rem;
+    --text-body-3--line-height: 0.9rem;
   }
 }

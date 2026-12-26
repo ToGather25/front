@@ -32,7 +32,7 @@ export default function Direction() {
           </div>
 
           {/* 지도 */}
-          <div className="w-full rounded-2xl overflow-hidden border-2 border-grey-10 h-[var(--size-600)] short:h-[var(--size-380)] bg-grey-1">
+          <div className="w-full rounded-2xl overflow-hidden border-2 border-grey-10 h-[var(--size-600)] short:h-[var(--size-280)] bg-grey-1">
             <KakaoMap
               level={church.location?.level ?? 3}
               address={church.address}

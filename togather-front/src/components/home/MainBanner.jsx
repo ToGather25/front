@@ -102,18 +102,18 @@ export default function MainBanner() {
           duration을 따로 둬서 전환 방향마다 다른 속도를 쓴다(전환은 "도착할" 상태의
           duration을 따른다). */}
       <div
-        className={`relative h-full max-w-[var(--size-1400)] mx-auto px-10 flex flex-col justify-center transition-[padding-top] ease-out ${
+        className={`relative h-full max-w-[var(--size-1400)] mx-auto px-10 flex flex-col justify-center short:items-center transition-[padding-top] ease-out ${
           searchActive ? "pt-0 duration-500" : "pt-[var(--size-240)] short:pt-0 duration-[1000ms]"
         }`}
       >
         <div
-          className={`overflow-hidden transition-all ease-out ${
+          className={`overflow-hidden transition-all ease-out short:text-center ${
             searchActive ? "max-h-0 opacity-0 duration-500" : "max-h-[var(--size-420)] opacity-100 duration-[3000ms]"
           }`}
         >
           {/* Verse */}
           <p
-            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-40)]"
+            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-30)]"
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
@@ -126,7 +126,7 @@ export default function MainBanner() {
 
           {/* Citation */}
           <div
-            className="mt-5 short:mt-2 ml-2 text-sub-tit-5 leading-[1.7]"
+            className="mt-5 short:mt-2 ml-2 short:ml-0 text-sub-tit-5 leading-[1.7]"
             style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "var(--size-720)" }}
           >
             {subtitle}
@@ -134,9 +134,9 @@ export default function MainBanner() {
         </div>
 
         {/* Search bar */}
-        <form onSubmit={handleSearch} className="relative mt-15 short:mt-6 w-full max-w-[var(--size-460)]">
+        <form onSubmit={handleSearch} className="relative mt-15 short:mt-6 w-full max-w-[var(--size-460)] short:max-w-[var(--size-360)] short:mx-auto">
           <div
-            className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full h-[var(--size-56)] short:h-[var(--size-44)]"
+            className="flex items-center gap-3 px-6 short:px-4 rounded-full transition-all duration-200 w-full h-[var(--size-56)] short:h-[var(--size-40)]"
             style={{
               background: searchActive ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
             }}
@@ -166,7 +166,7 @@ export default function MainBanner() {
               </button>
             )}
             <button type="submit" aria-label="검색">
-              <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] shrink-0 opacity-70" alt="" />
+              <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] short:w-[var(--size-18)] short:h-[var(--size-18)] shrink-0 opacity-70" alt="" />
             </button>
           </div>
 
