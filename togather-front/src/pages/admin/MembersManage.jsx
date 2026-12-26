@@ -1,6 +1,6 @@
 import { useState } from "react";
 import IcoClose from "@/assets/web-icon/popup-close.svg";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import { useSearchParams } from "react-router";
 import { MEMBER_TABS } from "@/constants/adminTabs";
 import { useToast } from "@/contexts/ToastContext";
@@ -51,12 +51,21 @@ function MemberMatchModal({
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-520)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-520)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-1 mb-5">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+        <MobilePageHeader
+          title={
+            status === "NEEDS_REGISTRATION_CONFIRM"
+              ? "교적부 등록 확인"
+              : "동명이인 확인"
+          }
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <div className="hidden md:flex items-center gap-1 mb-5">
+          <h3 className="flex-1 text-sub-tit-4 font-bold text-grey-11">
             {status === "NEEDS_REGISTRATION_CONFIRM"
               ? "교적부 등록 확인"
               : "동명이인 확인"}
@@ -65,102 +74,104 @@ function MemberMatchModal({
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="hidden md:inline-flex"
+            className="inline-flex"
           >
             <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
 
-        {status === "NEEDS_REGISTRATION_CONFIRM" ? (
-          <>
-            <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
-              교적부에 등록되어 있지 않은 성도입니다. 
-              <br />
-              등록하시겠습니까?
-              <br />
-              나머지 교적부 정보는 승인 후 성도가 직접 입력합니다.
-            </p>
-            <div className="border border-grey-2 rounded-xl p-4 mb-6 flex flex-col gap-1.5 text-body-5">
-              <div className="flex justify-between">
-                <span className="text-grey-5">이름</span>
-                <span className="text-grey-10 font-semibold">
-                  {applicant?.name}
-                </span>
+        <div className="px-5 pb-5 md:p-0">
+          {status === "NEEDS_REGISTRATION_CONFIRM" ? (
+            <>
+              <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
+                교적부에 등록되어 있지 않은 성도입니다.
+                <br />
+                등록하시겠습니까?
+                <br />
+                나머지 교적부 정보는 승인 후 성도가 직접 입력합니다.
+              </p>
+              <div className="border border-grey-2 rounded-xl p-4 mb-6 flex flex-col gap-1.5 text-body-5">
+                <div className="flex justify-between">
+                  <span className="text-grey-5">이름</span>
+                  <span className="text-grey-10 font-semibold">
+                    {applicant?.name}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-grey-5">생년월일</span>
+                  <span className="text-grey-10">{applicant?.birthDate}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-grey-5">휴대폰</span>
+                  <span className="text-grey-10">{applicant?.phone}</span>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span className="text-grey-5">생년월일</span>
-                <span className="text-grey-10">{applicant?.birthDate}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-grey-5">휴대폰</span>
-                <span className="text-grey-10">{applicant?.phone}</span>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={onClose}
-                className="flex-1 py-3 rounded-xl border border-grey-3 text-grey-7 text-body-4 font-semibold hover:border-grey-4 transition-colors"
-              >
-                취소
-              </button>
-              <button
-                onClick={onConfirmNew}
-                disabled={busy}
-                className="flex-1 py-3 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-              >
-                등록 및 승인하기
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
-              이름·생년월일이 같은 성도가 여러 명입니다. 본인이 맞는 성도를
-              선택해 주세요.
-            </p>
-            <div className="flex flex-col gap-2 mb-6">
-              {candidates.map((c) => (
-                <label
-                  key={c.memberRegistryId}
-                  className={`flex items-center gap-3 border rounded-xl px-4 py-3 cursor-pointer transition-colors ${
-                    selectedId === c.memberRegistryId
-                      ? "border-primary bg-blue-1"
-                      : "border-grey-2 hover:border-grey-4"
-                  }`}
+              <div className="flex gap-2">
+                <button
+                  onClick={onClose}
+                  className="flex-1 py-3 rounded-xl border border-grey-3 text-grey-7 text-body-4 font-semibold hover:border-grey-4 transition-colors"
                 >
-                  <input
-                    type="radio"
-                    name="matchCandidate"
-                    checked={selectedId === c.memberRegistryId}
-                    onChange={() => setSelectedId(c.memberRegistryId)}
-                    className="accent-primary"
-                  />
-                  <div className="text-body-5">
-                    <p className="font-semibold text-grey-10">{c.name}</p>
-                    <p className="text-grey-6">
-                      {c.birthDate} · {c.phone || "연락처 없음"}
-                    </p>
-                  </div>
-                </label>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={onClose}
-                className="flex-1 py-3 rounded-xl border border-grey-3 text-grey-7 text-body-4 font-semibold hover:border-grey-4 transition-colors"
-              >
-                취소
-              </button>
-              <button
-                onClick={() => onSelectCandidate(selectedId)}
-                disabled={busy || !selectedId}
-                className="flex-1 py-3 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-              >
-                승인하기
-              </button>
-            </div>
-          </>
-        )}
+                  취소
+                </button>
+                <button
+                  onClick={onConfirmNew}
+                  disabled={busy}
+                  className="flex-1 py-3 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+                >
+                  등록 및 승인하기
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
+                이름·생년월일이 같은 성도가 여러 명입니다. 본인이 맞는 성도를
+                선택해 주세요.
+              </p>
+              <div className="flex flex-col gap-2 mb-6">
+                {candidates.map((c) => (
+                  <label
+                    key={c.memberRegistryId}
+                    className={`flex items-center gap-3 border rounded-xl px-4 py-3 cursor-pointer transition-colors ${
+                      selectedId === c.memberRegistryId
+                        ? "border-primary bg-blue-1"
+                        : "border-grey-2 hover:border-grey-4"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="matchCandidate"
+                      checked={selectedId === c.memberRegistryId}
+                      onChange={() => setSelectedId(c.memberRegistryId)}
+                      className="accent-primary"
+                    />
+                    <div className="text-body-5">
+                      <p className="font-semibold text-grey-10">{c.name}</p>
+                      <p className="text-grey-6">
+                        {c.birthDate} · {c.phone || "연락처 없음"}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={onClose}
+                  className="flex-1 py-3 rounded-xl border border-grey-3 text-grey-7 text-body-4 font-semibold hover:border-grey-4 transition-colors"
+                >
+                  취소
+                </button>
+                <button
+                  onClick={() => onSelectCandidate(selectedId)}
+                  disabled={busy || !selectedId}
+                  className="flex-1 py-3 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+                >
+                  승인하기
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
