@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { render, screen, waitFor } from "@testing-library/react";
-import { ChurchProvider, useChurch } from "./ChurchContext";
+import { render, screen, waitFor, act } from "@testing-library/react";
+import { ChurchProvider, useChurch, patchChurchCache } from "./ChurchContext";
 import defaultConfig from "@/config/church.config";
 
 vi.mock("@/services/api", () => ({
@@ -297,6 +297,39 @@ describe("ChurchContext", () => {
     expect(screen.getByTestId("name").textContent).toBe("오래된교회");
     await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("최신교회"));
     expect(JSON.parse(localStorage.getItem("togather:church-cache")).name).toBe("최신교회");
+  });
+
+  it("patchChurchCache로 저장 직후 반영하면, 이후 재마운트에서도 최신 값을 보여준다(재로그인 stale 버그 재현)", async () => {
+    // ChurchProvider는 부팅 시 한 번만 서버에서 받아오고 이후 재조회하지 않는다. 저장 API가
+    // ChurchContext에 알리지 않으면, 에디터를 나갔다 다시 들어와도(재로그인 포함) church는
+    // 저장 전 값 그대로라 "저장했는데 안 바뀐 것처럼" 보인다 — patchChurchCache가 이를 고친다.
+    mockEndpoints({
+      tenant: { id: 1, name: "교회" },
+      intro: { GREETING: { title: "저장 전 인사말", paragraphs: [] } },
+    });
+    const { unmount } = render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("greetingTitle").textContent).toBe("저장 전 인사말"));
+
+    act(() => patchChurchCache("greeting", { title: "저장된 인사말", paragraphs: [] }));
+    expect(screen.getByTestId("greetingTitle").textContent).toBe("저장된 인사말");
+    expect(JSON.parse(localStorage.getItem("togather:church-cache")).greeting.title).toBe(
+      "저장된 인사말",
+    );
+
+    // 화면을 나갔다(언마운트) 재진입(재마운트)해도 — 새 ChurchProvider 인스턴스가 캐시를 읽으므로 —
+    // patchChurchCache가 갱신해둔 값을 그대로 보여줘야 한다.
+    unmount();
+    api.get.mockReturnValue(new Promise(() => {}));
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+    expect(screen.getByTestId("greetingTitle").textContent).toBe("저장된 인사말");
   });
 
   it("initialChurch가 주어지면 fetch를 생략하고 즉시 ready 상태다(테스트 주입용)", () => {

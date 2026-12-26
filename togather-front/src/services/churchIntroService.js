@@ -1,4 +1,5 @@
 import api from "./api";
+import { patchChurchCache } from "@/contexts/ChurchContext";
 
 /**
  * 교회소개 콘텐츠(섹션별 JSONB passthrough) — 백엔드가 프론트 shape 그대로 저장/반환한다.
@@ -43,6 +44,7 @@ export async function getChurchIntro(churchId) {
  */
 export async function updateChurchIntroSection(section, content) {
   await api.put(`/church/admin/intro/${section}`, content);
+  patchChurchCache(INTRO_SECTION_TO_CONFIG_KEY[section], content);
 }
 
 /**
@@ -53,4 +55,12 @@ export async function updateChurchIntroSection(section, content) {
  */
 export async function patchChurchIntroSection(section, patch) {
   await api.patch(`/church/admin/intro/${section}`, patch);
+  patchChurchCache(INTRO_SECTION_TO_CONFIG_KEY[section], (prev) => {
+    const merged = { ...prev };
+    for (const [k, v] of Object.entries(patch)) {
+      if (v == null) delete merged[k];
+      else merged[k] = v;
+    }
+    return merged;
+  });
 }

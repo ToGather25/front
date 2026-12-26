@@ -78,6 +78,21 @@ function writeCachedChurch(church) {
   }
 }
 
+let applyChurchPatch = null;
+
+/**
+ * churchIntroService 등 저장 API를 감싸는 서비스 모듈이 저장 성공 직후 호출한다.
+ * ChurchProvider는 부팅 시 단 한 번만 서버에서 church를 받아오고 이후로는 다시 조회하지
+ * 않으므로(아래 load() effect의 빈 deps), 이게 없으면 그 값을 그대로 초기값으로 쓰는
+ * 교회소개 에디터들이 저장 직후엔 로컬 폼 상태 덕에 괜찮아 보이다가, 화면을 나갔다
+ * 재진입(재로그인 포함)하면 저장 전 값으로 되돌아간 것처럼 보인다 — 새로고침만 고친다.
+ * @param {string} key - church 객체의 최상위 키
+ * @param {unknown} value - 새 값, 또는 이전 값을 받아 새 값을 반환하는 함수
+ */
+export function patchChurchCache(key, value) {
+  applyChurchPatch?.(key, value);
+}
+
 /**
  * ChurchProvider
  *
@@ -165,6 +180,20 @@ export function ChurchProvider({ children, initialChurch }) {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [state.church?.profile?.appIconUrl]);
+
+  useEffect(() => {
+    applyChurchPatch = (key, value) => {
+      setState((prev) => {
+        const nextValue = typeof value === "function" ? value(prev.church[key]) : value;
+        const church = { ...prev.church, [key]: nextValue };
+        writeCachedChurch(church);
+        return { ...prev, church };
+      });
+    };
+    return () => {
+      applyChurchPatch = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (initialChurch) return;
