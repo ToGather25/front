@@ -170,7 +170,7 @@ function MenuSectionDesktop({ node, path, onMove, onToggleVisible }) {
 }
 
 export default function MenusManage() {
-  const { data: initial, loading, error, refetch } = useFetch(() => getAdminMenus(), [], null);
+  const { data: initial, loading, error } = useFetch(() => getAdminMenus(), [], null);
   const pushToast = useToast();
   const [tree, setTree] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -223,11 +223,8 @@ export default function MenusManage() {
             <BubbleLoader size="sm" />
           </div>
         ) : error ? (
-          <div className="flex items-center gap-2">
+          <div className="flex justify-center">
             <p className="text-body-5 md:text-body-4 text-grey-5">메뉴를 불러오지 못했습니다.</p>
-            <button onClick={refetch} className="text-body-5 text-primary underline">
-              다시 시도
-            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-3">

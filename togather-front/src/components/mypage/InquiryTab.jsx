@@ -73,7 +73,6 @@ export default function InquiryTab({
   setInquiries,
   loading,
   loadError,
-  onRetry,
 }) {
   const { church } = useChurch();
   const pushToast = useToast();
@@ -133,9 +132,6 @@ export default function InquiryTab({
         ) : loadError ? (
           <div className="flex flex-col items-center gap-2 py-12">
             <p className="text-body-5 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
-            <button onClick={onRetry} className="text-body-5 text-primary underline">
-              다시 시도
-            </button>
           </div>
         ) : inquiries.length === 0 ? (
           <EmptyState message="등록된 문의 내역이 없습니다." className="min-h-40" />
@@ -236,9 +232,6 @@ export default function InquiryTab({
             ) : loadError ? (
               <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
                 <p className="text-body-4 text-grey-7">문의 내역을 불러오지 못했습니다.</p>
-                <button onClick={onRetry} className="text-body-4 text-primary underline">
-                  다시 시도
-                </button>
               </div>
             ) : inquiries.length === 0 ? (
               <div className="flex-1 flex items-center justify-center">

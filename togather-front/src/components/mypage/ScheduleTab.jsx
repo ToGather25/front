@@ -117,7 +117,7 @@ function ChevronIcon({ dir }) {
   );
 }
 
-export default function ScheduleTab({ schedules, setSchedules, loading, loadError, onRetry }) {
+export default function ScheduleTab({ schedules, setSchedules, loading, loadError }) {
   const { church } = useChurch();
   const pushToast = useToast();
   const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
@@ -243,9 +243,6 @@ export default function ScheduleTab({ schedules, setSchedules, loading, loadErro
   ) : loadError ? (
     <div className="flex-1 flex flex-col items-center justify-center gap-3 py-12">
       <p className="text-body-5 text-grey-7">일정을 불러오지 못했습니다.</p>
-      <button onClick={onRetry} className="text-body-5 text-primary underline">
-        다시 시도
-      </button>
     </div>
   ) : null;
 

@@ -128,13 +128,10 @@ function PrayerList() {
   }
   if (error) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex justify-center">
         <p className="text-body-5 md:text-body-4 text-grey-5">
           기도/상담 목록을 불러오지 못했습니다.
         </p>
-        <button onClick={refetch} className="text-body-5 text-primary underline">
-          다시 시도
-        </button>
       </div>
     );
   }
@@ -208,13 +205,10 @@ function MemberInquiryList() {
   }
   if (error) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex justify-center">
         <p className="text-body-5 md:text-body-4 text-grey-5">
           교인 문의 목록을 불러오지 못했습니다.
         </p>
-        <button onClick={refetch} className="text-body-5 text-primary underline">
-          다시 시도
-        </button>
       </div>
     );
   }

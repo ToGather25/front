@@ -290,7 +290,6 @@ export default function MyPage() {
                 setSchedules={setSchedules}
                 loading={scheduleLoading}
                 loadError={scheduleError}
-                onRetry={() => fetchSchedules()}
               />
             )}
             {activeTab === "prayer" && (
@@ -300,7 +299,6 @@ export default function MyPage() {
                 setPrayers={setPrayers}
                 loading={prayerLoading}
                 loadError={prayerError}
-                onRetry={() => fetchPrayers()}
               />
             )}
             {activeTab === "inquiry" && (
@@ -310,7 +308,6 @@ export default function MyPage() {
                 setInquiries={setInquiries}
                 loading={inquiryLoading}
                 loadError={inquiryError}
-                onRetry={() => fetchInquiries()}
               />
             )}
           </main>

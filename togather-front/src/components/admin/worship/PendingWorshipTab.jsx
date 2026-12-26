@@ -133,9 +133,6 @@ export default function PendingWorshipTab({ onRegister }) {
     return (
       <div className="py-16 flex flex-col items-center gap-3 text-grey-5 text-body-5 md:text-body-3">
         <p>등록 예정 예배를 불러오지 못했습니다.</p>
-        <button onClick={load} className="text-body-5 text-primary underline">
-          다시 시도
-        </button>
       </div>
     );
   }
