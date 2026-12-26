@@ -413,7 +413,12 @@ export default function JuboManage() {
       setJuboDate(detail.juboDate);
       setVersion(detail.juboTemplateVersion ?? "");
       setCoverImageUrl(detail.coverImageUrl ?? null);
-      setPublished(false);
+      // isDirty는 juboId !== null && !published로만 판단한다(섹션 10개 각각의 실제
+      // 입력 변경까지 추적하진 않음) — 발행 전 초안은 "아직 완료 안 한 미완성 작업"이라
+      // published=false로 계속 경고해야 맞지만, 이미 발행된 호는 데이터가 서버에 이미
+      // 안전하게 저장돼 있으므로 열어보기만 하고 아무것도 안 고쳤는데 나가려 할 때까지
+      // "저장 안 한 변경사항" 경고가 뜨면 안 된다 — 연 시점의 실제 발행 여부를 그대로 쓴다.
+      setPublished(issue.published);
       setSearchParams({ view: "edit" });
     } catch (err) {
       console.error("[JuboManage] 주보 상세 조회 실패:", err);
@@ -500,7 +505,7 @@ export default function JuboManage() {
       // 서버에는 전혀 반영되지 않는데 일반 임시저장과 같은 문구("임시저장 완료")를
       // 쓰면 저장된 것으로 착각하기 쉽다 — 공개 화면에 반영하려면 "저장"을 눌러야
       // 한다는 걸 토스트에서도 명확히 알린다.
-      pushToast("이 기기에만 백업됨 — 공개 화면에 반영하려면 '저장' 버튼을 눌러주세요");
+      pushToast("임시 저장되었습니다. 사이트에 공개하려면 '저장' 버튼을 눌러주세요");
       return;
     }
     try {
@@ -803,7 +808,7 @@ export default function JuboManage() {
               )}
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setConfirmingCancel(true)}
+                  onClick={() => (isDirty ? setConfirmingCancel(true) : handleCancelDraft())}
                   className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
                   type="button"
                 >

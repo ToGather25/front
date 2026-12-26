@@ -668,7 +668,7 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     // 쉬워, 공개 화면엔 반영 안 됐다는 걸 명시한 문구를 따로 쓴다.
     expect(
       await screen.findByText(
-        "이 기기에만 백업됨 — 공개 화면에 반영하려면 '저장' 버튼을 눌러주세요",
+        "임시 저장되었습니다. 사이트에 공개하려면 '저장' 버튼을 눌러주세요",
       ),
     ).toBeInTheDocument();
     // 발행된 호는 백엔드 임시저장 엔드포인트(PUT .../draft)가 400으로 거부하므로
@@ -679,7 +679,7 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     );
   });
 
-  it("발행된 호를 재수정하다가 취소를 확인하면 목록으로 돌아간다", async () => {
+  it("발행된 호를 재수정하다가 아무것도 안 고치고 취소하면 확인 없이 바로 목록으로 돌아간다", async () => {
     mockIssueListAndDetail();
     const user = userEvent.setup();
     renderWithChurch(<JuboManage />, { withRouter: true });
@@ -688,13 +688,15 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     await screen.findByDisplayValue("새벽예배");
 
     await user.click(screen.getByRole("button", { name: "취소" }));
-    await user.click(screen.getByRole("button", { name: "저장 안 하고 나가기" }));
 
+    // 이미 발행된 호는 서버에 안전하게 저장돼 있고 아무것도 안 고쳤으므로, "저장하지
+    // 않은 변경사항" 확인 없이 바로 나가진다.
+    expect(screen.queryByText("저장하지 않은 변경사항이 있습니다")).not.toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
   });
 
-  it("발행된 호를 재수정하다가 브라우저 뒤로가기를 누르면(확인 후) 이전 메뉴가 아니라 주보 목록으로 돌아간다", async () => {
+  it("발행된 호를 재수정하다가 아무것도 안 고치고 브라우저 뒤로가기를 누르면 확인 없이 바로 주보 목록으로 돌아간다", async () => {
     mockIssueListAndDetail();
     const user = userEvent.setup();
     renderWithChurch(
@@ -709,11 +711,10 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     await screen.findByDisplayValue("새벽예배");
 
     await user.click(screen.getByRole("button", { name: "테스트용 브라우저 뒤로가기" }));
-    // 편집 중(저장 전)이라 나가기 전에 확인 모달이 먼저 뜬다.
-    await user.click(await screen.findByRole("button", { name: "저장 안 하고 나가기" }));
 
     // 브라우저 history상 진짜 이전 페이지로 나가버리는 게 아니라, 이 페이지(주보 관리)
-    // 안의 목록 화면으로 돌아와야 한다.
+    // 안의 목록 화면으로 돌아와야 한다 — 아무것도 안 고쳤으므로 확인 모달 없이 바로.
+    expect(screen.queryByText("저장하지 않은 변경사항이 있습니다")).not.toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
   });
