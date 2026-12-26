@@ -7,7 +7,7 @@ const inputCls =
 const errorCls = "mt-1 h-[var(--size-18)] text-body-5 text-red-500";
 
 const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*~])[A-Za-z\d!@#$%^&*~]{8,}$/;
 
 const WHEEL_ITEM_HEIGHT = 44;
 const WHEEL_VISIBLE_COUNT = 5;
