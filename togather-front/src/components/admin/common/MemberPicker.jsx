@@ -70,7 +70,7 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-6 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-6 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <MobilePageHeader
@@ -92,7 +92,7 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
             <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
-        <div className="px-5 pb-5 md:p-0">
+        <div className="px-5 pb-5 md:p-0 flex-1 flex flex-col min-h-0">
           <div className="flex items-center gap-2 mb-3">
             <input
               autoFocus
@@ -114,9 +114,11 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
             </button>
           </div>
           {results && results.length === 0 && (
-            <p className="text-body-5 text-grey-5 py-2">
-              검색 결과가 없습니다.
-            </p>
+            <div className="flex-1 flex items-center justify-center">
+              <p className="text-body-5 text-grey-5 text-center">
+                검색 결과가 없습니다.
+              </p>
+            </div>
           )}
           {results && results.length > 0 && (
             <div className="flex flex-col gap-1.5">
