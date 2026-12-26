@@ -22,7 +22,7 @@ function StaffAvatar({ image, name, className }) {
   );
 }
 
-function StaffCard({ name, memberId, role, image, titleLabel, highlight, education, career }) {
+function StaffCard({ name, memberId, role, image, titleLabel, education, career }) {
   // memberId가 있으면 카드 전체를 교적부 상세 링크로 만든다(이름 글자만이 아니라 카드 아무
   // 곳에 올려도 손모양 커서 + 클릭이 되도록) — 없으면 그냥 정보 카드로 둔다.
   const Wrapper = memberId ? Link : "div";
@@ -41,9 +41,7 @@ function StaffCard({ name, memberId, role, image, titleLabel, highlight, educati
       />
       <div className="flex flex-col gap-3 py-1 min-w-0">
         <div>
-          <p className={`text-body-3 font-bold mb-1 ${highlight ? "text-blue-12" : "text-blue-4"}`}>
-            {titleLabel}
-          </p>
+          <p className="text-body-3 font-bold mb-1 text-blue-6">{titleLabel}</p>
           <p
             className={`text-sub-tit-3 font-bold text-grey-12 truncate ${memberId ? "group-hover:text-primary transition-colors" : ""}`}
           >
@@ -110,7 +108,7 @@ export default function Staff() {
   // 검색어가 있으면 직분 탭과 무관하게 전체 인원(담임목사 포함)에서 찾는다 — 탭은
   // 검색어가 없을 때만 목록을 좁히는 용도로 쓴다.
   const allStaff = [
-    ...(headPastor?.name ? [{ ...headPastor, titleLabel: "담임목사", highlight: true }] : []),
+    ...(headPastor?.name ? [{ ...headPastor, titleLabel: "교역자" }] : []),
     ...Object.entries(GROUPS).flatMap(([label, members]) =>
       members.map((p) => ({ ...p, titleLabel: label })),
     ),
@@ -118,7 +116,7 @@ export default function Staff() {
 
   const chipItems = [
     ...(activeChip === "교역자" && headPastor?.name
-      ? [{ ...headPastor, titleLabel: "담임목사", highlight: true }]
+      ? [{ ...headPastor, titleLabel: "교역자" }]
       : []),
     ...(GROUPS[activeChip] ?? []).map((p) => ({ ...p, titleLabel: activeChip })),
   ];
@@ -127,14 +125,12 @@ export default function Staff() {
   const isEmpty = displayedItems.length === 0;
 
   // 검색 결과가 현재 선택된 탭과 다른 직분에 있으면, 탭(메뉴) 쪽도 그 결과가 있는
-  // 직분으로 따라 움직인다 — FloorGuide가 검색어에 맞는 층으로 자동 이동하는 것과
-  // 같은 패턴. 담임목사는 전용 칩이 없으니 "교역자" 칩으로 옮긴다.
+  // 직분으로 따라 움직인다 — FloorGuide가 검색어에 맞는 층으로 자동 이동하는 것과 같은 패턴.
   useEffect(() => {
     if (!isSearching) return;
     const firstMatch = allStaff.find(matchesQuery);
     if (!firstMatch) return;
-    const chip = firstMatch.titleLabel === "담임목사" ? "교역자" : firstMatch.titleLabel;
-    if (STAFF_CHIPS.includes(chip)) setActiveChip(chip);
+    if (STAFF_CHIPS.includes(firstMatch.titleLabel)) setActiveChip(firstMatch.titleLabel);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
