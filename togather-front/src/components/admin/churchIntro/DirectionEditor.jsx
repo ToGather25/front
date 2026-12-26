@@ -276,8 +276,8 @@ export default function DirectionEditor() {
     >
       <Card title="대중교통 안내">
         <p className="text-body-5 text-grey-5 mb-3">
-          구간을 자유롭게 추가·삭제할 수 있습니다. 핀 아이콘을 누르면 주소를 검색해 좌표를 저장할 수
-          있습니다.
+          구간을 자유롭게 추가 및 삭제할 수 있습니다.
+          <br/> 핀 아이콘을 누르면 주소를 검색해 좌표를 저장할 수 있습니다.
         </p>
         <div className="flex flex-col gap-3">
           {transit.map((row, i) => (

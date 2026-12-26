@@ -362,8 +362,8 @@ export default function HistoryEditor() {
 
       <Card title="연혁 박스">
         <p className="text-body-5 text-grey-5 mb-3">
-          박스 하나가 공개 화면의 타임라인 한 칸(대표 이미지 + 시대 구분 + 연혁 항목들)이 됩니다.
-          위/아래 버튼으로 노출 순서를 바꿀 수 있습니다.
+          박스 하나가 타임라인 한 칸(대표 이미지, 시대 구분, 항목)이 됩니다.
+          <br/> 위/아래 버튼으로 노출 순서를 바꿀 수 있습니다.
         </p>
         <div className="flex flex-col gap-4">
           {boxes.map((box, i) => (
