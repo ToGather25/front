@@ -1,16 +1,7 @@
 import { useContext, useEffect, useState } from "react";
-import { useBlocker, UNSAFE_DataRouterContext } from "react-router";
+import { UNSAFE_DataRouterContext } from "react-router";
 import LeaveConfirmModal from "@/components/admin/LeaveConfirmModal";
-
-/** useBlocker는 데이터 라우터(createBrowserRouter/createMemoryRouter) 컨텍스트가 반드시
- * 있어야 호출할 수 있다 — 별도 컴포넌트로 분리해, 데이터 라우터가 있을 때만 이 컴포넌트
- * 자체를 마운트한다(훅을 조건부로 호출하는 게 아니라 컴포넌트를 조건부로 렌더링하는
- * 것이므로 Rules of Hooks를 어기지 않는다). */
-function BlockerModal({ isDirty }) {
-  const blocker = useBlocker(isDirty);
-  if (blocker.state !== "blocked") return null;
-  return <LeaveConfirmModal onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />;
-}
+import BlockerModal from "./BlockerModal";
 
 /**
  * isDirty가 true인 동안 이 화면을 떠나려는 모든 시도를 막는다.
