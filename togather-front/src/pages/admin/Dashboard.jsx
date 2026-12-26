@@ -102,10 +102,10 @@ export default function Dashboard() {
     [church.id],
     [],
   );
-  const { data: responseData = { data: [] }, loading: noticesLoading } = useFetch(
+  const { data: responseData = { data: [], total: 0 }, loading: noticesLoading } = useFetch(
     () => getNotices(church.id, { limit: 5 }),
     [church.id],
-    { data: [] },
+    { data: [], total: 0 },
   );
   const notices = responseData.data;
   const { data: events, loading: eventsLoading } = useFetch(
@@ -152,8 +152,8 @@ export default function Dashboard() {
         />
         <StatCard
           label="등록된 공지"
-          value={`${notices.length}건`}
-          sub="최근 5건 기준"
+          value={`${responseData.total}건`}
+          sub="전체 등록 기준"
           color="#059669"
           icon={ICONS.notices}
           loading={noticesLoading}
