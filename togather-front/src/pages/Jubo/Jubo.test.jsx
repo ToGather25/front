@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { fireEvent, within } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import Jubo from "./Jubo";
 
@@ -59,6 +59,56 @@ describe("Jubo — 모바일 탭 전환", () => {
 
     expect(within(mobile).getByRole("button", { name: "봉사" })).toHaveClass("border-blue-8");
     expect(within(mobile).getByRole("button", { name: "예배" })).not.toHaveClass("border-blue-8");
+  });
+});
+
+describe("Jubo — 모바일 공유 버튼", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.get.mockImplementation((url) => {
+      if (url.endsWith("/jubo")) return Promise.resolve({ data: { data: [{ id: 1 }] } });
+      if (url.endsWith("/jubo/1")) {
+        return Promise.resolve({
+          data: { data: { id: 1, issueNo: "제1호", juboDate: "2026-01-04", sections: {} } },
+        });
+      }
+      return Promise.resolve({ data: { data: {} } });
+    });
+  });
+
+  afterEach(() => {
+    delete navigator.share;
+  });
+
+  it("navigator.share를 지원하면 클립보드 복사 대신 공유 시트를 연다", async () => {
+    const share = vi.fn().mockResolvedValue();
+    navigator.share = share;
+    renderWithChurch(<Jubo />, { withRouter: true });
+    const mobile = document.querySelector(".md\\:hidden");
+    await within(mobile).findByRole("button", { name: "공유" });
+
+    fireEvent.click(within(mobile).getByRole("button", { name: "공유" }));
+
+    await waitFor(() =>
+      expect(share).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "스마트 주보", url: window.location.href }),
+      ),
+    );
+    expect(screen.queryByText("링크가 복사되었습니다")).not.toBeInTheDocument();
+  });
+
+  it("navigator.share가 없으면 링크를 클립보드에 복사한다", async () => {
+    delete navigator.share;
+    const writeText = vi.fn().mockResolvedValue();
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderWithChurch(<Jubo />, { withRouter: true });
+    const mobile = document.querySelector(".md\\:hidden");
+    await within(mobile).findByRole("button", { name: "공유" });
+
+    fireEvent.click(within(mobile).getByRole("button", { name: "공유" }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(window.location.href));
+    expect(await screen.findByText("링크가 복사되었습니다")).toBeInTheDocument();
   });
 });
 

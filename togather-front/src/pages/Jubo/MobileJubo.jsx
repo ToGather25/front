@@ -57,11 +57,19 @@ function shortDateLabel(dateLabel) {
 /** 주보 week-nav: 날짜 버튼(연/월/주차 선택 시트) + 공유 */
 function WeekNav({ issue, onOpenWeeks, onCopied }) {
   async function handleShare() {
+    const shareData = {
+      title: "스마트 주보",
+      text: [issue?.issueNo, issue?.dateLabel].filter(Boolean).join(" · "),
+      url: window.location.href,
+    };
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      onCopied("링크가 복사되었습니다");
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(shareData.url);
+        onCopied("링크가 복사되었습니다");
+      }
     } catch {
-      // 클립보드 미지원 환경 — 조용히 무시
+      // 사용자가 공유를 취소했거나 클립보드 미지원 — 조용히 무시
     }
   }
 
