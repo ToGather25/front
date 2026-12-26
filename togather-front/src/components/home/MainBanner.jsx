@@ -126,7 +126,7 @@ export default function MainBanner() {
 
           {/* Citation */}
           <div
-            className="mt-5 short:mt-2 ml-2 text-sub-tit-5 leading-[1.7]"
+            className="mt-5 short:mt-2 ml-2 text-sub-tit-5 short:text-body-5 leading-[1.7]"
             style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "var(--size-720)" }}
           >
             {subtitle}
@@ -149,7 +149,7 @@ export default function MainBanner() {
               onBlur={() => setSearchActive(false)}
               onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               placeholder="원하는 기능을 검색해보세요"
-              className={`flex-1 bg-transparent border-0 outline-none text-body-1 ${
+              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-3 ${
                 searchActive ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
               }`}
             />

@@ -59,8 +59,8 @@ export default function MessageSection() {
       <div className="max-w-[var(--size-1400)] mx-auto px-8">
         {/* 타이틀 */}
         <div className="text-center mb-10 short:mb-4">
-          <p className="text-pale text-headline-5 font-semibold mb-4">Message</p>
-          <h2 className="text-grey-12 text-section-title font-bold">{church.name} 말씀</h2>
+          <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Message</p>
+          <h2 className="text-grey-12 text-section-title short:text-headline-4 font-bold">{church.name} 말씀</h2>
         </div>
       </div>
 
@@ -101,7 +101,7 @@ export default function MessageSection() {
 
                 {/* 콘텐츠 */}
                 <div className="relative z-10">
-                  <h3 className="text-white text-headline-5 font-semibold leading-tight mb-4">
+                  <h3 className="text-white text-headline-5 short:text-sub-tit-3 font-semibold leading-tight mb-4">
                     {sermon.title}
                   </h3>
                   <div className="text-white space-y-1">
@@ -146,10 +146,10 @@ export default function MessageSection() {
                 alt=""
                 className="absolute top-14 right-0 w-24 h-24 opacity-80"
               />
-              <p className="text-headline-5 pt-24 font-bold text-primary">
+              <p className="text-headline-5 short:text-sub-tit-4 pt-24 short:pt-10 font-bold text-primary">
                 이번 주 말씀
               </p>
-              <p className="text-body-2 text-grey-9 mt-10 max-w-xs line-clamp-4">
+              <p className="text-body-2 short:text-body-4 text-grey-9 mt-10 short:mt-5 max-w-xs line-clamp-4">
                 {verseText
                   ? `"${verseText}"`
                   : thisWeekSermon?.scripture || "아직 준비된 말씀이 없습니다."}

@@ -36,8 +36,8 @@ export default function FirstVisitSection() {
           aria-hidden={!!currentUser}
         >
           <div className="mb-12 short:mb-5">
-            <h2 className="text-headline-3 font-bold text-white mb-4 short:mb-2">처음 오셨나요?</h2>
-            <p className="text-body-2 text-pale max-w-2xl mx-auto">
+            <h2 className="text-headline-3 short:text-headline-5 font-bold text-white mb-4 short:mb-2">처음 오셨나요?</h2>
+            <p className="text-body-2 short:text-body-4 text-pale max-w-2xl mx-auto">
               환영합니다! 다음 네 단계로 우리 교회의 가족이 될 수 있어요.
             </p>
           </div>
@@ -47,10 +47,10 @@ export default function FirstVisitSection() {
             {STEPS.map((step, idx) => (
               <div key={step.id} className="flex items-center gap-6 short:gap-3">
                 <div className="flex flex-col items-center gap-3 short:gap-1.5">
-                  <span className="bg-white rounded-full px-4 py-1 text-body-5 font-bold text-primary">
+                  <span className="bg-white rounded-full px-4 short:px-2.5 py-1 text-body-5 short:text-body-6 font-bold text-primary">
                     STEP {String(step.id).padStart(2, "0")}.
                   </span>
-                  <p className="text-body-3 font-semibold text-white text-center w-28">
+                  <p className="text-body-3 short:text-body-5 font-semibold text-white text-center w-28">
                     {step.label}
                   </p>
                 </div>
@@ -73,7 +73,7 @@ export default function FirstVisitSection() {
           <div className="flex justify-center">
             <Link
               to="/register"
-              className="bg-primary-darker text-white rounded-full px-8 py-3 text-body-3 font-semibold hover:bg-blue-9 transition-colors"
+              className="bg-primary-darker text-white rounded-full px-8 short:px-5 py-3 short:py-2 text-body-3 short:text-body-5 font-semibold hover:bg-blue-9 transition-colors"
             >
               회원가입 하기
             </Link>
@@ -85,10 +85,10 @@ export default function FirstVisitSection() {
           inert={!currentUser}
           aria-hidden={!currentUser}
         >
-          <h2 className="text-headline-3 font-bold text-white mb-4 short:mb-2">
+          <h2 className="text-headline-3 short:text-headline-5 font-bold text-white mb-4 short:mb-2">
             {currentUser?.name ?? "성도"}님, 다시 오셨네요
           </h2>
-          <p className="text-body-2 text-grey-2 max-w-2xl mx-auto mb-10 short:mb-5">
+          <p className="text-body-2 short:text-body-4 text-grey-2 max-w-2xl mx-auto mb-10 short:mb-5">
             오늘도 함께해서 반갑습니다.
             <br />
             교적부에서 내 정보와 가족 정보를 확인해 보세요.
@@ -97,7 +97,7 @@ export default function FirstVisitSection() {
           <div className="flex items-center justify-center gap-3">
             <Link
               to="/교적부"
-              className="inline-flex items-center gap-1.5 bg-white text-primary-darker rounded-full px-8 py-3 text-body-3 font-semibold hover:bg-pale transition-colors"
+              className="inline-flex items-center gap-1.5 bg-white text-primary-darker rounded-full px-8 short:px-5 py-3 short:py-2 text-body-3 short:text-body-5 font-semibold hover:bg-pale transition-colors"
             >
               교적부 바로가기
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -106,7 +106,7 @@ export default function FirstVisitSection() {
             </Link>
             <Link
               to="/mypage"
-              className="bg-transparent border border-white/50 text-white rounded-full px-8 py-3 text-body-3 font-semibold hover:bg-white/10 transition-colors"
+              className="bg-transparent border border-white/50 text-white rounded-full px-8 short:px-5 py-3 short:py-2 text-body-3 short:text-body-5 font-semibold hover:bg-white/10 transition-colors"
             >
               내 정보 수정
             </Link>

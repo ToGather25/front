@@ -27,8 +27,8 @@ export default function Direction() {
         <div className="flex flex-col gap-16 short:gap-6">
           {/* 타이틀 */}
           <div className="text-center">
-            <p className="text-pale text-headline-5 font-semibold mb-4 short:mb-2">Contact Us</p>
-            <h2 className="text-white text-section-title font-bold">찾아오시는 길</h2>
+            <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4 short:mb-2">Contact Us</p>
+            <h2 className="text-white text-section-title short:text-headline-4 font-bold">찾아오시는 길</h2>
           </div>
 
           {/* 지도 */}

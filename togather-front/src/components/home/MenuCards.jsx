@@ -78,7 +78,7 @@ export default function MenuCards() {
                 />
               </div>
               <h3
-                className={`text-sub-tit-3 font-medium ${
+                className={`text-sub-tit-3 short:text-sub-tit-5 font-medium ${
                   isHovered ? "text-white" : "text-grey-11"
                 }`}
               >
