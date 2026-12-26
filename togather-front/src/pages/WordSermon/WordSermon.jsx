@@ -200,7 +200,7 @@ export default function WordSermon() {
                 }}
                 className="shrink-0 w-[var(--size-130)] md:w-[var(--size-180)] h-full pl-3 bg-transparent text-body-6 md:text-body-4 text-grey-7 outline-none"
               >
-                <option value="전체">예배 선택</option>
+                <option value="전체">전체</option>
                 {worshipOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
