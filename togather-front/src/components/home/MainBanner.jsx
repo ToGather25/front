@@ -149,7 +149,7 @@ export default function MainBanner() {
               onBlur={() => setSearchActive(false)}
               onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               placeholder="원하는 기능을 검색해보세요"
-              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-3 ${
+              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-4 ${
                 searchActive ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
               }`}
             />
