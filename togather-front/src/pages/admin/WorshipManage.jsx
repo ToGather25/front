@@ -98,7 +98,7 @@ function YoutubeImportPanel({ churchId, onSelect }) {
         <div className="mt-3 flex flex-col gap-2">
           <input
             className={inputCls}
-            placeholder="제목·설교자·성경구절 키워드 (영상 제목/설명에 포함된 텍스트만 검색됨)"
+            placeholder="영상 제목과 설명에 포함된 텍스트 검색"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
@@ -262,15 +262,15 @@ function SermonModal({
               value={form.scripture}
               onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
             />
-            <YoutubeImportPanel
-              churchId={churchId}
-              onSelect={handleYoutubeSelect}
-            />
             <div>
-              <label className={labelCls}>유튜브 영상 ID</label>
+              <label className={labelCls}>유튜브 영상</label>
+              <YoutubeImportPanel
+                churchId={churchId}
+                onSelect={handleYoutubeSelect}
+              />
               <input
-                className={inputCls}
-                placeholder="watch?v= 뒤의 코드"
+                className={`${inputCls} mt-2`}
+                placeholder="또는 watch?v= 뒤의 영상 ID를 직접 입력하세요"
                 value={form.youtubeVideoId}
                 onChange={set("youtubeVideoId")}
               />

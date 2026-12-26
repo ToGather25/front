@@ -74,7 +74,7 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     expect(screen.queryByText("조회")).not.toBeInTheDocument();
   });
 
-  it("설교 등록 모달에 유튜브 영상 ID 입력 필드가 있다", async () => {
+  it("설교 등록 모달에 유튜브 영상 검색/ID 직접 입력 두 방법이 한 섹션에 있다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
@@ -82,7 +82,11 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
 
-    expect(screen.getByText("유튜브 영상 ID")).toBeInTheDocument();
+    expect(screen.getByText("유튜브 영상")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "유튜브에서 불러오기" })).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("또는 watch?v= 뒤의 영상 ID를 직접 입력하세요"),
+    ).toBeInTheDocument();
   });
 
   it("설교를 등록하면 createSermon을 호출하고 목록에 추가된다", async () => {
