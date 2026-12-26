@@ -58,8 +58,8 @@ export default function MessageSection() {
     <div>
       <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16">
         {/* 타이틀 */}
-        <div className="text-center mb-12 short:mb-6">
-          <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Message</p>
+        <div className="text-center mb-12 short:mb-8">
+          <p className="text-pale text-headline-5 short:text-sub-tit-3 font-semibold mb-4">Message</p>
           <h2 className="text-grey-12 text-section-title short:text-headline-4 font-bold">{church.name} 말씀</h2>
         </div>
       </div>
@@ -73,13 +73,13 @@ export default function MessageSection() {
           <div className="flex gap-10 items-end">
             {/* 설교 카드 */}
             {loading ? (
-              <div className="flex-[1.2] short:flex-[0.8] h-[var(--size-450)] short:h-[var(--size-300)] bg-grey-2 rounded-3xl p-[var(--size-60)] flex items-center justify-center shadow-xl">
+              <div className="flex-[1.2] short:flex-[0.8] h-[var(--size-450)] short:h-[var(--size-380)] bg-grey-2 rounded-3xl p-[var(--size-60)] flex items-center justify-center shadow-xl">
                 <BubbleLoader size="lg" />
               </div>
             ) : sermon ? (
               <div
                 onClick={() => sermon.youtubeUrl && window.open(sermon.youtubeUrl, "_blank")}
-                className={`flex-[1.2] short:flex-[0.8] h-[var(--size-450)] short:h-[var(--size-300)] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
+                className={`flex-[1.2] short:flex-[0.8] h-[var(--size-450)] short:h-[var(--size-380)] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
                   sermon.thumbnail ? "" : "bg-primary"
                 }`}
               >
@@ -101,7 +101,7 @@ export default function MessageSection() {
 
                 {/* 콘텐츠 */}
                 <div className="relative z-10">
-                  <h3 className="text-white text-headline-5 short:text-sub-tit-3 font-semibold leading-tight mb-4">
+                  <h3 className="text-white text-headline-5 short:text-sub-tit-2 font-semibold leading-tight mb-4">
                     {sermon.title}
                   </h3>
                   <div className="text-white space-y-1">
@@ -134,7 +134,7 @@ export default function MessageSection() {
                 )}
               </div>
             ) : (
-              <div className="flex-[1.2] short:flex-[0.8] h-[var(--size-548)] short:h-[var(--size-300)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
+              <div className="flex-[1.2] short:flex-[0.8] h-[var(--size-548)] short:h-[var(--size-380)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
                 <p className="text-grey-6">설교 정보를 불러올 수 없습니다</p>
               </div>
             )}
@@ -144,12 +144,12 @@ export default function MessageSection() {
               <img
                 src={quoteRight}
                 alt=""
-                className="absolute top-14 short:top-6 right-0 w-24 h-24 short:w-14 short:h-14 opacity-80"
+                className="absolute top-14 short:top-10 right-0 w-24 h-24 short:w-16 short:h-16 opacity-80"
               />
-              <p className="text-headline-5 short:text-sub-tit-4 pt-24 short:pt-6 font-bold text-primary">
+              <p className="text-headline-5 short:text-sub-tit-3 pt-24 short:pt-10 font-bold text-primary">
                 이번 주 말씀
               </p>
-              <p className="text-body-2 short:text-body-4 text-grey-9 mt-10 short:mt-5 max-w-xs line-clamp-4">
+              <p className="text-body-2 short:text-body-3 text-grey-9 mt-10 short:mt-6 max-w-xs line-clamp-4">
                 {verseText
                   ? `"${verseText}"`
                   : thisWeekSermon?.scripture || "아직 준비된 말씀이 없습니다."}

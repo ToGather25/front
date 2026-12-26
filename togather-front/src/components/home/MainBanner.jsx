@@ -103,7 +103,7 @@ export default function MainBanner() {
           duration을 따른다). */}
       <div
         className={`relative h-full max-w-[var(--size-1400)] mx-auto px-10 short:px-20 flex flex-col justify-center transition-[padding-top] ease-out ${
-          searchActive ? "pt-0 duration-500" : "pt-[var(--size-240)] short:pt-0 duration-[1000ms]"
+          searchActive ? "pt-0 duration-500" : "pt-[var(--size-240)] short:pt-[var(--size-60)] duration-[1000ms]"
         }`}
       >
         <div
@@ -113,7 +113,7 @@ export default function MainBanner() {
         >
           {/* Verse */}
           <p
-            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-30)]"
+            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-44)]"
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
@@ -126,7 +126,7 @@ export default function MainBanner() {
 
           {/* Citation */}
           <div
-            className="mt-5 short:mt-2 ml-2 text-sub-tit-5 short:text-body-5 leading-[1.7]"
+            className="mt-5 short:mt-3 ml-2 text-sub-tit-5 short:text-body-3 leading-[1.7]"
             style={{ color: "rgba(255,255,255,.85)", whiteSpace: "pre-line", maxWidth: "var(--size-720)" }}
           >
             {subtitle}
@@ -134,9 +134,9 @@ export default function MainBanner() {
         </div>
 
         {/* Search bar */}
-        <form onSubmit={handleSearch} className="relative mt-15 short:mt-6 w-full max-w-[var(--size-460)] short:max-w-[var(--size-360)]">
+        <form onSubmit={handleSearch} className="relative mt-15 short:mt-10 w-full max-w-[var(--size-460)] short:max-w-[var(--size-420)]">
           <div
-            className="flex items-center gap-3 px-6 short:px-4 rounded-full transition-all duration-200 w-full h-[var(--size-56)] short:h-[var(--size-40)]"
+            className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full h-[var(--size-56)]"
             style={{
               background: searchActive ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
             }}
@@ -149,7 +149,7 @@ export default function MainBanner() {
               onBlur={() => setSearchActive(false)}
               onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               placeholder="원하는 기능을 검색해보세요"
-              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-4 ${
+              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-2 ${
                 searchActive ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
               }`}
             />
@@ -166,7 +166,7 @@ export default function MainBanner() {
               </button>
             )}
             <button type="submit" aria-label="검색">
-              <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] short:w-[var(--size-18)] short:h-[var(--size-18)] shrink-0 opacity-70" alt="" />
+              <img src={IcoSearch} className="w-[var(--size-22)] h-[var(--size-22)] short:w-[var(--size-20)] short:h-[var(--size-20)] shrink-0 opacity-70" alt="" />
             </button>
           </div>
 

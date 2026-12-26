@@ -45,7 +45,7 @@ export default function MenuCards() {
   ];
 
   return (
-    <div className="py-30 short:py-10 w-full">
+    <div className="py-30 short:py-16 w-full">
       <div className="max-w-[var(--size-1120)] mx-auto px-8 lg:px-12 xl:px-16 flex gap-6">
         {menus.map((menu) => {
           const isHovered = hoveredId === menu.id;
@@ -55,7 +55,7 @@ export default function MenuCards() {
               onClick={() => navigate(menu.href)}
               onMouseEnter={() => setHoveredId(menu.id)}
               onMouseLeave={() => setHoveredId(null)}
-              className={`flex-1 h-[var(--size-190)] short:h-[var(--size-130)] rounded-3xl p-5 short:p-3 flex flex-col gap-5 short:gap-2 items-center justify-center transition-all ${
+              className={`flex-1 h-[var(--size-190)] short:h-[var(--size-160)] rounded-3xl p-5 short:p-4 flex flex-col gap-5 short:gap-3 items-center justify-center transition-all ${
                 isHovered
                   ? "bg-primary text-white"
                   : "bg-white text-grey-11"
@@ -67,18 +67,18 @@ export default function MenuCards() {
               }}
             >
               <div
-                className={`p-4 short:p-2.5 rounded-2xl ${
+                className={`p-4 short:p-3 rounded-2xl ${
                   isHovered ? "bg-white/15" : "bg-bluegrey-1"
                 }`}
               >
                 <img
                   src={isHovered ? menu.iconHover : menu.iconDefault}
                   alt={menu.title}
-                  className="w-[var(--size-34)] h-[var(--size-34)] short:w-[var(--size-24)] short:h-[var(--size-24)]"
+                  className="w-[var(--size-34)] h-[var(--size-34)] short:w-[var(--size-30)] short:h-[var(--size-30)]"
                 />
               </div>
               <h3
-                className={`text-sub-tit-3 short:text-sub-tit-5 font-medium ${
+                className={`text-sub-tit-3 short:text-sub-tit-4 font-medium ${
                   isHovered ? "text-white" : "text-grey-11"
                 }`}
               >

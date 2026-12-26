@@ -45,16 +45,16 @@ export default function NotificationSection() {
       <div className="max-w-[var(--size-1520)] short:max-w-[var(--size-1200)] mx-auto px-8 lg:px-12 xl:px-16">
         {/* 타이틀 */}
         <div className="text-center mb-10">
-          <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Notice</p>
+          <p className="text-pale text-headline-5 short:text-sub-tit-3 font-semibold mb-4">Notice</p>
           <h2 className="text-grey-12 text-section-title short:text-headline-4 font-bold">주요 알림</h2>
         </div>
 
         {/* 공지 + 주보 */}
-        <div className="grid grid-cols-2 gap-10 short:gap-5">
+        <div className="grid grid-cols-2 gap-10 short:gap-7">
           {/* 공지 알림 */}
-          <div className="bg-bluegrey-1 rounded-2xl p-12 short:p-6 flex flex-col min-h-[var(--size-330)] short:min-h-[var(--size-220)] shadow-xl">
-            <div className="flex items-center justify-between mb-9 short:mb-4">
-              <h3 className="text-grey-12 text-headline-4 short:text-sub-tit-3 font-bold">공지사항</h3>
+          <div className="bg-bluegrey-1 rounded-2xl p-12 short:p-8 flex flex-col min-h-[var(--size-330)] short:min-h-[var(--size-280)] shadow-xl">
+            <div className="flex items-center justify-between mb-9 short:mb-6">
+              <h3 className="text-grey-12 text-headline-4 short:text-sub-tit-2 font-bold">공지사항</h3>
               <button
                 onClick={() => navigate("/공지사항")}
                 className="w-8 h-8 flex items-center justify-center text-bluegrey-5 hover:opacity-70 transition-opacity"
@@ -68,10 +68,10 @@ export default function NotificationSection() {
 
             {notices.length === 0 ? (
               <div className="flex-1 min-h-[var(--size-200)] flex items-center justify-center">
-                <p className="text-grey-6 text-body-2 short:text-body-4">등록된 공지사항이 없습니다.</p>
+                <p className="text-grey-6 text-body-2 short:text-body-3">등록된 공지사항이 없습니다.</p>
               </div>
             ) : (
-              <div className="space-y-8 short:space-y-4">
+              <div className="space-y-8 short:space-y-6">
                 {[...notices].sort((a, b) => {
                   if (a.featured && !b.featured) return -1;
                   if (!a.featured && b.featured) return 1;
@@ -88,10 +88,10 @@ export default function NotificationSection() {
                         }`}
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-grey-11 text-body-1 short:text-body-3 font-medium mb-2 line-clamp-2">
+                        <p className="text-grey-11 text-body-1 short:text-body-2 font-medium mb-2 line-clamp-2">
                           {notice.title}
                         </p>
-                        <p className="text-grey-6 text-body-2 short:text-body-4">{notice.date}</p>
+                        <p className="text-grey-6 text-body-2 short:text-body-3">{notice.date}</p>
                       </div>
                     </button>
                     {i < notices.length - 1 && (
@@ -104,9 +104,9 @@ export default function NotificationSection() {
           </div>
 
           {/* 갤러리 */}
-          <div className="bg-primary rounded-2xl p-12 short:p-6 flex flex-col h-full min-h-[var(--size-330)] short:min-h-[var(--size-220)] overflow-hidden shadow-xl">
-            <div className="flex items-center justify-between mb-9 short:mb-4">
-              <h3 className="text-white text-headline-4 short:text-sub-tit-3 font-bold">{church.shortName} 갤러리</h3>
+          <div className="bg-primary rounded-2xl p-12 short:p-8 flex flex-col h-full min-h-[var(--size-330)] short:min-h-[var(--size-280)] overflow-hidden shadow-xl">
+            <div className="flex items-center justify-between mb-9 short:mb-6">
+              <h3 className="text-white text-headline-4 short:text-sub-tit-2 font-bold">{church.shortName} 갤러리</h3>
               <button
                 onClick={() => navigate("/갤러리")}
                 className="w-8 h-8 flex items-center justify-center text-white hover:opacity-70 transition-opacity"
@@ -120,7 +120,7 @@ export default function NotificationSection() {
 
             {photos.length === 0 ? (
               <div className="flex-1 flex items-center justify-center">
-                <p className="text-white/70 text-body-2 short:text-body-4">등록된 사진이 없습니다.</p>
+                <p className="text-white/70 text-body-2 short:text-body-3">등록된 사진이 없습니다.</p>
               </div>
             ) : (
               <div className="flex-1 min-h-0 flex flex-col">
