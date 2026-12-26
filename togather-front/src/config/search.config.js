@@ -1,7 +1,7 @@
 /** 사이트 전체 검색 대상(내비게이션 단축키 성격) — SearchOverlay와 /검색 결과 페이지가 공유한다. */
 export const ALL_KEYWORDS = [
   { label: "실시간 예배", to: "/말씀?tab=WORSHIP_LIVE", category: "예배" },
-  { label: "주일 예배", to: "/말씀/설교", category: "예배" },
+  { label: "주일 예배", to: "/말씀/안내", category: "예배" },
   { label: "주일 2부 예배", to: "/말씀/설교", category: "예배" },
   { label: "새벽 예배", to: "/말씀/설교", category: "예배" },
   { label: "수요 예배", to: "/말씀/설교", category: "예배" },
@@ -28,7 +28,7 @@ export const ALL_KEYWORDS = [
 ];
 
 export const QUICK_SUGGESTIONS = [
-  { label: "주일 예배", to: "/말씀/설교" },
+  { label: "주일 예배", to: "/말씀/안내" },
   { label: "성경 타자", to: "/말씀/쓰기" },
   { label: "오시는 길", to: "/교회소개?tab=INTRO_DIRECTION" },
   { label: "구역모임", to: "/양육훈련?tab=NURTURE_DISTRICT" },
