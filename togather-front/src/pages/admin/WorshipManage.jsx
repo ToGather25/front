@@ -27,7 +27,7 @@ import JuboLinkModal from "@/components/admin/worship/JuboLinkModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useToast } from "@/contexts/ToastContext";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 // 서버에서 한 번에 받아오는 상한 — 화면 쪽 10개씩 페이지네이션(필터링 후 클라이언트에서
 // 자름)은 이 안에서만 동작한다. 교회 한 곳의 설교 수가 이 상한을 넘으면 서버 페이지네이션
@@ -71,7 +71,11 @@ function YoutubeImportPanel({ churchId, onSelect }) {
   async function handleSearch() {
     setSearching(true);
     try {
-      const found = await searchYoutubeUploads(churchId, { keyword, dateFrom, dateTo });
+      const found = await searchYoutubeUploads(churchId, {
+        keyword,
+        dateFrom,
+        dateTo,
+      });
       setResults(found);
       if (found.length === 0) pushToast("검색 결과가 없습니다.", "info");
     } catch {
@@ -140,7 +144,9 @@ function YoutubeImportPanel({ churchId, onSelect }) {
                     />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-body-5 font-medium text-grey-10 truncate">{v.title}</p>
+                    <p className="text-body-5 font-medium text-grey-10 truncate">
+                      {v.title}
+                    </p>
                     <p className="text-caption text-grey-5">{v.date}</p>
                   </div>
                 </button>
@@ -153,16 +159,28 @@ function YoutubeImportPanel({ churchId, onSelect }) {
   );
 }
 
-function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, churchId }) {
+function SermonModal({
+  initial,
+  prefill,
+  onClose,
+  onSave,
+  saving,
+  serviceTypes,
+  churchId,
+}) {
   const isEdit = !!initial;
   const [form, setForm] = useState(() => ({
     ...toFormState(initial, serviceTypes[0]),
     ...prefill,
   }));
   const { isDirty } = useFormDirty([form]);
-  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(
+    isDirty,
+    onClose,
+  );
 
-  const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const set = (key) => (e) =>
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   function handleYoutubeSelect(video) {
     setForm((prev) => ({
@@ -183,92 +201,117 @@ function SermonModal({ initial, prefill, onClose, onSave, saving, serviceTypes, 
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-600)] md:max-h-[80vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-600)] md:max-h-[80vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={requestClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            {isEdit ? "설교 수정" : "설교 등록"}
-          </h3>
-        </div>
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <MobilePageHeader
+          title={isEdit ? "설교 수정" : "설교 등록"}
+          onBack={requestClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          {isEdit ? "설교 수정" : "설교 등록"}
+        </h3>
+        <div className="px-5 pb-5 md:p-0">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <label className={labelCls}>날짜</label>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={form.sermonDate}
+                  onChange={set("sermonDate")}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>예배 구분</label>
+                <select
+                  className={`${inputCls} bg-white`}
+                  value={form.worshipType}
+                  onChange={set("worshipType")}
+                >
+                  {serviceTypes.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div>
-              <label className={labelCls}>날짜</label>
+              <label className={labelCls}>설교 제목</label>
               <input
-                type="date"
                 className={inputCls}
-                value={form.sermonDate}
-                onChange={set("sermonDate")}
+                placeholder="설교 제목 입력"
+                value={form.title}
+                onChange={set("title")}
               />
             </div>
+            <MemberPicker
+              churchId={churchId}
+              label="설교자"
+              value={form.preacher}
+              onChange={(v, memberId) =>
+                setForm((prev) => ({
+                  ...prev,
+                  preacher: v,
+                  preacherMemberId: memberId,
+                }))
+              }
+            />
+            <ScriptureRangePicker
+              value={form.scripture}
+              onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
+            />
+            <YoutubeImportPanel
+              churchId={churchId}
+              onSelect={handleYoutubeSelect}
+            />
             <div>
-              <label className={labelCls}>예배 구분</label>
-              <select
-                className={`${inputCls} bg-white`}
-                value={form.worshipType}
-                onChange={set("worshipType")}
-              >
-                {serviceTypes.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+              <label className={labelCls}>유튜브 영상 ID</label>
+              <input
+                className={inputCls}
+                placeholder="watch?v= 뒤의 코드"
+                value={form.youtubeVideoId}
+                onChange={set("youtubeVideoId")}
+              />
             </div>
           </div>
-          <div>
-            <label className={labelCls}>설교 제목</label>
-            <input
-              className={inputCls}
-              placeholder="설교 제목 입력"
-              value={form.title}
-              onChange={set("title")}
-            />
+          <div className="flex gap-3 justify-end mt-7">
+            <button
+              onClick={requestClose}
+              disabled={saving}
+              className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
+            >
+              취소
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={saving}
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+            >
+              {saving
+                ? isEdit
+                  ? "수정 중..."
+                  : "등록 중..."
+                : isEdit
+                  ? "수정"
+                  : "등록"}
+            </button>
           </div>
-          <MemberPicker
-            churchId={churchId}
-            label="설교자"
-            value={form.preacher}
-            onChange={(v, memberId) =>
-              setForm((prev) => ({ ...prev, preacher: v, preacherMemberId: memberId }))
-            }
-          />
-          <ScriptureRangePicker
-            value={form.scripture}
-            onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
-          />
-          <YoutubeImportPanel churchId={churchId} onSelect={handleYoutubeSelect} />
-          <div>
-            <label className={labelCls}>유튜브 영상 ID</label>
-            <input
-              className={inputCls}
-              placeholder="watch?v= 뒤의 코드"
-              value={form.youtubeVideoId}
-              onChange={set("youtubeVideoId")}
-            />
-          </div>
-        </div>
-        <div className="flex gap-3 justify-end mt-7">
-          <button
-            onClick={requestClose}
-            disabled={saving}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
-          >
-            취소
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={saving}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-          >
-            {saving ? (isEdit ? "수정 중..." : "등록 중...") : isEdit ? "수정" : "등록"}
-          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, scheduling }) {
+function BroadcastPanel({
+  broadcast,
+  onClose,
+  onSchedule,
+  onStart,
+  onEnd,
+  scheduling,
+}) {
   const [url, setUrl] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
 
@@ -279,82 +322,93 @@ function BroadcastPanel({ broadcast, onClose, onSchedule, onStart, onEnd, schedu
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-420)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            방송 관리
-          </h3>
+        <MobilePageHeader
+          title="방송 관리"
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          방송 관리
+        </h3>
+        <div className="px-5 pb-5 md:p-0">
+          {!broadcast ? (
+            <div className="flex flex-col gap-4">
+              <div>
+                <label className={labelCls}>유튜브 라이브 URL</label>
+                <input
+                  className={inputCls}
+                  placeholder="https://youtube.com/live/..."
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="broadcast-scheduled-at" className={labelCls}>
+                  예정 시각
+                </label>
+                <input
+                  id="broadcast-scheduled-at"
+                  type="datetime-local"
+                  className={inputCls}
+                  value={scheduledAt}
+                  onChange={(e) => setScheduledAt(e.target.value)}
+                />
+              </div>
+              <button
+                onClick={() =>
+                  onSchedule({
+                    youtubeLiveUrl: url,
+                    scheduledStartAt: scheduledAt,
+                  })
+                }
+                disabled={!url || !scheduledAt || scheduling}
+                className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+              >
+                {scheduling ? "예약 중..." : "예약"}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-5 md:text-body-4 font-semibold bg-blue-1 text-primary">
+                {BROADCAST_LABEL[broadcast.status]}
+              </span>
+              {broadcast.status === "BEFORE" && (
+                <button
+                  onClick={onStart}
+                  disabled={scheduling}
+                  className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+                >
+                  {scheduling ? "시작 중..." : "방송 시작"}
+                </button>
+              )}
+              {broadcast.status === "LIVE" && (
+                <button
+                  onClick={onEnd}
+                  disabled={scheduling}
+                  className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-5 md:text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+                >
+                  {scheduling ? "종료 중..." : "방송 종료"}
+                </button>
+              )}
+              <p className="text-body-5 text-grey-5">
+                이 방송 상태는 이 브라우저 세션에서만 추적됩니다. 새로고침하거나
+                이 설교를 삭제하면 화면에서 사라지지만, 이미 시작한 방송은
+                서버에서 계속 진행되며 다시 종료할 수 없습니다. 방송을 종료한 뒤
+                페이지를 벗어나 주세요.
+              </p>
+            </div>
+          )}
+          <button
+            onClick={onClose}
+            className="mt-6 w-full py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+          >
+            닫기
+          </button>
         </div>
-        {!broadcast ? (
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className={labelCls}>유튜브 라이브 URL</label>
-              <input
-                className={inputCls}
-                placeholder="https://youtube.com/live/..."
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="broadcast-scheduled-at" className={labelCls}>
-                예정 시각
-              </label>
-              <input
-                id="broadcast-scheduled-at"
-                type="datetime-local"
-                className={inputCls}
-                value={scheduledAt}
-                onChange={(e) => setScheduledAt(e.target.value)}
-              />
-            </div>
-            <button
-              onClick={() => onSchedule({ youtubeLiveUrl: url, scheduledStartAt: scheduledAt })}
-              disabled={!url || !scheduledAt || scheduling}
-              className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-            >
-              {scheduling ? "예약 중..." : "예약"}
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-5 md:text-body-4 font-semibold bg-blue-1 text-primary">
-              {BROADCAST_LABEL[broadcast.status]}
-            </span>
-            {broadcast.status === "BEFORE" && (
-              <button
-                onClick={onStart}
-                disabled={scheduling}
-                className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-              >
-                {scheduling ? "시작 중..." : "방송 시작"}
-              </button>
-            )}
-            {broadcast.status === "LIVE" && (
-              <button
-                onClick={onEnd}
-                disabled={scheduling}
-                className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-5 md:text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
-              >
-                {scheduling ? "종료 중..." : "방송 종료"}
-              </button>
-            )}
-            <p className="text-body-5 text-grey-5">
-              이 방송 상태는 이 브라우저 세션에서만 추적됩니다. 새로고침하거나 이 설교를 삭제하면
-              화면에서 사라지지만, 이미 시작한 방송은 서버에서 계속 진행되며 다시 종료할 수
-              없습니다. 방송을 종료한 뒤 페이지를 벗어나 주세요.
-            </p>
-          </div>
-        )}
-        <button
-          onClick={onClose}
-          className="mt-6 w-full py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
-        >
-          닫기
-        </button>
       </div>
     </div>
   );
@@ -418,10 +472,19 @@ export default function WorshipManage() {
 
   async function handleJuboSelect(candidate) {
     try {
-      const updated = await linkSermonJubo(church.id, juboLinkFor.id, candidate.id);
-      setSermons((prev) => prev.map((s) => (s.id === juboLinkFor.id ? updated : s)));
+      const updated = await linkSermonJubo(
+        church.id,
+        juboLinkFor.id,
+        candidate.id,
+      );
+      setSermons((prev) =>
+        prev.map((s) => (s.id === juboLinkFor.id ? updated : s)),
+      );
     } catch {
-      pushToast("주보 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "주보 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setJuboLinkFor(null);
     }
@@ -433,14 +496,21 @@ export default function WorshipManage() {
       setShowImportModal(true);
     } else {
       setEditingSermon(null);
-      setRegisterPrefill({ sermonDate: row.date, worshipType: row.worshipType });
+      setRegisterPrefill({
+        sermonDate: row.date,
+        worshipType: row.worshipType,
+      });
       setShowModal(true);
     }
   }
 
   async function handleImport(form) {
     if (
-      sermons.some((s) => s.sermonDate === form.sermonDate && s.worshipType === form.worshipType)
+      sermons.some(
+        (s) =>
+          s.sermonDate === form.sermonDate &&
+          s.worshipType === form.worshipType,
+      )
     ) {
       pushToast("이미 등록된 예배입니다.", "error");
       return;
@@ -461,20 +531,33 @@ export default function WorshipManage() {
       setShowImportModal(false);
       setImportPrefill(null);
     } catch {
-      pushToast("설교 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "설교 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setImporting(false);
     }
   }
 
-  const filtered = filter === "전체" ? sermons : sermons.filter((s) => s.worshipType === filter);
+  const filtered =
+    filter === "전체"
+      ? sermons
+      : sermons.filter((s) => s.worshipType === filter);
   const PAGE_SIZE = 10;
-  const pagedFiltered = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedFiltered = filtered.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
 
   async function handleSave(form) {
     if (
       !editingSermon &&
-      sermons.some((s) => s.sermonDate === form.sermonDate && s.worshipType === form.worshipType)
+      sermons.some(
+        (s) =>
+          s.sermonDate === form.sermonDate &&
+          s.worshipType === form.worshipType,
+      )
     ) {
       pushToast("이미 등록된 예배입니다.", "error");
       return;
@@ -483,7 +566,9 @@ export default function WorshipManage() {
     try {
       if (editingSermon) {
         const updated = await updateSermon(church.id, editingSermon.id, form);
-        setSermons((prev) => prev.map((s) => (s.id === editingSermon.id ? updated : s)));
+        setSermons((prev) =>
+          prev.map((s) => (s.id === editingSermon.id ? updated : s)),
+        );
       } else {
         const created = await createSermon(church.id, form);
         setSermons((prev) => [created, ...prev]);
@@ -492,7 +577,10 @@ export default function WorshipManage() {
       setEditingSermon(null);
       setRegisterPrefill(null);
     } catch {
-      pushToast("설교 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "설교 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -508,7 +596,10 @@ export default function WorshipManage() {
       await deleteSermon(church.id, id);
       setSermons((prev) => prev.filter((s) => s.id !== id));
     } catch {
-      pushToast("설교 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "설교 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     }
   }
 
@@ -522,7 +613,10 @@ export default function WorshipManage() {
       });
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      pushToast("방송 예약에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "방송 예약에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setScheduling(false);
     }
@@ -535,7 +629,10 @@ export default function WorshipManage() {
       const result = await startBroadcast(church.id, bc.id);
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      pushToast("방송 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "방송 시작에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setScheduling(false);
     }
@@ -548,7 +645,10 @@ export default function WorshipManage() {
       const result = await endBroadcast(church.id, bc.id);
       setBroadcasts((prev) => ({ ...prev, [broadcastSermonId]: result }));
     } catch {
-      pushToast("방송 종료에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "방송 종료에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setScheduling(false);
     }
@@ -635,7 +735,11 @@ export default function WorshipManage() {
         )}
       </div>
 
-      <AdminTabBar tabs={ADMIN_TABS} activeTab={adminTab} onSelect={setAdminTab} />
+      <AdminTabBar
+        tabs={ADMIN_TABS}
+        activeTab={adminTab}
+        onSelect={setAdminTab}
+      />
 
       {adminTab === "등록 예정" && (
         <div className="bg-white rounded-2xl border border-grey-2 p-6">
@@ -717,9 +821,15 @@ export default function WorshipManage() {
           ) : (
             <>
               {/* 모바일: 카드 목록 */}
-              <div className="md:hidden flex flex-col gap-2.5" data-testid="worship-mobile-cards">
+              <div
+                className="md:hidden flex flex-col gap-2.5"
+                data-testid="worship-mobile-cards"
+              >
                 {pagedFiltered.map((s) => (
-                  <div key={s.id} className="bg-white rounded-xl border border-grey-2 p-4">
+                  <div
+                    key={s.id}
+                    className="bg-white rounded-xl border border-grey-2 p-4"
+                  >
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="shrink-0 text-body-6 font-medium text-primary bg-blue-1 px-1.5 py-0.5 rounded">
                         {s.worshipType}
@@ -781,7 +891,9 @@ export default function WorshipManage() {
               >
                 <div
                   className="grid whitespace-nowrap text-body-5 font-semibold text-grey-7 bg-grey-1 border-b border-grey-2 px-6 py-3"
-                  style={{ gridTemplateColumns: "var(--grid-admin-worship-desktop)" }}
+                  style={{
+                    gridTemplateColumns: "var(--grid-admin-worship-desktop)",
+                  }}
                 >
                   <span>날짜</span>
                   <span>구분</span>
@@ -795,9 +907,13 @@ export default function WorshipManage() {
                   <div
                     key={s.id}
                     className={`grid items-center px-6 py-4 hover:bg-grey-1 transition-colors ${i < pagedFiltered.length - 1 ? "border-b border-grey-2" : ""}`}
-                    style={{ gridTemplateColumns: "var(--grid-admin-worship-desktop)" }}
+                    style={{
+                      gridTemplateColumns: "var(--grid-admin-worship-desktop)",
+                    }}
                   >
-                    <span className="text-body-5 text-grey-6 truncate">{s.sermonDate}</span>
+                    <span className="text-body-5 text-grey-6 truncate">
+                      {s.sermonDate}
+                    </span>
                     <span className="min-w-0 w-fit max-w-full truncate text-body-5 font-medium text-primary bg-blue-1 px-2 py-0.5 rounded">
                       {s.worshipType}
                     </span>
@@ -805,15 +921,22 @@ export default function WorshipManage() {
                       {s.title}
                     </span>
                     <span className="min-w-0 text-body-5 text-grey-7 truncate">
-                      <MemberNameLink memberId={s.preacherMemberId} name={s.preacher} />
+                      <MemberNameLink
+                        memberId={s.preacherMemberId}
+                        name={s.preacher}
+                      />
                     </span>
-                    <span className="min-w-0 text-body-5 text-grey-6 truncate">{s.scripture}</span>
+                    <span className="min-w-0 text-body-5 text-grey-6 truncate">
+                      {s.scripture}
+                    </span>
                     <div className="flex justify-center">
                       <button
                         type="button"
                         onClick={() => setJuboLinkFor(s)}
                         className={`text-body-5 font-medium underline decoration-dotted transition-colors ${
-                          s.juboId ? "text-primary" : "text-grey-5 hover:text-primary"
+                          s.juboId
+                            ? "text-primary"
+                            : "text-grey-5 hover:text-primary"
                         }`}
                       >
                         {s.juboId ? "연결됨" : "연결 안됨"}

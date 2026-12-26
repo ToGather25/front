@@ -84,7 +84,7 @@ describe("ShuttleEditor", () => {
 
     await user.click(screen.getByText("철산역 7호선 1번출구"));
 
-    expect(screen.getByText("경유지 주소 검색")).toBeInTheDocument();
+    expect(screen.getAllByText("경유지 주소 검색").length).toBeGreaterThan(0);
     expect(
       screen.getByPlaceholderText("도로명, 지번 주소 또는 건물·장소명을 입력하세요"),
     ).toBeInTheDocument();

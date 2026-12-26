@@ -1,22 +1,28 @@
 import { useState, useEffect } from "react";
 import { getMembers, getMemberDetail } from "@/services/memberService";
 import { useToast } from "@/contexts/ToastContext";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import { formatDotDate } from "@/utils/date";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
+import IcoClose from "@/assets/web-icon/popup-close.svg";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
 const labelCls = "text-body-5 font-semibold text-grey-7";
 const toggleCls = "text-body-5 text-grey-5 underline shrink-0";
 
-/** 검색 결과 목록에는 직분이 없어(getMembers는 이름/생년월일/연락처만 준다),
- * 고른 사람의 직분까지 같이 채워주려면 상세 조회가 한 번 더 필요하다 — 실패해도
+/** 검색 결과 목록에는 직분/사진이 없어(getMembers는 이름/생년월일/연락처만 준다),
+ * 고른 사람의 직분·사진까지 같이 채워주려면 상세 조회가 한 번 더 필요하다 — 실패해도
  * 선택 자체는 막지 않고 목록에 있던 연락처만이라도 들고 돌아간다. */
 async function fetchMemberExtras(churchId, member) {
   try {
     const detail = await getMemberDetail(churchId, member.id);
-    return { role: detail.role ?? "", phone: detail.phone ?? member.phone ?? "" };
+    return {
+      role: detail.role ?? "",
+      phone: detail.phone ?? member.phone ?? "",
+      photoUrl: detail.photoUrl ?? "",
+    };
   } catch {
-    return { role: "", phone: member.phone ?? "" };
+    return { role: "", phone: member.phone ?? "", photoUrl: "" };
   }
 }
 
@@ -64,62 +70,81 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-6 md:w-[90vw] md:max-w-[var(--size-420)] md:max-h-[80vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-6 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-1 mb-4">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-body-3 font-bold text-grey-11 text-center md:text-left">
+        <MobilePageHeader
+          title="교적부 검색"
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <div className="hidden md:flex items-center gap-1 mb-4">
+          <h3 className="flex-1 text-body-3 font-bold text-grey-11">
             교적부 검색
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="hidden md:flex w-7 h-7 items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
           >
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
-        <div className="flex items-center gap-2 mb-3">
-          <input
-            autoFocus
-            className={`${inputCls} flex-1`}
-            placeholder="이름으로 교적부 검색"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleSearch())}
-          />
-          <button
-            type="button"
-            onClick={handleSearch}
-            disabled={searching}
-            className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-          >
-            {searching ? "검색 중..." : "검색"}
-          </button>
-        </div>
-        {results && results.length === 0 && (
-          <p className="text-body-5 text-grey-5 py-2">검색 결과가 없습니다.</p>
-        )}
-        {results && results.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            {results.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                disabled={selectingId != null}
-                onClick={() => handleSelect(m)}
-                className="text-left px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors disabled:opacity-50"
-              >
-                {selectingId === m.id ? "불러오는 중..." : m.name}
-              </button>
-            ))}
+        <div className="px-5 pb-5 md:p-0">
+          <div className="flex items-center gap-2 mb-3">
+            <input
+              autoFocus
+              className={`${inputCls} flex-1`}
+              placeholder="이름으로 교적부 검색"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={(e) =>
+                e.key === "Enter" && (e.preventDefault(), handleSearch())
+              }
+            />
+            <button
+              type="button"
+              onClick={handleSearch}
+              disabled={searching}
+              className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+            >
+              {searching ? "검색 중..." : "검색"}
+            </button>
           </div>
-        )}
+          {results && results.length === 0 && (
+            <p className="text-body-5 text-grey-5 py-2">
+              검색 결과가 없습니다.
+            </p>
+          )}
+          {results && results.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {results.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  disabled={selectingId != null}
+                  onClick={() => handleSelect(m)}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors disabled:opacity-50"
+                >
+                  {selectingId === m.id ? (
+                    "불러오는 중..."
+                  ) : (
+                    <>
+                      <span className="font-semibold">{m.name}</span>
+                      {m.birthDate && (
+                        <span className="text-grey-5">
+                          {formatDotDate(m.birthDate)}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -129,9 +154,10 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
  * 없는 사람과 헷갈리지 않게) 팝업을 열어 교적부에서 검색해 고르게 한다. "직접 입력"을
  * 누르면 자유 텍스트로 전환되어 그때만 직접 타이핑할 수 있다(교적부에 없는 외부
  * 강사 등).
- * 교적부에서 고르면 `onChange(name, memberId, { role, phone })`로 직분/연락처까지
- * 같이 올려준다(상세 조회 포함) — 호출부에서 직분/연락처 입력칸이 있으면 그대로 받아
- * 채우면 된다. 직접 입력이면 `onChange(name, null, null)`로 셋째 인자 없이 돌려준다. */
+ * 교적부에서 고르면 `onChange(name, memberId, { role, phone, photoUrl })`로
+ * 직분/연락처/사진까지 같이 올려준다(상세 조회 포함) — 호출부에서 그런 입력칸이 있으면
+ * 그대로 받아 채우면 된다. 직접 입력이면 `onChange(name, null, null)`로 셋째 인자 없이
+ * 돌려준다. */
 export default function MemberPicker({ churchId, label, value, onChange }) {
   const [mode, setMode] = useState("search"); // "search" | "manual"
   const [modalOpen, setModalOpen] = useState(false);
@@ -141,7 +167,11 @@ export default function MemberPicker({ churchId, label, value, onChange }) {
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className={labelCls}>{label}</label>
-          <button type="button" onClick={() => setMode("search")} className={toggleCls}>
+          <button
+            type="button"
+            onClick={() => setMode("search")}
+            className={toggleCls}
+          >
             교적부 검색
           </button>
         </div>
@@ -159,7 +189,11 @@ export default function MemberPicker({ churchId, label, value, onChange }) {
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <label className={labelCls}>{label}</label>
-        <button type="button" onClick={() => setMode("manual")} className={toggleCls}>
+        <button
+          type="button"
+          onClick={() => setMode("manual")}
+          className={toggleCls}
+        >
           직접 입력
         </button>
       </div>

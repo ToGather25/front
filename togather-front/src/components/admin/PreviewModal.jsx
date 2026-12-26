@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import DevicePreviewFrame from "./DevicePreviewFrame";
 import SectionPreviewFrame from "./SectionPreviewFrame";
+import IcoClose from "@/assets/web-icon/popup-close.svg";
 
 const MOBILE_BREAKPOINT = 768;
 
@@ -13,8 +14,8 @@ export default function PreviewModal({ overrides, preview, onClose }) {
   const [viewerIsMobile, setViewerIsMobile] = useState(
     () => window.innerWidth < MOBILE_BREAKPOINT,
   );
-  const [mobileFrameWidth, setMobileFrameWidth] = useState(
-    () => Math.min(390, window.innerWidth - 56),
+  const [mobileFrameWidth, setMobileFrameWidth] = useState(() =>
+    Math.min(390, window.innerWidth - 56),
   );
 
   useEffect(() => {
@@ -45,38 +46,50 @@ export default function PreviewModal({ overrides, preview, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4 md:mb-5">
-          <h2 className="text-body-3 md:text-sub-tit-4 font-bold text-grey-10">미리보기</h2>
+          <h2 className="text-body-3 md:text-sub-tit-4 font-bold text-grey-10">
+            미리보기
+          </h2>
           <button
             onClick={onClose}
             aria-label="닫기"
-            className="w-8 h-8 flex items-center justify-center rounded-full text-grey-5 hover:bg-grey-1 hover:text-grey-9 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-grey-1 transition-colors"
           >
-            ✕
+            <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
 
         {viewerIsMobile ? (
           <div className="border border-grey-2 rounded-xl overflow-hidden mx-auto w-fit">
             <DevicePreviewFrame width={mobileFrameWidth} height={700}>
-              <SectionPreviewFrame overrides={overrides}>{preview}</SectionPreviewFrame>
+              <SectionPreviewFrame overrides={overrides}>
+                {preview}
+              </SectionPreviewFrame>
             </DevicePreviewFrame>
           </div>
         ) : (
           <div className="flex gap-6 items-start">
             <div>
-              <p className="text-body-5 font-semibold text-grey-6 mb-2 text-center">웹사이트</p>
+              <p className="text-body-5 font-semibold text-grey-6 mb-2 text-center">
+                웹사이트
+              </p>
               <div className="border border-grey-2 rounded-xl overflow-hidden">
                 <DevicePreviewFrame width={1024} height={700}>
-                  <SectionPreviewFrame overrides={overrides}>{preview}</SectionPreviewFrame>
+                  <SectionPreviewFrame overrides={overrides}>
+                    {preview}
+                  </SectionPreviewFrame>
                 </DevicePreviewFrame>
               </div>
             </div>
 
             <div>
-              <p className="text-body-5 font-semibold text-grey-6 mb-2 text-center">모바일</p>
+              <p className="text-body-5 font-semibold text-grey-6 mb-2 text-center">
+                모바일
+              </p>
               <div className="border border-grey-2 rounded-xl overflow-hidden">
                 <DevicePreviewFrame width={390} height={700}>
-                  <SectionPreviewFrame overrides={overrides}>{preview}</SectionPreviewFrame>
+                  <SectionPreviewFrame overrides={overrides}>
+                    {preview}
+                  </SectionPreviewFrame>
                 </DevicePreviewFrame>
               </div>
             </div>

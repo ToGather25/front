@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 /**
  * 업로드 전 간단한 크롭(위치 이동 + 확대) 모달 — 외부 크롭 라이브러리 없이 캔버스로
@@ -82,7 +82,10 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
     if (!natural) return;
     setOffset((prev) => {
       if (prev.x === 0 && prev.y === 0 && zoom === 1) {
-        return { x: (viewport.width - imgW) / 2, y: (viewport.height - imgH) / 2 };
+        return {
+          x: (viewport.width - imgW) / 2,
+          y: (viewport.height - imgH) / 2,
+        };
       }
       return clampOffset(prev, imgW, imgH);
     });
@@ -127,9 +130,22 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
     const sy = -offset.y / scale;
     const sWidth = viewport.width / scale;
     const sHeight = viewport.height / scale;
-    ctx.drawImage(probeRef.current, sx, sy, sWidth, sHeight, 0, 0, outputWidth, outputHeight);
+    ctx.drawImage(
+      probeRef.current,
+      sx,
+      sy,
+      sWidth,
+      sHeight,
+      0,
+      0,
+      outputWidth,
+      outputHeight,
+    );
 
-    const outputType = file.type === "image/png" || file.type === "image/webp" ? file.type : "image/jpeg";
+    const outputType =
+      file.type === "image/png" || file.type === "image/webp"
+        ? file.type
+        : "image/jpeg";
     canvas.toBlob(
       (blob) => {
         onConfirm(new File([blob], file.name, { type: outputType }));
@@ -144,15 +160,18 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
       className="fixed inset-0 z-[70] flex items-center justify-center md:p-6"
       style={{ background: "rgba(0,0,0,.6)" }}
     >
-      <div className="bg-white w-full h-full md:w-auto md:h-auto rounded-none md:rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-4">
-        <div className="w-full flex items-center gap-1">
-          <ModalBackButton onClick={onCancel} />
-          <h3 className="flex-1 text-sub-tit-5 font-bold text-grey-11 text-center md:text-left">
-            이미지 위치 조정
-          </h3>
-        </div>
+      <div className="bg-white w-full h-full md:w-auto md:h-auto rounded-none md:rounded-2xl md:p-6 shadow-2xl flex flex-col items-center gap-4">
+        <MobilePageHeader
+          title="이미지 위치 조정"
+          onBack={onCancel}
+          showMenuButton={false}
+          className="w-full md:hidden"
+        />
+        <h3 className="hidden md:block w-full text-sub-tit-5 font-bold text-grey-11">
+          이미지 위치 조정
+        </h3>
 
-        <div className="flex-1 md:flex-none flex flex-col items-center justify-center gap-4 w-full">
+        <div className="flex-1 md:flex-none flex flex-col items-center justify-center gap-4 w-full px-5 md:px-0">
           <div
             ref={viewportRef}
             onPointerDown={handlePointerDown}
@@ -168,7 +187,12 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
               data-testid="image-crop-source"
               draggable={false}
               className="absolute select-none max-w-none"
-              style={{ left: offset.x, top: offset.y, width: imgW, height: imgH }}
+              style={{
+                left: offset.x,
+                top: offset.y,
+                width: imgW,
+                height: imgH,
+              }}
             />
           </div>
 
@@ -186,7 +210,7 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
           </div>
         </div>
 
-        <div className="flex gap-3 justify-end w-full mt-1">
+        <div className="flex gap-3 justify-end w-full mt-1 px-5 pb-5 md:px-0 md:pb-0">
           <button
             type="button"
             onClick={onCancel}

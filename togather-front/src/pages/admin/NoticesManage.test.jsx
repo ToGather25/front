@@ -83,7 +83,7 @@ describe("NoticesManage — 관리자 CRUD", () => {
 
     await user.click(table.getByRole("button", { name: "수정" }));
 
-    expect(screen.getByText("공지 수정")).toBeInTheDocument();
+    expect(screen.getAllByText("공지 수정").length).toBeGreaterThan(0);
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByPlaceholderText("작성자")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("공지 제목")).toBeInTheDocument();

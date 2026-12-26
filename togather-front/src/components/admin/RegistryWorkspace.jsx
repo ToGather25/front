@@ -8,7 +8,7 @@ import MemberPicker from "@/components/admin/common/MemberPicker";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import { useToast } from "@/contexts/ToastContext";
 import {
@@ -42,13 +42,25 @@ const types = {
  * 여전히 되고, 검색은 보조 수단이다. */
 function PinSearchIcon({ className }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
       />
-      <circle cx="12" cy="10.5" r="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle
+        cx="12"
+        cy="10.5"
+        r="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -774,7 +786,8 @@ function MemberEditor({ id, onBack, onDeleted }) {
         department: form.department || null,
         smallGroup: form.smallGroup || null,
         email: form.email || null,
-        address: [form.address, form.addressDetail].filter(Boolean).join(" ") || null,
+        address:
+          [form.address, form.addressDetail].filter(Boolean).join(" ") || null,
         baptismDate: form.baptismDate || null,
         note: form.note || null,
         profile,
@@ -1018,215 +1031,211 @@ function MemberEditor({ id, onBack, onDeleted }) {
                     </ul>
                   ) : null}
                   <div className="flex flex-col gap-4">
-                        {newFamilyRows.map((row, i) => (
-                          <div
-                            key={i}
-                            className="flex flex-col lg:flex-row lg:items-end gap-4"
-                          >
-                            <div className="lg:flex-1">
-                              <MemberPicker
-                                churchId={church.id}
-                                label="가족으로 추가할 교인"
-                                value={row.member?.name || ""}
-                                onChange={(name, pickedId) =>
-                                  updateNewFamilyRow(i, {
-                                    member: pickedId
-                                      ? { name, id: pickedId }
-                                      : null,
-                                  })
-                                }
-                              />
-                            </div>
-                            <Field
-                              label="추가할 교인과의 관계"
-                              className="lg:w-40"
-                            >
-                              <select
-                                className={input}
-                                value={row.relationship}
-                                onChange={(e) =>
-                                  updateNewFamilyRow(i, {
-                                    relationship: e.target.value,
-                                  })
-                                }
-                              >
-                                <option value="">선택</option>
-                                {FAMILY_RELATIONSHIPS.map((r) => (
-                                  <option key={r} value={r}>
-                                    {r}
-                                  </option>
-                                ))}
-                              </select>
-                            </Field>
-                            {newFamilyRows.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => removeNewFamilyRow(i)}
-                                className="shrink-0 self-end lg:self-auto text-body-5 text-grey-5 hover:text-red-500 transition-colors"
-                              >
-                                삭제
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={addNewFamilyRow}
-                          className="text-body-5 text-primary font-semibold hover:underline w-fit"
-                        >
-                          + 가족 구성원 추가
-                        </button>
-                      </div>
-                      <div className="flex justify-end">
-                        <button
-                          className={button}
-                          disabled={
-                            !newFamilyRows.some((r) => r.member && r.relationship) ||
-                            action.busy
-                          }
-                          onClick={() =>
-                            action.run(async () => {
-                              const toAdd = newFamilyRows.filter(
-                                (r) => r.member && r.relationship,
-                              );
-                              let familyId = request.data[0].family?.id;
-                              if (!familyId) {
-                                const created = await api.saveFamily(
-                                  null,
-                                  `${form.name} 가족`,
-                                );
-                                familyId = created.id;
-                                await api.addFamilyMember(familyId, id, "본인");
-                              }
-                              for (const row of toAdd) {
-                                await api.addFamilyMember(
-                                  familyId,
-                                  row.member.id,
-                                  row.relationship,
-                                );
-                              }
-                              setNewFamilyRows([
-                                { member: null, relationship: "" },
-                              ]);
-                              await request.refetch();
-                            })
-                          }
-                        >
-                          저장
-                        </button>
-                      </div>
-                </div>
-                  <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
-                    <div>
-                      <h3 className="text-body-3 font-bold text-grey-10">
-                        소속 지정
-                      </h3>
-                      <p className="text-body-5 text-grey-6 mt-1">
-                        직분·구역·부서는 단일 선택, 봉사는 다중 선택할 수
-                        있습니다.
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                      {Object.entries(types).map(([type, label]) => {
-                        const multi = type === "SERVICE";
-                        const options = request.data[2].filter(
-                          (a) =>
-                            a.type === type &&
-                            (a.active || memberships.includes(a.id)),
-                        );
-                        const otherIds = options.map((a) => a.id);
-                        return (
-                          <fieldset
-                            key={type}
-                            className="border border-grey-2 rounded-xl p-4"
-                          >
-                            <legend className="text-body-5 font-bold text-grey-8 mb-2 px-1">
-                              {label}
-                            </legend>
-                            <div className="flex flex-col gap-2">
-                              {!multi && (
-                                <label className="flex items-center gap-2 text-body-5 text-grey-6">
-                                  <input
-                                    type="radio"
-                                    name={`affiliation-${type}`}
-                                    className="w-4 h-4 accent-primary"
-                                    checked={
-                                      !options.some((a) =>
-                                        memberships.includes(a.id),
-                                      )
-                                    }
-                                    onChange={() =>
-                                      setMemberships((ids) =>
-                                        ids.filter(
-                                          (v) => !otherIds.includes(v),
-                                        ),
-                                      )
-                                    }
-                                  />
-                                  없음
-                                </label>
-                              )}
-                              {options.map((a) => (
-                                <label
-                                  key={a.id}
-                                  className="flex items-center gap-2 text-body-5 text-grey-8"
-                                >
-                                  <input
-                                    type={multi ? "checkbox" : "radio"}
-                                    name={
-                                      multi ? undefined : `affiliation-${type}`
-                                    }
-                                    className="w-4 h-4 accent-primary"
-                                    checked={memberships.includes(a.id)}
-                                    disabled={
-                                      !a.active && !memberships.includes(a.id)
-                                    }
-                                    onChange={(e) =>
-                                      setMemberships((ids) =>
-                                        multi
-                                          ? e.target.checked
-                                            ? [...ids, a.id]
-                                            : ids.filter((v) => v !== a.id)
-                                          : [
-                                              ...ids.filter(
-                                                (v) => !otherIds.includes(v),
-                                              ),
-                                              a.id,
-                                            ],
-                                      )
-                                    }
-                                  />
-                                  {a.name}
-                                  {!a.active && " (사용 중지)"}
-                                </label>
-                              ))}
-                            </div>
-                          </fieldset>
-                        );
-                      })}
-                    </div>
-                    <Field label="소속 변경 사유">
-                      <input
-                        className={input}
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                      />
-                    </Field>
-                    <div className="flex justify-end">
-                      <button
-                        className={button}
-                        disabled={!reason.trim() || action.busy}
-                        onClick={() =>
-                          action.run(async () => {
-                            await api.assign(id, memberships, reason);
-                            await request.refetch();
-                          })
-                        }
+                    {newFamilyRows.map((row, i) => (
+                      <div
+                        key={i}
+                        className="flex flex-col lg:flex-row lg:items-end gap-4"
                       >
-                        저장
-                      </button>
-                    </div>
+                        <div className="lg:flex-1">
+                          <MemberPicker
+                            churchId={church.id}
+                            label="가족으로 추가할 교인"
+                            value={row.member?.name || ""}
+                            onChange={(name, pickedId) =>
+                              updateNewFamilyRow(i, {
+                                member: pickedId
+                                  ? { name, id: pickedId }
+                                  : null,
+                              })
+                            }
+                          />
+                        </div>
+                        <Field label="추가할 교인과의 관계" className="lg:w-40">
+                          <select
+                            className={input}
+                            value={row.relationship}
+                            onChange={(e) =>
+                              updateNewFamilyRow(i, {
+                                relationship: e.target.value,
+                              })
+                            }
+                          >
+                            <option value="">선택</option>
+                            {FAMILY_RELATIONSHIPS.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                        {newFamilyRows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeNewFamilyRow(i)}
+                            className="shrink-0 self-end lg:self-auto text-body-5 text-grey-5 hover:text-red-500 transition-colors"
+                          >
+                            삭제
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={addNewFamilyRow}
+                      className="text-body-5 text-primary font-semibold hover:underline w-fit"
+                    >
+                      + 가족 구성원 추가
+                    </button>
                   </div>
+                  <div className="flex justify-end">
+                    <button
+                      className={button}
+                      disabled={
+                        !newFamilyRows.some(
+                          (r) => r.member && r.relationship,
+                        ) || action.busy
+                      }
+                      onClick={() =>
+                        action.run(async () => {
+                          const toAdd = newFamilyRows.filter(
+                            (r) => r.member && r.relationship,
+                          );
+                          let familyId = request.data[0].family?.id;
+                          if (!familyId) {
+                            const created = await api.saveFamily(
+                              null,
+                              `${form.name} 가족`,
+                            );
+                            familyId = created.id;
+                            await api.addFamilyMember(familyId, id, "본인");
+                          }
+                          for (const row of toAdd) {
+                            await api.addFamilyMember(
+                              familyId,
+                              row.member.id,
+                              row.relationship,
+                            );
+                          }
+                          setNewFamilyRows([
+                            { member: null, relationship: "" },
+                          ]);
+                          await request.refetch();
+                        })
+                      }
+                    >
+                      저장
+                    </button>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
+                  <div>
+                    <h3 className="text-body-3 font-bold text-grey-10">
+                      소속 지정
+                    </h3>
+                    <p className="text-body-5 text-grey-6 mt-1">
+                      직분·구역·부서는 단일 선택, 봉사는 다중 선택할 수
+                      있습니다.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                    {Object.entries(types).map(([type, label]) => {
+                      const multi = type === "SERVICE";
+                      const options = request.data[2].filter(
+                        (a) =>
+                          a.type === type &&
+                          (a.active || memberships.includes(a.id)),
+                      );
+                      const otherIds = options.map((a) => a.id);
+                      return (
+                        <fieldset
+                          key={type}
+                          className="border border-grey-2 rounded-xl p-4"
+                        >
+                          <legend className="text-body-5 font-bold text-grey-8 mb-2 px-1">
+                            {label}
+                          </legend>
+                          <div className="flex flex-col gap-2">
+                            {!multi && (
+                              <label className="flex items-center gap-2 text-body-5 text-grey-6">
+                                <input
+                                  type="radio"
+                                  name={`affiliation-${type}`}
+                                  className="w-4 h-4 accent-primary"
+                                  checked={
+                                    !options.some((a) =>
+                                      memberships.includes(a.id),
+                                    )
+                                  }
+                                  onChange={() =>
+                                    setMemberships((ids) =>
+                                      ids.filter((v) => !otherIds.includes(v)),
+                                    )
+                                  }
+                                />
+                                없음
+                              </label>
+                            )}
+                            {options.map((a) => (
+                              <label
+                                key={a.id}
+                                className="flex items-center gap-2 text-body-5 text-grey-8"
+                              >
+                                <input
+                                  type={multi ? "checkbox" : "radio"}
+                                  name={
+                                    multi ? undefined : `affiliation-${type}`
+                                  }
+                                  className="w-4 h-4 accent-primary"
+                                  checked={memberships.includes(a.id)}
+                                  disabled={
+                                    !a.active && !memberships.includes(a.id)
+                                  }
+                                  onChange={(e) =>
+                                    setMemberships((ids) =>
+                                      multi
+                                        ? e.target.checked
+                                          ? [...ids, a.id]
+                                          : ids.filter((v) => v !== a.id)
+                                        : [
+                                            ...ids.filter(
+                                              (v) => !otherIds.includes(v),
+                                            ),
+                                            a.id,
+                                          ],
+                                    )
+                                  }
+                                />
+                                {a.name}
+                                {!a.active && " (사용 중지)"}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                      );
+                    })}
+                  </div>
+                  <Field label="소속 변경 사유">
+                    <input
+                      className={input}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                    />
+                  </Field>
+                  <div className="flex justify-end">
+                    <button
+                      className={button}
+                      disabled={!reason.trim() || action.busy}
+                      onClick={() =>
+                        action.run(async () => {
+                          await api.assign(id, memberships, reason);
+                          await request.refetch();
+                        })
+                      }
+                    >
+                      저장
+                    </button>
+                  </div>
+                </div>
                 <div className="bg-white rounded-2xl border border-grey-2 p-6">
                   <h3 className="text-body-3 font-bold text-grey-10 mb-2">
                     변경 이력
@@ -1246,9 +1255,13 @@ function MemberEditor({ id, onBack, onDeleted }) {
                             className="absolute left-0 top-1 w-[11px] h-[11px] rounded-full bg-primary ring-4 ring-blue-1"
                           />
                           <div className="bg-white border border-grey-2 rounded-xl p-4">
-                            <p className="text-body-5 font-semibold text-grey-9">{a.reason}</p>
+                            <p className="text-body-5 font-semibold text-grey-9">
+                              {a.reason}
+                            </p>
                             <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body-6 text-grey-5">
-                              <time>{new Date(a.createdAt).toLocaleString("ko-KR")}</time>
+                              <time>
+                                {new Date(a.createdAt).toLocaleString("ko-KR")}
+                              </time>
                               <span>·</span>
                               <span>
                                 <span className="mr-1">처리자</span>
@@ -1365,14 +1378,20 @@ function AffiliationModal({
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            {isEdit ? "소속 수정" : "소속 추가"}
-          </h3>
-        </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
+        <MobilePageHeader
+          title={isEdit ? "소속 수정" : "소속 추가"}
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          {isEdit ? "소속 수정" : "소속 추가"}
+        </h3>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4 px-5 pb-5 md:p-0"
+        >
           <Field label="소속 구분">
             <select
               className={input}
@@ -2005,7 +2024,7 @@ export function Changes() {
           className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ background: "rgba(0,0,0,.45)" }}
         >
-          <div className="relative bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
+          <div className="relative bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
             <button
               type="button"
               onClick={() => setViewing(null)}
@@ -2098,14 +2117,20 @@ function StatusModal({ status, onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-420)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            {isEdit ? "상태 수정" : "상태 추가"}
-          </h3>
-        </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
+        <MobilePageHeader
+          title={isEdit ? "상태 수정" : "상태 추가"}
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          {isEdit ? "상태 수정" : "상태 추가"}
+        </h3>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4 px-5 pb-5 md:p-0"
+        >
           <Field label="상태 이름">
             <input
               required

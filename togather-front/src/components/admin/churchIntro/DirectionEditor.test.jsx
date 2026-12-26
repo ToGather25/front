@@ -46,7 +46,7 @@ describe("DirectionEditor", () => {
 
     await user.click(screen.getByLabelText("대중교통 1 구간 3 주소 검색"));
 
-    expect(screen.getByText("구간 주소 검색")).toBeInTheDocument();
+    expect(screen.getAllByText("구간 주소 검색").length).toBeGreaterThan(0);
   });
 
   it("+ 버튼으로 구간을 추가하고 입력하면 저장 시 legs에 포함된다", async () => {

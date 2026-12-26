@@ -103,6 +103,6 @@ describe("KakaoAddressSearchModal", () => {
 
   it("타이틀을 넘기면 그대로 보여준다", () => {
     render(<KakaoAddressSearchModal title="경유지 주소 검색" onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByText("경유지 주소 검색")).toBeInTheDocument();
+    expect(screen.getAllByText("경유지 주소 검색").length).toBeGreaterThan(0);
   });
 });

@@ -4,7 +4,7 @@ import { JUBO_NEAR_DAYS } from "@/utils/pendingWorship";
 import { parseLocalDate } from "@/utils/date";
 import { useToast } from "@/contexts/ToastContext";
 import BubbleLoader from "@/components/common/BubbleLoader";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -92,7 +92,9 @@ export default function JuboImportModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [churchId, selectedIssue]);
 
-  const serviceLabels = sections?.worshipServices?.map((s) => s.label).filter(Boolean);
+  const serviceLabels = sections?.worshipServices
+    ?.map((s) => s.label)
+    .filter(Boolean);
   const labelOptions = serviceLabels?.length ? serviceLabels : serviceTypes;
 
   function handleSubmit() {
@@ -115,107 +117,125 @@ export default function JuboImportModal({
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl"
+        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            주보에서 가져오기
-          </h3>
-        </div>
+        <MobilePageHeader
+          title="주보에서 가져오기"
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          주보에서 가져오기
+        </h3>
 
-        {!selectedIssue ? (
-          issues === null ? (
-            <div className="flex justify-center py-8">
-              <BubbleLoader size="sm" />
-            </div>
-          ) : issues.length === 0 ? (
-            <p className="text-body-5 text-grey-5 py-4">가져올 수 있는 주보가 없습니다.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {issues.map((j) => (
-                <button
-                  key={j.id}
-                  type="button"
-                  onClick={() => setSelectedIssue(j)}
-                  className="flex items-center justify-between px-4 py-3 rounded-xl border border-grey-2 hover:border-primary text-left transition-colors"
-                >
-                  <span className="text-body-4 font-semibold text-grey-10">{j.issueNo}</span>
-                  <span className="text-body-5 text-grey-6">{j.dateLabel}</span>
-                </button>
-              ))}
-            </div>
-          )
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className={labelCls}>날짜</label>
-              <p className={readonlyCls}>{prefill?.date ?? selectedIssue.date}</p>
-            </div>
-            <div>
-              <label className={labelCls}>예배 구분</label>
-              {prefill?.worshipType ? (
-                <p className={readonlyCls}>{worshipType}</p>
-              ) : (
-                <select
-                  aria-label="예배 구분"
-                  className={`${inputCls} bg-white`}
-                  value={worshipType}
-                  onChange={(e) => setWorshipType(e.target.value)}
-                >
-                  <option value="">선택해 주세요</option>
-                  {labelOptions.map((l) => (
-                    <option key={l}>{l}</option>
-                  ))}
-                </select>
-              )}
-            </div>
-            <div>
-              <label className={labelCls}>설교 제목</label>
-              <p className={readonlyCls}>{selectedIssue.sermonTitle || "(주보에 제목 없음)"}</p>
-            </div>
-            <div>
-              <label className={labelCls}>본문</label>
-              <p className={readonlyCls}>{selectedIssue.verse || "(주보에 본문 없음)"}</p>
-            </div>
-            <div>
-              <label className={labelCls}>설교자</label>
-              <p className={readonlyCls}>
-                {!sections
-                  ? "불러오는 중..."
-                  : findPreacher(sections.worshipOrder, worshipType) || "(예배 순서에서 찾지 못함)"}
+        <div className="px-5 pb-5 md:p-0">
+          {!selectedIssue ? (
+            issues === null ? (
+              <div className="flex justify-center py-8">
+                <BubbleLoader size="sm" />
+              </div>
+            ) : issues.length === 0 ? (
+              <p className="text-body-5 text-grey-5 py-4">
+                가져올 수 있는 주보가 없습니다.
               </p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {issues.map((j) => (
+                  <button
+                    key={j.id}
+                    type="button"
+                    onClick={() => setSelectedIssue(j)}
+                    className="flex items-center justify-between px-4 py-3 rounded-xl border border-grey-2 hover:border-primary text-left transition-colors"
+                  >
+                    <span className="text-body-4 font-semibold text-grey-10">
+                      {j.issueNo}
+                    </span>
+                    <span className="text-body-5 text-grey-6">
+                      {j.dateLabel}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div>
+                <label className={labelCls}>날짜</label>
+                <p className={readonlyCls}>
+                  {prefill?.date ?? selectedIssue.date}
+                </p>
+              </div>
+              <div>
+                <label className={labelCls}>예배 구분</label>
+                {prefill?.worshipType ? (
+                  <p className={readonlyCls}>{worshipType}</p>
+                ) : (
+                  <select
+                    aria-label="예배 구분"
+                    className={`${inputCls} bg-white`}
+                    value={worshipType}
+                    onChange={(e) => setWorshipType(e.target.value)}
+                  >
+                    <option value="">선택해 주세요</option>
+                    {labelOptions.map((l) => (
+                      <option key={l}>{l}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <div>
+                <label className={labelCls}>설교 제목</label>
+                <p className={readonlyCls}>
+                  {selectedIssue.sermonTitle || "(주보에 제목 없음)"}
+                </p>
+              </div>
+              <div>
+                <label className={labelCls}>본문</label>
+                <p className={readonlyCls}>
+                  {selectedIssue.verse || "(주보에 본문 없음)"}
+                </p>
+              </div>
+              <div>
+                <label className={labelCls}>설교자</label>
+                <p className={readonlyCls}>
+                  {!sections
+                    ? "불러오는 중..."
+                    : findPreacher(sections.worshipOrder, worshipType) ||
+                      "(예배 순서에서 찾지 못함)"}
+                </p>
+              </div>
+              <div>
+                <label className={labelCls}>유튜브 영상 ID</label>
+                <input
+                  className={inputCls}
+                  placeholder="watch?v= 뒤의 코드"
+                  value={youtubeVideoId}
+                  onChange={(e) => setYoutubeVideoId(e.target.value)}
+                />
+              </div>
             </div>
-            <div>
-              <label className={labelCls}>유튜브 영상 ID</label>
-              <input
-                className={inputCls}
-                placeholder="watch?v= 뒤의 코드"
-                value={youtubeVideoId}
-                onChange={(e) => setYoutubeVideoId(e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="flex gap-3 justify-end mt-7">
-          <button
-            onClick={onClose}
-            disabled={importing}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
-          >
-            취소
-          </button>
-          {selectedIssue && (
-            <button
-              onClick={handleSubmit}
-              disabled={importing || !worshipType}
-              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-            >
-              {importing ? "등록 중..." : "등록"}
-            </button>
           )}
+
+          <div className="flex gap-3 justify-end mt-7">
+            <button
+              onClick={onClose}
+              disabled={importing}
+              className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors disabled:opacity-50"
+            >
+              취소
+            </button>
+            {selectedIssue && (
+              <button
+                onClick={handleSubmit}
+                disabled={importing || !worshipType}
+                className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+              >
+                {importing ? "등록 중..." : "등록"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

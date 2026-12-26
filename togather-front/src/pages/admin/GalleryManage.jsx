@@ -13,7 +13,7 @@ import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -25,7 +25,10 @@ function CommunityModal({ onClose, onSave }) {
   const [form, setForm] = useState({ name: "", desc: "" });
   const [submitting, setSubmitting] = useState(false);
   const { isDirty } = useFormDirty([form]);
-  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(
+    isDirty,
+    onClose,
+  );
 
   async function handleSubmit() {
     if (!form.name.trim()) return;
@@ -34,7 +37,10 @@ function CommunityModal({ onClose, onSave }) {
       await onSave(form);
       onClose();
     } catch {
-      pushToast("공동체 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "공동체 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -45,48 +51,57 @@ function CommunityModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={requestClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            공동체 등록
-          </h3>
-        </div>
-        <div className="flex flex-col gap-4">
-          <div>
-            <label className={labelCls}>공동체 이름</label>
-            <input
-              className={inputCls}
-              placeholder="예) 청년부"
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            />
+        <MobilePageHeader
+          title="공동체 등록"
+          onBack={requestClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          공동체 등록
+        </h3>
+        <div className="px-5 pb-5 md:p-0">
+          <div className="flex flex-col gap-4">
+            <div>
+              <label className={labelCls}>공동체 이름</label>
+              <input
+                className={inputCls}
+                placeholder="예) 청년부"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <label className={labelCls}>소개</label>
+              <input
+                className={inputCls}
+                placeholder="예) 젊은 에너지로 하나님을 찾는"
+                value={form.desc}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, desc: e.target.value }))
+                }
+              />
+            </div>
           </div>
-          <div>
-            <label className={labelCls}>소개</label>
-            <input
-              className={inputCls}
-              placeholder="예) 젊은 에너지로 하나님을 찾는"
-              value={form.desc}
-              onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
-            />
+          <div className="flex gap-3 justify-end mt-7">
+            <button
+              onClick={requestClose}
+              className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            >
+              취소
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+            >
+              {submitting ? "등록 중..." : "등록"}
+            </button>
           </div>
-        </div>
-        <div className="flex gap-3 justify-end mt-7">
-          <button
-            onClick={requestClose}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
-          >
-            취소
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-          >
-            {submitting ? "등록 중..." : "등록"}
-          </button>
         </div>
       </div>
     </div>
@@ -103,10 +118,15 @@ function PhotoModal({ onClose, onSave }) {
   const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef(null);
   const { isDirty } = useFormDirty([form, images]);
-  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(
+    isDirty,
+    onClose,
+  );
 
   function handleFilesSelected(e) {
-    const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"));
+    const files = Array.from(e.target.files ?? []).filter((f) =>
+      f.type.startsWith("image/"),
+    );
     e.target.value = "";
     if (files.length === 0) return;
 
@@ -122,13 +142,17 @@ function PhotoModal({ onClose, onSave }) {
       uploadImage(img.file)
         .then((url) => {
           setImages((prev) =>
-            prev.map((i) => (i.id === img.id ? { ...i, url, uploading: false } : i)),
+            prev.map((i) =>
+              i.id === img.id ? { ...i, url, uploading: false } : i,
+            ),
           );
         })
         .catch(() => {
           setImages((prev) =>
             prev.map((i) =>
-              i.id === img.id ? { ...i, uploading: false, error: "업로드 실패" } : i,
+              i.id === img.id
+                ? { ...i, uploading: false, error: "업로드 실패" }
+                : i,
             ),
           );
         });
@@ -152,7 +176,10 @@ function PhotoModal({ onClose, onSave }) {
       }
       onClose();
     } catch {
-      pushToast("사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "사진 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -163,113 +190,131 @@ function PhotoModal({ onClose, onSave }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <div className="flex items-center gap-1 mb-1">
-          <ModalBackButton onClick={requestClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            사진 등록
-          </h3>
-        </div>
-        <p className="text-body-5 text-grey-5 mb-5">
-          여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
-        </p>
-        <div className="flex flex-col gap-4">
-          <div>
-            <label className={labelCls}>제목</label>
-            <input
-              className={inputCls}
-              placeholder="예) 여름 수련회"
-              value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className={labelCls}>날짜</label>
-            <input
-              type="date"
-              className={`${inputCls} min-w-0`}
-              value={form.date}
-              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>설명</label>
-            <input
-              className={inputCls}
-              placeholder="사진에 대한 간단한 설명"
-              value={form.desc}
-              onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>이미지 (여러 장 선택 가능)</label>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleFilesSelected}
-              className="hidden"
-              aria-label="이미지 선택"
-            />
-            <div className="grid grid-cols-4 gap-2">
-              {images.map((img) => (
-                <div
-                  key={img.id}
-                  className="relative aspect-square rounded-lg border border-grey-3 bg-grey-1 overflow-hidden"
-                >
-                  {img.url ? (
-                    <img src={img.url} alt="" className="w-full h-full object-cover" />
-                  ) : img.uploading ? (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <BubbleLoader size="sm" />
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-caption text-red-500 text-center px-1">
-                      {img.error || "실패"}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeImage(img.id)}
-                    aria-label="이미지 삭제"
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-caption leading-none flex items-center justify-center"
+        <MobilePageHeader
+          title="사진 등록"
+          onBack={requestClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-1 text-sub-tit-4 font-bold text-grey-11">
+          사진 등록
+        </h3>
+        <div className="px-5 pb-5 md:p-0">
+          <p className="text-body-5 text-grey-5 mb-5">
+            여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
+          </p>
+          <div className="flex flex-col gap-4">
+            <div>
+              <label className={labelCls}>제목</label>
+              <input
+                className={inputCls}
+                placeholder="예) 여름 수련회"
+                value={form.title}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, title: e.target.value }))
+                }
+              />
+            </div>
+            <div className="min-w-0">
+              <label className={labelCls}>날짜</label>
+              <input
+                type="date"
+                className={`${inputCls} min-w-0`}
+                value={form.date}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, date: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <label className={labelCls}>설명</label>
+              <input
+                className={inputCls}
+                placeholder="사진에 대한 간단한 설명"
+                value={form.desc}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, desc: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <label className={labelCls}>이미지 (여러 장 선택 가능)</label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFilesSelected}
+                className="hidden"
+                aria-label="이미지 선택"
+              />
+              <div className="grid grid-cols-4 gap-2">
+                {images.map((img) => (
+                  <div
+                    key={img.id}
+                    className="relative aspect-square rounded-lg border border-grey-3 bg-grey-1 overflow-hidden"
                   >
-                    ×
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="aspect-square rounded-lg border-2 border-dashed border-grey-3 hover:border-primary flex items-center justify-center text-grey-5 hover:text-primary text-sub-tit-4 transition-colors"
-              >
-                +
-              </button>
+                    {img.url ? (
+                      <img
+                        src={img.url}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : img.uploading ? (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BubbleLoader size="sm" />
+                      </div>
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-caption text-red-500 text-center px-1">
+                        {img.error || "실패"}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeImage(img.id)}
+                      aria-label="이미지 삭제"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-caption leading-none flex items-center justify-center"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="aspect-square rounded-lg border-2 border-dashed border-grey-3 hover:border-primary flex items-center justify-center text-grey-5 hover:text-primary text-sub-tit-4 transition-colors"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex gap-3 justify-end mt-7">
-          <button
-            onClick={requestClose}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
-          >
-            취소
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={
-              submitting || isUploading || uploadedImages.length === 0 || !form.title.trim()
-            }
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-          >
-            {submitting
-              ? "등록 중..."
-              : isUploading
-                ? "업로드 중..."
-                : `등록${uploadedImages.length > 1 ? ` (${uploadedImages.length}장)` : ""}`}
-          </button>
+          <div className="flex gap-3 justify-end mt-7">
+            <button
+              onClick={requestClose}
+              className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            >
+              취소
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={
+                submitting ||
+                isUploading ||
+                uploadedImages.length === 0 ||
+                !form.title.trim()
+              }
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
+            >
+              {submitting
+                ? "등록 중..."
+                : isUploading
+                  ? "업로드 중..."
+                  : `등록${uploadedImages.length > 1 ? ` (${uploadedImages.length}장)` : ""}`}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -288,7 +333,11 @@ function PostCard({ post, deletingId, onDeletePhoto }) {
     <div className="rounded-xl border border-grey-2 overflow-hidden">
       <div className="group relative aspect-square bg-grey-2 flex items-center justify-center">
         {photo.imageUrl && (
-          <img src={photo.imageUrl} alt={post.title} className="w-full h-full object-cover" />
+          <img
+            src={photo.imageUrl}
+            alt={post.title}
+            className="w-full h-full object-cover"
+          />
         )}
         {hasPrev && (
           <button
@@ -317,7 +366,9 @@ function PostCard({ post, deletingId, onDeletePhoto }) {
         )}
       </div>
       <div className="p-3">
-        <p className="text-body-5 font-semibold text-grey-10 truncate">{post.title}</p>
+        <p className="text-body-5 font-semibold text-grey-10 truncate">
+          {post.title}
+        </p>
         <button
           onClick={() => onDeletePhoto(photo.id)}
           disabled={deletingId === photo.id}
@@ -411,7 +462,10 @@ export default function GalleryManage() {
       await deletePhoto(church.id, photoId);
       setPhotos((prev) => prev.filter((p) => p.id !== photoId));
     } catch {
-      pushToast("사진 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      pushToast(
+        "사진 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        "error",
+      );
     } finally {
       setDeletingId(null);
     }
@@ -423,15 +477,23 @@ export default function GalleryManage() {
   return (
     <div>
       {showCommunityModal && (
-        <CommunityModal onClose={() => setShowCommunityModal(false)} onSave={handleSaveCommunity} />
+        <CommunityModal
+          onClose={() => setShowCommunityModal(false)}
+          onSave={handleSaveCommunity}
+        />
       )}
       {showPhotoModal && (
-        <PhotoModal onClose={() => setShowPhotoModal(false)} onSave={handleSavePhoto} />
+        <PhotoModal
+          onClose={() => setShowPhotoModal(false)}
+          onSave={handleSavePhoto}
+        />
       )}
 
       {/* 공동체 관리 */}
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">갤러리 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
+          갤러리 관리
+        </h1>
         <button
           onClick={() => setShowCommunityModal(true)}
           className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors"
@@ -442,7 +504,9 @@ export default function GalleryManage() {
 
       {communityError ? (
         <div className="flex flex-col items-center justify-center gap-4 py-16 text-center bg-white rounded-2xl border border-grey-2 mb-4">
-          <p className="text-body-5 md:text-body-4 text-grey-7">공동체를 불러오지 못했습니다.</p>
+          <p className="text-body-5 md:text-body-4 text-grey-7">
+            공동체를 불러오지 못했습니다.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
@@ -451,13 +515,19 @@ export default function GalleryManage() {
               key={c.id}
               onClick={() => setSelectedId(c.id)}
               className={`text-left bg-white rounded-2xl border p-5 transition-colors ${
-                selectedId === c.id ? "border-primary" : "border-grey-2 hover:border-blue-4"
+                selectedId === c.id
+                  ? "border-primary"
+                  : "border-grey-2 hover:border-blue-4"
               }`}
             >
               <p className="text-body-5 md:text-body-3 font-semibold text-grey-11 truncate">
                 {c.name}
               </p>
-              {c.desc && <p className="text-body-5 text-grey-6 mt-1 truncate">{c.desc}</p>}
+              {c.desc && (
+                <p className="text-body-5 text-grey-6 mt-1 truncate">
+                  {c.desc}
+                </p>
+              )}
             </button>
           ))}
         </div>

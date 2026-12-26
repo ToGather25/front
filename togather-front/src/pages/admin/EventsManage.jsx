@@ -10,17 +10,21 @@ import {
   getEventRegistrations,
 } from "@/services/eventsService";
 import { getCommunities } from "@/services/galleryService";
-import { buildEventCategories, getDepartmentStyle } from "@/config/events.config";
+import {
+  buildEventCategories,
+  getDepartmentStyle,
+} from "@/config/events.config";
 import { formatDotDate, formatTimeRange } from "@/utils/date";
 import { getRegistrationState } from "@/utils/eventStatus";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
+import IcoClose from "@/assets/web-icon/popup-close.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
-import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import MobilePageHeader from "@/components/common/MobilePageHeader";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -36,7 +40,10 @@ function formatDigitGroups(raw, prevValue, groupSizes, separator) {
   const maxDigits = groupSizes.reduce((a, b) => a + b, 0);
   let digits = raw.replace(/\D/g, "").slice(0, maxDigits);
   const prevDigits = (prevValue || "").replace(/\D/g, "");
-  if (raw.length < (prevValue || "").length && digits.length === prevDigits.length) {
+  if (
+    raw.length < (prevValue || "").length &&
+    digits.length === prevDigits.length
+  ) {
     digits = digits.slice(0, -1);
   }
   const parts = [];
@@ -70,7 +77,9 @@ function EventDateField({ label, value, onChange, ariaLabel }) {
           inputMode="numeric"
           className={`${inputCls} pr-9`}
           value={value}
-          onChange={(e) => onChange(formatDigitGroups(e.target.value, value, [4, 2, 2], "-"))}
+          onChange={(e) =>
+            onChange(formatDigitGroups(e.target.value, value, [4, 2, 2], "-"))
+          }
           placeholder="YYYY-MM-DD"
           aria-label={ariaLabel}
         />
@@ -128,7 +137,9 @@ function EventTimeField({ label, value, onChange, ariaLabel }) {
             inputMode="numeric"
             className={`${inputCls} pr-9`}
             value={value}
-            onChange={(e) => onChange(formatDigitGroups(e.target.value, value, [2, 2], ":"))}
+            onChange={(e) =>
+              onChange(formatDigitGroups(e.target.value, value, [2, 2], ":"))
+            }
             placeholder="HH:MM"
             aria-label={ariaLabel}
           />
@@ -213,7 +224,10 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
   const [form, setForm] = useState(toFormState(event, categories));
   const [fieldError, setFieldError] = useState("");
   const { isDirty } = useFormDirty([form]);
-  const { requestClose, leaveGuardModal } = useModalLeaveGuard(isDirty, onClose);
+  const { requestClose, leaveGuardModal } = useModalLeaveGuard(
+    isDirty,
+    onClose,
+  );
 
   const set = (key) => (e) =>
     setForm((prev) => ({
@@ -228,11 +242,15 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
       return;
     }
     if (form.startTime && !HHMM_RE.test(form.startTime)) {
-      setFieldError("시작 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.");
+      setFieldError(
+        "시작 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.",
+      );
       return;
     }
     if (form.endTime && !HHMM_RE.test(form.endTime)) {
-      setFieldError("종료 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.");
+      setFieldError(
+        "종료 시간은 HH:MM 형식으로 입력하거나 미정으로 남겨주세요.",
+      );
       return;
     }
     setFieldError("");
@@ -252,150 +270,163 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-640)] md:max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-640)] md:max-h-[90vh] overflow-y-auto shadow-2xl">
         {leaveGuardModal}
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={requestClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
-            {isEdit ? "일정 수정" : "새 일정 등록"}
-          </h3>
-        </div>
-        <div className="flex flex-col gap-4">
-          <div>
-            <label className={labelCls}>일정명</label>
-            <input
-              className={inputCls}
-              value={form.title}
-              onChange={set("title")}
-              placeholder="일정명"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <MobilePageHeader
+          title={isEdit ? "일정 수정" : "새 일정 등록"}
+          onBack={requestClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
+          {isEdit ? "일정 수정" : "새 일정 등록"}
+        </h3>
+        <div className="px-5 pb-5 md:p-0">
+          <div className="flex flex-col gap-4">
             <div>
-              <label className={labelCls}>주최 부서</label>
-              <select
-                className={`${inputCls} bg-white`}
-                value={form.department}
-                onChange={set("department")}
-              >
-                {categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={labelCls}>장소</label>
+              <label className={labelCls}>일정명</label>
               <input
                 className={inputCls}
-                value={form.location}
-                onChange={set("location")}
-                placeholder="장소"
+                value={form.title}
+                onChange={set("title")}
+                placeholder="일정명"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <EventDateField
-              label="일정 날짜"
-              ariaLabel="일정 날짜"
-              value={form.date}
-              onChange={(v) => setForm((prev) => ({ ...prev, date: v }))}
-            />
-            <EventTimeField
-              label="시작 시간"
-              ariaLabel="시작 시간"
-              value={form.startTime}
-              onChange={(v) => setForm((prev) => ({ ...prev, startTime: v }))}
-            />
-            <EventTimeField
-              label="종료 시간"
-              ariaLabel="종료 시간"
-              value={form.endTime}
-              onChange={(v) => setForm((prev) => ({ ...prev, endTime: v }))}
-            />
-          </div>
-          {fieldError && <p className="text-body-5 text-red-500 -mt-2">{fieldError}</p>}
-
-          <div>
-            <label className={labelCls}>상세 내용</label>
-            <textarea
-              rows={6}
-              className={`${inputCls} resize-none`}
-              value={form.description}
-              onChange={set("description")}
-              placeholder="일정 내용을 입력하세요"
-            />
-            <p className="text-body-5 text-grey-5 mt-1">줄바꿈은 그대로 반영됩니다.</p>
-          </div>
-
-          <ImageUploadField
-            id="event-image"
-            label="대표 이미지"
-            value={form.imageUrl}
-            onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
-            hint="* 비워두면 기본 배너가 표시됩니다"
-          />
-
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.canRegister}
-              onChange={set("canRegister")}
-              className="w-4 h-4 accent-primary"
-            />
-            <span className="text-body-5 md:text-body-4 text-grey-8">신청 받기</span>
-          </label>
-
-          {form.canRegister && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
-                <label className={labelCls}>정원</label>
-                <input
-                  type="number"
-                  min="0"
-                  className={inputCls}
-                  value={form.capacity}
-                  onChange={set("capacity")}
-                  placeholder="비우면 제한 없음"
-                />
+                <label className={labelCls}>주최 부서</label>
+                <select
+                  className={`${inputCls} bg-white`}
+                  value={form.department}
+                  onChange={set("department")}
+                >
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
               </div>
               <div>
-                <label className={labelCls}>신청 시작일</label>
+                <label className={labelCls}>장소</label>
                 <input
-                  type="date"
                   className={inputCls}
-                  value={form.registrationStart}
-                  onChange={set("registrationStart")}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>신청 마감일</label>
-                <input
-                  type="date"
-                  className={inputCls}
-                  value={form.registrationEnd}
-                  onChange={set("registrationEnd")}
+                  value={form.location}
+                  onChange={set("location")}
+                  placeholder="장소"
                 />
               </div>
             </div>
-          )}
-        </div>
 
-        <div className="flex gap-3 justify-end mt-6">
-          <button
-            onClick={requestClose}
-            className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
-          >
-            취소
-          </button>
-          <button
-            disabled={saving}
-            onClick={handleSubmit}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-60 transition-colors"
-          >
-            {saving ? "저장 중..." : isEdit ? "저장" : "등록"}
-          </button>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <EventDateField
+                label="일정 날짜"
+                ariaLabel="일정 날짜"
+                value={form.date}
+                onChange={(v) => setForm((prev) => ({ ...prev, date: v }))}
+              />
+              <EventTimeField
+                label="시작 시간"
+                ariaLabel="시작 시간"
+                value={form.startTime}
+                onChange={(v) => setForm((prev) => ({ ...prev, startTime: v }))}
+              />
+              <EventTimeField
+                label="종료 시간"
+                ariaLabel="종료 시간"
+                value={form.endTime}
+                onChange={(v) => setForm((prev) => ({ ...prev, endTime: v }))}
+              />
+            </div>
+            {fieldError && (
+              <p className="text-body-5 text-red-500 -mt-2">{fieldError}</p>
+            )}
+
+            <div>
+              <label className={labelCls}>상세 내용</label>
+              <textarea
+                rows={6}
+                className={`${inputCls} resize-none`}
+                value={form.description}
+                onChange={set("description")}
+                placeholder="일정 내용을 입력하세요"
+              />
+              <p className="text-body-5 text-grey-5 mt-1">
+                줄바꿈은 그대로 반영됩니다.
+              </p>
+            </div>
+
+            <ImageUploadField
+              id="event-image"
+              label="대표 이미지"
+              value={form.imageUrl}
+              onChange={(url) =>
+                setForm((prev) => ({ ...prev, imageUrl: url }))
+              }
+              hint="* 비워두면 기본 배너가 표시됩니다"
+            />
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.canRegister}
+                onChange={set("canRegister")}
+                className="w-4 h-4 accent-primary"
+              />
+              <span className="text-body-5 md:text-body-4 text-grey-8">
+                신청 받기
+              </span>
+            </label>
+
+            {form.canRegister && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+                <div>
+                  <label className={labelCls}>정원</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className={inputCls}
+                    value={form.capacity}
+                    onChange={set("capacity")}
+                    placeholder="비우면 제한 없음"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>신청 시작일</label>
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={form.registrationStart}
+                    onChange={set("registrationStart")}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>신청 마감일</label>
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={form.registrationEnd}
+                    onChange={set("registrationEnd")}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-3 justify-end mt-6">
+            <button
+              onClick={requestClose}
+              className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            >
+              취소
+            </button>
+            <button
+              disabled={saving}
+              onClick={handleSubmit}
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-60 transition-colors"
+            >
+              {saving ? "저장 중..." : isEdit ? "저장" : "등록"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -408,50 +439,70 @@ function EventRegistrationsModal({ event, onClose }) {
     data: registrations = [],
     loading,
     error,
-  } = useFetch(() => getEventRegistrations(church.id, event.id), [church.id, event.id], []);
+  } = useFetch(
+    () => getEventRegistrations(church.id, event.id),
+    [church.id, event.id],
+    [],
+  );
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(0,0,0,.45)" }}
     >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[var(--size-480)] md:max-h-[70vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center gap-1 mb-6">
-          <ModalBackButton onClick={onClose} />
-          <h3 className="flex-1 text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 text-center md:text-left">
+      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
+        <MobilePageHeader
+          title={`${event.title} 신청자 명단`}
+          onBack={onClose}
+          showMenuButton={false}
+          className="md:hidden"
+        />
+        <div className="hidden md:flex items-center gap-1 mb-6">
+          <h3 className="flex-1 text-sub-tit-4 font-bold text-grey-11">
             {event.title} 신청자 명단
           </h3>
-          <button onClick={onClose} className="hidden md:inline text-grey-5 hover:text-grey-8" type="button">
-            닫기
+          <button
+            onClick={onClose}
+            aria-label="닫기"
+            className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
+            type="button"
+          >
+            <img src={IcoClose} className="w-4 h-4" alt="" />
           </button>
         </div>
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <BubbleLoader size="sm" />
-          </div>
-        ) : error ? (
-          <div className="text-center py-8">
-            <p className="text-body-5 md:text-body-4 text-grey-5 mb-2">
-              신청자 명단을 불러오지 못했습니다.
+        <div className="px-5 pb-5 md:p-0">
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <BubbleLoader size="sm" />
+            </div>
+          ) : error ? (
+            <div className="text-center py-8">
+              <p className="text-body-5 md:text-body-4 text-grey-5 mb-2">
+                신청자 명단을 불러오지 못했습니다.
+              </p>
+            </div>
+          ) : registrations.length === 0 ? (
+            <p className="text-body-5 md:text-body-4 text-grey-5 text-center py-8">
+              신청자가 없습니다.
             </p>
-          </div>
-        ) : registrations.length === 0 ? (
-          <p className="text-body-5 md:text-body-4 text-grey-5 text-center py-8">
-            신청자가 없습니다.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {registrations.map((r, i) => (
-              <li
-                key={i}
-                className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-grey-2"
-              >
-                <span className="text-body-5 md:text-body-4 text-grey-9"><MemberNameLink memberId={r.memberId} name={r.name} /></span>
-                <span className="text-body-5 text-grey-6">{r.contact ?? r.phone ?? "-"}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {registrations.map((r, i) => (
+                <li
+                  key={i}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-grey-2"
+                >
+                  <span className="text-body-5 md:text-body-4 text-grey-9">
+                    <MemberNameLink memberId={r.memberId} name={r.name} />
+                  </span>
+                  <span className="text-body-5 text-grey-6">
+                    {r.contact ?? r.phone ?? "-"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -480,7 +531,11 @@ export default function EventsManage() {
     loading,
     refetch,
   } = useFetch(() => getEvents(church.id), [church.id], []);
-  const { data: communities = [] } = useFetch(() => getCommunities(church.id), [church.id], []);
+  const { data: communities = [] } = useFetch(
+    () => getCommunities(church.id),
+    [church.id],
+    [],
+  );
   const categories = buildEventCategories(communities);
   const [tab, setTab] = useState("전체");
   const [search, setSearch] = useState("");
@@ -492,10 +547,16 @@ export default function EventsManage() {
 
   const filtered = events
     .filter((e) => tab === "전체" || e.department === tab)
-    .filter((e) => (e.title ?? "").includes(search) || (e.location ?? "").includes(search))
+    .filter(
+      (e) =>
+        (e.title ?? "").includes(search) || (e.location ?? "").includes(search),
+    )
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const PAGE_SIZE = 10;
-  const pagedFiltered = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedFiltered = filtered.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
 
   function handleTabChange(t) {
     setTab(t);
@@ -554,7 +615,9 @@ export default function EventsManage() {
       )}
 
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">교회일정 관리</h1>
+        <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
+          교회일정 관리
+        </h1>
         <button
           onClick={() => setModal("new")}
           className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors flex items-center gap-2"
@@ -606,14 +669,22 @@ export default function EventsManage() {
       ) : (
         <>
           {/* 모바일: 카드 목록 */}
-          <div className="md:hidden flex flex-col gap-2.5" data-testid="events-mobile-cards">
+          <div
+            className="md:hidden flex flex-col gap-2.5"
+            data-testid="events-mobile-cards"
+          >
             {pagedFiltered.map((e) => {
               const ds = getDepartmentStyle(e.department, categories.slice(2));
               const regState = getRegistrationState(e);
               return (
-                <div key={e.id} className="bg-white rounded-xl border border-grey-2 p-4">
+                <div
+                  key={e.id}
+                  className="bg-white rounded-xl border border-grey-2 p-4"
+                >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className={`shrink-0 text-body-6 font-bold px-1.5 py-0.5 rounded ${ds.chip}`}>
+                    <span
+                      className={`shrink-0 text-body-6 font-bold px-1.5 py-0.5 rounded ${ds.chip}`}
+                    >
                       {e.department}
                     </span>
                     <span className="flex-1 min-w-0 truncate text-body-5 font-semibold text-grey-10">
@@ -623,13 +694,17 @@ export default function EventsManage() {
                   <div className="flex flex-col gap-0.5 text-body-6 text-grey-6 mb-3">
                     <span>
                       {formatDotDate(e.date)}
-                      {e.startTime && ` · ${formatTimeRange(e.startTime, e.endTime)}`}
+                      {e.startTime &&
+                        ` · ${formatTimeRange(e.startTime, e.endTime)}`}
                     </span>
                     <span>{e.location || "장소 미정"}</span>
                     {e.canRegister && (
                       <span>
-                        신청 {ADMIN_STATUS_LABEL[regState.status] ?? "-"} · {e.registeredCount ?? 0}
-                        {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
+                        신청 {ADMIN_STATUS_LABEL[regState.status] ?? "-"} ·{" "}
+                        {e.registeredCount ?? 0}
+                        {typeof e.capacity === "number"
+                          ? ` / ${e.capacity}명`
+                          : "명"}
                       </span>
                     )}
                   </div>
@@ -725,7 +800,9 @@ export default function EventsManage() {
                         </span>
                         <span className="text-[length:var(--size-11)] text-grey-5 truncate max-w-full">
                           {e.registeredCount ?? 0}
-                          {typeof e.capacity === "number" ? ` / ${e.capacity}명` : "명"}
+                          {typeof e.capacity === "number"
+                            ? ` / ${e.capacity}명`
+                            : "명"}
                         </span>
                       </div>
                     ) : (
