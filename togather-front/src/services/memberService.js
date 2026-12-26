@@ -19,6 +19,7 @@ import api from "./api";
  * @property {string} phone         - 목록: 중간 마스킹, 상세: 원문
  * @property {boolean} newcomer
  * @property {string} registeredAt  - ISO datetime
+ * @property {string} [photoUrl]    - 상세 조회에서만 내려옴(교적부 자체 프로필 사진)
  */
 
 const DEFAULT_SIZE = 20;
@@ -47,7 +48,10 @@ export async function getDirectoryMember(publicId) {
  * @param {{ keyword?:string, page?:number, size?:number }} params - page는 1-based(프론트 관례)
  * @returns {Promise<{ members: MemberSummary[], pageInfo: object }>}
  */
-export async function getMembers(churchId, { keyword, page = 1, size = DEFAULT_SIZE } = {}) {
+export async function getMembers(
+  churchId,
+  { keyword, page = 1, size = DEFAULT_SIZE } = {},
+) {
   const res = await api.get(`/church/admin/members`, {
     params: { keyword: keyword || undefined, page: page - 1, size },
   });
@@ -110,4 +114,3 @@ export async function updateMember(churchId, publicId, payload) {
 export async function deleteMember(churchId, publicId) {
   await api.delete(`/church/admin/members/${publicId}`);
 }
-

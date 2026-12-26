@@ -80,7 +80,11 @@ export default function SundaySchoolEditor() {
   // 추가/삭제하지 않고 내용만 채운다. 숨긴 메뉴도 포함해서 보여줘야 해서(숨겼다고 그
   // 부서 콘텐츠를 못 보거나 잃어버리면 안 되므로) 공개용 church.nav가 아니라 관리자 전체
   // 트리(getAdminMenus)를 따로 조회한다.
-  const { data: menuTree, loading: menuLoading } = useFetch(() => getAdminMenus(), [], null);
+  const { data: menuTree, loading: menuLoading } = useFetch(
+    () => getAdminMenus(),
+    [],
+    null,
+  );
   const [depts, setDepts] = useState([]);
   const [orphaned, setOrphaned] = useState([]); // 메뉴에서는 빠졌지만 기존 콘텐츠는 보존해야 하는 항목
   const [saving, setSaving] = useState(false);
@@ -91,15 +95,23 @@ export default function SundaySchoolEditor() {
     markLoaded();
     const schoolMenu = menuTree.find((item) => item.label === "주일학교");
     const deptKeys = (schoolMenu?.children ?? []).map((c) => c.label);
-    const existing = new Map((church.sundaySchool ?? []).map((d) => [d.key, d]));
+    const existing = new Map(
+      (church.sundaySchool ?? []).map((d) => [d.key, d]),
+    );
 
-    setDepts(deptKeys.map((key) => toForm(existing.get(key) ?? emptyDept(key))));
-    setOrphaned((church.sundaySchool ?? []).filter((d) => !deptKeys.includes(d.key)));
+    setDepts(
+      deptKeys.map((key) => toForm(existing.get(key) ?? emptyDept(key))),
+    );
+    setOrphaned(
+      (church.sundaySchool ?? []).filter((d) => !deptKeys.includes(d.key)),
+    );
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [menuTree, church.sundaySchool]);
 
   function update(i, field, value) {
-    setDepts((prev) => prev.map((d, idx) => (idx === i ? { ...d, [field]: value } : d)));
+    setDepts((prev) =>
+      prev.map((d, idx) => (idx === i ? { ...d, [field]: value } : d)),
+    );
   }
 
   function updatePastor(i, name, memberId, extras) {
@@ -110,7 +122,11 @@ export default function SundaySchoolEditor() {
               ...d,
               pastorName: name,
               pastorMemberId: memberId,
-              ...(extras && { pastorRole: extras.role || d.pastorRole, pastorTel: extras.phone || d.pastorTel }),
+              ...(extras && {
+                pastorRole: extras.role || d.pastorRole,
+                pastorTel: extras.phone || d.pastorTel,
+                pastorImage: extras.photoUrl || d.pastorImage,
+              }),
             }
           : d,
       ),
@@ -160,11 +176,15 @@ export default function SundaySchoolEditor() {
         </div>
       ) : depts.length === 0 ? (
         <p className="text-body-5 text-grey-5 py-4">
-          메뉴 관리 &gt; 주일학교 하위 메뉴가 없습니다. 먼저 메뉴를 등록해 주세요.
+          메뉴 관리 &gt; 주일학교 하위 메뉴가 없습니다. 먼저 메뉴를 등록해
+          주세요.
         </p>
       ) : (
         depts.map((d, i) => (
-          <div key={d.key} className="bg-white rounded-2xl border border-grey-2 p-6">
+          <div
+            key={d.key}
+            className="bg-white rounded-2xl border border-grey-2 p-6"
+          >
             <h2 className="text-body-3 font-bold text-grey-10 mb-5">{d.key}</h2>
             <div className="flex flex-col gap-4">
               <ImageUploadField
@@ -216,7 +236,9 @@ export default function SundaySchoolEditor() {
                   <input
                     className={inputCls}
                     value={d.worshipLocation}
-                    onChange={(e) => update(i, "worshipLocation", e.target.value)}
+                    onChange={(e) =>
+                      update(i, "worshipLocation", e.target.value)
+                    }
                     placeholder="예) 유치부실 (2층)"
                   />
                 </div>
@@ -237,7 +259,9 @@ export default function SundaySchoolEditor() {
                       churchId={church.id}
                       label="담당 교역자 성함"
                       value={d.pastorName}
-                      onChange={(name, memberId, extras) => updatePastor(i, name, memberId, extras)}
+                      onChange={(name, memberId, extras) =>
+                        updatePastor(i, name, memberId, extras)
+                      }
                     />
                   </div>
                   <div>
@@ -259,7 +283,9 @@ export default function SundaySchoolEditor() {
                 </div>
               </div>
               <div>
-                <label className={labelCls}>주요 활동 (줄바꿈으로 여러 개)</label>
+                <label className={labelCls}>
+                  주요 활동 (줄바꿈으로 여러 개)
+                </label>
                 <textarea
                   rows={4}
                   className={inputCls}
