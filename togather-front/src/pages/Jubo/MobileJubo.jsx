@@ -54,8 +54,8 @@ function shortDateLabel(dateLabel) {
   return (dateLabel ?? "").replace(/^\d+년\s*/, "");
 }
 
-/** 주보 week-nav: 날짜 버튼(연/월/주차 선택 시트) + 공유 */
-function WeekNav({ issue, onOpenWeeks, onCopied }) {
+/** 주보 week-nav: 날짜 버튼(연/월/주차 선택 시트) + 공유 + PDF 다운로드 */
+function WeekNav({ issue, onOpenWeeks, onCopied, onDownloadPdf, isDownloadingPdf }) {
   async function handleShare() {
     const shareData = {
       title: "스마트 주보",
@@ -85,14 +85,37 @@ function WeekNav({ issue, onOpenWeeks, onCopied }) {
         </span>
         <Icon d="M6 9l6 6 6-6" size={18} strokeWidth={2} />
       </button>
-      <button
-        type="button"
-        onClick={handleShare}
-        aria-label="공유"
-        className="w-9 h-9 flex items-center justify-center text-grey-8"
-      >
-        <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />
-      </button>
+      <div className="flex items-center">
+        <button
+          type="button"
+          onClick={onDownloadPdf}
+          disabled={isDownloadingPdf || !issue}
+          aria-label={isDownloadingPdf ? "PDF 생성 중" : "PDF 다운로드"}
+          aria-busy={isDownloadingPdf}
+          className="w-8 h-8 flex items-center justify-center text-grey-8 disabled:opacity-50"
+        >
+          {isDownloadingPdf ? (
+            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+              />
+            </svg>
+          ) : (
+            <Icon d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3" size={21} strokeWidth={1.8} />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="공유"
+          className="w-9 h-9 flex items-center justify-center text-grey-8"
+        >
+          <Icon d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" size={21} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -750,7 +773,15 @@ function JuboWeekSheet({ issues, currentId, onSelect, onClose }) {
   );
 }
 
-export default function MobileJubo({ church, issue, loading, onSelectIssue, initialTab }) {
+export default function MobileJubo({
+  church,
+  issue,
+  loading,
+  onSelectIssue,
+  initialTab,
+  onDownloadPdf,
+  isDownloadingPdf,
+}) {
   const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "예배");
   const tabBarRef = useRef(null);
 
@@ -840,7 +871,13 @@ export default function MobileJubo({ church, issue, loading, onSelectIssue, init
   return (
     <div className="relative w-full min-h-[var(--h-dvh-minus-header-nav)]">
       <MobilePageHeader title="스마트 주보" />
-      <WeekNav issue={issue} onOpenWeeks={() => setSubScreen("weeks")} onCopied={pushToast} />
+      <WeekNav
+        issue={issue}
+        onOpenWeeks={() => setSubScreen("weeks")}
+        onCopied={pushToast}
+        onDownloadPdf={onDownloadPdf}
+        isDownloadingPdf={isDownloadingPdf}
+      />
       <TabBar active={tab} onSelect={scrollToSection} tabBarRef={tabBarRef} />
 
       <section id="jubo-section-예배">

@@ -31,6 +31,8 @@ export default function Jubo() {
           loading={issueLoading}
           initialTab={initialTab}
           onSelectIssue={(id) => setSearchParams(id ? { issue: id } : {})}
+          onDownloadPdf={() => download(issue)}
+          isDownloadingPdf={isDownloading}
         />
       </div>
 
