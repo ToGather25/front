@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ModalBackButton from "@/components/admin/common/ModalBackButton";
+import { useToast } from "@/contexts/ToastContext";
 
 const SEARCH_TIPS = [
   { label: "도로명 + 건물번호", examples: ["판교역로 166", "제주 첨단로 242"] },
@@ -17,10 +18,10 @@ const SEARCH_TIPS = [
  * autoload=false 후 kakao.maps.load()로 초기화).
  */
 export default function KakaoAddressSearchModal({ title = "주소 검색", onConfirm, onCancel }) {
+  const pushToast = useToast();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -35,18 +36,17 @@ export default function KakaoAddressSearchModal({ title = "주소 검색", onCon
     const q = query.trim();
     if (!q) return;
     if (!window.kakao?.maps) {
-      setError("카카오맵 SDK를 불러올 수 없습니다.");
+      pushToast("카카오맵 SDK를 불러올 수 없습니다.", "error");
       return;
     }
     setSearching(true);
-    setError("");
     window.kakao.maps.load(() => {
       const places = new window.kakao.maps.services.Places();
       places.keywordSearch(q, (data, status) => {
         setSearching(false);
         if (status !== window.kakao.maps.services.Status.OK) {
           setResults([]);
-          setError("검색 결과가 없습니다. 다른 검색어로 다시 시도해 주세요.");
+          pushToast("검색 결과가 없습니다. 다른 검색어로 다시 시도해 주세요.", "error");
           return;
         }
         setResults(data);
@@ -123,21 +123,19 @@ export default function KakaoAddressSearchModal({ title = "주소 검색", onCon
 
         {results === null && (
           <div className="bg-grey-1 rounded-xl p-3.5 mb-1 text-grey-6">
-            <p className="text-body-5 font-semibold text-grey-7 mb-1.5">
-              이렇게 검색하면 더 정확해요
+            <p className="text-body-4 font-semibold text-grey-8 mb-2 text-center">
+              검색 Tip
             </p>
             <ul className="flex flex-col gap-1">
-              {SEARCH_TIPS.map((tip) => (
-                <li key={tip.label} className="text-caption">
-                  <span className="text-grey-7">{tip.label}</span>
-                  <span className="text-grey-5"> · 예) {tip.examples.join(", ")}</span>
+              {SEARCH_TIPS.map((TIP) => (
+                <li key={TIP.label} className="text-caption">
+                  <span className="text-grey-7">{TIP.label}</span>
+                  <span className="text-grey-5"> · 예) {TIP.examples.join(", ")}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
-
-        {error && <p className="text-body-5 text-red-500 mb-3">{error}</p>}
 
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
           {results?.map((place) => (

@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render as rtlRender, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ToastProvider } from "@/contexts/ToastContext";
 import KakaoAddressSearchModal from "./KakaoAddressSearchModal";
+
+// 에러를 공통 토스트로 띄우므로(useToast) ToastProvider가 필요하다.
+function render(ui) {
+  return rtlRender(<ToastProvider>{ui}</ToastProvider>);
+}
 
 const PLACE = {
   id: "1",
@@ -33,7 +39,7 @@ describe("KakaoAddressSearchModal", () => {
 
   it("검색 전에는 검색 팁을 보여준다", () => {
     render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByText("이렇게 검색하면 더 정확해요")).toBeInTheDocument();
+    expect(screen.getByText("검색 Tip")).toBeInTheDocument();
     expect(screen.getByText(/도로명 \+ 건물번호/)).toBeInTheDocument();
   });
 
@@ -51,7 +57,7 @@ describe("KakaoAddressSearchModal", () => {
 
     expect(await screen.findByText("신림역")).toBeInTheDocument();
     expect(screen.getByText("도로명")).toBeInTheDocument();
-    expect(screen.queryByText("이렇게 검색하면 더 정확해요")).not.toBeInTheDocument();
+    expect(screen.queryByText("검색 Tip")).not.toBeInTheDocument();
 
     await user.click(screen.getByText("신림역"));
 
@@ -62,7 +68,7 @@ describe("KakaoAddressSearchModal", () => {
     });
   });
 
-  it("검색 결과가 없으면 안내 문구를 보여준다", async () => {
+  it("검색 결과가 없으면 토스트로 안내한다", async () => {
     mockKakao("ZERO_RESULT", []);
     const user = userEvent.setup();
     render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
