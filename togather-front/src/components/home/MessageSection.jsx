@@ -55,10 +55,10 @@ export default function MessageSection() {
   const verseText = thisWeekSermon?.scripture ? lookupVerseText(thisWeekSermon.scripture) : null;
 
   return (
-    <div className="pb-[var(--size-120)]">
+    <div>
       <div className="max-w-[var(--size-1400)] mx-auto px-8">
         {/* 타이틀 */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-10">
           <p className="text-pale text-headline-5 font-semibold mb-4">Message</p>
           <h2 className="text-grey-12 text-section-title font-bold">{church.name} 말씀</h2>
         </div>

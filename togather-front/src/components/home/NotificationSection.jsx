@@ -41,10 +41,10 @@ export default function NotificationSection() {
   }, [photos.length]);
 
   return (
-    <div className="pb-[var(--size-140)] w-full">
+    <div className="w-full">
       <div className="max-w-[var(--size-1520)] mx-auto px-8">
         {/* 타이틀 */}
-        <div className="text-center mb-14">
+        <div className="text-center mb-10">
           <p className="text-pale text-headline-5 font-semibold mb-4">Notice</p>
           <h2 className="text-grey-12 text-section-title font-bold">주요 알림</h2>
         </div>
