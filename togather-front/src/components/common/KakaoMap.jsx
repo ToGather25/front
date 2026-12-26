@@ -117,7 +117,7 @@ export default function KakaoMap({ address, churchId, level = 4, draggable = tru
   if (error) {
     return (
       <div
-        className={`flex items-center justify-center bg-bluegrey-1 rounded-xl text-body-5 text-grey-6 ${className}`}
+        className={`flex items-center justify-center bg-bluegrey-1 rounded-xl text-body-5 md:text-body-3 text-grey-6 ${className}`}
         style={style}
       >
         {error}
