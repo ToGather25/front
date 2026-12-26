@@ -247,7 +247,7 @@ export default function LiveTab() {
   const liveVideoId = extractYoutubeVideoId(screen?.youtubeLiveUrl);
 
   return (
-    <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10">
+    <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10 lg:px-12 xl:px-16">
       {status === "loading" && (
         <div className="w-full overflow-hidden bg-grey-2 animate-pulse aspect-video rounded-2xl" />
       )}

@@ -44,7 +44,7 @@ export default function Church() {
       <div className="hidden md:block">
         <div className="relative h-[var(--size-150)] bg-blue-9 flex items-end overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-          <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
+          <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pb-8 w-full">
             <h1 className="text-headline-4 font-bold text-white">교회 소개</h1>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function Church() {
             transform: "translateY(calc(var(--header-offset) - var(--header-height)))",
           }}
         >
-          <div className="max-w-[var(--size-1400)] mx-auto px-8">
+          <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16">
             <div className="flex overflow-x-auto">
               {TABS.map((tab) => (
                 <button
@@ -78,7 +78,7 @@ export default function Church() {
           </div>
         </div>
 
-        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25">
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-12 xl:px-16">
           {TAB_CONTENT[activeTab] ?? TAB_CONTENT.INTRO_GREETING}
         </div>
       </div>

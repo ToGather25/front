@@ -40,12 +40,12 @@ export default function Contact() {
       <MobilePageHeader title="문의하기" className="md:hidden" />
       <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">문의하기</h1>
         </div>
       </div>
 
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-8 md:px-8 md:py-14">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-8 md:px-8 md:py-14 lg:px-12 xl:px-16">
         <div className="grid gap-12 grid-cols-1 md:grid-cols-[var(--grid-contact)]">
           {/* 문의 양식 */}
           {submitted ? (

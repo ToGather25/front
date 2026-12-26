@@ -82,7 +82,7 @@ export default function JuboList({ hideHeader = false }) {
         <>
           <div className="relative h-[var(--size-150)] bg-blue-9 flex items-end overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-            <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 w-full">
+            <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 lg:px-12 xl:px-16 w-full">
               <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function JuboList({ hideHeader = false }) {
         </>
       )}
 
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:py-10 md:px-8">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:py-10 md:px-8 lg:px-12 xl:px-16">
         <div className="flex items-center gap-2 md:gap-3 mb-5 md:mb-10">
           <SearchInput
             className="max-w-md flex-1"

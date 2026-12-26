@@ -136,7 +136,7 @@ export default function Mission() {
       <MobilePageHeader title="전도·선교" className="md:hidden" />
       <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 pb-8 w-full flex items-end justify-between gap-4">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pb-8 w-full flex items-end justify-between gap-4">
           <h1 className="text-headline-4 font-bold text-white">전도·선교</h1>
           {contentTab === "MISSION_INTRO" && (
             <Link
@@ -169,11 +169,11 @@ export default function Mission() {
         onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
         mobileOnly={false}
         borderColor="border-bluegrey-3"
-        containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8"
+        containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-12 xl:px-16"
       />
 
       {/* Content */}
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-12 xl:px-16">
         {/* 전도회 소개 */}
         {contentTab === "MISSION_INTRO" && (
           <div>

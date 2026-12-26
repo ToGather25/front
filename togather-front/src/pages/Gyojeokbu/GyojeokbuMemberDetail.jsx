@@ -64,7 +64,7 @@ export default function GyojeokbuMemberDetail({ member: m, index, total, onBack,
       {/* 진입 페이지라 모바일은 뒤로가기+제목 헤더를 쓴다(이전/다음 이동은 데스크톱
           전용 Top bar에만 남긴다) */}
       <MobilePageHeader title={m.name} onBack={onBack} className="md:hidden" />
-      <div className="max-w-[var(--size-1200)] mx-auto px-4 py-5 md:px-8 md:py-12">
+      <div className="max-w-[var(--size-1200)] mx-auto px-4 py-5 md:px-8 md:py-12 lg:px-10 xl:px-14">
         {/* Top bar */}
         <div className="hidden md:flex items-center gap-2 mb-8">
           <button
