@@ -83,12 +83,12 @@ function MemberMatchModal({
         <div className="px-5 pb-5 md:p-0">
           {status === "NEEDS_REGISTRATION_CONFIRM" ? (
             <>
-              <p className="text-body-4 text-grey-7 leading-relaxed mb-5">
+              <p className="text-center text-body-4 text-grey-7 leading-relaxed mb-5">
                 교적부에 등록되어 있지 않은 성도입니다.
                 <br />
                 등록하시겠습니까?
                 <br />
-                나머지 교적부 정보는 승인 후 성도가 직접 입력합니다.
+                교적부 정보는 승인 후 성도가 직접 입력합니다.
               </p>
               <div className="border border-grey-2 rounded-xl p-4 mb-6 flex flex-col gap-1.5 text-body-5">
                 <div className="flex justify-between">
