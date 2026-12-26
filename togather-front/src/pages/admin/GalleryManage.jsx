@@ -219,14 +219,19 @@ function PhotoModal({ onClose, onSave }) {
             </div>
             <div className="min-w-0">
               <label className={labelCls}>날짜</label>
-              <input
-                type="date"
-                className={`${inputCls} min-w-0`}
-                value={form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value }))
-                }
-              />
+              {/* <input type="date">는 브라우저 기본 달력 아이콘이 자체 padding을 무시하고
+               * 오른쪽 끝에 바짝 붙어 렌더링되는 경우가 있어(webkit 계열), border/padding을
+               * 래퍼 div로 옮기고 input 자체는 투명하게 그 안을 꽉 채우게 한다. */}
+              <div className="w-full min-w-0 border border-grey-3 rounded-xl px-4 py-2.5 focus-within:border-primary transition-colors">
+                <input
+                  type="date"
+                  className="w-full min-w-0 border-none p-0 bg-transparent text-body-5 md:text-body-4 focus:outline-none"
+                  value={form.date}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, date: e.target.value }))
+                  }
+                />
+              </div>
             </div>
             <div>
               <label className={labelCls}>설명</label>
