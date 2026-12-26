@@ -144,9 +144,9 @@ export default function MessageSection() {
               <img
                 src={quoteRight}
                 alt=""
-                className="absolute top-14 right-0 w-24 h-24 opacity-80"
+                className="absolute top-14 short:top-6 right-0 w-24 h-24 short:w-14 short:h-14 opacity-80"
               />
-              <p className="text-headline-5 short:text-sub-tit-4 pt-24 short:pt-10 font-bold text-primary">
+              <p className="text-headline-5 short:text-sub-tit-4 pt-24 short:pt-6 font-bold text-primary">
                 이번 주 말씀
               </p>
               <p className="text-body-2 short:text-body-4 text-grey-9 mt-10 short:mt-5 max-w-xs line-clamp-4">
