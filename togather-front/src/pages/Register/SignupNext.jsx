@@ -394,6 +394,7 @@ export default function SignupNext() {
       </div>
       {addressPicker && (
         <KakaoAddressSearchModal
+          title="거주지 주소 검색"
           onCancel={() => setAddressPicker(false)}
           onConfirm={({ label }) => {
             setForm((prev) => ({ ...prev, address: label }));

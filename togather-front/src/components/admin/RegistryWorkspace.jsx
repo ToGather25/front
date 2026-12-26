@@ -1304,6 +1304,7 @@ function MemberEditor({ id, onBack, onDeleted }) {
       {action.error && <Message error>{action.error}</Message>}
       {addressPicker && (
         <KakaoAddressSearchModal
+          title="거주지 주소 검색"
           onCancel={() => setAddressPicker(false)}
           onConfirm={({ label }) => {
             setForm((f) => ({ ...f, address: label }));

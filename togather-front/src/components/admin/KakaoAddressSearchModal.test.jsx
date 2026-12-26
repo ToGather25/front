@@ -1,20 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { render } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import KakaoAddressSearchModal from "./KakaoAddressSearchModal";
 
-function mockDaumPostcode(impl) {
-  window.daum = { Postcode: vi.fn(impl) };
-}
+const PLACE = {
+  id: "1",
+  place_name: "신림역",
+  road_address_name: "서울 관악구 신림로 300",
+  address_name: "서울 관악구 신림동 300",
+  x: "126.9291",
+  y: "37.4847",
+};
 
-function mockKakaoGeocoder(status = "OK", result = [{ x: "126.9291", y: "37.4847" }]) {
-  function Geocoder() {
+function mockKakao(status = "OK", data = [PLACE]) {
+  function Places() {
     // oxlint-disable-next-line no-this-in-sfc
-    this.addressSearch = (addr, cb) => cb(result, status);
+    this.keywordSearch = (q, cb) => cb(data, status);
   }
   window.kakao = {
     maps: {
       load: (cb) => cb(),
-      services: { Geocoder, Status: { OK: "OK" } },
+      services: { Places, Status: { OK: "OK" } },
     },
   };
 }
@@ -22,78 +28,75 @@ function mockKakaoGeocoder(status = "OK", result = [{ x: "126.9291", y: "37.4847
 describe("KakaoAddressSearchModal", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    delete window.daum;
     delete window.kakao;
   });
 
-  it("마운트되면 바로 daum.Postcode 팝업을 연다", () => {
-    const open = vi.fn();
-    mockDaumPostcode(function () {
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = open;
-    });
+  it("검색 전에는 검색 팁을 보여준다", () => {
     render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(window.daum.Postcode).toHaveBeenCalled();
-    expect(open).toHaveBeenCalled();
+    expect(screen.getByText("이렇게 검색하면 더 정확해요")).toBeInTheDocument();
+    expect(screen.getByText(/도로명 \+ 건물번호/)).toBeInTheDocument();
   });
 
-  it("주소를 고르면 좌표를 변환해 onConfirm을 호출한다", () => {
-    mockKakaoGeocoder();
-    let oncomplete;
-    mockDaumPostcode(function ({ oncomplete: fn }) {
-      oncomplete = fn;
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = vi.fn();
-    });
+  it("검색하면 팁이 사라지고 결과 목록(도로명 배지 포함)을 보여주며, 고르면 좌표와 함께 onConfirm을 호출한다", async () => {
+    mockKakao();
     const onConfirm = vi.fn();
+    const user = userEvent.setup();
     render(<KakaoAddressSearchModal onConfirm={onConfirm} onCancel={vi.fn()} />);
 
-    oncomplete({ roadAddress: "서울 관악구 신림로 300", jibunAddress: "", address: "" });
+    await user.type(
+      screen.getByPlaceholderText("도로명, 지번 주소 또는 건물·장소명을 입력하세요"),
+      "신림역",
+    );
+    await user.click(screen.getByRole("button", { name: "검색" }));
+
+    expect(await screen.findByText("신림역")).toBeInTheDocument();
+    expect(screen.getByText("도로명")).toBeInTheDocument();
+    expect(screen.queryByText("이렇게 검색하면 더 정확해요")).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("신림역"));
 
     expect(onConfirm).toHaveBeenCalledWith({
-      label: "서울 관악구 신림로 300",
+      label: "신림역",
       lat: 37.4847,
       lng: 126.9291,
     });
   });
 
-  it("좌표 변환에 실패해도 주소만으로 onConfirm을 호출한다", () => {
-    mockKakaoGeocoder("ZERO_RESULT", []);
-    let oncomplete;
-    mockDaumPostcode(function ({ oncomplete: fn }) {
-      oncomplete = fn;
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = vi.fn();
-    });
-    const onConfirm = vi.fn();
-    render(<KakaoAddressSearchModal onConfirm={onConfirm} onCancel={vi.fn()} />);
+  it("검색 결과가 없으면 안내 문구를 보여준다", async () => {
+    mockKakao("ZERO_RESULT", []);
+    const user = userEvent.setup();
+    render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
 
-    oncomplete({ roadAddress: "", jibunAddress: "서울 관악구 신림동 300", address: "" });
+    await user.type(
+      screen.getByPlaceholderText("도로명, 지번 주소 또는 건물·장소명을 입력하세요"),
+      "존재하지않는곳",
+    );
+    await user.click(screen.getByRole("button", { name: "검색" }));
 
-    expect(onConfirm).toHaveBeenCalledWith({
-      label: "서울 관악구 신림동 300",
-      lat: null,
-      lng: null,
-    });
+    expect(
+      await screen.findByText("검색 결과가 없습니다. 다른 검색어로 다시 시도해 주세요."),
+    ).toBeInTheDocument();
   });
 
-  it("사용자가 팝업을 닫기 버튼으로 직접 닫으면 onCancel을 호출한다", () => {
-    let onclose;
-    mockDaumPostcode(function ({ onclose: fn }) {
-      onclose = fn;
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = vi.fn();
-    });
+  it("데스크톱 닫기(X) 버튼을 누르면 onCancel을 호출한다", async () => {
     const onCancel = vi.fn();
+    const user = userEvent.setup();
     render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={onCancel} />);
 
-    onclose("FORCE_CLOSE");
+    await user.click(screen.getByRole("button", { name: "닫기" }));
     expect(onCancel).toHaveBeenCalled();
   });
 
-  it("카카오 우편번호 스크립트가 없으면 onCancel을 호출한다", () => {
+  it("ESC를 누르면 onCancel을 호출한다", () => {
     const onCancel = vi.fn();
     render(<KakaoAddressSearchModal onConfirm={vi.fn()} onCancel={onCancel} />);
+
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it("타이틀을 넘기면 그대로 보여준다", () => {
+    render(<KakaoAddressSearchModal title="경유지 주소 검색" onConfirm={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByText("경유지 주소 검색")).toBeInTheDocument();
   });
 });

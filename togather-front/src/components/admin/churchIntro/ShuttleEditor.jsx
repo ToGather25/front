@@ -258,7 +258,7 @@ export default function ShuttleEditor() {
                 className={inputCls}
                 value={route.name}
                 onChange={(e) => updateRoute(i, { name: e.target.value })}
-                placeholder="예) 철산역 라인"
+                placeholder="노선 명칭을 입력하세요"
               />
             </div>
             <div>
@@ -327,6 +327,7 @@ export default function ShuttleEditor() {
 
       {picker && (
         <KakaoAddressSearchModal
+          title="경유지 주소 검색"
           onCancel={() => setPicker(null)}
           onConfirm={({ label, lat, lng }) => {
             updateWaypoint(picker.routeIdx, picker.wpIdx, { label, lat, lng });

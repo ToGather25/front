@@ -78,19 +78,15 @@ describe("ShuttleEditor", () => {
     });
   });
 
-  it("경유지를 클릭하면 카카오 우편번호 기본 팝업이 뜬다", async () => {
-    const open = vi.fn();
-    window.daum = { Postcode: vi.fn(function () {
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = open;
-    }) };
+  it("경유지를 클릭하면 카카오맵 주소 검색 팝업이 뜬다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<ShuttleEditor />, { church: CHURCH });
 
     await user.click(screen.getByText("철산역 7호선 1번출구"));
 
-    expect(window.daum.Postcode).toHaveBeenCalled();
-    expect(open).toHaveBeenCalled();
-    delete window.daum;
+    expect(screen.getByText("경유지 주소 검색")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("도로명, 지번 주소 또는 건물·장소명을 입력하세요"),
+    ).toBeInTheDocument();
   });
 });

@@ -40,20 +40,13 @@ describe("DirectionEditor", () => {
     expect(chevronPaths).toHaveLength(1);
   });
 
-  it("구간의 주소 검색 아이콘을 누르면 카카오 우편번호 기본 팝업이 뜬다", async () => {
-    const open = vi.fn();
-    window.daum = { Postcode: vi.fn(function () {
-      // oxlint-disable-next-line no-this-in-sfc
-      this.open = open;
-    }) };
+  it("구간의 주소 검색 아이콘을 누르면 카카오맵 주소 검색 팝업이 뜬다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<DirectionEditor />, { church: LEGACY_CHURCH });
 
     await user.click(screen.getByLabelText("대중교통 1 구간 3 주소 검색"));
 
-    expect(window.daum.Postcode).toHaveBeenCalled();
-    expect(open).toHaveBeenCalled();
-    delete window.daum;
+    expect(screen.getByText("구간 주소 검색")).toBeInTheDocument();
   });
 
   it("+ 버튼으로 구간을 추가하고 입력하면 저장 시 legs에 포함된다", async () => {
