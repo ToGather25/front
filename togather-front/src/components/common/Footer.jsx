@@ -42,6 +42,14 @@ export default function Footer({ isHome = false }) {
                 <Link to="/terms" className={`transition-colors ${linkColorClass}`}>
                   이용 약관
                 </Link>
+                <a
+                  href="https://project-dclfa.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`transition-colors ${linkColorClass}`}
+                >
+                  ToGather 사이트 문의
+                </a>
               </div>
               <div className="flex flex-col gap-2.5">
                 <div className={`flex items-center gap-10 text-body-3 ${bodyColorClass}`}>
@@ -90,6 +98,9 @@ export default function Footer({ isHome = false }) {
                     </a>
                   </div>
                 )}
+                <span className={`text-body-4 ${bodyColorClass}`}>
+                  Powered by ToGather · Copyright © ToGather All rights reserved.
+                </span>
               </div>
             </div>
           </div>
@@ -153,17 +164,26 @@ export default function Footer({ isHome = false }) {
           </Link>
 
           {/* 약관 */}
-          <div className="flex items-center gap-5 text-[length:var(--size-13)] font-medium text-grey-7">
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-[length:var(--size-13)] font-caption text-grey-7">
             <Link
               to="/privacy"
-              className="font-bold text-grey-9 hover:text-primary transition-colors"
+              className="font-semibold text-grey-9 hover:text-primary transition-colors"
             >
               개인정보취급방침
             </Link>
             <span className="w-px h-3 bg-bluegrey-3" />
-            <Link to="/terms" className="hover:text-primary transition-colors">
+            <Link to="/terms" className="font-semibold text-grey-9 hover:text-primary transition-colors">
               이용 약관
             </Link>
+            <span className="w-px h-3 bg-bluegrey-3" />
+            <a
+              href="https://project-dclfa.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-grey-9 hover:text-primary transition-colors"
+            >
+              ToGather 사이트 문의
+            </a>
           </div>
 
           {/* 교회 정보 + SNS 아이콘 (2열) */}
@@ -191,7 +211,7 @@ export default function Footer({ isHome = false }) {
                   {church.email}
                 </a>
               )}
-              <span>Copyright © Togather All rights reserved.</span>
+              <span>Powered by ToGather · Copyright © ToGather All rights reserved.</span>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
