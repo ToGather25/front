@@ -89,7 +89,7 @@ export default function Nurture() {
       <MobilePageHeader title="양육·훈련" className="md:hidden" />
       <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pb-8 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-16 xl:px-20 pb-8 w-full">
           <h1 className="text-headline-4 font-bold text-white">양육·훈련</h1>
         </div>
       </div>
@@ -100,11 +100,11 @@ export default function Nurture() {
         onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
         mobileOnly={false}
         borderColor="border-bluegrey-3"
-        containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-12 xl:px-16"
+        containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-16 xl:px-20"
       />
 
       {/* Content */}
-      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-12 xl:px-16">
+      <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-8 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-16 xl:px-20">
         {/* 구역모임 */}
         {contentTab === "NURTURE_DISTRICT" && (
           <div>

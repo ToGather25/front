@@ -66,7 +66,7 @@ export default function JuboPageSystem({
       <div>
         {/* 첫 번째 줄: 목록으로, 주보 제목 */}
         <div className="border-b border-bluegrey-3">
-          <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 py-4 flex items-center justify-between">
+          <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-16 xl:px-20 py-4 flex items-center justify-between">
             <button
               onClick={() => {}} // 목록으로 이동 로직 (아직 미구현)
               className="flex items-center gap-2 text-body-4 font-medium text-primary hover:opacity-70"
@@ -79,7 +79,7 @@ export default function JuboPageSystem({
         </div>
 
         {/* 두 번째 줄: 날짜와 PDF 다운로드 (양쪽 정렬) */}
-        <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pt-8 pb-5 flex items-center justify-between">
+        <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-16 xl:px-20 pt-8 pb-5 flex items-center justify-between">
           <div className="flex items-center gap-4 mb-1">
             <div className="w-1.5 h-6 bg-primary rounded" />
             <span className="text-headline-5 font-semibold">{issue?.dateLabel || ""} 주보</span>

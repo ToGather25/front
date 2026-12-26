@@ -76,7 +76,7 @@ export default function Events() {
       <div className="md:hidden">
         <MobileEvents church={church} />
       </div>
-      <div className="hidden md:block max-w-[var(--size-1400)] mx-auto px-4 pt-6 pb-20 md:px-8 md:pt-10 lg:px-12 xl:px-16">
+      <div className="hidden md:block max-w-[var(--size-1400)] mx-auto px-4 pt-6 pb-20 md:px-8 md:pt-10 lg:px-16 xl:px-20">
         {/* Header Row */}
         <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
           <div className="flex items-center gap-2">

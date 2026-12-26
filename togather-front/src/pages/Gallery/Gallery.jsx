@@ -325,7 +325,7 @@ export default function Gallery() {
       <div className="hidden md:block">
         <div className="flex relative h-[var(--size-200)] bg-blue-9 items-end overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-          <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 pb-8 w-full">
+          <div className="relative max-w-[var(--size-1400)] mx-auto px-8 lg:px-16 xl:px-20 pb-8 w-full">
             <h1 className="text-headline-4 font-bold text-white">{selected ? selected.name : "갤러리"}</h1>
             <p className="text-body-3 text-white/80 mt-2">
               {selected ? selected.desc : "공동체를 선택해 사진을 둘러보세요"}
@@ -333,7 +333,7 @@ export default function Gallery() {
           </div>
         </div>
 
-        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-12 xl:px-16">
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-16 xl:px-20">
           {showLoginRequired && (
             <LoginRequiredModal
               message="갤러리를 이용하려면 로그인해 주세요."

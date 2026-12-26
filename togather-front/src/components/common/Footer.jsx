@@ -22,7 +22,7 @@ export default function Footer({ isHome = false }) {
     <>
       {/* Desktop Footer (md 이상에서만 표시) */}
       <footer className={`${bgClass} hidden md:block`}>
-        <div className="relative max-w-[var(--size-1440)] mx-auto px-8 lg:px-12 xl:px-16 pt-10 pb-16">
+        <div className="relative max-w-[var(--size-1440)] mx-auto px-8 lg:px-16 xl:px-20 pt-10 pb-16">
           <div className="flex gap-16 items-start">
             <div className="flex items-center gap-2.5 h-[var(--size-52)]">
               <ChurchLogo

@@ -156,7 +156,7 @@ export default function WordSermon() {
       {/* Hero — 모바일은 메인 화면이라 루트 헤더(로고 영역)가 제목을 보여준다 */}
       <div className="hidden md:flex relative h-[var(--size-150)] bg-blue-9 items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 lg:px-12 xl:px-16 w-full">
+        <div className="relative max-w-[var(--size-1400)] mx-auto px-4 pb-6 md:px-8 md:pb-8 lg:px-16 xl:px-20 w-full">
           <h1 className="text-headline-4 font-bold text-white">예배·방송</h1>
         </div>
       </div>
@@ -166,7 +166,7 @@ export default function WordSermon() {
       {contentTab === "WORSHIP_LIVE" && <LiveTab />}
 
       {contentTab === "WORSHIP_VIDEO" && (
-        <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10 lg:px-12 xl:px-16">
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 py-5 md:px-8 md:py-10 lg:px-16 xl:px-20">
           {/* 검색바 */}
           <form onSubmit={handleSearch} className="flex gap-2 md:gap-3 mb-6 md:mb-10 max-w-2xl">
             <div className="flex items-center w-full min-w-0 flex-1 h-10 md:h-[var(--size-46)] border border-bluegrey-3 rounded-xl focus-within:border-blue-6 transition-all">
@@ -392,7 +392,7 @@ export default function WordSermon() {
           <div className="md:hidden">
             <MobileWorshipInfo />
           </div>
-          <div className="hidden md:block flex-1 max-w-[var(--size-1400)] mx-auto px-6 py-10 md:px-12 md:py-12 lg:px-14 xl:px-16 w-full">
+          <div className="hidden md:block flex-1 max-w-[var(--size-1400)] mx-auto px-6 py-10 md:px-12 md:py-12 lg:px-18 xl:px-20 w-full">
             <WorshipInfo />
           </div>
         </>

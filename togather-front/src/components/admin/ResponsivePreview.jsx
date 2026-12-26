@@ -20,7 +20,7 @@ export default function ResponsivePreview({ mobile: Mobile, desktop: Desktop }) 
       <div className="md:hidden">
         <Mobile church={church} />
       </div>
-      <div className="hidden md:block max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-12 xl:px-16">
+      <div className="hidden md:block max-w-[var(--size-1400)] mx-auto px-4 pt-5 pb-15 md:px-8 md:pt-10 md:pb-25 lg:px-16 xl:px-20">
         <Desktop />
       </div>
     </>

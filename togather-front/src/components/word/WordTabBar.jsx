@@ -22,7 +22,7 @@ export default function WordTabBar() {
       onSelect={(tab) => setSearchParams({ tab }, { replace: true })}
       mobileOnly={false}
       borderColor="border-bluegrey-3"
-      containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-12 xl:px-16"
+      containerClassName="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-16 xl:px-20"
     />
   );
 }

@@ -158,7 +158,7 @@ export default function SundaySchool() {
           }
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-10/80 via-blue-9/60 to-blue-7/40" />
-          <div className="relative max-w-[var(--size-1400)] mx-auto px-4 md:px-8 pb-6 md:pb-8 lg:px-12 xl:px-16 w-full flex items-end justify-between gap-4">
+          <div className="relative max-w-[var(--size-1400)] mx-auto px-4 md:px-8 pb-6 md:pb-8 lg:px-16 xl:px-20 w-full flex items-end justify-between gap-4">
             <div>
               <h1 className="text-headline-4 font-bold text-white">{dept.key}</h1>
             </div>
@@ -196,7 +196,7 @@ export default function SundaySchool() {
             transform: "translateY(calc(var(--header-offset) - var(--header-height)))",
           }}
         >
-          <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-12 xl:px-16">
+          <div className="max-w-[var(--size-1400)] mx-auto px-4 md:px-8 lg:px-16 xl:px-20">
             <div className="flex overflow-x-auto">
               {DEPARTMENTS.map((d) => (
                 <button
@@ -216,7 +216,7 @@ export default function SundaySchool() {
         </div>
 
         {/* Content */}
-        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40 lg:px-12 xl:px-16">
+        <div className="max-w-[var(--size-1400)] mx-auto px-4 pt-10 pb-30 md:px-8 md:pt-15 md:pb-40 lg:px-16 xl:px-20">
           <DeptContent dept={dept} />
         </div>
       </div>
