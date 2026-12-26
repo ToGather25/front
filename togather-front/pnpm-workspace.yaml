@@ -25,6 +25,7 @@ overrides:
   glob: ">=14.0.2"
   minimatch: ">=11.0.10"
   terser: ">=5.51.3"
+  es-toolkit: ">=1.53.1"
 peerDependencyRules:
   allowAny:
     - vite
