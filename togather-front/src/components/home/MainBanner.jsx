@@ -113,7 +113,9 @@ export default function MainBanner() {
         >
           {/* Verse */}
           <p
-            className="m-0 text-white leading-[1.12] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-44)]"
+            className={`m-0 text-white tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-44)] ${
+              honorBreaks ? "leading-[1.25]" : "leading-[1.12]"
+            }`}
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
