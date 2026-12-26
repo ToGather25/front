@@ -46,7 +46,7 @@ export default function MenuCards() {
 
   return (
     <div className="py-30 short:py-10 w-full">
-      <div className="max-w-[var(--size-1120)] mx-auto px-8 flex gap-6">
+      <div className="max-w-[var(--size-1120)] mx-auto px-8 lg:px-12 xl:px-16 flex gap-6">
         {menus.map((menu) => {
           const isHovered = hoveredId === menu.id;
           return (

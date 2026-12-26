@@ -42,7 +42,7 @@ export default function NotificationSection() {
 
   return (
     <div className="w-full">
-      <div className="max-w-[var(--size-1520)] short:max-w-[var(--size-1200)] mx-auto px-8">
+      <div className="max-w-[var(--size-1520)] short:max-w-[var(--size-1200)] mx-auto px-8 lg:px-12 xl:px-16">
         {/* 타이틀 */}
         <div className="text-center mb-10">
           <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Notice</p>

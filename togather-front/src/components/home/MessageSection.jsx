@@ -56,7 +56,7 @@ export default function MessageSection() {
 
   return (
     <div>
-      <div className="max-w-[var(--size-1400)] mx-auto px-8">
+      <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16">
         {/* 타이틀 */}
         <div className="text-center mb-12 short:mb-6">
           <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Message</p>
@@ -69,7 +69,7 @@ export default function MessageSection() {
         {/* 배경 - 화면 전체 너비, 예배시간 약간 위부터 시작 */}
         <div className="absolute top-1/3 left-0 right-0 bg-bluegrey-1 py-45 -mt-12" />
 
-        <div className="max-w-[var(--size-1400)] mx-auto px-8 relative z-10">
+        <div className="max-w-[var(--size-1400)] mx-auto px-8 lg:px-12 xl:px-16 relative z-10">
           <div className="flex gap-10 items-end">
             {/* 설교 카드 */}
             {loading ? (

@@ -16,7 +16,7 @@ export default function FirstVisitSection() {
 
   return (
     <div
-      className="relative mt-10 px-8 py-20 short:py-8 bg-primary-darker"
+      className="relative mt-10 px-8 lg:px-12 xl:px-16 py-20 short:py-8 bg-primary-darker"
       style={
         bgImage
           ? { backgroundImage: `url('${bgImage}')`, backgroundPosition: "center", backgroundSize: "cover" }
