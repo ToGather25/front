@@ -31,14 +31,14 @@ const ICONS = {
 export default function ToastStack({ toasts }) {
   if (toasts.length === 0) return null;
   return (
-    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[300] flex flex-col items-center gap-2 pointer-events-none px-4">
+    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[300] flex flex-col items-center gap-2 pointer-events-none px-2 md:px-4">
       {toasts.map((t) => (
         <div
           key={t.id}
           role="status"
-          className="flex items-start gap-2 max-w-[92vw] px-4 py-3 rounded-2xl bg-grey-11 text-white text-body-5 md:text-body-4 font-medium shadow-lg animate-fadeIn"
+          className="flex items-start gap-1.5 md:gap-2 w-[78vw] md:w-auto md:max-w-md px-3 py-2.5 md:px-4 md:py-3 rounded-xl md:rounded-2xl bg-grey-11 text-white text-body-5 md:text-body-4 font-medium shadow-lg animate-fadeIn"
         >
-          <span className="shrink-0 w-5 h-5 mt-0.5">{ICONS[t.tone] ?? ICONS.success}</span>
+          <span className="shrink-0 w-4 h-4 md:w-5 md:h-5 mt-0.5">{ICONS[t.tone] ?? ICONS.success}</span>
           <span className="text-left whitespace-pre-line">{t.message}</span>
         </div>
       ))}
