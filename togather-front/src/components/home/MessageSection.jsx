@@ -58,7 +58,7 @@ export default function MessageSection() {
     <div>
       <div className="max-w-[var(--size-1400)] mx-auto px-8">
         {/* 타이틀 */}
-        <div className="text-center mb-10 short:mb-4">
+        <div className="text-center mb-12 short:mb-6">
           <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Message</p>
           <h2 className="text-grey-12 text-section-title short:text-headline-4 font-bold">{church.name} 말씀</h2>
         </div>
@@ -73,13 +73,13 @@ export default function MessageSection() {
           <div className="flex gap-10 items-end">
             {/* 설교 카드 */}
             {loading ? (
-              <div className="flex-[1.5] short:flex-1 h-[var(--size-450)] short:h-[var(--size-300)] bg-grey-2 rounded-3xl p-[var(--size-60)] flex items-center justify-center shadow-xl">
+              <div className="flex-[1.2] short:flex-1 h-[var(--size-450)] short:h-[var(--size-300)] bg-grey-2 rounded-3xl p-[var(--size-60)] flex items-center justify-center shadow-xl">
                 <BubbleLoader size="lg" />
               </div>
             ) : sermon ? (
               <div
                 onClick={() => sermon.youtubeUrl && window.open(sermon.youtubeUrl, "_blank")}
-                className={`flex-[1.5] short:flex-1 h-[var(--size-450)] short:h-[var(--size-300)] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
+                className={`flex-[1.2] short:flex-1 h-[var(--size-450)] short:h-[var(--size-300)] rounded-3xl px-10 pb-10 flex flex-col justify-end cursor-pointer shadow-2xl transition-shadow relative overflow-hidden group ${
                   sermon.thumbnail ? "" : "bg-primary"
                 }`}
               >
@@ -134,7 +134,7 @@ export default function MessageSection() {
                 )}
               </div>
             ) : (
-              <div className="flex-[1.5] short:flex-1 h-[var(--size-548)] short:h-[var(--size-300)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
+              <div className="flex-[1.2] short:flex-1 h-[var(--size-548)] short:h-[var(--size-300)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
                 <p className="text-grey-6">설교 정보를 불러올 수 없습니다</p>
               </div>
             )}
