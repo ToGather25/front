@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
+import { screen, waitFor, act, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useNavigate } from "react-router";
 import { renderWithChurch } from "@/test/renderWithChurch";
@@ -119,6 +119,17 @@ function mockPrefillGetsAllFail() {
   });
 }
 
+/** DatePicker(커스텀 캘린더)에서 특정 날짜를 고른다 — 연/월 드롭다운으로 바로 이동한 뒤
+ * 날짜 숫자를 클릭한다. */
+async function pickDate(user, label, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  await user.click(screen.getByLabelText(label));
+  const popover = within(screen.getByTestId("date-picker-popover"));
+  await user.selectOptions(popover.getByLabelText("연도 선택"), String(y));
+  await user.selectOptions(popover.getByLabelText("월 선택"), String(m - 1));
+  await user.click(popover.getByText(String(d), { exact: true }));
+}
+
 function mockCreateOnce() {
   api.post.mockResolvedValueOnce({
     data: { data: { id: 42, issueNo: "제10-8", juboDate: "2026-06-01", published: false } },
@@ -128,7 +139,7 @@ function mockCreateOnce() {
 async function createIssue(user) {
   await user.click(await screen.findByRole("button", { name: "새 주보 발행" }));
   await user.type(screen.getByLabelText("호수"), "제10-8");
-  fireEvent.change(screen.getByLabelText("날짜"), { target: { value: "2026-06-01" } });
+  await pickDate(user, "날짜", "2026-06-01");
   await user.click(screen.getByRole("button", { name: "작성 시작" }));
   await screen.findByRole("button", { name: "완료" });
 }
@@ -319,7 +330,7 @@ describe("JuboManage — 주보 관리", () => {
 
     await user.click(await screen.findByRole("button", { name: "새 주보 발행" }));
     await user.type(screen.getByLabelText("호수"), "제10-8");
-    fireEvent.change(screen.getByLabelText("날짜"), { target: { value: "2026-06-01" } });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "작성 시작" }));
 
     expect(

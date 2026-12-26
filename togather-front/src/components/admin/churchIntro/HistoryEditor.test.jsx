@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor, fireEvent } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import HistoryEditor from "./HistoryEditor";
@@ -43,8 +43,11 @@ describe("HistoryEditor", () => {
     await user.type(dateInput, "자유 입력 텍스트");
     expect(dateInput).toHaveValue("자유 입력 텍스트");
 
-    const hiddenPicker = dateInput.parentElement.querySelector('input[type="date"]');
-    fireEvent.change(hiddenPicker, { target: { value: "2026-04-06" } });
+    await user.click(within(dateInput.parentElement).getByLabelText("날짜 선택"));
+    const popover = within(screen.getByTestId("date-picker-popover"));
+    await user.selectOptions(popover.getByLabelText("연도 선택"), "2026");
+    await user.selectOptions(popover.getByLabelText("월 선택"), "3");
+    await user.click(popover.getByText("6", { exact: true }));
 
     expect(dateInput).toHaveValue("2026.04.06");
   });
@@ -100,8 +103,11 @@ describe("HistoryEditor", () => {
     const user = userEvent.setup();
     renderWithChurch(<HistoryEditor />, { church: CHURCH });
 
-    const dateInput = screen.getByLabelText("설립일 (선택)");
-    await user.type(dateInput, "1990-05-01");
+    await user.click(screen.getByLabelText("설립일 (선택)"));
+    const popover = within(screen.getByTestId("date-picker-popover"));
+    await user.selectOptions(popover.getByLabelText("연도 선택"), "1990");
+    await user.selectOptions(popover.getByLabelText("월 선택"), "4");
+    await user.click(popover.getByText("1", { exact: true }));
     expect(screen.getByDisplayValue("1990")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "저장" }));
@@ -125,7 +131,7 @@ describe("HistoryEditor", () => {
       church: { history: { ...CHURCH.history, foundedDate: "1985-03-01" } },
     });
 
-    await user.clear(screen.getByLabelText("설립일 (선택)"));
+    await user.click(screen.getByRole("button", { name: "날짜 지우기" }));
     await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>

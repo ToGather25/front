@@ -8,6 +8,7 @@ import { registryApi } from "@/services/registryService";
 import { getErrorMessage } from "@/utils/apiErrors";
 import MultiSelectDropdown from "@/components/common/MultiSelectDropdown";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
+import DatePicker from "@/components/ui/DatePicker";
 
 function PinSearchIcon({ className }) {
   return (
@@ -372,10 +373,9 @@ export default function SignupNext() {
               >
                 세례일
               </label>
-              <input
+              <DatePicker
                 id="signup-next-baptismDate"
                 name="baptismDate"
-                type="date"
                 value={form.baptismDate}
                 onChange={handleChange}
                 className={inputCls}

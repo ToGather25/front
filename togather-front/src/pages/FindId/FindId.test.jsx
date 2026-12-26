@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { within, waitFor, fireEvent } from "@testing-library/react";
+import { within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import FindId from "./FindId";
@@ -18,9 +18,18 @@ function renderFindId() {
   return { ...result, desktop };
 }
 
+async function pickDate(user, scope, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  await user.click(scope.getByLabelText("생년월일"));
+  const popover = within(scope.getByTestId("date-picker-popover"));
+  await user.selectOptions(popover.getByLabelText("연도 선택"), String(y));
+  await user.selectOptions(popover.getByLabelText("월 선택"), String(m - 1));
+  await user.click(popover.getByText(String(d), { exact: true }));
+}
+
 async function fillForm(user, desktop) {
   await user.type(desktop.getByPlaceholderText("홍길동"), "홍길동");
-  fireEvent.change(desktop.getByLabelText("생년월일"), { target: { value: "1990-01-01" } });
+  await pickDate(user, desktop, "1990-01-01");
   await user.type(desktop.getByPlaceholderText("010-0000-0000"), "010-1234-5678");
   await user.click(desktop.getByRole("button", { name: "이메일 찾기" }));
 }

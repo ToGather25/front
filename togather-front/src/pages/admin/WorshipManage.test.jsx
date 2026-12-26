@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { screen, waitFor, fireEvent, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
 import WorshipManage from "./WorshipManage";
@@ -9,6 +9,17 @@ vi.mock("@/services/api", () => ({
 }));
 
 import api from "@/services/api";
+
+/** DatePicker(커스텀 캘린더)에서 특정 날짜를 고른다 — 연/월 드롭다운으로 바로 이동한 뒤
+ * 날짜 숫자를 클릭한다(화살표로 한 달씩 넘기면 생년월일처럼 먼 날짜에서 비현실적이다). */
+async function pickDate(user, label, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  await user.click(screen.getByRole("button", { name: label }));
+  const popover = within(screen.getByTestId("date-picker-popover"));
+  await user.selectOptions(popover.getByLabelText("연도 선택"), String(y));
+  await user.selectOptions(popover.getByLabelText("월 선택"), String(m - 1));
+  await user.click(popover.getByText(String(d), { exact: true }));
+}
 
 function mockEmptyList() {
   api.get.mockResolvedValue({
@@ -104,15 +115,13 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "새 설교");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
 
     const table = within(await screen.findByTestId("worship-desktop-table"));
@@ -140,15 +149,13 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
     api.delete.mockResolvedValue({ data: null });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "삭제될 설교");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
     const table = within(await screen.findByTestId("worship-desktop-table"));
     table.getByText("삭제될 설교");
@@ -176,15 +183,13 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       })
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "BEFORE" } } });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "방송용 설교");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
     const table1 = within(await screen.findByTestId("worship-desktop-table"));
     table1.getByText("방송용 설교");
@@ -229,15 +234,13 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "원래 제목");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
     const editTable = within(await screen.findByTestId("worship-desktop-table"));
     editTable.getByText("원래 제목");
@@ -282,15 +285,13 @@ describe("WorshipManage — 설교 관리자 CRUD", () => {
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "LIVE" } } })
       .mockResolvedValueOnce({ data: { data: { id: 1, status: "ENDED" } } });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "방송용 설교");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
     const broadcastTable = within(await screen.findByTestId("worship-desktop-table"));
     broadcastTable.getByText("방송용 설교");
@@ -325,10 +326,11 @@ describe("WorshipManage — 예배 목록 고도화(Phase C)", () => {
   });
 
   it("기간 검색(시작일/종료일)을 바꾸면 dateFrom/dateTo 파라미터로 다시 조회한다", async () => {
+    const user = userEvent.setup();
     renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByText("등록된 설교가 없습니다.");
 
-    fireEvent.change(screen.getByLabelText("검색 시작일"), { target: { value: "2026-06-01" } });
+    await pickDate(user, "검색 시작일", "2026-06-01");
 
     await waitFor(() =>
       expect(api.get).toHaveBeenLastCalledWith(
@@ -642,15 +644,13 @@ describe("WorshipManage — 예배 등록 두 갈래 플로우(Phase E)", () => 
       },
     });
     const user = userEvent.setup();
-    const { container } = renderWithChurch(<WorshipManage />, { withRouter: true });
+    renderWithChurch(<WorshipManage />, { withRouter: true });
     await screen.findByTestId("worship-desktop-table");
 
     await user.click(screen.getByRole("button", { name: "설교 등록" }));
     await user.click(screen.getByRole("button", { name: /^새로 만들기/ }));
     await user.type(screen.getByPlaceholderText("설교 제목 입력"), "중복 시도");
-    fireEvent.change(container.querySelector('input[type="date"]'), {
-      target: { value: "2026-06-01" },
-    });
+    await pickDate(user, "날짜", "2026-06-01");
     await user.click(screen.getByRole("button", { name: "등록" }));
 
     expect(await screen.findByText("이미 등록된 예배입니다.")).toBeInTheDocument();

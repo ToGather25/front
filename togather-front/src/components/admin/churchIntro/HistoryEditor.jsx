@@ -8,6 +8,7 @@ import ResponsivePreview from "@/components/admin/ResponsivePreview";
 import SectionEditorLayout from "@/components/admin/SectionEditorLayout";
 import CharCountTextarea from "@/components/admin/CharCountTextarea";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import DatePicker, { DatePickerPopover } from "@/components/ui/DatePicker";
 import { useFormDirty } from "@/hooks/useFormDirty";
 
 const inputCls =
@@ -30,20 +31,27 @@ function emptyBox() {
 }
 
 /** 연혁 한 줄의 날짜 — 텍스트 입력은 항상 가능하고(기존 "2026.01.01" 같은 자유 형식도
- * 그대로 유지), 옆 달력 아이콘을 누르면 네이티브 날짜 피커가 열려 고르는 대로 텍스트
- * 입력란에 채워진다. 두 방식이 모드 전환 없이 같은 입력란에서 동시에 된다. */
+ * 그대로 유지), 옆 달력 아이콘을 누르면 테마 적용된 커스텀 캘린더가 열려 고르는 대로
+ * 텍스트 입력란에 채워진다. 두 방식이 모드 전환 없이 같은 입력란에서 동시에 된다. */
 function HistoryEventRow({ event, onUpdate, onRemove }) {
-  const dateInputRef = useRef(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerWrapRef = useRef(null);
   const contentLen = event.content.length;
+  const isoFromDots = event.date.replaceAll(".", "-");
+  const selectedIso = ISO_DATE_RE.test(isoFromDots) ? isoFromDots : undefined;
 
-  function openDatePicker() {
-    dateInputRef.current?.showPicker?.();
-  }
+  useEffect(() => {
+    if (!pickerOpen) return;
+    function onClickOutside(e) {
+      if (pickerWrapRef.current && !pickerWrapRef.current.contains(e.target)) setPickerOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [pickerOpen]);
 
-  function handlePickDate(e) {
-    const iso = e.target.value;
-    if (!ISO_DATE_RE.test(iso)) return;
+  function handlePickDate(iso) {
     onUpdate("date", iso.replaceAll("-", "."));
+    setPickerOpen(false);
   }
 
   return (
@@ -67,7 +75,7 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
         </svg>
       </button>
       <div className="flex flex-col lg:flex-row lg:items-start gap-2">
-        <div className="w-full lg:w-40 shrink-0 relative">
+        <div className="w-full lg:w-40 shrink-0 relative" ref={pickerWrapRef}>
           <input
             type="text"
             className={`${inputCls} pr-9`}
@@ -78,8 +86,9 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
           />
           <button
             type="button"
-            onClick={openDatePicker}
+            onClick={() => setPickerOpen((o) => !o)}
             aria-label="날짜 선택"
+            aria-expanded={pickerOpen}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
           >
             <svg
@@ -94,16 +103,7 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
               <path d="M3 9h18M8 2v4M16 2v4" />
             </svg>
           </button>
-          {/* 화면에는 안 보이지만 showPicker()로 여는 실제 네이티브 달력 — 선택하면 위
-              텍스트 입력란에 "YYYY.MM.DD" 형식으로 채워준다. */}
-          <input
-            ref={dateInputRef}
-            type="date"
-            onChange={handlePickDate}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="sr-only"
-          />
+          {pickerOpen && <DatePickerPopover selected={selectedIso} onSelect={handlePickDate} />}
         </div>
         <div className="flex-1 min-w-0">
           <input
@@ -328,10 +328,8 @@ export default function HistoryEditor() {
               <label className={labelCls} htmlFor="history-founded-date">
                 설립일 (선택)
               </label>
-              <input
+              <DatePicker
                 id="history-founded-date"
-                type="date"
-                className={inputCls}
                 value={foundedDate}
                 onChange={(e) => handleFoundedDateChange(e.target.value)}
               />

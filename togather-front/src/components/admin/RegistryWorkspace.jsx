@@ -21,6 +21,7 @@ import { formatPhone } from "@/utils/phone";
 import IcoClose from "@/assets/web-icon/popup-close.svg";
 import ChevronLeft from "@/assets/mob-icon/chevron-left.svg";
 import Disclosure from "@/components/admin/common/Disclosure";
+import DatePicker from "@/components/ui/DatePicker";
 
 const input =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 bg-white text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -858,12 +859,7 @@ function MemberEditor({ id, onBack, onDeleted }) {
                       />
                     </Field>
                     <Field label="생년월일">
-                      <input
-                        className={input}
-                        type="date"
-                        value={form.birthDate || ""}
-                        onChange={set("birthDate")}
-                      />
+                      <DatePicker value={form.birthDate || ""} onChange={set("birthDate")} />
                     </Field>
                     <Field label="이메일">
                       <input

@@ -11,6 +11,7 @@ import {
 } from "@/services/galleryService";
 import { uploadImage } from "@/services/uploadService";
 import BubbleLoader from "@/components/common/BubbleLoader";
+import DatePicker from "@/components/ui/DatePicker";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
@@ -201,7 +202,7 @@ function PhotoModal({ onClose, onSave }) {
         <h3 className="hidden md:block mb-1 text-sub-tit-4 font-bold text-grey-11">
           사진 등록
         </h3>
-        <div className="px-5 pb-5 md:p-0">
+        <div className="px-5 py-5 md:p-0">
           <p className="text-body-5 text-grey-5 mb-5">
             여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
           </p>
@@ -219,19 +220,12 @@ function PhotoModal({ onClose, onSave }) {
             </div>
             <div className="min-w-0">
               <label className={labelCls}>날짜</label>
-              {/* <input type="date">는 브라우저 기본 달력 아이콘이 자체 padding을 무시하고
-               * 오른쪽 끝에 바짝 붙어 렌더링되는 경우가 있어(webkit 계열), border/padding을
-               * 래퍼 div로 옮기고 input 자체는 투명하게 그 안을 꽉 채우게 한다. */}
-              <div className="w-full min-w-0 border border-grey-3 rounded-xl px-4 py-2.5 focus-within:border-primary transition-colors">
-                <input
-                  type="date"
-                  className="w-full min-w-0 border-none p-0 bg-transparent text-body-5 md:text-body-4 focus:outline-none"
-                  value={form.date}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, date: e.target.value }))
-                  }
-                />
-              </div>
+              <DatePicker
+                value={form.date}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, date: e.target.value }))
+                }
+              />
             </div>
             <div>
               <label className={labelCls}>설명</label>

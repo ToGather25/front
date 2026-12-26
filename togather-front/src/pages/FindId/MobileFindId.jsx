@@ -6,6 +6,7 @@ import { maskEmail } from "@/utils/accountRecovery";
 import { OAUTH_PROVIDER_NAMES } from "@/services/oauthProviders";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
 import RecoveryTabs from "@/components/accountRecovery/RecoveryTabs";
+import DatePicker from "@/components/ui/DatePicker";
 
 const inputCls =
   "w-full px-4 py-3 border border-bluegrey-3 rounded-xl text-body-4 text-grey-10 placeholder:text-grey-5 focus:border-blue-7 outline-none transition-all";
@@ -164,10 +165,9 @@ export default function MobileFindId() {
 
         <div>
           <label htmlFor="find-id-m-birthdate" className={labelCls}>생년월일</label>
-          <input
+          <DatePicker
             id="find-id-m-birthdate"
             name="birthdate"
-            type="date"
             value={form.birthdate}
             onChange={handleChange}
             required

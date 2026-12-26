@@ -1,5 +1,5 @@
 import MemberNameLink from "@/components/common/MemberNameLink";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import {
@@ -25,6 +25,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import DatePicker, { DatePickerPopover } from "@/components/ui/DatePicker";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -57,21 +58,25 @@ function formatDigitGroups(raw, prevValue, groupSizes, separator) {
 }
 
 /** 날짜 입력 — 텍스트로 직접 타이핑도 되고(ISO YYYY-MM-DD, 네이티브 picker가 타이핑
- * 중간에 값을 가로채 입력이 막히는 문제를 피한다), 옆 달력 아이콘을 누르면 네이티브
- * 날짜 피커가 열려 고른 값이 같은 입력란에 채워진다. HistoryEditor.jsx의 날짜 입력과
- * 동일한 패턴. */
+ * 중간에 값을 가로채 입력이 막히는 문제를 피한다), 옆 달력 아이콘을 누르면 테마 적용된
+ * 커스텀 캘린더가 열려 고른 값이 같은 입력란에 채워진다. */
 function EventDateField({ label, value, onChange, ariaLabel }) {
-  const pickerRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
 
-  function handlePick(e) {
-    if (!ISO_DATE_RE.test(e.target.value)) return;
-    onChange(e.target.value);
-  }
+  useEffect(() => {
+    if (!open) return;
+    function onClickOutside(e) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [open]);
 
   return (
     <div>
       <label className={labelCls}>{label}</label>
-      <div className="relative">
+      <div className="relative" ref={wrapRef}>
         <input
           type="text"
           inputMode="numeric"
@@ -85,8 +90,9 @@ function EventDateField({ label, value, onChange, ariaLabel }) {
         />
         <button
           type="button"
-          onClick={() => pickerRef.current?.showPicker?.()}
+          onClick={() => setOpen((o) => !o)}
           aria-label={`${ariaLabel} 선택`}
+          aria-expanded={open}
           className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
         >
           <svg
@@ -101,15 +107,15 @@ function EventDateField({ label, value, onChange, ariaLabel }) {
             <path d="M3 9h18M8 2v4M16 2v4" />
           </svg>
         </button>
-        <input
-          ref={pickerRef}
-          type="date"
-          value={ISO_DATE_RE.test(value) ? value : ""}
-          onChange={handlePick}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="sr-only"
-        />
+        {open && (
+          <DatePickerPopover
+            selected={ISO_DATE_RE.test(value) ? value : undefined}
+            onSelect={(iso) => {
+              onChange(iso);
+              setOpen(false);
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -392,21 +398,11 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
                 </div>
                 <div>
                   <label className={labelCls}>신청 시작일</label>
-                  <input
-                    type="date"
-                    className={inputCls}
-                    value={form.registrationStart}
-                    onChange={set("registrationStart")}
-                  />
+                  <DatePicker value={form.registrationStart} onChange={set("registrationStart")} />
                 </div>
                 <div>
                   <label className={labelCls}>신청 마감일</label>
-                  <input
-                    type="date"
-                    className={inputCls}
-                    value={form.registrationEnd}
-                    onChange={set("registrationEnd")}
-                  />
+                  <DatePicker value={form.registrationEnd} onChange={set("registrationEnd")} />
                 </div>
               </div>
             )}

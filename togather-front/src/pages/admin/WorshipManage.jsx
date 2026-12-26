@@ -28,6 +28,7 @@ import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useToast } from "@/contexts/ToastContext";
 import MobilePageHeader from "@/components/common/MobilePageHeader";
+import DatePicker from "@/components/ui/DatePicker";
 
 // 서버에서 한 번에 받아오는 상한 — 화면 쪽 10개씩 페이지네이션(필터링 후 클라이언트에서
 // 자름)은 이 안에서만 동작한다. 교회 한 곳의 설교 수가 이 상한을 넘으면 서버 페이지네이션
@@ -103,18 +104,8 @@ function YoutubeImportPanel({ churchId, onSelect }) {
             onChange={(e) => setKeyword(e.target.value)}
           />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            <input
-              type="date"
-              className={inputCls}
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-            />
-            <input
-              type="date"
-              className={inputCls}
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-            />
+            <DatePicker value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <DatePicker value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
           <button
             type="button"
@@ -217,12 +208,7 @@ function SermonModal({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>날짜</label>
-                <input
-                  type="date"
-                  className={inputCls}
-                  value={form.sermonDate}
-                  onChange={set("sermonDate")}
-                />
+                <DatePicker aria-label="날짜" value={form.sermonDate} onChange={set("sermonDate")} />
               </div>
               <div>
                 <label className={labelCls}>예배 구분</label>
@@ -776,18 +762,16 @@ export default function WorshipManage() {
 
             {/* 기간 검색 */}
             <div className="flex items-center gap-2 mb-4 flex-wrap">
-              <input
-                type="date"
+              <DatePicker
                 aria-label="검색 시작일"
-                className="min-w-0 flex-1 lg:flex-initial border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                wrapperClassName="min-w-0 flex-1 lg:flex-initial"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
               />
               <span className="text-grey-5">~</span>
-              <input
-                type="date"
+              <DatePicker
                 aria-label="검색 종료일"
-                className="min-w-0 flex-1 lg:flex-initial border border-grey-3 rounded-xl px-3 py-2 text-body-5 text-grey-10 bg-white focus:outline-none focus:border-primary"
+                wrapperClassName="min-w-0 flex-1 lg:flex-initial"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
               />

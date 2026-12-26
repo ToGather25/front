@@ -6,6 +6,7 @@ import { maskEmail } from "@/utils/accountRecovery";
 import { OAUTH_PROVIDER_NAMES } from "@/services/oauthProviders";
 import RecoveryTabs from "@/components/accountRecovery/RecoveryTabs";
 import MobileFindId from "./MobileFindId";
+import DatePicker from "@/components/ui/DatePicker";
 
 export default function FindId() {
   const { church } = useChurch();
@@ -137,10 +138,9 @@ export default function FindId() {
 
                 <div>
                   <label htmlFor="find-id-birthdate" className="block text-body-4 font-semibold text-grey-8 mb-1.5">생년월일</label>
-                  <input
+                  <DatePicker
                     id="find-id-birthdate"
                     name="birthdate"
-                    type="date"
                     required
                     value={form.birthdate}
                     onChange={handleChange}

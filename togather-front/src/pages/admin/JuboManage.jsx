@@ -30,6 +30,7 @@ import NumberedPagination from "@/components/common/NumberedPagination";
 import { useToast } from "@/contexts/ToastContext";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import LeaveConfirmModal from "@/components/admin/LeaveConfirmModal";
+import DatePicker from "@/components/ui/DatePicker";
 
 const AUTO_SAVE_INTERVAL_SEC = 5 * 60;
 
@@ -630,10 +631,10 @@ export default function JuboManage() {
               <label className="block text-caption text-grey-6 mb-1" htmlFor="jubo-date">
                 날짜
               </label>
-              <input
+              <DatePicker
                 id="jubo-date"
-                type="date"
-                className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
+                wrapperClassName="w-full lg:w-auto"
+                className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary transition-colors"
                 value={juboDate}
                 onChange={(e) => setJuboDate(e.target.value)}
               />
