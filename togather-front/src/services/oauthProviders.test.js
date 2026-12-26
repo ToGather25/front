@@ -10,27 +10,40 @@ describe("oauthProviders", () => {
     vi.stubEnv("VITE_KAKAO_OAUTH_CLIENT_ID", "kakao-client-id");
     const url = new URL(getOAuthAuthorizeUrl("kakao", "state-123"));
 
-    expect(url.origin + url.pathname).toBe("https://kauth.kakao.com/oauth/authorize");
+    expect(url.origin + url.pathname).toBe(
+      "https://kauth.kakao.com/oauth/authorize",
+    );
     expect(url.searchParams.get("client_id")).toBe("kakao-client-id");
     expect(url.searchParams.get("redirect_uri")).toBe(getOAuthRedirectUri());
     expect(url.searchParams.get("response_type")).toBe("code");
     expect(url.searchParams.get("state")).toBe("state-123");
   });
 
-  it("google authorize URL은 openid email profile scope를 포함한다", () => {
-    vi.stubEnv("VITE_GOOGLE_OAUTH_CLIENT_ID", "google-client-id.apps.googleusercontent.com");
+  it("google authorize URL은 openid email profile + 전화번호/생일 People API scope를 포함한다", () => {
+    vi.stubEnv(
+      "VITE_GOOGLE_OAUTH_CLIENT_ID",
+      "google-client-id.apps.googleusercontent.com",
+    );
     const url = new URL(getOAuthAuthorizeUrl("google", "state-abc"));
 
-    expect(url.origin + url.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
-    expect(url.searchParams.get("client_id")).toBe("google-client-id.apps.googleusercontent.com");
-    expect(url.searchParams.get("scope")).toBe("openid email profile");
+    expect(url.origin + url.pathname).toBe(
+      "https://accounts.google.com/o/oauth2/v2/auth",
+    );
+    expect(url.searchParams.get("client_id")).toBe(
+      "google-client-id.apps.googleusercontent.com",
+    );
+    expect(url.searchParams.get("scope")).toBe(
+      "openid email profile https://www.googleapis.com/auth/user.phonenumbers.read https://www.googleapis.com/auth/user.birthday.read",
+    );
   });
 
   it("naver authorize URL을 구성한다", () => {
     vi.stubEnv("VITE_NAVER_OAUTH_CLIENT_ID", "naver-client-id");
     const url = new URL(getOAuthAuthorizeUrl("naver", "state-xyz"));
 
-    expect(url.origin + url.pathname).toBe("https://nid.naver.com/oauth2.0/authorize");
+    expect(url.origin + url.pathname).toBe(
+      "https://nid.naver.com/oauth2.0/authorize",
+    );
     expect(url.searchParams.get("client_id")).toBe("naver-client-id");
   });
 

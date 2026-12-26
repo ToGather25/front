@@ -10,7 +10,9 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(JSON.parse(localStorage.getItem("user")));
+  const [currentUser, setCurrentUser] = useState(
+    JSON.parse(localStorage.getItem("user")),
+  );
   const [autoLoginAttempted, setAutoLoginAttempted] = useState(false);
   const navigate = useNavigate();
 
@@ -47,12 +49,13 @@ export function AuthProvider({ children }) {
             // 실제 API 자동 로그인
             const res = await api.post("/auth/login", {
               email: "okgil@gmail.com",
-              password: "togather"
+              password: "togather",
             });
             const user = res.data.data;
             setCurrentUser(user);
             localStorage.setItem("token", res.data.token);
-            if (res.data.refreshToken) localStorage.setItem("refreshToken", res.data.refreshToken);
+            if (res.data.refreshToken)
+              localStorage.setItem("refreshToken", res.data.refreshToken);
           }
         }
       } catch (error) {
@@ -89,7 +92,8 @@ export function AuthProvider({ children }) {
     const user = res.data.data;
     setCurrentUser(user);
     localStorage.setItem("token", res.data.token);
-    if (res.data.refreshToken) localStorage.setItem("refreshToken", res.data.refreshToken);
+    if (res.data.refreshToken)
+      localStorage.setItem("refreshToken", res.data.refreshToken);
     void navigate(user.isAdmin ? "/admin" : "/");
   }
 
@@ -100,7 +104,8 @@ export function AuthProvider({ children }) {
    * @param {"kakao"|"google"|"naver"} provider
    * @param {string} code
    * @returns {Promise<{status:"LOGIN"}|{status:"REGISTRATION_REQUIRED", provider:string,
-   *   registrationTicket:string, registrationTicketExpiresIn:number, name:string, email:string|null}>}
+   *   registrationTicket:string, registrationTicketExpiresIn:number, name:string, email:string|null,
+   *   phone?:string, birthdate?:string}>} phone/birthdate는 구글 People API 동의가 있을 때만 옴
    */
   async function oauthLogin(provider, code, state) {
     const res = await api.post(`/auth/oauth/${provider}`, {
@@ -112,7 +117,8 @@ export function AuthProvider({ children }) {
     if (data.status === "LOGIN") {
       setCurrentUser(data);
       localStorage.setItem("token", data.token);
-      if (data.refreshToken) localStorage.setItem("refreshToken", data.refreshToken);
+      if (data.refreshToken)
+        localStorage.setItem("refreshToken", data.refreshToken);
       void navigate(data.isAdmin ? "/admin" : "/");
       return { status: "LOGIN" };
     }

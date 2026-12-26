@@ -4,7 +4,11 @@
  * 인증 페이지로 보내는 역할만 한다(docs/oauth-design.md "백엔드 코드-교환 방식").
  */
 
-export const OAUTH_PROVIDER_NAMES = { kakao: "카카오", google: "구글", naver: "네이버" };
+export const OAUTH_PROVIDER_NAMES = {
+  kakao: "카카오",
+  google: "구글",
+  naver: "네이버",
+};
 
 export const OAUTH_REDIRECT_PATH = "/login/oauth/callback";
 
@@ -14,7 +18,8 @@ export function getOAuthRedirectUri() {
 
 function buildAuthorizeUrl(base, params) {
   const url = new URL(base);
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(params))
+    url.searchParams.set(key, value);
   return url.toString();
 }
 
@@ -28,10 +33,16 @@ export function getOAuthAuthorizeUrl(provider, state) {
     google: import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID,
     naver: import.meta.env.VITE_NAVER_OAUTH_CLIENT_ID,
   };
-  if (!(provider in clientIds)) throw new Error(`지원하지 않는 소셜 로그인 provider: ${provider}`);
+  if (!(provider in clientIds))
+    throw new Error(`지원하지 않는 소셜 로그인 provider: ${provider}`);
   const clientId = clientIds[provider]?.trim();
-  if (!clientId || (provider === "google" && !clientId.endsWith(".apps.googleusercontent.com"))) {
-    throw new Error(`${OAUTH_PROVIDER_NAMES[provider]} 로그인은 준비 중입니다. 일반 로그인을 이용해 주세요.`);
+  if (
+    !clientId ||
+    (provider === "google" && !clientId.endsWith(".apps.googleusercontent.com"))
+  ) {
+    throw new Error(
+      `${OAUTH_PROVIDER_NAMES[provider]} 로그인은 준비 중입니다. 일반 로그인을 이용해 주세요.`,
+    );
   }
   const redirectUri = getOAuthRedirectUri();
   switch (provider) {
@@ -47,7 +58,10 @@ export function getOAuthAuthorizeUrl(provider, state) {
         client_id: clientId,
         redirect_uri: redirectUri,
         response_type: "code",
-        scope: "openid email profile",
+        // phonenumbers/birthday는 People API 전용 scope — 승인 전에는 구글이 동의 화면 자체를
+        // 안 띄우거나 값을 안 주지만, 요청해 둬도 다른 scope 동작에는 영향 없다.
+        scope:
+          "openid email profile https://www.googleapis.com/auth/user.phonenumbers.read https://www.googleapis.com/auth/user.birthday.read",
         state,
       });
     case "naver":

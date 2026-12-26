@@ -14,7 +14,8 @@ import {
 } from "@/pages/Register/registerFields";
 
 const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*~])[A-Za-z\d!@#$%^&*~]{8,}$/;
+const PW_RULE =
+  /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*~])[A-Za-z\d!@#$%^&*~]{8,}$/;
 
 export default function Register() {
   const { church } = useChurch();
@@ -22,15 +23,19 @@ export default function Register() {
   const adminContact = church.tel;
   const { register, oauthRegister } = useAuth();
   // 소셜 로그인 중 REGISTRATION_REQUIRED를 받으면 OAuthCallback.jsx가 이 state를 싣고
-  // 이 페이지로 보낸다 — provider가 준 이름만 미리 채우고, 나머지 필수 정보(생년월일/
-  // 전화번호/동의)는 일반 가입과 동일하게 받는다(oauth-design.md).
+  // 이 페이지로 보낸다 — provider가 준 값(이름/이메일, 구글은 People API 동의 시 전화번호·
+  // 생년월일까지)만 미리 채우고, 나머지는 일반 가입과 동일하게 직접 입력받는다(oauth-design.md).
+  // 전부 수정 가능한 일반 입력칸이라, 틀리게 prefill돼도 사용자가 바로 고칠 수 있다.
   const oauth = useLocation().state?.oauth ?? null;
+  const [oauthBirthYear = "", oauthBirthMonth = "", oauthBirthDay = ""] = (
+    oauth?.birthdate?.split("-") ?? []
+  ).map(Number);
   const [form, setForm] = useState({
     name: oauth?.name ?? "",
-    birthYear: "",
-    birthMonth: "",
-    birthDay: "",
-    phone: "",
+    birthYear: oauthBirthYear,
+    birthMonth: oauthBirthMonth,
+    birthDay: oauthBirthDay,
+    phone: oauth?.phone ?? "",
     email: oauth?.email ?? "",
     password: "",
     confirm: "",
@@ -60,22 +65,32 @@ export default function Register() {
       if (name === "email") {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          email: value && !EMAIL_RULE.test(value) ? "이메일 형식으로 입력해 주세요." : "",
+          email:
+            value && !EMAIL_RULE.test(value)
+              ? "이메일 형식으로 입력해 주세요."
+              : "",
         }));
       }
       if (name === "password") {
         setErrors((prevErrors) => ({
           ...prevErrors,
           password:
-            value && !PW_RULE.test(value) ? "영문·숫자·특수문자 조합 8자 이상이어야 합니다." : "",
+            value && !PW_RULE.test(value)
+              ? "영문·숫자·특수문자 조합 8자 이상이어야 합니다."
+              : "",
           confirm:
-            next.confirm && next.confirm !== value ? "비밀번호가 일치하지 않습니다." : "",
+            next.confirm && next.confirm !== value
+              ? "비밀번호가 일치하지 않습니다."
+              : "",
         }));
       }
       if (name === "confirm") {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          confirm: value && value !== next.password ? "비밀번호가 일치하지 않습니다." : "",
+          confirm:
+            value && value !== next.password
+              ? "비밀번호가 일치하지 않습니다."
+              : "",
         }));
       }
 
@@ -131,7 +146,8 @@ export default function Register() {
   const canSubmit =
     form.agreePrivacy &&
     EMAIL_RULE.test(form.email) &&
-    (oauth || (PW_RULE.test(form.password) && form.password === form.confirm)) &&
+    (oauth ||
+      (PW_RULE.test(form.password) && form.password === form.confirm)) &&
     status !== "submitting";
 
   const inputCls =
@@ -351,7 +367,9 @@ export default function Register() {
                   <span className="w-6 h-6 rounded-full bg-bluegrey-3 text-white text-body-5 font-bold flex items-center justify-center">
                     2
                   </span>
-                  <span className="text-body-4 text-grey-6">정보 입력 완료</span>
+                  <span className="text-body-4 text-grey-6">
+                    정보 입력 완료
+                  </span>
                 </div>
               </div>
 
