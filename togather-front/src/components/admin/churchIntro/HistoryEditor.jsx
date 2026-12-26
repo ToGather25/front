@@ -47,65 +47,12 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-start gap-2">
-      <div className="w-full lg:w-40 shrink-0 relative">
-        <input
-          type="text"
-          className={`${inputCls} pr-9`}
-          aria-label="연혁 날짜"
-          placeholder="예) 2026.01.01"
-          value={event.date}
-          onChange={(e) => onUpdate("date", e.target.value)}
-        />
-        <button
-          type="button"
-          onClick={openDatePicker}
-          aria-label="날짜 선택"
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
-        >
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            viewBox="0 0 24 24"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M3 9h18M8 2v4M16 2v4" />
-          </svg>
-        </button>
-        {/* 화면에는 안 보이지만 showPicker()로 여는 실제 네이티브 달력 — 선택하면 위
-            텍스트 입력란에 "YYYY.MM.DD" 형식으로 채워준다. */}
-        <input
-          ref={dateInputRef}
-          type="date"
-          onChange={handlePickDate}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="sr-only"
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <input
-          className={inputCls}
-          aria-label="연혁 내용"
-          placeholder="내용"
-          maxLength={EVENT_CONTENT_MAX}
-          value={event.content}
-          onChange={(e) => onUpdate("content", e.target.value)}
-        />
-        <p
-          className={`mt-1 text-caption ${contentLen >= EVENT_CONTENT_MAX ? "text-red-500" : "text-grey-5"}`}
-        >
-          {contentLen}/{EVENT_CONTENT_MAX}자
-        </p>
-      </div>
+    <div className="relative border border-grey-2 rounded-xl p-3 pt-8 lg:p-4 lg:pt-9">
       <button
         type="button"
         onClick={onRemove}
         aria-label="연혁 항목 삭제"
-        className="self-end lg:self-auto shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
+        className="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-lg text-grey-5 hover:bg-grey-1 hover:text-red-500 transition-colors"
       >
         <svg
           width="16"
@@ -119,6 +66,61 @@ function HistoryEventRow({ event, onUpdate, onRemove }) {
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       </button>
+      <div className="flex flex-col lg:flex-row lg:items-start gap-2">
+        <div className="w-full lg:w-40 shrink-0 relative">
+          <input
+            type="text"
+            className={`${inputCls} pr-9`}
+            aria-label="연혁 날짜"
+            placeholder="예) 2026.01.01"
+            value={event.date}
+            onChange={(e) => onUpdate("date", e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={openDatePicker}
+            aria-label="날짜 선택"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-grey-5 hover:text-primary transition-colors"
+          >
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              viewBox="0 0 24 24"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M3 9h18M8 2v4M16 2v4" />
+            </svg>
+          </button>
+          {/* 화면에는 안 보이지만 showPicker()로 여는 실제 네이티브 달력 — 선택하면 위
+              텍스트 입력란에 "YYYY.MM.DD" 형식으로 채워준다. */}
+          <input
+            ref={dateInputRef}
+            type="date"
+            onChange={handlePickDate}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
+        </div>
+        <div className="flex-1 min-w-0">
+          <input
+            className={inputCls}
+            aria-label="연혁 내용"
+            placeholder="내용"
+            maxLength={EVENT_CONTENT_MAX}
+            value={event.content}
+            onChange={(e) => onUpdate("content", e.target.value)}
+          />
+          <p
+            className={`mt-1 text-caption ${contentLen >= EVENT_CONTENT_MAX ? "text-red-500" : "text-grey-5"}`}
+          >
+            {contentLen}/{EVENT_CONTENT_MAX}자
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
