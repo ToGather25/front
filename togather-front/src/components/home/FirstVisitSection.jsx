@@ -16,7 +16,7 @@ export default function FirstVisitSection() {
 
   return (
     <div
-      className="relative mt-10 px-8 py-20 bg-primary-darker"
+      className="relative mt-10 px-8 py-20 short:py-8 bg-primary-darker"
       style={
         bgImage
           ? { backgroundImage: `url('${bgImage}')`, backgroundPosition: "center", backgroundSize: "cover" }
@@ -35,18 +35,18 @@ export default function FirstVisitSection() {
           inert={!!currentUser}
           aria-hidden={!!currentUser}
         >
-          <div className="mb-12">
-            <h2 className="text-headline-3 font-bold text-white mb-4">처음 오셨나요?</h2>
+          <div className="mb-12 short:mb-5">
+            <h2 className="text-headline-3 font-bold text-white mb-4 short:mb-2">처음 오셨나요?</h2>
             <p className="text-body-2 text-pale max-w-2xl mx-auto">
               환영합니다! 다음 네 단계로 우리 교회의 가족이 될 수 있어요.
             </p>
           </div>
 
           {/* Steps */}
-          <div className="flex items-center justify-center gap-6 mb-12 flex-wrap">
+          <div className="flex items-center justify-center gap-6 short:gap-3 mb-12 short:mb-5 flex-wrap">
             {STEPS.map((step, idx) => (
-              <div key={step.id} className="flex items-center gap-6">
-                <div className="flex flex-col items-center gap-3">
+              <div key={step.id} className="flex items-center gap-6 short:gap-3">
+                <div className="flex flex-col items-center gap-3 short:gap-1.5">
                   <span className="bg-white rounded-full px-4 py-1 text-body-5 font-bold text-primary">
                     STEP {String(step.id).padStart(2, "0")}.
                   </span>
@@ -85,10 +85,10 @@ export default function FirstVisitSection() {
           inert={!currentUser}
           aria-hidden={!currentUser}
         >
-          <h2 className="text-headline-3 font-bold text-white mb-4">
+          <h2 className="text-headline-3 font-bold text-white mb-4 short:mb-2">
             {currentUser?.name ?? "성도"}님, 다시 오셨네요
           </h2>
-          <p className="text-body-2 text-grey-2 max-w-2xl mx-auto mb-10">
+          <p className="text-body-2 text-grey-2 max-w-2xl mx-auto mb-10 short:mb-5">
             오늘도 함께해서 반갑습니다.
             <br />
             교적부에서 내 정보와 가족 정보를 확인해 보세요.

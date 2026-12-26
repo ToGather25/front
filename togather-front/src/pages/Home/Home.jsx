@@ -26,8 +26,6 @@ export default function Home() {
         </div>
         <div data-home-section className="min-h-screen flex flex-col justify-center">
           <MenuCards />
-        </div>
-        <div data-home-section className="min-h-screen flex flex-col justify-center">
           <FirstVisitSection />
         </div>
         <div data-home-section className="min-h-screen flex flex-col justify-center">
