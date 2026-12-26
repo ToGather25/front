@@ -137,8 +137,7 @@ export default function GreetingEditor() {
             />
           </div>
           <div>
-            <label className={labelCls}>성함</label>
-            <MemberPicker churchId={church.id} label="서명 교인" value={signature.name} onChange={(name,memberId) => setSignature((s) => ({...s,name,memberId}))} />
+            <MemberPicker churchId={church.id} label="성함" value={signature.name} onChange={(name,memberId) => setSignature((s) => ({...s,name,memberId}))} />
           </div>
         </div>
         <p className="text-body-5 text-grey-5 mt-3">
