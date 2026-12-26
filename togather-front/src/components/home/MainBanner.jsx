@@ -136,7 +136,7 @@ export default function MainBanner() {
         {/* Search bar */}
         <form onSubmit={handleSearch} className="relative mt-15 short:mt-10 w-full max-w-[var(--size-460)] short:max-w-[var(--size-420)]">
           <div
-            className="flex items-center gap-3 px-6 rounded-full transition-all duration-200 w-full h-[var(--size-56)]"
+            className="flex items-center gap-3 px-6 short:px-5 rounded-full transition-all duration-200 w-full h-[var(--size-56)]"
             style={{
               background: searchActive ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.3)",
             }}
@@ -149,7 +149,7 @@ export default function MainBanner() {
               onBlur={() => setSearchActive(false)}
               onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               placeholder="원하는 기능을 검색해보세요"
-              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-2 ${
+              className={`flex-1 bg-transparent border-0 outline-none text-body-1 short:text-body-3 ${
                 searchActive ? "text-white placeholder:text-white caret-white" : "text-white/70 placeholder:text-white/60"
               }`}
             />
