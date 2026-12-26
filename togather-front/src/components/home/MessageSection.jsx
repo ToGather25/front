@@ -2,7 +2,8 @@ import MemberNameLink from "@/components/common/MemberNameLink";
 import { useChurch } from "@/contexts/ChurchContext";
 import { useFetch } from "@/hooks/useFetch";
 import { getBroadcastLive, getBroadcastRecentSermons } from "@/services/sermonService";
-import { lookupVerseText } from "@/utils/bibleVerse";
+import { getJuboWithSections } from "@/services/juboService";
+import { lookupVerseText, pickRandomVerse } from "@/utils/bibleVerse";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import rightArrow from "@/assets/web-icon/right-arrow.svg";
 import quoteRight from "@/assets/web-icon/quote-right.svg";
@@ -17,6 +18,20 @@ export default function MessageSection() {
     [],
   );
   const { data: live } = useFetch(() => getBroadcastLive(church.id), [church.id], null);
+  // "이번 주 말씀"은 영상 카드와 별개로, 주보의 대표 설교 본문(SERMON_NOTE.scripture)에서
+  // 가져온다(MobileHome.jsx의 ThisWeekMessageSection과 동일한 로직) — 전에는 유튜브 영상
+  // 설명(description) 첫 줄을 썼는데, 그건 주보에서 설정한 말씀과 무관해서 모바일과 다르게
+  // 보였다. juboId를 안 주면 getJuboWithSections가 최신 발행 주보를 자동으로 가져온다.
+  const { data: thisWeekSermon } = useFetch(
+    async () => {
+      const sections = await getJuboWithSections(church.id);
+      const scripture = sections?.sections?.sermonNote?.scripture;
+      const picked = scripture ? pickRandomVerse(scripture) : null;
+      return picked ? { scripture: picked } : null;
+    },
+    [church.id],
+    null,
+  );
   const isLive = live?.live === true;
   const latestVideo = recentSermons[0];
   const sermon = isLive
@@ -24,7 +39,6 @@ export default function MessageSection() {
         title: live.title || "실시간 예배",
         date: "실시간 예배 중",
         preacher: "",
-        scripture: "",
         youtubeUrl: `https://www.youtube.com/watch?v=${live.videoId}`,
         thumbnail: null,
         isLive: true,
@@ -34,12 +48,11 @@ export default function MessageSection() {
         date: latestVideo.date,
         preacher: church.staff?.headPastor?.name || church.pastor || "담임목사",
         preacherMemberId:church.staff?.headPastor?.name ? church.staff.headPastor.memberId : null,
-        scripture: latestVideo.description?.split("\n")[0] ?? "",
         youtubeUrl: `https://www.youtube.com/watch?v=${latestVideo.videoId}`,
         thumbnail: latestVideo.thumbnailUrl || null,
         isLive: false,
       };
-  const verseText = sermon?.scripture ? lookupVerseText(sermon.scripture) : null;
+  const verseText = thisWeekSermon?.scripture ? lookupVerseText(thisWeekSermon.scripture) : null;
 
   return (
     <div className="pb-[var(--size-120)]">
