@@ -95,7 +95,7 @@ function WeekNav({ issue, onOpenWeeks, onCopied, onDownloadPdf, isDownloadingPdf
           className="w-8 h-8 flex items-center justify-center text-grey-8 disabled:opacity-50"
         >
           {isDownloadingPdf ? (
-            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
               <path
                 className="opacity-75"
@@ -104,7 +104,7 @@ function WeekNav({ issue, onOpenWeeks, onCopied, onDownloadPdf, isDownloadingPdf
               />
             </svg>
           ) : (
-            <Icon d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3" size={21} strokeWidth={1.8} />
+            <Icon d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3" size={18} strokeWidth={1.8} />
           )}
         </button>
         <button
