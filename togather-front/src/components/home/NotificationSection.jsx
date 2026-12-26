@@ -42,7 +42,7 @@ export default function NotificationSection() {
 
   return (
     <div className="w-full">
-      <div className="max-w-[var(--size-1520)] mx-auto px-8">
+      <div className="max-w-[var(--size-1520)] short:max-w-[var(--size-1200)] mx-auto px-8">
         {/* 타이틀 */}
         <div className="text-center mb-10">
           <p className="text-pale text-headline-5 short:text-sub-tit-4 font-semibold mb-4">Notice</p>
@@ -50,9 +50,9 @@ export default function NotificationSection() {
         </div>
 
         {/* 공지 + 주보 */}
-        <div className="grid grid-cols-2 gap-10">
+        <div className="grid grid-cols-2 gap-10 short:gap-5">
           {/* 공지 알림 */}
-          <div className="bg-bluegrey-1 rounded-2xl p-12 short:p-6 flex flex-col min-h-[var(--size-330)] shadow-xl">
+          <div className="bg-bluegrey-1 rounded-2xl p-12 short:p-6 flex flex-col min-h-[var(--size-330)] short:min-h-[var(--size-220)] shadow-xl">
             <div className="flex items-center justify-between mb-9 short:mb-4">
               <h3 className="text-grey-12 text-headline-4 short:text-sub-tit-3 font-bold">공지사항</h3>
               <button
@@ -71,7 +71,7 @@ export default function NotificationSection() {
                 <p className="text-grey-6 text-body-2 short:text-body-4">등록된 공지사항이 없습니다.</p>
               </div>
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-8 short:space-y-4">
                 {[...notices].sort((a, b) => {
                   if (a.featured && !b.featured) return -1;
                   if (!a.featured && b.featured) return 1;
@@ -104,7 +104,7 @@ export default function NotificationSection() {
           </div>
 
           {/* 갤러리 */}
-          <div className="bg-primary rounded-2xl p-12 short:p-6 flex flex-col h-[var(--size-500)] overflow-hidden shadow-xl">
+          <div className="bg-primary rounded-2xl p-12 short:p-6 flex flex-col h-full min-h-[var(--size-330)] short:min-h-[var(--size-220)] overflow-hidden shadow-xl">
             <div className="flex items-center justify-between mb-9 short:mb-4">
               <h3 className="text-white text-headline-4 short:text-sub-tit-3 font-bold">{church.shortName} 갤러리</h3>
               <button

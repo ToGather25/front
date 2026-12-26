@@ -7,7 +7,7 @@ export default function Direction() {
 
   return (
     <div
-      className="relative py-[var(--size-150)] short:py-[var(--size-60)] bg-primary-darker"
+      className="relative min-h-screen flex flex-col justify-center py-[var(--size-150)] short:py-[var(--size-60)] bg-primary-darker"
       style={
         bgImage
           ? {
@@ -23,7 +23,7 @@ export default function Direction() {
       <div className="absolute inset-0" style={{ backgroundColor: "rgba(26, 36, 57, 0.8)" }} />
 
       {/* 콘텐츠 */}
-      <div className="relative max-w-[var(--size-1400)] mx-auto px-8">
+      <div className="relative w-full max-w-[var(--size-1400)] mx-auto px-8">
         <div className="flex flex-col gap-16 short:gap-6">
           {/* 타이틀 */}
           <div className="text-center">

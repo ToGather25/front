@@ -34,11 +34,7 @@ export default function Home() {
         <div data-home-section className="min-h-screen flex flex-col justify-center">
           <NotificationSection />
         </div>
-        <div
-          data-home-section
-          data-dot="dark"
-          className="min-h-screen flex flex-col justify-center"
-        >
+        <div data-home-section data-dot="dark">
           <Direction />
         </div>
         <SectionDots />
