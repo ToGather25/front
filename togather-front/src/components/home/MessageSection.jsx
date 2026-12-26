@@ -135,7 +135,7 @@ export default function MessageSection() {
               </div>
             ) : (
               <div className="flex-[1.2] short:flex-[0.8] h-[var(--size-548)] short:h-[var(--size-380)] bg-grey-1 rounded-[var(--size-32)] p-[var(--size-60)] flex items-center justify-center border border-grey-3">
-                <p className="text-grey-6">설교 정보를 불러올 수 없습니다</p>
+                <p className="text-grey-6">설교 정보를 불러올 수 없습니다.</p>
               </div>
             )}
 
@@ -144,9 +144,9 @@ export default function MessageSection() {
               <img
                 src={quoteRight}
                 alt=""
-                className="absolute top-14 short:top-10 right-0 w-24 h-24 short:w-16 short:h-16 opacity-80"
+                className="absolute top-20 short:top-10 right-0 w-24 h-24 short:w-16 short:h-16 opacity-80"
               />
-              <p className="text-headline-5 short:text-sub-tit-3 pt-24 short:pt-10 font-bold text-primary">
+              <p className="text-headline-5 short:text-sub-tit-3 pt-30 short:pt-10 font-bold text-primary">
                 이번 주 말씀
               </p>
               <p className="text-body-2 short:text-body-3 text-grey-9 mt-10 short:mt-6 max-w-xs line-clamp-4">
