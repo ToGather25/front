@@ -137,7 +137,7 @@ export default function Dashboard() {
         <StatCard
           label="가입 승인 대기"
           value={`${pending.length}건`}
-          sub={pending.length > 0 ? "처리가 필요합니다" : "대기 중인 신청 없음"}
+          sub={pending.length > 0 ? "검토 필요" : "대기 중인 신청 없음"}
           color="#d97706"
           icon={ICONS.pending}
           loading={pendingLoading}
