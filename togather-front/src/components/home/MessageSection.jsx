@@ -146,7 +146,7 @@ export default function MessageSection() {
                 alt=""
                 className="absolute top-20 short:top-10 right-0 w-24 h-24 short:w-16 short:h-16 opacity-80"
               />
-              <p className="text-headline-5 short:text-sub-tit-3 pt-30 short:pt-10 font-bold text-primary">
+              <p className="text-headline-5 short:text-sub-tit-3 pt-30 short:pt-15 font-bold text-primary">
                 이번 주 말씀
               </p>
               <p className="text-body-2 short:text-body-3 text-grey-9 mt-10 short:mt-6 max-w-xs line-clamp-4">
