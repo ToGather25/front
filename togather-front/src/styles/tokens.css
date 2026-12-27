@@ -100,32 +100,32 @@
   ---------------------------------------------------------- */
 
   /* Headlines (Bold) */
-  --text-section-title: 2.375rem; /* 38px — 홈 섹션 대제목 */
+  --text-section-title: 2.25rem; /* 36px — 홈 섹션 대제목 */
   --text-section-title--line-height: 3.25rem; /* 52px */
 
-  --text-headline-3: 2.125rem; /* 34px */
+  --text-headline-3: 2rem; /* 32px */
   --text-headline-3--line-height: 2.75rem; /* 44px */
 
-  --text-headline-4: 1.875rem; /* 30px */
+  --text-headline-4: 1.75rem; /* 28px */
   --text-headline-4--line-height: 2rem; /* 32px */
 
-  --text-headline-5: 1.4rem; /* 22.4px */
+  --text-headline-5: 1.3125rem; /* 21px */
   --text-headline-5--line-height: 1.5rem; /* 24px */
 
   /* Sub Titles (SemiBold) */
-  --text-sub-tit-1: 1.625rem; /* 26px */
+  --text-sub-tit-1: 1.5rem; /* 24px */
   --text-sub-tit-1--line-height: 2.5rem; /* 40px */
 
-  --text-sub-tit-2: 1.4rem; /* 22.4px */
+  --text-sub-tit-2: 1.3125rem; /* 21px */
   --text-sub-tit-2--line-height: 2rem; /* 32px */
 
-  --text-sub-tit-3: 1.1875rem; /* 19px */
+  --text-sub-tit-3: 1.125rem; /* 18px */
   --text-sub-tit-3--line-height: 1.75rem; /* 28px */
 
-  --text-sub-tit-4: 1.0625rem; /* 17px */
+  --text-sub-tit-4: 1rem; /* 16px */
   --text-sub-tit-4--line-height: 1.5rem; /* 24px */
 
-  --text-sub-tit-5: 0.9375rem; /* 15px */
+  --text-sub-tit-5: 0.875rem; /* 14px */
   --text-sub-tit-5--line-height: 1.5rem; /* 24px */
 
   /* Body (Regular) */
