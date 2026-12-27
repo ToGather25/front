@@ -75,6 +75,39 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
     );
   });
 
+  it("예배구분 필터에 매칭되는 날짜의 영상만 남기고 걸러낸다", async () => {
+    const sermons = [
+      recentSermon("v1", "부활의 능력", "2026.05.25"),
+      recentSermon("v2", "성령으로 충만하라", "2026.05.20"),
+    ];
+    mockApiGet({
+      recentSermons: sermons,
+      sermonsSearch: { content: [{ sermonDate: "2026-05-25" }], pageInfo: { totalPages: 1 } },
+    });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
+    await screen.findAllByText("부활의 능력");
+
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "수요 예배" } });
+
+    await waitFor(() => expect(screen.queryByText("성령으로 충만하라")).not.toBeInTheDocument());
+    expect(screen.getAllByText("부활의 능력").length).toBeGreaterThan(0);
+  });
+
+  it("매칭되는 영상이 하나도 없으면 안내 문구와 함께 전체 목록을 보여준다", async () => {
+    mockApiGet({
+      recentSermons: SERMONS,
+      sermonsSearch: { content: [], pageInfo: { totalPages: 0 } },
+    });
+    renderWithChurch(<WordSermon />, { initialEntries: ["/말씀/설교?tab=WORSHIP_VIDEO"] });
+    await screen.findAllByText("부활의 능력");
+
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "수요 예배" } });
+
+    expect(await screen.findByText(/일치하는 영상을 찾지 못해/)).toBeInTheDocument();
+    expect(screen.getAllByText("부활의 능력").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("성령으로 충만하라").length).toBeGreaterThan(0);
+  });
+
   it("설교 카드를 클릭하면 상세 페이지로 라우팅 이동한다", async () => {
     mockApiGet({ recentSermons: SERMONS });
     renderWithChurch(

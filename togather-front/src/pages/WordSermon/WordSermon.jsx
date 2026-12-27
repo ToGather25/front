@@ -81,7 +81,7 @@ export default function WordSermon() {
 
   // 유튜브 영상 제목에는 "1부 예배" 같은 세부 명칭이 안 붙는 경우가 많아 제목만으로는
   // 매칭이 안 되는 경우가 많다 — 관리자 설교 DB(실제 worshipType 필드 보유)에서 해당
-  // 예배의 날짜들을 받아와, 같은 날짜의 영상을 위로 정렬하는 방식으로 매칭 정확도를 높인다.
+  // 예배의 날짜들을 받아와, 같은 날짜의 영상을 그 예배로 간주해 필터링한다.
   const [matchDates, setMatchDates] = useState(new Set());
   useEffect(() => {
     if (worshipFilter === "전체") {
@@ -123,18 +123,24 @@ export default function WordSermon() {
     };
   }, [church.id]);
 
-  const sermons = useMemo(() => {
-    let list = allSermons;
-    if (query) {
-      const q = query.toLowerCase();
-      list = list.filter((s) => s.title?.toLowerCase().includes(q));
-    }
-    if (worshipFilter !== "전체") {
-      const isMatch = (s) => matchDates.has(s.date) || s.title?.includes(worshipFilter);
-      list = [...list].sort((a, b) => (isMatch(a) ? 0 : 1) - (isMatch(b) ? 0 : 1));
-    }
-    return list;
-  }, [allSermons, query, worshipFilter, matchDates]);
+  const queriedSermons = useMemo(() => {
+    if (!query) return allSermons;
+    const q = query.toLowerCase();
+    return allSermons.filter((s) => s.title?.toLowerCase().includes(q));
+  }, [allSermons, query]);
+
+  const filteredSermons = useMemo(() => {
+    if (worshipFilter === "전체") return queriedSermons;
+    return queriedSermons.filter(
+      (s) => matchDates.has(s.date) || s.title?.includes(worshipFilter),
+    );
+  }, [queriedSermons, worshipFilter, matchDates]);
+
+  // 유튜브 영상엔 "1부 예배" 같은 세부 명칭이 거의 안 붙고, 매칭은 관리자가 설교 DB에
+  // 입력해둔 날짜(matchDates)에 의존하는데 그 입력이 비어 있으면 필터링 결과가 0건이
+  // 될 수 있다 — 그 경우 "없다"고 끝내지 않고 안내 문구와 함께 전체 목록을 보여준다.
+  const noWorshipMatch = worshipFilter !== "전체" && filteredSermons.length === 0 && queriedSermons.length > 0;
+  const sermons = noWorshipMatch ? queriedSermons : filteredSermons;
 
   const totalPages = Math.max(1, Math.ceil(sermons.length / PAGE_SIZE));
   const pageSermons = sermons.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -277,6 +283,11 @@ export default function WordSermon() {
           {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}
           {!loading && !error && sermons.length > 0 && (
             <>
+              {noWorshipMatch && (
+                <p className="text-body-5 md:text-body-3 text-grey-6 mb-4">
+                  "{worshipFilter}"와(과) 일치하는 영상을 찾지 못해 전체 영상을 보여드려요.
+                </p>
+              )}
               <div className="md:hidden flex flex-col mb-6">
                 {pageSermons.map((s, idx) => (
                   <button
