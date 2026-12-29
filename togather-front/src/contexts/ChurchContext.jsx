@@ -130,8 +130,23 @@ export function ChurchProvider({ children, initialChurch }) {
 
   // 탭 제목도 교회별로 갈라치는 멀티테넌트 값이라 빌드타임 상수로 못 박을 수 없다 — church 로드 완료마다 갱신.
   useEffect(() => {
-    if (state.church?.name) document.title = `${state.church.name} | ToGather`;
+    if (state.church?.name) document.title = `${state.church.name}`;
   }, [state.church?.name]);
+
+  // meta description도 같은 이유로 런타임에 채운다 — 비어 있으면(또는 index.html의
+  // 일반 폴백 문구 그대로면) 검색엔진이 임의로 페이지 내비게이션 텍스트를 긁어와
+  // "교회소개. 일정・소식. 스마트 주보 ..." 같은 이상한 검색결과 설명을 만들어낸다.
+  useEffect(() => {
+    if (!state.church?.name) return;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "description";
+      document.head.appendChild(meta);
+    }
+    const tagline = state.church.mainBanner?.subtitle;
+    meta.content = tagline ? `${state.church.name} — ${tagline}` : `${state.church.name} | ToGather`;
+  }, [state.church?.name, state.church?.mainBanner?.subtitle]);
 
   // PWA 설치 아이콘(manifest)·탭 파비콘·iOS 홈 화면 아이콘도 멀티테넌트 값이다 — 빌드에
   // 박힌 기본 ToGather 아이콘(index.html/manifest.webmanifest)은 한 배포가 여러 교회
@@ -237,6 +252,13 @@ export function ChurchProvider({ children, initialChurch }) {
       // "미설정"과 구분하지 못해 기존 값이 계속 남는다.
       if (profileData) {
         church = { ...church, social: { ...church.social, instagram: profileData.instagramUrl ?? null } };
+      }
+
+      // 홈 배너 큰 타이틀도 같은 프로필(관리자 메인페이지 관리의 "슬로건")에서 온다 —
+      // 비워두면(미설정) church.config.js의 기본 문구를 그대로 유지한다("비워두면 기본
+      // 배너 이미지가 표시됩니다"와 같은 대표이미지 필드의 폴백 규칙과 동일하게 맞춤).
+      if (profileData?.slogan) {
+        church = { ...church, mainBanner: { ...church.mainBanner, title: profileData.slogan } };
       }
 
       const menuData = valueOf(menus, "메뉴");

@@ -19,6 +19,7 @@ function Probe() {
       <span data-testid="tel">{church.tel}</span>
       <span data-testid="navCount">{church.nav.length}</span>
       <span data-testid="instagram">{church.social?.instagram ?? "none"}</span>
+      <span data-testid="mainBannerTitle">{church.mainBanner?.title}</span>
       <span data-testid="greetingTitle">{church.greeting?.title}</span>
       <span data-testid="sundaySchoolCount">{church.sundaySchool?.length ?? 0}</span>
       <span data-testid="firstWorship">{church.worshipSchedule?.regular?.[0]?.name}</span>
@@ -89,6 +90,22 @@ describe("ChurchContext", () => {
     expect(setCurrentChurchId).toHaveBeenCalledWith(42);
   });
 
+  it("교회 데이터 로드가 끝나면 meta description을 교회명+배너 문구로 채운다(검색엔진이 내비게이션 텍스트를 긁어가지 않도록)", async () => {
+    api.get.mockResolvedValue({ data: { data: { id: 1, name: "부분응답교회" } } });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("부분응답교회"));
+    await waitFor(() =>
+      expect(document.querySelector('meta[name="description"]').content).toBe(
+        `부분응답교회 — ${defaultConfig.mainBanner.subtitle}`,
+      ),
+    );
+  });
+
   it("tenant 응답에 없는 필드는 defaultConfig 값으로 fallback된다", async () => {
     // API가 nav 필드를 안 내려줘도(예: address 등 일부 필드 누락) church.nav는 defaultConfig 값을 유지해야 한다
     api.get.mockResolvedValue({ data: { data: { id: 1, name: "부분응답교회" } } });
@@ -144,6 +161,34 @@ describe("ChurchContext", () => {
     await waitFor(() =>
       expect(screen.getByTestId("instagram").textContent).toBe("https://www.instagram.com/okgil"),
     );
+  });
+
+  it("교회 프로필의 슬로건이 홈 배너 큰 타이틀(mainBanner.title)로 병합된다", async () => {
+    mockEndpoints({
+      tenant: { id: 1, name: "슬로건교회" },
+      profile: { slogan: "함께 걸어가는 믿음의 공동체" },
+    });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("mainBannerTitle").textContent).toBe("함께 걸어가는 믿음의 공동체"),
+    );
+  });
+
+  it("프로필에 슬로건이 없으면 홈 배너 타이틀은 기본 설정값을 유지한다", async () => {
+    mockEndpoints({ tenant: { id: 1, name: "무슬로건교회" }, profile: { slogan: null } });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("loading").textContent).toBe("false"));
+    expect(screen.getByTestId("mainBannerTitle").textContent).toBe(defaultConfig.mainBanner.title);
   });
 
   it("프로필에 인스타그램이 없으면 기본 설정값을 유지한다", async () => {

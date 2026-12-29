@@ -9,6 +9,10 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#3B5280" />
+    <!-- 멀티테넌트라 교회별 설명은 빌드타임에 못 박을 수 없다 — ChurchContext.jsx가 교회
+         데이터 로드 완료 시 런타임에 content를 교체한다(document.title 교체와 같은 패턴).
+         이 기본값은 교체 전(또는 JS를 못 돌리는 크롤러)을 위한 폴백일 뿐이다. -->
+    <meta name="description" content="ToGather — 교회를 위한 올인원 커뮤니티 플랫폼" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
