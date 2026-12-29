@@ -204,7 +204,7 @@ function NoticeAlertSection({ notices }) {
               </span>
             </Link>
           ) : (
-            <div className="flex items-center rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3">
+            <div className="flex items-center justify-center rounded-xl bg-bluegrey-1 px-4 py-3.5 mb-3">
               <span className="text-[length:var(--size-14)] text-grey-6">
                 고정된 공지가 없습니다.
               </span>
