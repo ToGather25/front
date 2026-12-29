@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useChurch } from "@/contexts/ChurchContext";
 import SearchSuggestionsPanel from "@/components/common/SearchSuggestionsPanel";
@@ -17,7 +17,6 @@ export default function MainBanner() {
   const { title, subtitle, titleFont } = church.mainBanner;
   const titleFontStyle = TITLE_FONTS[titleFont] ?? TITLE_FONTS["nanum-myeongjo"];
   const bgImage = church.profile?.representativeImageUrl;
-  const [honorBreaks, setHonorBreaks] = useState(true);
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -31,22 +30,6 @@ export default function MainBanner() {
     setQuery("");
     void navigate(`/검색?q=${encodeURIComponent(trimmed)}`);
   };
-
-  // 제목에 들어간 줄바꿈(\n)은 한 줄로 이어붙였을 때 화면 절반을 넘게
-  // 채우는 경우에만 실제로 반영한다 — 짧은 제목이 의도치 않게 둘로
-  // 쪼개지는 것을 막기 위함.
-  useEffect(() => {
-    const measure = () => {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      ctx.font = `${titleFontStyle.weight} 80px ${titleFontStyle.family}`;
-      const singleLineWidth = ctx.measureText(title.replace(/\n/g, " ")).width;
-      setHonorBreaks(singleLineWidth > window.innerWidth / 2);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [title, titleFontStyle]);
 
   return (
     <section
@@ -113,17 +96,15 @@ export default function MainBanner() {
         >
           {/* Verse */}
           <p
-            className={`m-0 text-white tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-44)] ${
-              honorBreaks ? "leading-[1.25]" : "leading-[1.12]"
-            }`}
+            className="m-0 text-white leading-[1.25] tracking-[var(--size-neg-2)] text-[length:var(--size-55)] short:text-[length:var(--size-44)]"
             style={{
               fontFamily: titleFontStyle.family,
               fontWeight: titleFontStyle.weight,
-              whiteSpace: honorBreaks ? "pre-line" : "normal",
+              whiteSpace: "pre-line",
               textShadow: "var(--shadow-banner-text)",
             }}
           >
-            {honorBreaks ? title : title.replace(/\n/g, " ")}
+            {title}
           </p>
 
           {/* Citation */}

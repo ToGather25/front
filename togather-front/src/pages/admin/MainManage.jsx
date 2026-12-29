@@ -108,12 +108,15 @@ export default function MainManage() {
               <label className={labelCls} htmlFor="banner-slogan">
                 슬로건
               </label>
-              <input
+              {/* 줄바꿈을 그대로 배너 큰 타이틀에 반영하므로(MainBanner.jsx) textarea로
+                  받아 Enter로 직접 줄을 나눌 수 있게 한다. */}
+              <textarea
                 id="banner-slogan"
                 className={inputCls}
+                rows={2}
                 value={banner.slogan}
                 onChange={(e) => setBanner((p) => ({ ...p, slogan: e.target.value }))}
-                placeholder="예) 함께 걸어가는 믿음의 공동체"
+                placeholder="예) 함께 걸어가는&#10;믿음의 공동체"
               />
             </div>
           </div>

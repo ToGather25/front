@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, vi } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithChurch } from "@/test/renderWithChurch";
@@ -12,15 +12,6 @@ vi.mock("react-router", async (importOriginal) => {
     ...actual,
     useNavigate: () => navigateSpy,
   };
-});
-
-// MainBanner는 제목 줄바꿈 여부를 재려고 canvas 2d context로 measureText를 쓴다.
-// jsdom은 canvas 2d context를 구현하지 않아 getContext가 null을 반환하므로 최소 스텁으로 채운다.
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = () => ({
-    font: "",
-    measureText: () => ({ width: 0 }),
-  });
 });
 
 // church.profile은 ChurchProvider가 부팅 시 /church/profile을 조회해 채우는데,
@@ -46,6 +37,15 @@ describe("MainBanner — 홈 히어로 배너", () => {
     expect(container.querySelector("img").getAttribute("src")).not.toBe(
       "https://example.com/hero.jpg",
     );
+  });
+
+  it("타이틀에 줄바꿈(\\n)이 있으면 그대로 두 줄로 보여준다(관리자가 입력한 줄바꿈 존중)", () => {
+    renderWithChurch(<MainBanner />, {
+      withRouter: true,
+      church: { ...defaultConfig, mainBanner: { ...defaultConfig.mainBanner, title: "한 줄\n두 줄" } },
+    });
+    const titleEl = screen.getByText((_, el) => el?.textContent === "한 줄\n두 줄");
+    expect(titleEl).toHaveStyle({ whiteSpace: "pre-line" });
   });
 
   it("성경구절 텍스트는 API와 무관하게 정적 문구를 그대로 보여준다", () => {
