@@ -129,18 +129,12 @@ export default function WordSermon() {
     return allSermons.filter((s) => s.title?.toLowerCase().includes(q));
   }, [allSermons, query]);
 
-  const filteredSermons = useMemo(() => {
+  const sermons = useMemo(() => {
     if (worshipFilter === "전체") return queriedSermons;
     return queriedSermons.filter(
       (s) => matchDates.has(s.date) || s.title?.includes(worshipFilter),
     );
   }, [queriedSermons, worshipFilter, matchDates]);
-
-  // 유튜브 영상엔 "1부 예배" 같은 세부 명칭이 거의 안 붙고, 매칭은 관리자가 설교 DB에
-  // 입력해둔 날짜(matchDates)에 의존하는데 그 입력이 비어 있으면 필터링 결과가 0건이
-  // 될 수 있다 — 그 경우 "없다"고 끝내지 않고 안내 문구와 함께 전체 목록을 보여준다.
-  const noWorshipMatch = worshipFilter !== "전체" && filteredSermons.length === 0 && queriedSermons.length > 0;
-  const sermons = noWorshipMatch ? queriedSermons : filteredSermons;
 
   const totalPages = Math.max(1, Math.ceil(sermons.length / PAGE_SIZE));
   const pageSermons = sermons.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -267,8 +261,16 @@ export default function WordSermon() {
             </div>
           )}
 
+          {/* 선택한 예배구분에 등록된 영상이 없음 */}
+          {!loading && !error && sermons.length === 0 && worshipFilter !== "전체" && (
+            <EmptyState
+              message={`"${worshipFilter}"에 등록된 영상이 없습니다.`}
+              className="min-h-[60vh] border-none"
+            />
+          )}
+
           {/* 검색했는데 결과 없음 */}
-          {!loading && !error && sermons.length === 0 && query && (
+          {!loading && !error && sermons.length === 0 && worshipFilter === "전체" && query && (
             <EmptyState
               message="검색 결과가 없습니다. 다른 검색어를 입력해 주세요."
               className="min-h-[60vh] border-none"
@@ -276,18 +278,13 @@ export default function WordSermon() {
           )}
 
           {/* 검색 안 했을 때 (데이터 없는 상태) */}
-          {!loading && !error && sermons.length === 0 && !query && (
+          {!loading && !error && sermons.length === 0 && worshipFilter === "전체" && !query && (
             <EmptyState message="등록된 설교가 없습니다." className="min-h-[60vh] border-none" />
           )}
 
           {/* 목록 — 모바일은 한 줄씩 나열하는 리스트, 데스크톱은 그리드 */}
           {!loading && !error && sermons.length > 0 && (
             <>
-              {noWorshipMatch && (
-                <p className="text-body-5 md:text-body-3 text-grey-6 mb-4">
-                  "{worshipFilter}"와(과) 일치하는 영상을 찾지 못해 전체 영상을 보여드려요.
-                </p>
-              )}
               <div className="md:hidden flex flex-col mb-6">
                 {pageSermons.map((s, idx) => (
                   <button

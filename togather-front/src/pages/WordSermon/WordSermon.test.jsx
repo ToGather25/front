@@ -93,7 +93,7 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
     expect(screen.getAllByText("부활의 능력").length).toBeGreaterThan(0);
   });
 
-  it("매칭되는 영상이 하나도 없으면 안내 문구와 함께 전체 목록을 보여준다", async () => {
+  it("매칭되는 영상이 하나도 없으면 해당 예배에 등록된 영상이 없다는 안내만 보여준다", async () => {
     mockApiGet({
       recentSermons: SERMONS,
       sermonsSearch: { content: [], pageInfo: { totalPages: 0 } },
@@ -103,9 +103,9 @@ describe("WordSermon — 예배 목록(유튜브 최근 업로드)", () => {
 
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "수요 예배" } });
 
-    expect(await screen.findByText(/일치하는 영상을 찾지 못해/)).toBeInTheDocument();
-    expect(screen.getAllByText("부활의 능력").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("성령으로 충만하라").length).toBeGreaterThan(0);
+    expect(await screen.findByText('"수요 예배"에 등록된 영상이 없습니다.')).toBeInTheDocument();
+    expect(screen.queryByText("부활의 능력")).not.toBeInTheDocument();
+    expect(screen.queryByText("성령으로 충만하라")).not.toBeInTheDocument();
   });
 
   it("설교 카드를 클릭하면 상세 페이지로 라우팅 이동한다", async () => {
