@@ -133,19 +133,31 @@ export function ChurchProvider({ children, initialChurch }) {
     if (state.church?.name) document.title = `${state.church.name}`;
   }, [state.church?.name]);
 
-  // meta description도 같은 이유로 런타임에 채운다 — 비어 있으면(또는 index.html의
-  // 일반 폴백 문구 그대로면) 검색엔진이 임의로 페이지 내비게이션 텍스트를 긁어와
-  // "교회소개. 일정・소식. 스마트 주보 ..." 같은 이상한 검색결과 설명을 만들어낸다.
+  // meta description·Open Graph도 같은 이유로 런타임에 채운다 — 비어 있으면(또는
+  // index.html의 일반 폴백 문구 그대로면) 검색엔진이 임의로 페이지 내비게이션 텍스트를
+  // 긁어와 "교회소개. 일정・소식. 스마트 주보 ..." 같은 이상한 검색결과 설명을 만들어내고,
+  // 카카오톡 등 공유 미리보기도 "ToGather" 기본 문구만 뜬다.
   useEffect(() => {
     if (!state.church?.name) return;
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
+
+    function setMeta(selector, createAttrs, content) {
+      let meta = document.querySelector(selector);
+      if (!meta) {
+        meta = document.createElement("meta");
+        Object.entries(createAttrs).forEach(([k, v]) => meta.setAttribute(k, v));
+        document.head.appendChild(meta);
+      }
+      meta.content = content;
     }
+
     const tagline = state.church.mainBanner?.subtitle;
-    meta.content = tagline ? `${state.church.name} — ${tagline}` : `${state.church.name} | ToGather`;
+    const description = tagline
+      ? `${state.church.name} — ${tagline}`
+      : `${state.church.name} | ToGather`;
+
+    setMeta('meta[name="description"]', { name: "description" }, description);
+    setMeta('meta[property="og:title"]', { property: "og:title" }, state.church.name);
+    setMeta('meta[property="og:description"]', { property: "og:description" }, description);
   }, [state.church?.name, state.church?.mainBanner?.subtitle]);
 
   // PWA 설치 아이콘(manifest)·탭 파비콘·iOS 홈 화면 아이콘도 멀티테넌트 값이다 — 빌드에

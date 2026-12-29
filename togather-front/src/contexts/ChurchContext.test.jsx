@@ -99,10 +99,13 @@ describe("ChurchContext", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("부분응답교회"));
+    const expectedDescription = `부분응답교회 — ${defaultConfig.mainBanner.subtitle}`;
     await waitFor(() =>
-      expect(document.querySelector('meta[name="description"]').content).toBe(
-        `부분응답교회 — ${defaultConfig.mainBanner.subtitle}`,
-      ),
+      expect(document.querySelector('meta[name="description"]').content).toBe(expectedDescription),
+    );
+    expect(document.querySelector('meta[property="og:title"]').content).toBe("부분응답교회");
+    expect(document.querySelector('meta[property="og:description"]').content).toBe(
+      expectedDescription,
     );
   });
 
