@@ -1,9 +1,29 @@
-import { describe, it, expect, beforeAll } from "vite-plus/test";
-import { render, fireEvent, within, waitFor } from "@testing-library/react";
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vite-plus/test";
+import { render, fireEvent, screen, within, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { routes } from "@/routes";
 import { ChurchProvider } from "@/contexts/ChurchContext";
 import churchConfig from "@/config/church.config";
+
+// /my/profile만 모킹하고 나머지 엔드포인트(tenant/intro/menus 등)는 원래 동작(=실제
+// 네트워크 호출이 jsdom에서 실패 -> ChurchProvider가 기본 설정으로 폴백)을 그대로 둔다.
+vi.mock("@/services/api", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    default: {
+      ...actual.default,
+      get: (url, ...rest) => {
+        if (url === "/my/profile") {
+          return Promise.resolve({
+            data: { data: { name: "김성도", profileImageUrl: "https://example.com/photo.jpg" } },
+          });
+        }
+        return actual.default.get(url, ...rest);
+      },
+    },
+  };
+});
 
 // 홈 라우트("/")는 MainBanner를 렌더하는데, MainBanner는 제목 줄바꿈 여부를 재려고
 // canvas 2d context로 measureText를 쓴다. jsdom은 canvas 2d context를 구현하지
@@ -140,5 +160,22 @@ describe("RootLayout — DesktopHeader 메가메뉴", () => {
         expect(links[j]).toHaveTextContent(child.label);
       });
     });
+  });
+});
+
+describe("RootLayout — 모바일 드로어 프로필", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  // 드로어는 열림 여부와 무관하게 항상 DOM에 마운트돼 있으므로(translate로만 토글),
+  // 메뉴 버튼을 클릭하지 않고도 내용을 바로 조회할 수 있다.
+  it("로그인 상태면 /my/profile을 조회해 실제 프로필 사진과 이름을 보여준다", async () => {
+    localStorage.setItem("user", JSON.stringify({ name: "로그인응답이름", isAdmin: false }));
+    const { container } = renderRootLayout();
+
+    await waitFor(() => expect(screen.getByText("김성도님")).toBeInTheDocument());
+    // 장식용 이미지(alt="")라 접근성 역할(role=img)에서 빠지므로 role 쿼리 대신 src로 찾는다.
+    expect(container.querySelector('img[src="https://example.com/photo.jpg"]')).toBeInTheDocument();
   });
 });

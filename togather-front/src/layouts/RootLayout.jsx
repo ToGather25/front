@@ -7,6 +7,8 @@ import ChurchLogo from "@/components/common/ChurchLogo";
 import Footer from "@/components/common/Footer";
 import SplashScreen from "@/components/common/SplashScreen";
 import { useHideHeaderOnScroll } from "@/hooks/useHideHeaderOnScroll";
+import { useFetch } from "@/hooks/useFetch";
+import { getMyProfile } from "@/services/myPageService";
 import IcoBell from "@/assets/mob-icon/bell-01.svg";
 import IcoMenu from "@/assets/mob-icon/menu-01.svg";
 import IcoHome from "@/assets/mob-icon/icon_home.svg";
@@ -509,6 +511,14 @@ function MobileDrawer({ isOpen, onClose }) {
   const { currentUser, logout } = useAuth();
   const navRef = useRef(null);
 
+  // currentUser(로그인 응답)엔 프로필 사진이 없다 — 마이페이지와 같은 /my/profile을
+  // 따로 조회해야 실제 등록 사진(profileImageUrl)을 보여줄 수 있다.
+  const { data: profile } = useFetch(
+    () => (currentUser ? getMyProfile() : Promise.resolve(null)),
+    [currentUser],
+    null,
+  );
+
   // isOpen을 translate로만 토글해 드로어가 계속 마운트돼 있다 보니, 스크롤한 채로
   // 닫았다가 다시 열면 이전 스크롤 위치가 그대로 남아있었다 — 열릴 때마다 맨 위로 리셋한다.
   useEffect(() => {
@@ -540,10 +550,20 @@ function MobileDrawer({ isOpen, onClose }) {
             className="px-5 py-4 border-b border-bluegrey-3 shrink-0"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[length:var(--size-15)] font-bold text-white shrink-0">
-                {currentUser.name?.[0]}
-              </div>
-              <span className="text-body-2 font-semibold text-grey-10">{currentUser.name}님</span>
+              {profile?.profileImageUrl ? (
+                <img
+                  src={profile.profileImageUrl}
+                  alt=""
+                  className="w-8 h-8 rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[length:var(--size-15)] font-bold text-white shrink-0">
+                  {(profile?.name ?? currentUser.name)?.[0]}
+                </div>
+              )}
+              <span className="text-body-2 font-semibold text-grey-10">
+                {profile?.name ?? currentUser.name}님
+              </span>
             </div>
           </Link>
         )}
