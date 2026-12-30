@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { OT, NT, BOOK_MAP } from "@/config/bible.config";
+import { BOOK_CHAPTER_VERSE_COUNTS } from "@/config/bibleChapterVerseCounts";
 import EmptyState from "@/components/common/EmptyState";
 import bibleData from "@/data/bible.json";
 import IcoSettings from "@/assets/web-icon/admin-settings-white.svg";
@@ -50,75 +51,17 @@ function computeBookProgress(mode, completed) {
   return progress;
 }
 
-// 성경 권별 절 수 (개역개정 기준)
-const VERSE_COUNT = {
-  창: 1533,
-  출: 1213,
-  레: 859,
-  민: 1288,
-  신: 959,
-  수: 658,
-  삿: 618,
-  룻: 85,
-  삼상: 810,
-  삼하: 695,
-  왕상: 816,
-  왕하: 719,
-  대상: 942,
-  대하: 822,
-  스: 280,
-  느: 406,
-  에: 167,
-  욥: 1070,
-  시: 2461,
-  잠: 915,
-  전: 222,
-  아: 117,
-  사: 1292,
-  렘: 1364,
-  애: 154,
-  겔: 1273,
-  단: 357,
-  호: 197,
-  욜: 73,
-  암: 146,
-  옵: 21,
-  욘: 48,
-  미: 105,
-  나: 47,
-  합: 56,
-  습: 53,
-  학: 38,
-  슥: 211,
-  말: 55,
-  마: 1071,
-  막: 678,
-  눅: 1151,
-  요: 879,
-  행: 1007,
-  롬: 433,
-  고전: 437,
-  고후: 257,
-  갈: 149,
-  엡: 155,
-  빌: 104,
-  골: 95,
-  살전: 89,
-  살후: 47,
-  딤전: 113,
-  딤후: 83,
-  딛: 46,
-  몬: 25,
-  히: 303,
-  약: 108,
-  벧전: 105,
-  벧후: 61,
-  요일: 105,
-  요이: 13,
-  요삼: 14,
-  유: 25,
-  계: 404,
-};
+// 성경 권별 절 수 — BOOK_CHAPTER_VERSE_COUNTS(bible.json에서 추출한 실제 데이터)의
+// 장별 절 수를 그대로 합산한다. 예전엔 따로 하드코딩한 표를 썼는데("개역개정 기준"
+// 수치를 참고했던 것으로 보임) 실제로 읽기/쓰기에 쓰는 bible.json(개역한글판)과
+// 4개 권에서 1절씩 차이가 나서(삼상/아/고후/요삼) 그 권들의 진행률(%)이 항상 미세하게
+// 틀리게 나왔다 — 단일 출처로 통일해 더 이상 어긋날 수 없게 한다.
+const VERSE_COUNT = Object.fromEntries(
+  [...OT, ...NT].map((abbr) => [
+    abbr,
+    (BOOK_CHAPTER_VERSE_COUNTS[BOOK_MAP[abbr]] ?? []).reduce((sum, n) => sum + n, 0),
+  ]),
+);
 
 function GoalModal({ initialBooks = [], saving, onClose, onSave }) {
   const allBooks = [...OT, ...NT];

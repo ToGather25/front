@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import BibleStatusView from "./BibleStatusView";
+import { BOOK_CHAPTER_VERSE_COUNTS } from "@/config/bibleChapterVerseCounts";
 
 const navigateSpy = vi.fn();
 
@@ -59,6 +60,20 @@ describe("BibleStatusView", () => {
 
   it("목표 미설정 시 명세서 문구를 보여준다(신규)", () => {
     renderStatus();
+  });
+
+  it("한 책을 전부 쓰면 진행률이 100%를 넘지 않는다(권별 총 절수를 bible.json 실제 데이터와 통일 — 예전엔 아가가 101%로 보였음)", async () => {
+    const counts = BOOK_CHAPTER_VERSE_COUNTS["아가"];
+    const completed = counts.flatMap((verseCount, i) =>
+      Array.from({ length: verseCount }, (_, v) => ({ book: "아", chapter: i + 1, verse: v + 1 })),
+    );
+    const user = userEvent.setup();
+    renderStatus({ completed, mode: "write" });
+
+    await user.click(screen.getByTitle("바둑판 형태 (20권)"));
+
+    expect(screen.getByRole("button", { name: "아100%" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "아101%" })).not.toBeInTheDocument();
   });
 
   it("스트릭 캘린더에 오늘까지 끊기지 않은 연속 읽기 일수를 계산해 표시한다", () => {
