@@ -28,7 +28,6 @@ export default function MainManage() {
   const { data: initialProfile } = useFetch(() => getChurchProfile(church.id), [church.id], null);
 
   const [banner, setBanner] = useState({ representativeImageUrl: "", slogan: "", instagramUrl: "" });
-  const [appIconUrl, setAppIconUrl] = useState("");
   const [offering, setOffering] = useState({
     bankName: "",
     accountNumber: "",
@@ -36,7 +35,7 @@ export default function MainManage() {
     note: "",
   });
   const [saving, setSaving] = useState(false);
-  const { isDirty, markLoaded, markSaved } = useFormDirty([banner, appIconUrl, offering]);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([banner, offering]);
   const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export default function MainManage() {
         slogan: initialProfile.slogan ?? "",
         instagramUrl: initialProfile.instagramUrl ?? "",
       });
-      setAppIconUrl(initialProfile.appIconUrl ?? "");
       setOffering({
         bankName: initialProfile.offeringBankName ?? "",
         accountNumber: initialProfile.offeringAccountNumber ?? "",
@@ -70,7 +68,6 @@ export default function MainManage() {
         offeringAccountNumber: offering.accountNumber || null,
         offeringAccountHolder: offering.accountHolder || null,
         offeringNote: offering.note || null,
-        appIconUrl: appIconUrl || null,
       });
       markSaved();
       pushToast("저장되었습니다");
@@ -89,6 +86,13 @@ export default function MainManage() {
         <h1 className="text-sub-tit-4 md:text-headline-5 font-bold text-grey-11">
           메인 페이지 관리
         </h1>
+        <p className="text-body-5 text-grey-5 mt-1">
+          앱 아이콘은{" "}
+          <a href="/admin/settings" className="text-primary underline">
+            사이트 기본 설정
+          </a>
+          에서 수정합니다.
+        </p>
       </div>
 
       <div className="grid gap-5">
@@ -120,19 +124,6 @@ export default function MainManage() {
               />
             </div>
           </div>
-        </Card>
-
-        <Card
-          title="앱 아이콘"
-          description="홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면 기본 아이콘이 표시됩니다."
-        >
-          <ImageUploadField
-            id="app-icon"
-            value={appIconUrl}
-            onChange={setAppIconUrl}
-            aspect={1}
-            maxWidthClass="max-w-[15rem]"
-          />
         </Card>
 
         <Card

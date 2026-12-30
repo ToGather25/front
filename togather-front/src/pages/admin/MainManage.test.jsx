@@ -68,7 +68,6 @@ describe("MainManage — 홈 배너 · 헌금 안내 (실API 연동)", () => {
         offeringAccountNumber: null,
         offeringAccountHolder: null,
         offeringNote: "현장 헌금함을 이용해 주세요.",
-        appIconUrl: null,
       }),
     );
     expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();

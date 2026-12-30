@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
+import { useChurch } from "@/contexts/ChurchContext";
 import { getChurchAdminInfo, updateChurchAdminInfo } from "@/services/churchInfoService";
+import { getChurchProfile, updateChurchProfile } from "@/services/churchProfileService";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -47,11 +50,13 @@ function Section({ title, children }) {
 }
 
 export default function Settings() {
+  const { church } = useChurch();
   const pushToast = useToast();
   const [form, setForm] = useState(null);
+  const [appIconUrl, setAppIconUrl] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const { isDirty, markLoaded, markSaved } = useFormDirty([form]);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([form, appIconUrl]);
   const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
@@ -64,6 +69,15 @@ export default function Settings() {
         console.error("[Settings] 조회 실패:", err);
         setLoadError(true);
       });
+    // 앱 아이콘은 교회 프로필(메인페이지 관리 등과 같은 API) 소속 필드라 별도로 조회한다.
+    getChurchProfile(church.id)
+      .then((profile) => {
+        markLoaded();
+        setAppIconUrl(profile.appIconUrl ?? "");
+      })
+      .catch((err) => {
+        console.error("[Settings] 앱 아이콘 조회 실패:", err);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -74,7 +88,10 @@ export default function Settings() {
   async function handleSave() {
     setSaving(true);
     try {
-      const updated = await updateChurchAdminInfo(form);
+      const [updated] = await Promise.all([
+        updateChurchAdminInfo(form),
+        updateChurchProfile(church.id, { appIconUrl: appIconUrl || null }),
+      ]);
       markLoaded();
       setForm(updated);
       markSaved();
@@ -122,6 +139,20 @@ export default function Settings() {
             </>
           )}
         </Section>
+
+        <Section title="앱 아이콘">
+          <p className="text-body-5 text-grey-5 mb-4">
+            홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면 기본
+            아이콘이 표시됩니다.
+          </p>
+          <ImageUploadField
+            id="app-icon"
+            value={appIconUrl}
+            onChange={setAppIconUrl}
+            aspect={1}
+            maxWidthClass="max-w-[15rem]"
+          />
+        </Section>
       </div>
 
       {/* 액션 바 — 다른 관리자 화면(메뉴 관리, 메인 페이지 관리, 교회 콘텐츠 관리)과
@@ -130,7 +161,7 @@ export default function Settings() {
         <button
           type="button"
           onClick={handleSave}
-          disabled={saving || !form}
+          disabled={saving || !form || appIconUrl === null}
           className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
         >
           {saving ? "저장 중..." : "저장"}
