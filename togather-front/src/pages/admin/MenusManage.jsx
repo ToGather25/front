@@ -257,7 +257,7 @@ export default function MenusManage() {
         )}
       </div>
 
-      {/* 액션 바 — 다른 관리자 화면(MainManage, JuboManage, SectionEditorLayout)과 같은
+      {/* 액션 바 — 다른 관리자 화면(Settings, JuboManage, SectionEditorLayout)과 같은
           패턴으로 화면 하단에 고정한다. */}
       <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-sm)] px-4 md:px-8 py-3 flex items-center justify-end gap-2 flex-wrap">
         <button

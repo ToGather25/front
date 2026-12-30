@@ -35,7 +35,6 @@ import Privacy from "@/pages/Privacy/Privacy";
 import Terms from "@/pages/Terms/Terms";
 import PageNotFound from "@/pages/PageNotFound/PageNotFound";
 import Dashboard from "@/pages/admin/Dashboard";
-import MainManage from "@/pages/admin/MainManage";
 import ChurchIntroManage from "@/pages/admin/ChurchIntroManage";
 import WorshipManage from "@/pages/admin/WorshipManage";
 import NoticesManage from "@/pages/admin/NoticesManage";
@@ -107,7 +106,7 @@ export const routes = [
     element: <AdminLayout />,
     children: [
       { index: true, element: <Dashboard /> },
-      { path: "main", element: <MainManage /> },
+      { path: "main", element: <Navigate to="/admin/settings" replace /> },
       { path: "church-intro", element: <ChurchIntroManage /> },
       { path: "worship", element: <WorshipManage /> },
       { path: "notices", element: <NoticesManage /> },

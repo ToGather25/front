@@ -23,7 +23,16 @@ const INFO = {
   youtubeChannelId: "",
 };
 
-const PROFILE = { appIconUrl: null };
+const PROFILE = {
+  representativeImageUrl: "https://example.com/hero.jpg",
+  slogan: "함께 걸어가는 믿음의 공동체",
+  instagramUrl: "https://www.instagram.com/okgil",
+  offeringBankName: "국민은행",
+  offeringAccountNumber: "000-000000-00-000",
+  offeringAccountHolder: "옥길교회 재정부",
+  offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
+  appIconUrl: "https://example.com/icon.png",
+};
 
 function mockGet({ info = INFO, profile = PROFILE } = {}) {
   api.get.mockImplementation((url) => {
@@ -33,7 +42,7 @@ function mockGet({ info = INFO, profile = PROFILE } = {}) {
   });
 }
 
-describe("Settings — 교회 기본 정보 수정", () => {
+describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · 헌금 안내 통합 (실API 연동)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGet();
@@ -47,48 +56,80 @@ describe("Settings — 교회 기본 정보 수정", () => {
     expect(screen.getByDisplayValue("임재호")).toBeInTheDocument();
   });
 
-  it("값을 수정하고 저장하면 PUT /church/admin/church-info로 전송한다", async () => {
+  it("GET /church/profile 값(배너 이미지/슬로건/인스타그램/헌금 계좌/앱 아이콘)을 입력값에 채운다", async () => {
+    const { container } = renderWithChurch(<Settings />);
+
+    expect(
+      await screen.findByDisplayValue("함께 걸어가는 믿음의 공동체"),
+    ).toBeInTheDocument();
+    // 배너 이미지/앱 아이콘 둘 다 장식용 이미지(alt="")라 역할 쿼리 대신 src로 찾는다.
+    expect(container.querySelector('img[src="https://example.com/hero.jpg"]')).toBeInTheDocument();
+    expect(container.querySelector('img[src="https://example.com/icon.png"]')).toBeInTheDocument();
+    expect(screen.getByDisplayValue("https://www.instagram.com/okgil")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("국민은행")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("000-000000-00-000")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("옥길교회 재정부")).toBeInTheDocument();
+    expect(
+      screen.getByDisplayValue("헌금은 예배 전후에 안내함을 이용해 주세요."),
+    ).toBeInTheDocument();
+  });
+
+  it("저장을 누르면 교회 기본 정보는 PUT으로, 배너·앱 아이콘·헌금 안내는 PATCH로 함께 전송한다", async () => {
     api.put.mockResolvedValue({ data: { data: { ...INFO, pastor: "김새이름" } } });
-    api.patch.mockResolvedValue({ data: { data: { appIconUrl: null } } });
+    api.patch.mockResolvedValue({ data: { data: PROFILE } });
     const user = userEvent.setup();
     renderWithChurch(<Settings />);
 
     const pastorInput = await screen.findByDisplayValue("임재호");
     await user.clear(pastorInput);
     await user.type(pastorInput, "김새이름");
+    await screen.findByDisplayValue("함께 걸어가는 믿음의 공동체");
     await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
     expect(api.put.mock.calls[0][0]).toBe("/church/admin/church-info");
     expect(api.put.mock.calls[0][1].pastor).toBe("김새이름");
+
+    expect(api.patch).toHaveBeenCalledWith("/church/admin/profile", {
+      representativeImageUrl: "https://example.com/hero.jpg",
+      slogan: "함께 걸어가는 믿음의 공동체",
+      instagramUrl: "https://www.instagram.com/okgil",
+      offeringBankName: "국민은행",
+      offeringAccountNumber: "000-000000-00-000",
+      offeringAccountHolder: "옥길교회 재정부",
+      offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
+      appIconUrl: "https://example.com/icon.png",
+    });
     expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 
-  it("앱 아이콘은 교회 프로필(/church/profile)에서 조회하고, 저장 시 PATCH /church/admin/profile로 같이 전송한다(메인 페이지 관리에서 이 화면으로 이동함)", async () => {
-    mockGet({ profile: { appIconUrl: "https://example.com/icon.png" } });
+  it("빈 값으로 저장하면 각 필드를 null로 보낸다(비워두면 해당 영역을 숨기는 백엔드 규칙)", async () => {
+    mockGet({ profile: { appIconUrl: null } });
     api.put.mockResolvedValue({ data: { data: INFO } });
-    api.patch.mockResolvedValue({ data: { data: { appIconUrl: "https://example.com/icon.png" } } });
+    api.patch.mockResolvedValue({ data: { data: { appIconUrl: null } } });
     const user = userEvent.setup();
     renderWithChurch(<Settings />);
 
-    expect(await screen.findByAltText("")).toHaveAttribute("src", "https://example.com/icon.png");
-
+    await screen.findByDisplayValue("옥길교회");
     await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith("/church/admin/profile", {
-        appIconUrl: "https://example.com/icon.png",
+        representativeImageUrl: null,
+        slogan: null,
+        instagramUrl: null,
+        offeringBankName: null,
+        offeringAccountNumber: null,
+        offeringAccountHolder: null,
+        offeringNote: null,
+        appIconUrl: null,
       }),
     );
   });
 
-  it("홈 배너/교회소개 수정은 다른 관리 화면으로 안내한다", () => {
+  it("교회소개 콘텐츠 수정은 다른 관리 화면으로 안내한다", () => {
     renderWithChurch(<Settings />);
 
-    expect(screen.getByRole("link", { name: "메인 페이지 관리" })).toHaveAttribute(
-      "href",
-      "/admin/main",
-    );
     expect(screen.getByRole("link", { name: "교회 콘텐츠 관리" })).toHaveAttribute(
       "href",
       "/admin/church-intro",

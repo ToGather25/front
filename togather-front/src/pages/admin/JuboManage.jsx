@@ -788,7 +788,7 @@ export default function JuboManage() {
           {/* 액션 바 — AdminLayout의 <main>이 overflow-x-hidden 때문에 자체 스크롤
               컨테이너로 계산되어(overflow-y가 auto로 같이 바뀜) 그 안에서는
               position:sticky가 뷰포트가 아니라 <main> 기준으로 묶여 사실상 안 붙는다.
-              화면 하단에 고정되는 다른 관리자 화면들(SectionEditorLayout, MainManage)과
+              화면 하단에 고정되는 다른 관리자 화면들(SectionEditorLayout, Settings)과
               같은 fixed 패턴을 쓴다. */}
           <div
             data-testid="jubo-action-bar"
