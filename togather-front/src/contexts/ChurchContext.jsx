@@ -155,15 +155,14 @@ export function ChurchProvider({ children, initialChurch }) {
       meta.content = content;
     }
 
-    const tagline = state.church.mainBanner?.subtitle;
-    const description = tagline
-      ? `${state.church.name} — ${tagline}`
-      : `${state.church.name} | ToGather`;
+    // "{교회명} | ToGather" 같은 브랜드 나열 문구 대신, 이 서비스(SaaS — 교회마다 이름만
+    // 바뀜)의 핵심 기능을 드러내는 설명으로 통일한다.
+    const description = `${state.church.name} 웹앱 — 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.`;
 
     setMeta('meta[name="description"]', { name: "description" }, description);
     setMeta('meta[property="og:title"]', { property: "og:title" }, state.church.name);
     setMeta('meta[property="og:description"]', { property: "og:description" }, description);
-  }, [state.church?.name, state.church?.mainBanner?.subtitle]);
+  }, [state.church?.name]);
 
   // PWA 설치 아이콘(manifest)·탭 파비콘·iOS 홈 화면 아이콘도 멀티테넌트 값이다 — 빌드에
   // 박힌 기본 ToGather 아이콘(index.html/manifest.webmanifest)은 한 배포가 여러 교회

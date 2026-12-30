@@ -90,7 +90,7 @@ describe("ChurchContext", () => {
     expect(setCurrentChurchId).toHaveBeenCalledWith(42);
   });
 
-  it("교회 데이터 로드가 끝나면 meta description을 교회명+배너 문구로 채운다(검색엔진이 내비게이션 텍스트를 긁어가지 않도록)", async () => {
+  it("교회 데이터 로드가 끝나면 meta description을 교회명+핵심기능 소개 문구로 채운다(검색엔진이 내비게이션 텍스트를 긁어가지 않도록, '| ToGather' 같은 브랜드 나열 대신 기능을 드러냄)", async () => {
     api.get.mockResolvedValue({ data: { data: { id: 1, name: "부분응답교회" } } });
     render(
       <ChurchProvider>
@@ -99,7 +99,8 @@ describe("ChurchContext", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("부분응답교회"));
-    const expectedDescription = `부분응답교회 — ${defaultConfig.mainBanner.subtitle}`;
+    const expectedDescription =
+      "부분응답교회 웹앱 — 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.";
     await waitFor(() =>
       expect(document.querySelector('meta[name="description"]').content).toBe(expectedDescription),
     );
