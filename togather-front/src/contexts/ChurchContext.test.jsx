@@ -110,6 +110,48 @@ describe("ChurchContext", () => {
     );
   });
 
+  it("커스텀 앱 아이콘이 없어도 PWA manifest의 name/short_name은 교회명으로 교체한다(홈 화면 추가 시 'ToGather' 대신 교회명이 뜨도록)", async () => {
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = "/manifest.webmanifest";
+    document.head.appendChild(manifestLink);
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      json: () => Promise.resolve({ name: "ToGather", short_name: "ToGather", icons: [{ src: "/icons/192x192.png" }] }),
+    });
+    globalThis.URL.createObjectURL = vi.fn(() => "blob:mock-manifest");
+    globalThis.URL.revokeObjectURL = vi.fn();
+
+    try {
+      api.get.mockResolvedValue({ data: { data: { id: 1, name: "교회앱이름" } } });
+      render(
+        <ChurchProvider>
+          <Probe />
+        </ChurchProvider>,
+      );
+
+      await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("교회앱이름"));
+
+      // 초기 렌더의 placeholder 기본값("교회")으로 한 번, 실제 응답("교회앱이름")으로 한 번 —
+      // 총 두 번 이상 호출될 수 있으므로, 가장 마지막 호출이 최종 반영된 값일 때까지
+      // 전체 assertion을 한 블록에서 함께 재시도한다(따로 떼어 재조회하면 그 사이 또
+      // 다른 호출이 끼어들어 깨질 수 있다).
+      await waitFor(async () => {
+        const lastCall = globalThis.URL.createObjectURL.mock.calls.at(-1);
+        expect(lastCall).toBeTruthy();
+        const manifestJson = JSON.parse(await lastCall[0].text());
+        expect(manifestJson.name).toBe("교회앱이름");
+        expect(manifestJson.short_name).toBe("교회앱이름");
+        // 커스텀 아이콘(profile.appIconUrl)을 안 줬으므로 기본 아이콘은 그대로 유지돼야 한다.
+        expect(manifestJson.icons).toEqual([{ src: "/icons/192x192.png" }]);
+      });
+    } finally {
+      document.head.removeChild(manifestLink);
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("tenant 응답에 없는 필드는 defaultConfig 값으로 fallback된다", async () => {
     // API가 nav 필드를 안 내려줘도(예: address 등 일부 필드 누락) church.nav는 defaultConfig 값을 유지해야 한다
     api.get.mockResolvedValue({ data: { data: { id: 1, name: "부분응답교회" } } });

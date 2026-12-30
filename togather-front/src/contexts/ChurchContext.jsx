@@ -164,26 +164,31 @@ export function ChurchProvider({ children, initialChurch }) {
     setMeta('meta[property="og:description"]', { property: "og:description" }, description);
   }, [state.church?.name]);
 
-  // PWA 설치 아이콘(manifest)·탭 파비콘·iOS 홈 화면 아이콘도 멀티테넌트 값이다 — 빌드에
-  // 박힌 기본 ToGather 아이콘(index.html/manifest.webmanifest)은 한 배포가 여러 교회
-  // 도메인을 동시에 서빙하는 이 구조에서 특정 교회 전용으로 쓰일 수 없다. 교회가
-  // 커스텀 아이콘을 업로드했을 때만 런타임에 교체하고, 없으면 기본값을 그대로 둔다.
+  // PWA 설치 이름(manifest name/short_name)·아이콘·탭 파비콘·iOS 홈 화면 아이콘도
+  // 멀티테넌트 값이다 — 빌드에 박힌 기본값("ToGather", 투게더 로고 — index.html/
+  // manifest.webmanifest)은 한 배포가 여러 교회 도메인을 동시에 서빙하는 이 구조에서
+  // 특정 교회 전용으로 쓰일 수 없다. 이름은 교회 데이터가 있으면 항상 교체하고(홈 화면에
+  // "ToGather" 대신 교회명으로 추가되도록), 아이콘은 교회가 커스텀 이미지를 업로드했을
+  // 때만 교체한다(없으면 기본 ToGather 로고를 그대로 둔다).
   const originalManifestHrefRef = useRef(null);
   useEffect(() => {
+    const name = state.church?.name;
+    if (!name) return;
     const iconUrl = state.church?.profile?.appIconUrl;
-    if (!iconUrl) return;
 
-    const setLink = (rel, href) => {
-      let el = document.querySelector(`link[rel="${rel}"]`);
-      if (!el) {
-        el = document.createElement("link");
-        el.rel = rel;
-        document.head.appendChild(el);
-      }
-      el.href = href;
-    };
-    setLink("icon", iconUrl);
-    setLink("apple-touch-icon", iconUrl);
+    if (iconUrl) {
+      const setLink = (rel, href) => {
+        let el = document.querySelector(`link[rel="${rel}"]`);
+        if (!el) {
+          el = document.createElement("link");
+          el.rel = rel;
+          document.head.appendChild(el);
+        }
+        el.href = href;
+      };
+      setLink("icon", iconUrl);
+      setLink("apple-touch-icon", iconUrl);
+    }
 
     const manifestLink = document.querySelector('link[rel="manifest"]');
     if (!manifestLink) return;
@@ -195,14 +200,20 @@ export function ChurchProvider({ children, initialChurch }) {
       try {
         const res = await fetch(originalManifestHrefRef.current);
         const manifest = await res.json();
-        manifest.icons = [{ src: iconUrl, sizes: "any", type: "image/png" }];
+        // church.shortName은 쓰지 않는다 — church.config.js의 기본값("교회")이 그대로
+        // 남아있을 수 있는 필드라, 테넌트 응답이 그 필드를 안 내려주면 실제 교회명이 와도
+        // short_name만 계속 기본값으로 고정될 수 있다. name은 항상 테넌트 조회로 갱신되는
+        // 필드라 안전하다.
+        manifest.name = name;
+        manifest.short_name = name;
+        if (iconUrl) manifest.icons = [{ src: iconUrl, sizes: "any", type: "image/png" }];
         if (cancelled) return;
         objectUrl = URL.createObjectURL(
           new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }),
         );
         manifestLink.href = objectUrl;
       } catch (err) {
-        console.warn("[ChurchProvider] PWA manifest 아이콘 교체 실패 — 기본 아이콘을 유지합니다.", err);
+        console.warn("[ChurchProvider] PWA manifest 교체 실패 — 기본값을 유지합니다.", err);
       }
     })();
 
@@ -210,7 +221,7 @@ export function ChurchProvider({ children, initialChurch }) {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [state.church?.profile?.appIconUrl]);
+  }, [state.church?.name, state.church?.profile?.appIconUrl]);
 
   useEffect(() => {
     const applyPatch = (key, value) => {
