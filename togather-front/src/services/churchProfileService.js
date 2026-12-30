@@ -1,5 +1,6 @@
 import api from "./api";
 import { patchChurchCache } from "@/contexts/ChurchContext";
+import defaultConfig from "@/config/church.config";
 
 /**
  * @typedef {{ representativeImageUrl: string|null, slogan: string|null,
@@ -29,10 +30,14 @@ export async function getChurchProfile(churchId) {
 export async function updateChurchProfile(churchId, payload) {
   const res = await api.patch(`/church/admin/profile`, payload);
   const profileData = res.data.data;
-  // ChurchContext 부팅 시 병합 규칙과 동일하게 profile과 social.instagram을 함께 갱신한다
-  // (MainBanner/Footer 등 church.profile·social.instagram을 읽는 공개 화면이 재로그인 전까지
-  // 저장 전 값을 보여주는 문제를 막는다).
+  // ChurchContext 부팅 시 병합 규칙과 동일하게 profile·social.instagram·mainBanner.title을
+  // 함께 갱신한다(MainBanner/Footer 등 church.profile·social.instagram·mainBanner를 읽는
+  // 공개 화면이 재로그인 전까지 저장 전 값을 보여주는 문제를 막는다).
   patchChurchCache("profile", profileData);
   patchChurchCache("social", (prev) => ({ ...prev, instagram: profileData.instagramUrl ?? null }));
+  patchChurchCache("mainBanner", (prev) => ({
+    ...prev,
+    title: profileData.slogan || defaultConfig.mainBanner.title,
+  }));
   return profileData;
 }

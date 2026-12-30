@@ -78,7 +78,12 @@ function writeCachedChurch(church) {
   }
 }
 
-let applyChurchPatch = null;
+// 콜백 하나(변수)가 아니라 Set으로 관리한다 — 화면 어딘가에 ChurchProvider 인스턴스가
+// 둘 이상 동시에 떠 있는 상황(실수로 레이아웃이 중복 래핑하는 경우 등)에서, 한쪽
+// 인스턴스가 언마운트될 때 그 cleanup이 다른(아직 살아있는) 인스턴스의 콜백까지
+// null로 지워버려 patchChurchCache가 조용히 먹통이 되는 걸 막는다. 각 인스턴스가
+// 자기 콜백만 등록/해제하므로 서로 간섭하지 않는다.
+const churchPatchListeners = new Set();
 
 /**
  * churchIntroService 등 저장 API를 감싸는 서비스 모듈이 저장 성공 직후 호출한다.
@@ -90,7 +95,7 @@ let applyChurchPatch = null;
  * @param {unknown} value - 새 값, 또는 이전 값을 받아 새 값을 반환하는 함수
  */
 export function patchChurchCache(key, value) {
-  applyChurchPatch?.(key, value);
+  churchPatchListeners.forEach((apply) => apply(key, value));
 }
 
 /**
@@ -209,7 +214,7 @@ export function ChurchProvider({ children, initialChurch }) {
   }, [state.church?.profile?.appIconUrl]);
 
   useEffect(() => {
-    applyChurchPatch = (key, value) => {
+    const applyPatch = (key, value) => {
       setState((prev) => {
         const nextValue = typeof value === "function" ? value(prev.church[key]) : value;
         const church = { ...prev.church, [key]: nextValue };
@@ -217,8 +222,9 @@ export function ChurchProvider({ children, initialChurch }) {
         return { ...prev, church };
       });
     };
+    churchPatchListeners.add(applyPatch);
     return () => {
-      applyChurchPatch = null;
+      churchPatchListeners.delete(applyPatch);
     };
   }, []);
 

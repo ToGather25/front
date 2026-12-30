@@ -1,7 +1,7 @@
 import { Outlet, Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AuthProvider, useAuth } from "@/contexts/auth";
-import { ChurchProvider, useChurch } from "@/contexts/ChurchContext";
+import { useChurch } from "@/contexts/ChurchContext";
 import { MobileDrawerProvider } from "@/contexts/MobileDrawerContext";
 import ChurchLogo from "@/components/common/ChurchLogo";
 import Footer from "@/components/common/Footer";
@@ -929,13 +929,18 @@ function Layout() {
   );
 }
 
+// ChurchProvider는 여기서 다시 감싸지 않는다 — main.jsx가 이미 RouterProvider 전체를
+// 감싸고 있어서, 여기서 또 감싸면 "/"(RootLayout) 하위와 "/admin"(AdminLayout, 자체
+// ChurchProvider 없음) 하위가 서로 다른 ChurchProvider 인스턴스를 보게 된다. 그러면
+// 관리자 화면에서 저장 직후 반영에 쓰는 patchChurchCache(모듈 전역 콜백 하나만 존재)가
+// RootLayout 쪽 인스턴스가 마운트/언마운트될 때마다 엉뚱하게 덮어써지거나 null로 끊겨서,
+// "로그아웃 후 재로그인하면 방금 수정한 내용이 비어 보였다가 새로고침해야 나타나는" 버그가
+// 났었다 — main.jsx의 단일 인스턴스만 쓰도록 통일해서 고침.
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <ChurchProvider>
-        <ScrollToTop />
-        <Layout />
-      </ChurchProvider>
+      <ScrollToTop />
+      <Layout />
     </AuthProvider>
   );
 }

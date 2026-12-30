@@ -380,6 +380,28 @@ describe("ChurchContext", () => {
     expect(screen.getByTestId("greetingTitle").textContent).toBe("저장된 인사말");
   });
 
+  it("다른 곳에서 두 번째 ChurchProvider 인스턴스가 마운트/언마운트돼도, 원래 인스턴스의 patchChurchCache는 계속 동작한다(RootLayout이 자체 ChurchProvider를 또 감싸던 구조에서 관리자 화면(AdminLayout, main.jsx의 ChurchProvider만 씀)으로 이동할 때마다 RootLayout 쪽 인스턴스의 언마운트가 전역 콜백을 null로 끊어, 저장 직후 반영이 끊기던 버그 회귀 방지)", async () => {
+    mockEndpoints({ tenant: { id: 1, name: "교회A" } });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("교회A"));
+
+    // 예: "/"(RootLayout)에서 "/admin"(AdminLayout)으로 이동하며 다른 ChurchProvider
+    // 인스턴스가 잠깐 마운트됐다 언마운트된다.
+    const second = render(
+      <ChurchProvider>
+        <div />
+      </ChurchProvider>,
+    );
+    second.unmount();
+
+    act(() => patchChurchCache("name", "수정된교회A"));
+    expect(screen.getByTestId("name").textContent).toBe("수정된교회A");
+  });
+
   it("initialChurch가 주어지면 fetch를 생략하고 즉시 ready 상태다(테스트 주입용)", () => {
     render(
       <ChurchProvider initialChurch={{ ...defaultConfig, name: "주입교회" }}>
