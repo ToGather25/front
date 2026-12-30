@@ -62,18 +62,18 @@ export function GreetingTab({ church }) {
       />
       <div>
         <h2 className="text-sub-tit-3 font-bold text-grey-11 mb-1.5">{title}</h2>
-        <p className="text-body-5 text-primary font-medium">
+        <p className="text-body-4 text-primary font-medium">
           {church.name} 홈페이지를 방문해주셔서 감사합니다.
         </p>
       </div>
-      <div className="flex flex-col gap-3 text-body-5 text-grey-8 leading-relaxed">
+      <div className="flex flex-col gap-3 text-body-4 text-grey-8 leading-relaxed">
         {paragraphs.map((text, i) => (
           <p key={i} className="whitespace-pre-line">
             {text}
           </p>
         ))}
       </div>
-      <p className="text-body-5 text-grey-7 text-right">
+      <p className="text-body-4 text-grey-7 text-right">
         {signature.church} {signature.title}{" "}
         <span className="font-bold text-primary"><MemberNameLink memberId={signature.memberId} name={signature.name} /></span>
       </p>
@@ -93,7 +93,7 @@ export function VisionTab({ church }) {
         <h2 className="text-sub-tit-4 font-bold text-grey-11 mb-1.5 whitespace-pre-line">
           {mainTitle}
         </h2>
-        <p className="text-body-5 text-grey-7 whitespace-pre-line">{mainVerse}</p>
+        <p className="text-body-4 text-grey-7 whitespace-pre-line">{mainVerse}</p>
       </div>
       <div className="flex flex-col gap-3">
         {displayItems.map((item, i) => {
@@ -204,7 +204,7 @@ export function HistoryTab({ church }) {
     <div className="px-5 py-5 flex flex-col gap-6">
       <div>
         {description && (
-          <p className="text-body-5 text-grey-7 leading-relaxed whitespace-pre-line mb-3">
+          <p className="text-body-4 text-grey-7 leading-relaxed whitespace-pre-line mb-3">
             {description}
           </p>
         )}
@@ -386,17 +386,17 @@ function floorButtonLabel(floor) {
 function FloorOverviewTable({ floors }) {
   return (
     <div className="border border-bluegrey-2 rounded-lg overflow-hidden">
-      <div className="grid grid-cols-[4.5rem_1fr] bg-bluegrey-1 text-body-5 font-semibold text-grey-8">
+      <div className="grid grid-cols-[4.5rem_1fr] bg-bluegrey-1 text-body-4 font-semibold text-grey-8">
         <div className="px-4 py-2 text-center">층</div>
         <div className="px-4 py-2">시설</div>
       </div>
       <div className="divide-y divide-bluegrey-2">
         {floors.map(({ floor, rooms }) => (
           <div key={floor} className="grid grid-cols-[4.5rem_1fr]">
-            <div className="px-4 py-2.5 text-body-5 font-semibold text-grey-10 text-center">
+            <div className="px-4 py-2.5 text-body-4 font-semibold text-grey-10 text-center">
               {floor}
             </div>
-            <div className="px-4 py-2.5 text-body-5 text-grey-9">{rooms || "-"}</div>
+            <div className="px-4 py-2.5 text-body-4 text-grey-9">{rooms || "-"}</div>
           </div>
         ))}
       </div>
@@ -448,7 +448,7 @@ export function FloorTab({ church }) {
         <button
           type="button"
           onClick={() => setSelectedIdx(-1)}
-          className={`shrink-0 h-8 px-5 rounded-lg text-body-5 font-bold transition-colors ${
+          className={`shrink-0 h-8 px-5 rounded-lg text-body-4 font-bold transition-colors ${
             displayIdx === -1 ? "bg-primary border-primary text-white" : "bg-bluegrey-1 text-grey-7"
           }`}
         >
@@ -459,7 +459,7 @@ export function FloorTab({ church }) {
             key={floor}
             type="button"
             onClick={() => setSelectedIdx(idx)}
-            className={`shrink-0 h-8 px-5 rounded-lg text-body-5 font-bold transition-colors ${
+            className={`shrink-0 h-8 px-5 rounded-lg text-body-4 font-bold transition-colors ${
               idx === displayIdx
                 ? "bg-primary border-primary text-white"
                 : "bg-bluegrey-1 text-grey-7"
@@ -481,7 +481,7 @@ export function FloorTab({ church }) {
                 <button
                   type="button"
                   onClick={() => window.open(currentFloor.image, "_blank", "noopener,noreferrer")}
-                  className="text-body-5 text-grey-5"
+                  className="text-body-4 text-grey-5"
                 >
                   확대 +
                 </button>
@@ -498,7 +498,7 @@ export function FloorTab({ church }) {
                   className="w-full h-full object-cover rounded-lg"
                 />
               ) : (
-                <span className="text-body-5 text-grey-5">도면 준비중</span>
+                <span className="text-body-4 text-grey-5">도면 준비중</span>
               )}
             </div>
           </div>
@@ -506,7 +506,7 @@ export function FloorTab({ church }) {
           {rooms.length > 0 && (
             <div>
               <h3 className="text-body-4 font-bold text-grey-11 mb-2">{currentFloor.floor} 시설</h3>
-              <p className="py-3 px-4 border border-bluegrey-2 rounded-lg text-body-5 text-grey-10">
+              <p className="py-3 px-4 border border-bluegrey-2 rounded-lg text-body-4 text-grey-10">
                 {rooms.join(", ")}
               </p>
             </div>
@@ -631,7 +631,7 @@ export function DirectionTab({ church }) {
                   className="flex items-center gap-3 p-3.5 rounded-xl bg-white shadow-[var(--shadow-card-sm)]"
                 >
                   <span
-                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-body-5 font-bold text-white ${color}`}
+                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-body-4 font-bold text-white ${color}`}
                   >
                     {number ?? "·"}
                   </span>
@@ -756,10 +756,10 @@ function RouteCard({ route, index, open, onToggle }) {
                   <span
                     className={`w-2.5 h-2.5 rounded-full shrink-0 ${isEndpoint ? "border-2 border-primary" : "border-2 border-grey-4 bg-white"}`}
                   />
-                  <span className="flex-1 min-w-0 text-body-5 text-grey-9 hover:underline">
+                  <span className="flex-1 min-w-0 text-body-4 text-grey-9 hover:underline">
                     {wp.label}
                   </span>
-                  <span className="text-body-5 font-semibold text-primary">{wp.time}</span>
+                  <span className="text-body-4 font-semibold text-primary">{wp.time}</span>
                 </a>
               </li>
             );
