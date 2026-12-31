@@ -102,16 +102,14 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
                   >
                     수정
                   </button>
-                  {!issue.published && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteIssue(issue)}
-                      disabled={deletingIssueId === issue.id}
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
-                    >
-                      {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onDeleteIssue(issue)}
+                    disabled={deletingIssueId === issue.id}
+                    className="flex-1 px-3 py-1.5 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                  >
+                    {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
+                  </button>
                 </div>
               </div>
             ))}
@@ -161,21 +159,19 @@ function IssueListTable({ issues, loading, onOpenIssue, onDeleteIssue, deletingI
                           >
                             수정
                           </button>
-                          {/* 이미 발행된 호는 백엔드가 삭제를 거부하므로(409 JB003) 작성중(초안)인
-                              호에만 삭제 버튼을 보여준다. */}
-                          {!issue.published && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteIssue(issue);
-                              }}
-                              disabled={deletingIssueId === issue.id}
-                              className="px-2.5 py-1 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
-                            >
-                              {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
-                            </button>
-                          )}
+                          {/* 발행 여부와 무관하게 호를 완전히 삭제할 수 있다 — 발행된 호는
+                              onDeleteIssue(handleDeleteIssueRow)가 더 강한 경고 문구를 띄운다. */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteIssue(issue);
+                            }}
+                            disabled={deletingIssueId === issue.id}
+                            className="px-2.5 py-1 rounded-lg border border-red-300 text-body-5 text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                          >
+                            {deletingIssueId === issue.id ? "삭제 중..." : "삭제"}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -379,15 +375,18 @@ export default function JuboManage() {
     }
   }
 
-  // 목록(표)에서 바로 삭제 — 편집 화면을 열지 않고 해당 호만 지운다. 발행된 호는
-  // 목록에 삭제 버튼 자체가 없으니(IssueListTable) 여기서는 항상 초안이다.
+  // 목록(표)에서 바로 삭제 — 편집 화면을 열지 않고 해당 호만 지운다. 발행된 호(이미
+  // 공개 사이트에 노출된 적 있음)도 삭제할 수 있으므로, 그 경우엔 더 강한 경고 문구를
+  // 보여준다 — 특히 "현재 발행중"인 호를 지우면 공개 화면에 당장 뜨는 주보가 없어진다.
   async function handleDeleteIssueRow(issue) {
-    if (
-      !window.confirm(
-        `"${issue.issueNo}" 주보를 완전히 삭제하시겠습니까? 작성한 내용이 모두 사라지고 되돌릴 수 없습니다.`,
-      )
-    )
-      return;
+    const currentIssueId = issues.find((i) => i.published)?.id;
+    const warning =
+      issue.id === currentIssueId
+        ? `"${issue.issueNo}"는 지금 공개 사이트에 노출 중인 주보입니다. 삭제하면 당장 공개 화면에서 사라지고(연결된 설교가 있으면 연결만 해제됩니다), 되돌릴 수 없습니다. 정말 삭제하시겠습니까?`
+        : issue.published
+          ? `"${issue.issueNo}" 주보는 이미 발행된 적이 있습니다. 완전히 삭제하면(연결된 설교가 있으면 연결만 해제됩니다) 되돌릴 수 없습니다. 삭제하시겠습니까?`
+          : `"${issue.issueNo}" 주보를 완전히 삭제하시겠습니까? 작성한 내용이 모두 사라지고 되돌릴 수 없습니다.`;
+    if (!window.confirm(warning)) return;
     setDeletingIssueId(issue.id);
     try {
       await deleteJuboIssue(issue.id);

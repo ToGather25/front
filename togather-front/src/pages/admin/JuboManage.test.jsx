@@ -729,4 +729,21 @@ describe("JuboManage — 이전 주보 목록 / 재수정", () => {
     expect(await screen.findByRole("button", { name: "새 주보 발행" })).toBeInTheDocument();
     expect(screen.queryByDisplayValue("새벽예배")).not.toBeInTheDocument();
   });
+
+  it("목록에서 '현재 발행중'인 호도 삭제할 수 있고, 경고 문구가 더 강하다", async () => {
+    mockIssueListAndDetail();
+    api.delete.mockResolvedValue({ data: null });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderWithChurch(<JuboManage />, { withRouter: true });
+    const table = within(await screen.findByTestId("jubo-desktop-table"));
+
+    await user.click(table.getByRole("button", { name: "삭제" }));
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      '"제10-8"는 지금 공개 사이트에 노출 중인 주보입니다. 삭제하면 당장 공개 화면에서 사라지고(연결된 설교가 있으면 연결만 해제됩니다), 되돌릴 수 없습니다. 정말 삭제하시겠습니까?',
+    );
+    await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/church/admin/jubo/42"));
+    expect(await screen.findByText("삭제되었습니다")).toBeInTheDocument();
+  });
 });
