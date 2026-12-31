@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import { useState } from "react";
+import Modal from "@/components/admin/common/Modal";
 import { useToast } from "@/contexts/ToastContext";
-import IcoClose from "@/assets/web-icon/popup-close.svg";
 
 const SEARCH_TIPS = [
   { label: "도로명 + 건물번호", examples: ["판교역로 166", "제주 첨단로 242"] },
@@ -33,14 +32,6 @@ export default function KakaoAddressSearchModal({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
-
-  useEffect(() => {
-    function onKeyDown(e) {
-      if (e.key === "Escape") onCancel?.();
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onCancel]);
 
   function handleSearch(e) {
     e.preventDefault();
@@ -77,110 +68,80 @@ export default function KakaoAddressSearchModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-      onClick={onCancel}
-    >
-      <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-6 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] flex flex-col shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <MobilePageHeader
-          title={title}
-          onBack={onCancel}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <div className="hidden md:flex items-center gap-1 mb-4">
-          <h3 className="flex-1 text-sub-tit-5 font-bold text-grey-11">
-            {title}
-          </h3>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label="닫기"
-            className="w-3 h-3 mb-2 flex items-center justify-center rounded-lg transition-colors"
+    <Modal title={title} onClose={onCancel} zIndex={200}>
+      <form onSubmit={handleSearch} className="flex gap-2 mb-3 shrink-0">
+        <div className="relative flex-1">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-grey-4"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
           >
-            <img src={IcoClose} className="w-4 h-4" alt="" />
-          </button>
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
+          </svg>
+          <input
+            autoFocus
+            className="w-full border border-grey-3 rounded-xl pl-9 pr-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors"
+            placeholder="도로명, 지번 주소 또는 건물·장소명을 입력하세요"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
+        <button
+          type="submit"
+          disabled={searching}
+          className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
+        >
+          {searching ? "검색 중..." : "검색"}
+        </button>
+      </form>
 
-        <div className="flex-1 min-h-0 flex flex-col px-5 pb-5 md:p-0">
-          <form onSubmit={handleSearch} className="flex gap-2 mb-3">
-            <div className="relative flex-1">
-              <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-grey-4"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-              </svg>
-              <input
-                autoFocus
-                className="w-full border border-grey-3 rounded-xl pl-9 pr-3.5 py-2.5 text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors"
-                placeholder="도로명, 지번 주소 또는 건물·장소명을 입력하세요"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={searching}
-              className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-4 font-semibold hover:bg-blue-8 disabled:opacity-50 transition-colors"
-            >
-              {searching ? "검색 중..." : "검색"}
-            </button>
-          </form>
-
-          {results === null && (
-            <div className="bg-grey-1 rounded-xl p-5 mb-1 text-grey-6">
-              <p className="text-body-4 font-semibold text-grey-8 mb-2 text-center">
-                검색 Tip
-              </p>
-              <ul className="flex flex-col gap-2">
-                {SEARCH_TIPS.map((TIP) => (
-                  <li key={TIP.label} className="text-caption">
-                    <span className="text-grey-7">{TIP.label}</span>
-                    <span className="text-grey-5">
-                      {" "}
-                      · 예) {TIP.examples.join(", ")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
-            {results?.map((place) => (
-              <button
-                key={place.id}
-                type="button"
-                onClick={() => pick(place)}
-                className="text-left border border-grey-2 rounded-xl p-3 hover:border-primary transition-colors"
-              >
-                <p className="text-body-4 font-semibold text-grey-10">
-                  {place.place_name}
-                </p>
-                <p className="text-body-5 text-grey-6 mt-0.5">
-                  {place.road_address_name && (
-                    <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded text-caption font-medium bg-blue-1 text-blue-7">
-                      도로명
-                    </span>
-                  )}
-                  {place.road_address_name || place.address_name}
-                </p>
-              </button>
+      {results === null && (
+        <div className="bg-grey-1 rounded-xl p-5 mb-1 text-grey-6 shrink-0">
+          <p className="text-body-4 font-semibold text-grey-8 mb-2 text-center">검색 Tip</p>
+          <ul className="flex flex-col gap-2">
+            {SEARCH_TIPS.map((TIP) => (
+              <li key={TIP.label} className="text-caption">
+                <span className="text-grey-7">{TIP.label}</span>
+                <span className="text-grey-5"> · 예) {TIP.examples.join(", ")}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </div>
-    </div>
+      )}
+
+      {results?.length === 0 && (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-body-5 text-grey-5 text-center">검색 결과가 없습니다.</p>
+        </div>
+      )}
+
+      {results?.length > 0 && (
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+          {results.map((place) => (
+            <button
+              key={place.id}
+              type="button"
+              onClick={() => pick(place)}
+              className="text-left border border-grey-2 rounded-xl p-3 hover:border-primary transition-colors"
+            >
+              <p className="text-body-4 font-semibold text-grey-10">{place.place_name}</p>
+              <p className="text-body-5 text-grey-6 mt-0.5">
+                {place.road_address_name && (
+                  <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded text-caption font-medium bg-blue-1 text-blue-7">
+                    도로명
+                  </span>
+                )}
+                {place.road_address_name || place.address_name}
+              </p>
+            </button>
+          ))}
+        </div>
+      )}
+    </Modal>
   );
 }

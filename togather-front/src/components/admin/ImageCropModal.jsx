@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import IcoClose from "@/assets/mob-icon/Icon_Default_Button.svg";
 
 /**
  * 업로드 전 간단한 크롭(위치 이동 + 확대) 모달 — 외부 크롭 라이브러리 없이 캔버스로
@@ -161,15 +161,22 @@ export default function ImageCropModal({ file, aspect, onCancel, onConfirm }) {
       style={{ background: "rgba(0,0,0,.6)" }}
     >
       <div className="bg-white w-full h-full md:w-auto md:h-auto rounded-none md:rounded-2xl md:p-6 shadow-2xl flex flex-col items-center gap-4">
-        <MobilePageHeader
-          title="이미지 위치 조정"
-          onBack={onCancel}
-          showMenuButton={false}
-          className="w-full md:hidden"
-        />
-        <h3 className="hidden md:block w-full text-sub-tit-5 font-bold text-grey-11">
-          이미지 위치 조정
-        </h3>
+        <div
+          className="w-full flex items-center gap-2 px-5 pb-0 md:px-0"
+          style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
+        >
+          <h3 className="flex-1 text-body-3 md:text-sub-tit-5 font-bold text-grey-11">
+            이미지 위치 조정
+          </h3>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="닫기"
+            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full hover:bg-grey-1 transition-colors"
+          >
+            <img src={IcoClose} className="w-4 h-4" alt="" />
+          </button>
+        </div>
 
         <div className="flex-1 md:flex-none flex flex-col items-center justify-center gap-4 w-full px-5 md:px-0">
           <div

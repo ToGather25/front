@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getMembers, getMemberDetail } from "@/services/memberService";
 import { useToast } from "@/contexts/ToastContext";
 import { formatDotDate } from "@/utils/date";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
-import IcoClose from "@/assets/web-icon/popup-close.svg";
+import Modal from "@/components/admin/common/Modal";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-3.5 py-2.5 text-body-5 md:text-body-4 text-grey-10 focus:outline-none focus:border-primary transition-colors";
@@ -35,14 +34,6 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
   const [searching, setSearching] = useState(false);
   const [selectingId, setSelectingId] = useState(null);
 
-  useEffect(() => {
-    function onKeyDown(e) {
-      if (e.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   async function handleSearch() {
     if (!keyword.trim()) return;
     setSearching(true);
@@ -64,91 +55,55 @@ function MemberSearchModal({ churchId, initialKeyword, onSelect, onClose }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-      onClick={onClose}
-    >
-      <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-6 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <MobilePageHeader
-          title="교적부 검색"
-          onBack={onClose}
-          showMenuButton={false}
-          className="md:hidden"
+    <Modal title="교적부 검색" onClose={onClose} zIndex={200}>
+      <div className="flex items-center gap-2 mb-3 shrink-0">
+        <input
+          autoFocus
+          className={`${inputCls} flex-1`}
+          placeholder="이름으로 교적부 검색"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleSearch())}
         />
-        <div className="hidden md:flex items-center gap-1 mb-4">
-          <h3 className="flex-1 text-body-3 font-bold text-grey-11">
-            교적부 검색
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
-          >
-            <img src={IcoClose} className="w-4 h-4" alt="" />
-          </button>
-        </div>
-        <div className="px-5 pb-5 md:p-0 flex-1 flex flex-col min-h-0">
-          <div className="flex items-center gap-2 mb-3">
-            <input
-              autoFocus
-              className={`${inputCls} flex-1`}
-              placeholder="이름으로 교적부 검색"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onKeyDown={(e) =>
-                e.key === "Enter" && (e.preventDefault(), handleSearch())
-              }
-            />
-            <button
-              type="button"
-              onClick={handleSearch}
-              disabled={searching}
-              className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-            >
-              {searching ? "검색 중..." : "검색"}
-            </button>
-          </div>
-          {results && results.length === 0 && (
-            <div className="flex-1 flex items-center justify-center">
-              <p className="text-body-5 text-grey-5 text-center">
-                검색 결과가 없습니다.
-              </p>
-            </div>
-          )}
-          {results && results.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              {results.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={selectingId != null}
-                  onClick={() => handleSelect(m)}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors disabled:opacity-50"
-                >
-                  {selectingId === m.id ? (
-                    "불러오는 중..."
-                  ) : (
-                    <>
-                      <span className="font-semibold">{m.name}</span>
-                      {m.birthDate && (
-                        <span className="text-grey-5">
-                          {formatDotDate(m.birthDate)}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={handleSearch}
+          disabled={searching}
+          className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-white text-body-5 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+        >
+          {searching ? "검색 중..." : "검색"}
+        </button>
       </div>
-    </div>
+      {results && results.length === 0 && (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-body-5 text-grey-5 text-center">검색 결과가 없습니다.</p>
+        </div>
+      )}
+      {results && results.length > 0 && (
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5">
+          {results.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              disabled={selectingId != null}
+              onClick={() => handleSelect(m)}
+              className="flex items-center justify-between px-3 py-2 rounded-lg border border-grey-2 hover:border-primary text-body-5 text-grey-9 transition-colors disabled:opacity-50"
+            >
+              {selectingId === m.id ? (
+                "불러오는 중..."
+              ) : (
+                <>
+                  <span className="font-semibold">{m.name}</span>
+                  {m.birthDate && (
+                    <span className="text-grey-5">{formatDotDate(m.birthDate)}</span>
+                  )}
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </Modal>
   );
 }
 
