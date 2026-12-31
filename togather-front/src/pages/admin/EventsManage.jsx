@@ -17,14 +17,13 @@ import {
 import { formatDotDate, formatTimeRange } from "@/utils/date";
 import { getRegistrationState } from "@/utils/eventStatus";
 import IcoSearch from "@/assets/web-icon/search-grey.svg";
-import IcoClose from "@/assets/web-icon/popup-close.svg";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useToast } from "@/contexts/ToastContext";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import Modal from "@/components/admin/common/Modal";
 import DatePicker, { DatePickerPopover } from "@/components/ui/DatePicker";
 
 const inputCls =
@@ -272,143 +271,13 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-640)] md:max-h-[90vh] overflow-y-auto shadow-2xl">
-        {leaveGuardModal}
-        <MobilePageHeader
-          title={isEdit ? "일정 수정" : "새 일정 등록"}
-          onBack={requestClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          {isEdit ? "일정 수정" : "새 일정 등록"}
-        </h3>
-        <div className="px-5 pb-5 md:p-0">
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className={labelCls}>일정명</label>
-              <input
-                className={inputCls}
-                value={form.title}
-                onChange={set("title")}
-                placeholder="일정명"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>주최 부서</label>
-                <select
-                  className={`${inputCls} bg-white`}
-                  value={form.department}
-                  onChange={set("department")}
-                >
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>장소</label>
-                <input
-                  className={inputCls}
-                  value={form.location}
-                  onChange={set("location")}
-                  placeholder="장소"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <EventDateField
-                label="일정 날짜"
-                ariaLabel="일정 날짜"
-                value={form.date}
-                onChange={(v) => setForm((prev) => ({ ...prev, date: v }))}
-              />
-              <EventTimeField
-                label="시작 시간"
-                ariaLabel="시작 시간"
-                value={form.startTime}
-                onChange={(v) => setForm((prev) => ({ ...prev, startTime: v }))}
-              />
-              <EventTimeField
-                label="종료 시간"
-                ariaLabel="종료 시간"
-                value={form.endTime}
-                onChange={(v) => setForm((prev) => ({ ...prev, endTime: v }))}
-              />
-            </div>
-            {fieldError && (
-              <p className="text-body-5 text-red-500 -mt-2">{fieldError}</p>
-            )}
-
-            <div>
-              <label className={labelCls}>상세 내용</label>
-              <textarea
-                rows={6}
-                className={`${inputCls} resize-none`}
-                value={form.description}
-                onChange={set("description")}
-                placeholder="일정 내용을 입력하세요"
-              />
-              <p className="text-body-5 text-grey-5 mt-1">
-                줄바꿈은 그대로 반영됩니다.
-              </p>
-            </div>
-
-            <ImageUploadField
-              id="event-image"
-              label="대표 이미지"
-              value={form.imageUrl}
-              onChange={(url) =>
-                setForm((prev) => ({ ...prev, imageUrl: url }))
-              }
-              hint="* 비워두면 기본 배너가 표시됩니다"
-            />
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.canRegister}
-                onChange={set("canRegister")}
-                className="w-4 h-4 accent-primary"
-              />
-              <span className="text-body-5 md:text-body-4 text-grey-8">
-                신청 받기
-              </span>
-            </label>
-
-            {form.canRegister && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
-                <div>
-                  <label className={labelCls}>정원</label>
-                  <input
-                    type="number"
-                    min="0"
-                    className={inputCls}
-                    value={form.capacity}
-                    onChange={set("capacity")}
-                    placeholder="비우면 제한 없음"
-                  />
-                </div>
-                <div>
-                  <label className={labelCls}>신청 시작일</label>
-                  <DatePicker value={form.registrationStart} onChange={set("registrationStart")} />
-                </div>
-                <div>
-                  <label className={labelCls}>신청 마감일</label>
-                  <DatePicker value={form.registrationEnd} onChange={set("registrationEnd")} />
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-3 justify-end mt-6">
+    <>
+      {leaveGuardModal}
+      <Modal
+        title={isEdit ? "일정 수정" : "새 일정 등록"}
+        onClose={requestClose}
+        footer={
+          <>
             <button
               onClick={requestClose}
               className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
@@ -422,10 +291,122 @@ function EventFormModal({ event, categories, onClose, onSave, saving }) {
             >
               {saving ? "저장 중..." : isEdit ? "저장" : "등록"}
             </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className={labelCls}>일정명</label>
+            <input
+              className={inputCls}
+              value={form.title}
+              onChange={set("title")}
+              placeholder="일정명"
+            />
           </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>주최 부서</label>
+              <select
+                className={`${inputCls} bg-white`}
+                value={form.department}
+                onChange={set("department")}
+              >
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>장소</label>
+              <input
+                className={inputCls}
+                value={form.location}
+                onChange={set("location")}
+                placeholder="장소"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <EventDateField
+              label="일정 날짜"
+              ariaLabel="일정 날짜"
+              value={form.date}
+              onChange={(v) => setForm((prev) => ({ ...prev, date: v }))}
+            />
+            <EventTimeField
+              label="시작 시간"
+              ariaLabel="시작 시간"
+              value={form.startTime}
+              onChange={(v) => setForm((prev) => ({ ...prev, startTime: v }))}
+            />
+            <EventTimeField
+              label="종료 시간"
+              ariaLabel="종료 시간"
+              value={form.endTime}
+              onChange={(v) => setForm((prev) => ({ ...prev, endTime: v }))}
+            />
+          </div>
+          {fieldError && <p className="text-body-5 text-red-500 -mt-2">{fieldError}</p>}
+
+          <div>
+            <label className={labelCls}>상세 내용</label>
+            <textarea
+              rows={6}
+              className={`${inputCls} resize-none`}
+              value={form.description}
+              onChange={set("description")}
+              placeholder="일정 내용을 입력하세요"
+            />
+            <p className="text-body-5 text-grey-5 mt-1">줄바꿈은 그대로 반영됩니다.</p>
+          </div>
+
+          <ImageUploadField
+            id="event-image"
+            label="대표 이미지"
+            value={form.imageUrl}
+            onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+            hint="* 비워두면 기본 배너가 표시됩니다"
+          />
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.canRegister}
+              onChange={set("canRegister")}
+              className="w-4 h-4 accent-primary"
+            />
+            <span className="text-body-5 md:text-body-4 text-grey-8">신청 받기</span>
+          </label>
+
+          {form.canRegister && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pl-6 border-l-2 border-grey-2">
+              <div>
+                <label className={labelCls}>정원</label>
+                <input
+                  type="number"
+                  min="0"
+                  className={inputCls}
+                  value={form.capacity}
+                  onChange={set("capacity")}
+                  placeholder="비우면 제한 없음"
+                />
+              </div>
+              <div>
+                <label className={labelCls}>신청 시작일</label>
+                <DatePicker value={form.registrationStart} onChange={set("registrationStart")} />
+              </div>
+              <div>
+                <label className={labelCls}>신청 마감일</label>
+                <DatePicker value={form.registrationEnd} onChange={set("registrationEnd")} />
+              </div>
+            </div>
+          )}
         </div>
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }
 
@@ -442,65 +423,37 @@ function EventRegistrationsModal({ event, onClose }) {
   );
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-        <MobilePageHeader
-          title={`${event.title} 신청자 명단`}
-          onBack={onClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <div className="hidden md:flex items-center gap-1 mb-6">
-          <h3 className="flex-1 text-sub-tit-4 font-bold text-grey-11">
-            {event.title} 신청자 명단
-          </h3>
-          <button
-            onClick={onClose}
-            aria-label="닫기"
-            className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
-            type="button"
-          >
-            <img src={IcoClose} className="w-4 h-4" alt="" />
-          </button>
+    <Modal title={`${event.title} 신청자 명단`} onClose={onClose}>
+      {loading ? (
+        <div className="flex-1 flex items-center justify-center">
+          <BubbleLoader size="sm" />
         </div>
-        <div className="px-5 pb-5 md:p-0">
-          {loading ? (
-            <div className="flex justify-center py-8">
-              <BubbleLoader size="sm" />
-            </div>
-          ) : error ? (
-            <div className="text-center py-8">
-              <p className="text-body-5 md:text-body-4 text-grey-5 mb-2">
-                신청자 명단을 불러오지 못했습니다.
-              </p>
-            </div>
-          ) : registrations.length === 0 ? (
-            <p className="text-body-5 md:text-body-4 text-grey-5 text-center py-8">
-              신청자가 없습니다.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {registrations.map((r, i) => (
-                <li
-                  key={i}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-grey-2"
-                >
-                  <span className="text-body-5 md:text-body-4 text-grey-9">
-                    <MemberNameLink memberId={r.memberId} name={r.name} />
-                  </span>
-                  <span className="text-body-5 text-grey-6">
-                    {r.contact ?? r.phone ?? "-"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+      ) : error ? (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-body-5 md:text-body-4 text-grey-5 text-center">
+            신청자 명단을 불러오지 못했습니다.
+          </p>
         </div>
-      </div>
-    </div>
+      ) : registrations.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-body-5 md:text-body-4 text-grey-5 text-center">신청자가 없습니다.</p>
+        </div>
+      ) : (
+        <ul className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+          {registrations.map((r, i) => (
+            <li
+              key={i}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-grey-2"
+            >
+              <span className="text-body-5 md:text-body-4 text-grey-9">
+                <MemberNameLink memberId={r.memberId} name={r.name} />
+              </span>
+              <span className="text-body-5 text-grey-6">{r.contact ?? r.phone ?? "-"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
   );
 }
 

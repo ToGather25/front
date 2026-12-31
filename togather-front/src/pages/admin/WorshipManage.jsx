@@ -27,7 +27,7 @@ import JuboLinkModal from "@/components/admin/worship/JuboLinkModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useToast } from "@/contexts/ToastContext";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import Modal from "@/components/admin/common/Modal";
 import DatePicker from "@/components/ui/DatePicker";
 
 // 서버에서 한 번에 받아오는 상한 — 화면 쪽 10개씩 페이지네이션(필터링 후 클라이언트에서
@@ -188,81 +188,13 @@ function SermonModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-600)] md:max-h-[80vh] overflow-y-auto shadow-2xl">
-        {leaveGuardModal}
-        <MobilePageHeader
-          title={isEdit ? "설교 수정" : "설교 등록"}
-          onBack={requestClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          {isEdit ? "설교 수정" : "설교 등록"}
-        </h3>
-        <div className="px-5 pb-5 md:p-0">
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>날짜</label>
-                <DatePicker aria-label="날짜" value={form.sermonDate} onChange={set("sermonDate")} />
-              </div>
-              <div>
-                <label className={labelCls}>예배 구분</label>
-                <select
-                  className={`${inputCls} bg-white`}
-                  value={form.worshipType}
-                  onChange={set("worshipType")}
-                >
-                  {serviceTypes.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className={labelCls}>설교 제목</label>
-              <input
-                className={inputCls}
-                placeholder="설교 제목 입력"
-                value={form.title}
-                onChange={set("title")}
-              />
-            </div>
-            <MemberPicker
-              churchId={churchId}
-              label="설교자"
-              value={form.preacher}
-              onChange={(v, memberId) =>
-                setForm((prev) => ({
-                  ...prev,
-                  preacher: v,
-                  preacherMemberId: memberId,
-                }))
-              }
-            />
-            <ScriptureRangePicker
-              value={form.scripture}
-              onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
-            />
-            <div>
-              <label className={labelCls}>유튜브 영상</label>
-              <YoutubeImportPanel
-                churchId={churchId}
-                onSelect={handleYoutubeSelect}
-              />
-              <input
-                className={`${inputCls} mt-2`}
-                placeholder="또는 watch?v= 뒤의 영상 ID를 직접 입력하세요"
-                value={form.youtubeVideoId}
-                onChange={set("youtubeVideoId")}
-              />
-            </div>
-          </div>
-          <div className="flex gap-3 justify-end mt-7">
+    <>
+      {leaveGuardModal}
+      <Modal
+        title={isEdit ? "설교 수정" : "설교 등록"}
+        onClose={requestClose}
+        footer={
+          <>
             <button
               onClick={requestClose}
               disabled={saving}
@@ -275,18 +207,64 @@ function SermonModal({
               disabled={saving}
               className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
             >
-              {saving
-                ? isEdit
-                  ? "수정 중..."
-                  : "등록 중..."
-                : isEdit
-                  ? "수정"
-                  : "등록"}
+              {saving ? (isEdit ? "수정 중..." : "등록 중...") : isEdit ? "수정" : "등록"}
             </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>날짜</label>
+              <DatePicker aria-label="날짜" value={form.sermonDate} onChange={set("sermonDate")} />
+            </div>
+            <div>
+              <label className={labelCls}>예배 구분</label>
+              <select
+                className={`${inputCls} bg-white`}
+                value={form.worshipType}
+                onChange={set("worshipType")}
+              >
+                {serviceTypes.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>설교 제목</label>
+            <input
+              className={inputCls}
+              placeholder="설교 제목 입력"
+              value={form.title}
+              onChange={set("title")}
+            />
+          </div>
+          <MemberPicker
+            churchId={churchId}
+            label="설교자"
+            value={form.preacher}
+            onChange={(v, memberId) =>
+              setForm((prev) => ({ ...prev, preacher: v, preacherMemberId: memberId }))
+            }
+          />
+          <ScriptureRangePicker
+            value={form.scripture}
+            onChange={(v) => setForm((prev) => ({ ...prev, scripture: v }))}
+          />
+          <div>
+            <label className={labelCls}>유튜브 영상</label>
+            <YoutubeImportPanel churchId={churchId} onSelect={handleYoutubeSelect} />
+            <input
+              className={`${inputCls} mt-2`}
+              placeholder="또는 watch?v= 뒤의 영상 ID를 직접 입력하세요"
+              value={form.youtubeVideoId}
+              onChange={set("youtubeVideoId")}
+            />
           </div>
         </div>
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }
 
@@ -302,101 +280,80 @@ function BroadcastPanel({
   const [scheduledAt, setScheduledAt] = useState("");
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-      onClick={onClose}
+    <Modal
+      title="방송 관리"
+      onClose={onClose}
+      footer={
+        <button
+          onClick={onClose}
+          className="w-full py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+        >
+          닫기
+        </button>
+      }
     >
-      <div
-        className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <MobilePageHeader
-          title="방송 관리"
-          onBack={onClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          방송 관리
-        </h3>
-        <div className="px-5 pb-5 md:p-0">
-          {!broadcast ? (
-            <div className="flex flex-col gap-4">
-              <div>
-                <label className={labelCls}>유튜브 라이브 URL</label>
-                <input
-                  className={inputCls}
-                  placeholder="https://youtube.com/live/..."
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                />
-              </div>
-              <div>
-                <label htmlFor="broadcast-scheduled-at" className={labelCls}>
-                  예정 시각
-                </label>
-                <input
-                  id="broadcast-scheduled-at"
-                  type="datetime-local"
-                  className={inputCls}
-                  value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
-                />
-              </div>
-              <button
-                onClick={() =>
-                  onSchedule({
-                    youtubeLiveUrl: url,
-                    scheduledStartAt: scheduledAt,
-                  })
-                }
-                disabled={!url || !scheduledAt || scheduling}
-                className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
-              >
-                {scheduling ? "예약 중..." : "예약"}
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-5 md:text-body-4 font-semibold bg-blue-1 text-primary">
-                {BROADCAST_LABEL[broadcast.status]}
-              </span>
-              {broadcast.status === "BEFORE" && (
-                <button
-                  onClick={onStart}
-                  disabled={scheduling}
-                  className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
-                >
-                  {scheduling ? "시작 중..." : "방송 시작"}
-                </button>
-              )}
-              {broadcast.status === "LIVE" && (
-                <button
-                  onClick={onEnd}
-                  disabled={scheduling}
-                  className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-5 md:text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
-                >
-                  {scheduling ? "종료 중..." : "방송 종료"}
-                </button>
-              )}
-              <p className="text-body-5 text-grey-5">
-                이 방송 상태는 이 브라우저 세션에서만 추적됩니다. 새로고침하거나
-                이 설교를 삭제하면 화면에서 사라지지만, 이미 시작한 방송은
-                서버에서 계속 진행되며 다시 종료할 수 없습니다. 방송을 종료한 뒤
-                페이지를 벗어나 주세요.
-              </p>
-            </div>
-          )}
+      {!broadcast ? (
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className={labelCls}>유튜브 라이브 URL</label>
+            <input
+              className={inputCls}
+              placeholder="https://youtube.com/live/..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="broadcast-scheduled-at" className={labelCls}>
+              예정 시각
+            </label>
+            <input
+              id="broadcast-scheduled-at"
+              type="datetime-local"
+              className={inputCls}
+              value={scheduledAt}
+              onChange={(e) => setScheduledAt(e.target.value)}
+            />
+          </div>
           <button
-            onClick={onClose}
-            className="mt-6 w-full py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
+            onClick={() => onSchedule({ youtubeLiveUrl: url, scheduledStartAt: scheduledAt })}
+            disabled={!url || !scheduledAt || scheduling}
+            className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
           >
-            닫기
+            {scheduling ? "예약 중..." : "예약"}
           </button>
         </div>
-      </div>
-    </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <span className="inline-flex w-fit px-3 py-1 rounded-full text-body-5 md:text-body-4 font-semibold bg-blue-1 text-primary">
+            {BROADCAST_LABEL[broadcast.status]}
+          </span>
+          {broadcast.status === "BEFORE" && (
+            <button
+              onClick={onStart}
+              disabled={scheduling}
+              className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 transition-colors disabled:opacity-50"
+            >
+              {scheduling ? "시작 중..." : "방송 시작"}
+            </button>
+          )}
+          {broadcast.status === "LIVE" && (
+            <button
+              onClick={onEnd}
+              disabled={scheduling}
+              className="px-6 py-2.5 rounded-xl bg-red-500 text-white text-body-5 md:text-body-4 font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+            >
+              {scheduling ? "종료 중..." : "방송 종료"}
+            </button>
+          )}
+          <p className="text-body-5 text-grey-5">
+            이 방송 상태는 이 브라우저 세션에서만 추적됩니다. 새로고침하거나 이 설교를 삭제하면
+            화면에서 사라지지만, 이미 시작한 방송은 서버에서 계속 진행되며 다시 종료할 수
+            없습니다. 방송을 종료한 뒤 페이지를 벗어나 주세요.
+          </p>
+        </div>
+      )}
+    </Modal>
   );
 }
 

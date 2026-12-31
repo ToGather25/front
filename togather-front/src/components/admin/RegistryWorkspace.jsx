@@ -8,7 +8,7 @@ import MemberPicker from "@/components/admin/common/MemberPicker";
 import BubbleLoader from "@/components/common/BubbleLoader";
 import NumberedPagination from "@/components/common/NumberedPagination";
 import ImageUploadField from "@/components/admin/ImageUploadField";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import Modal from "@/components/admin/common/Modal";
 import KakaoAddressSearchModal from "@/components/admin/KakaoAddressSearchModal";
 import { useToast } from "@/contexts/ToastContext";
 import {
@@ -18,7 +18,6 @@ import {
 } from "@/services/registryService";
 import { josaI } from "@/utils/korean";
 import { formatPhone } from "@/utils/phone";
-import IcoClose from "@/assets/web-icon/popup-close.svg";
 import ChevronLeft from "@/assets/mob-icon/chevron-left.svg";
 import Disclosure from "@/components/admin/common/Disclosure";
 import DatePicker from "@/components/ui/DatePicker";
@@ -1370,31 +1369,24 @@ function AffiliationModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-        <MobilePageHeader
-          title={isEdit ? "소속 수정" : "소속 추가"}
-          onBack={onClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          {isEdit ? "소속 수정" : "소속 추가"}
-        </h3>
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-4 px-5 pb-5 md:p-0"
-        >
+    <form onSubmit={handleSubmit} className="contents">
+      <Modal
+        title={isEdit ? "소속 수정" : "소속 추가"}
+        onClose={onClose}
+        footer={
+          <>
+            <button type="button" className={secondary} onClick={onClose}>
+              취소
+            </button>
+            <button className={button} disabled={saving}>
+              {saving ? "저장 중..." : "저장"}
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
           <Field label="소속 구분">
-            <select
-              className={input}
-              disabled={isEdit}
-              value={form.type}
-              onChange={set("type")}
-            >
+            <select className={input} disabled={isEdit} value={form.type} onChange={set("type")}>
               {Object.entries(types).map(([key, label]) => (
                 <option value={key} key={key}>
                   {label}
@@ -1412,11 +1404,7 @@ function AffiliationModal({
             />
           </Field>
           <Field label="상위 소속">
-            <select
-              className={input}
-              value={form.parentId || ""}
-              onChange={set("parentId")}
-            >
+            <select className={input} value={form.parentId || ""} onChange={set("parentId")}>
               <option value="">없음</option>
               {allAffiliations
                 .filter((a) => a.type === form.type && a.id !== affiliation?.id)
@@ -1428,12 +1416,7 @@ function AffiliationModal({
             </select>
           </Field>
           <Field label="정렬 순서">
-            <input
-              type="number"
-              className={input}
-              value={form.sortOrder}
-              onChange={set("sortOrder")}
-            />
+            <input type="number" className={input} value={form.sortOrder} onChange={set("sortOrder")} />
           </Field>
           <MemberPicker
             churchId={churchId}
@@ -1452,17 +1435,9 @@ function AffiliationModal({
               className="w-4 h-4 md:w-5 md:h-5 accent-primary"
             />
           </Field>
-          <div className="flex justify-end gap-2 mt-2">
-            <button type="button" className={secondary} onClick={onClose}>
-              취소
-            </button>
-            <button className={button} disabled={saving}>
-              {saving ? "저장 중..." : "저장"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </Modal>
+    </form>
   );
 }
 
@@ -2016,65 +1991,46 @@ export function Changes() {
       </Loaded>
       {action.error && <Message error>{action.error}</Message>}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ background: "rgba(0,0,0,.45)" }}
-        >
-          <div className="relative bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setViewing(null)}
-              aria-label="닫기"
-              className="absolute top-4 right-4 text-grey-5 hover:text-grey-8 transition-colors"
-            >
-              <img src={IcoClose} className="w-4 h-4" alt="" />
+        <Modal
+          title={`${viewing.memberName} 프로필 사진`}
+          onClose={() => setViewing(null)}
+          footer={
+            <button type="button" className={button} onClick={() => setViewing(null)}>
+              확인
             </button>
-            <h3 className="text-sub-tit-5 md:text-sub-tit-4 font-bold text-grey-11 mb-6">
-              {viewing.memberName} 프로필 사진
-            </h3>
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div>
-                <p className="text-body-5 text-grey-6 mb-2">변경 전</p>
-                {viewing.before ? (
-                  <img
-                    src={viewing.before}
-                    alt="변경 전 사진"
-                    className="w-full aspect-square rounded-xl object-cover border border-grey-3"
-                  />
-                ) : (
-                  <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
-                    입력 전
-                  </div>
-                )}
-              </div>
-              <div>
-                <p className="text-body-5 text-primary font-semibold mb-2">
-                  변경 후
-                </p>
-                {viewing.after ? (
-                  <img
-                    src={viewing.after}
-                    alt="변경 후 사진"
-                    className="w-full aspect-square rounded-xl object-cover border border-primary"
-                  />
-                ) : (
-                  <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
-                    입력 전
-                  </div>
-                )}
-              </div>
+          }
+        >
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-body-5 text-grey-6 mb-2">변경 전</p>
+              {viewing.before ? (
+                <img
+                  src={viewing.before}
+                  alt="변경 전 사진"
+                  className="w-full aspect-square rounded-xl object-cover border border-grey-3"
+                />
+              ) : (
+                <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
+                  입력 전
+                </div>
+              )}
             </div>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className={button}
-                onClick={() => setViewing(null)}
-              >
-                확인
-              </button>
+            <div>
+              <p className="text-body-5 text-primary font-semibold mb-2">변경 후</p>
+              {viewing.after ? (
+                <img
+                  src={viewing.after}
+                  alt="변경 후 사진"
+                  className="w-full aspect-square rounded-xl object-cover border border-primary"
+                />
+              ) : (
+                <div className="w-full aspect-square rounded-xl bg-grey-1 flex items-center justify-center text-body-5 text-grey-5">
+                  입력 전
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
@@ -2109,24 +2065,22 @@ function StatusModal({ status, onClose, onSave }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-        <MobilePageHeader
-          title={isEdit ? "상태 수정" : "상태 추가"}
-          onBack={onClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          {isEdit ? "상태 수정" : "상태 추가"}
-        </h3>
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-4 px-5 pb-5 md:p-0"
-        >
+    <form onSubmit={handleSubmit} className="contents">
+      <Modal
+        title={isEdit ? "상태 수정" : "상태 추가"}
+        onClose={onClose}
+        footer={
+          <>
+            <button type="button" className={secondary} onClick={onClose}>
+              취소
+            </button>
+            <button className={button} disabled={saving}>
+              {saving ? "저장 중..." : "저장"}
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
           <Field label="상태 이름">
             <input
               required
@@ -2150,24 +2104,14 @@ function StatusModal({ status, onClose, onSave }) {
               <input
                 type="checkbox"
                 checked={form.active}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, active: e.target.checked }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))}
                 className="w-4 h-4 md:w-5 md:h-5 accent-primary"
               />
             </Field>
           </div>
-          <div className="flex justify-end gap-2 mt-2">
-            <button type="button" className={secondary} onClick={onClose}>
-              취소
-            </button>
-            <button className={button} disabled={saving}>
-              {saving ? "저장 중..." : "저장"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </Modal>
+    </form>
   );
 }
 

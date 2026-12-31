@@ -14,7 +14,7 @@ import BubbleLoader from "@/components/common/BubbleLoader";
 import DatePicker from "@/components/ui/DatePicker";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import Modal from "@/components/admin/common/Modal";
 
 const inputCls =
   "w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary";
@@ -48,47 +48,13 @@ function CommunityModal({ onClose, onSave }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-        {leaveGuardModal}
-        <MobilePageHeader
-          title="공동체 등록"
-          onBack={requestClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          공동체 등록
-        </h3>
-        <div className="px-5 pb-5 md:p-0">
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className={labelCls}>공동체 이름</label>
-              <input
-                className={inputCls}
-                placeholder="예) 청년부"
-                value={form.name}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, name: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className={labelCls}>소개</label>
-              <input
-                className={inputCls}
-                placeholder="예) 젊은 에너지로 하나님을 찾는"
-                value={form.desc}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, desc: e.target.value }))
-                }
-              />
-            </div>
-          </div>
-          <div className="flex gap-3 justify-end mt-7">
+    <>
+      {leaveGuardModal}
+      <Modal
+        title="공동체 등록"
+        onClose={requestClose}
+        footer={
+          <>
             <button
               onClick={requestClose}
               className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
@@ -102,10 +68,31 @@ function CommunityModal({ onClose, onSave }) {
             >
               {submitting ? "등록 중..." : "등록"}
             </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className={labelCls}>공동체 이름</label>
+            <input
+              className={inputCls}
+              placeholder="예) 청년부"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>소개</label>
+            <input
+              className={inputCls}
+              placeholder="예) 젊은 에너지로 하나님을 찾는"
+              value={form.desc}
+              onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
+            />
           </div>
         </div>
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }
 
@@ -187,110 +174,13 @@ function PhotoModal({ onClose, onSave }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[100vw] md:max-w-[var(--size-640)] md:min-h-[560px] md:max-h-[100vh] overflow-y-auto shadow-2xl">
-        {leaveGuardModal}
-        <MobilePageHeader
-          title="사진 등록"
-          onBack={requestClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-1 text-sub-tit-4 font-bold text-grey-11">
-          사진 등록
-        </h3>
-        <div className="px-5 py-5 md:p-0">
-          <p className="text-body-5 text-grey-5 mb-5">
-            여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
-          </p>
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className={labelCls}>제목</label>
-              <input
-                className={inputCls}
-                placeholder="예) 여름 수련회"
-                value={form.title}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, title: e.target.value }))
-                }
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={labelCls}>날짜</label>
-              <DatePicker
-                value={form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className={labelCls}>설명</label>
-              <input
-                className={inputCls}
-                placeholder="사진에 대한 간단한 설명"
-                value={form.desc}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, desc: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className={labelCls}>이미지 (여러 장 선택 가능)</label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFilesSelected}
-                className="hidden"
-                aria-label="이미지 선택"
-              />
-              <div className="grid grid-cols-4 gap-2">
-                {images.map((img) => (
-                  <div
-                    key={img.id}
-                    className="relative aspect-square rounded-lg border border-grey-3 bg-grey-1 overflow-hidden"
-                  >
-                    {img.url ? (
-                      <img
-                        src={img.url}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    ) : img.uploading ? (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <BubbleLoader size="sm" />
-                      </div>
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-caption text-red-500 text-center px-1">
-                        {img.error || "실패"}
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeImage(img.id)}
-                      aria-label="이미지 삭제"
-                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-caption leading-none flex items-center justify-center"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="aspect-square rounded-lg border-2 border-dashed border-grey-3 hover:border-primary flex items-center justify-center text-grey-5 hover:text-primary text-sub-tit-4 transition-colors"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-3 justify-end mt-7">
+    <>
+      {leaveGuardModal}
+      <Modal
+        title="사진 등록"
+        onClose={requestClose}
+        footer={
+          <>
             <button
               onClick={requestClose}
               className="px-6 py-2.5 rounded-xl border border-grey-3 text-body-5 md:text-body-4 text-grey-7 hover:bg-grey-1 transition-colors"
@@ -300,10 +190,7 @@ function PhotoModal({ onClose, onSave }) {
             <button
               onClick={handleSubmit}
               disabled={
-                submitting ||
-                isUploading ||
-                uploadedImages.length === 0 ||
-                !form.title.trim()
+                submitting || isUploading || uploadedImages.length === 0 || !form.title.trim()
               }
               className="px-6 py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold hover:bg-blue-8 disabled:bg-blue-3 transition-colors"
             >
@@ -313,10 +200,88 @@ function PhotoModal({ onClose, onSave }) {
                   ? "업로드 중..."
                   : `등록${uploadedImages.length > 1 ? ` (${uploadedImages.length}장)` : ""}`}
             </button>
+          </>
+        }
+      >
+        <p className="text-body-5 text-grey-5 mb-5 shrink-0">
+          여러 장을 올리면 하나의 게시물로 묶여 캐러셀로 보여집니다.
+        </p>
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className={labelCls}>제목</label>
+            <input
+              className={inputCls}
+              placeholder="예) 여름 수련회"
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            />
+          </div>
+          <div className="min-w-0">
+            <label className={labelCls}>날짜</label>
+            <DatePicker
+              value={form.date}
+              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>설명</label>
+            <input
+              className={inputCls}
+              placeholder="사진에 대한 간단한 설명"
+              value={form.desc}
+              onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>이미지 (여러 장 선택 가능)</label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesSelected}
+              className="hidden"
+              aria-label="이미지 선택"
+            />
+            <div className="grid grid-cols-4 gap-2">
+              {images.map((img) => (
+                <div
+                  key={img.id}
+                  className="relative aspect-square rounded-lg border border-grey-3 bg-grey-1 overflow-hidden"
+                >
+                  {img.url ? (
+                    <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  ) : img.uploading ? (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <BubbleLoader size="sm" />
+                    </div>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-caption text-red-500 text-center px-1">
+                      {img.error || "실패"}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(img.id)}
+                    aria-label="이미지 삭제"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-caption leading-none flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="aspect-square rounded-lg border-2 border-dashed border-grey-3 hover:border-primary flex items-center justify-center text-grey-5 hover:text-primary text-sub-tit-4 transition-colors"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }
 

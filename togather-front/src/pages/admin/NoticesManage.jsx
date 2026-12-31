@@ -34,7 +34,7 @@ function PinIcon({ className }) {
 }
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { useModalLeaveGuard } from "@/hooks/useLeaveGuard";
-import MobilePageHeader from "@/components/common/MobilePageHeader";
+import Modal from "@/components/admin/common/Modal";
 import MemberPicker from "@/components/admin/common/MemberPicker";
 import MemberNameLink from "@/components/common/MemberNameLink";
 
@@ -82,103 +82,13 @@ function NoticeModal({ notice, onClose, onSave }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,.45)" }}
-    >
-      <div className="bg-white w-full h-full md:h-auto rounded-none md:rounded-2xl md:p-8 md:w-[var(--size-560)] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-        {leaveGuardModal}
-        <MobilePageHeader
-          title={isEdit ? "공지 수정" : "공지 등록"}
-          onBack={requestClose}
-          showMenuButton={false}
-          className="md:hidden"
-        />
-        <h3 className="hidden md:block mb-6 text-sub-tit-4 font-bold text-grey-11">
-          {isEdit ? "공지 수정" : "공지 등록"}
-        </h3>
-        <div className="px-5 pb-5 md:p-0">
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">
-                  카테고리
-                </label>
-                {isEdit ? (
-                  <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-6">
-                    {form.type}
-                  </p>
-                ) : (
-                  <select
-                    className="w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary bg-white"
-                    value={form.type}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, type: e.target.value }))
-                    }
-                  >
-                    {["공지", "행사", "소식"].map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div>
-                <MemberPicker
-                  churchId={church.id}
-                  label="작성자"
-                  value={form.author}
-                  onChange={(name, memberId) =>
-                    setForm((p) => ({
-                      ...p,
-                      author: name,
-                      authorMemberId: memberId,
-                    }))
-                  }
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">
-                제목
-              </label>
-              <input
-                className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary"
-                value={form.title}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, title: e.target.value }))
-                }
-                placeholder="공지 제목"
-              />
-            </div>
-            <div>
-              <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">
-                내용
-              </label>
-              <textarea
-                rows={5}
-                className="w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-4 focus:outline-none focus:border-primary resize-none"
-                value={form.body}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, body: e.target.value }))
-                }
-                placeholder="공지 내용을 입력하세요"
-              />
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, featured: e.target.checked }))
-                }
-                className="w-4 h-4 accent-primary"
-              />
-              <span className="text-body-5 md:text-body-4 text-grey-8">
-                상단 고정
-              </span>
-            </label>
-          </div>
-          <div className="flex gap-3 justify-end mt-6">
+    <>
+      {leaveGuardModal}
+      <Modal
+        title={isEdit ? "공지 수정" : "공지 등록"}
+        onClose={requestClose}
+        footer={
+          <>
             <button
               onClick={requestClose}
               disabled={saving}
@@ -193,10 +103,73 @@ function NoticeModal({ notice, onClose, onSave }) {
             >
               {saving ? "저장 중..." : isEdit ? "저장" : "등록"}
             </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">
+                카테고리
+              </label>
+              {isEdit ? (
+                <p className="w-full border border-grey-2 bg-grey-1 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 text-grey-6">
+                  {form.type}
+                </p>
+              ) : (
+                <select
+                  className="w-full border border-grey-3 rounded-xl pl-4 pr-8 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary bg-white"
+                  value={form.type}
+                  onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
+                >
+                  {["공지", "행사", "소식"].map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div>
+              <MemberPicker
+                churchId={church.id}
+                label="작성자"
+                value={form.author}
+                onChange={(name, memberId) =>
+                  setForm((p) => ({ ...p, author: name, authorMemberId: memberId }))
+                }
+              />
+            </div>
           </div>
+          <div>
+            <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">제목</label>
+            <input
+              className="w-full border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4 focus:outline-none focus:border-primary"
+              value={form.title}
+              onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+              placeholder="공지 제목"
+            />
+          </div>
+          <div>
+            <label className="block text-body-5 font-semibold text-grey-7 mb-1.5">내용</label>
+            <textarea
+              rows={5}
+              className="w-full border border-grey-3 rounded-xl px-4 py-3 text-body-5 md:text-body-4 focus:outline-none focus:border-primary resize-none"
+              value={form.body}
+              onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))}
+              placeholder="공지 내용을 입력하세요"
+            />
+          </div>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
+              className="w-4 h-4 accent-primary"
+            />
+            <span className="text-body-5 md:text-body-4 text-grey-8">상단 고정</span>
+          </label>
         </div>
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }
 
