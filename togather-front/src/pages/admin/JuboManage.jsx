@@ -621,7 +621,7 @@ export default function JuboManage() {
               <input
                 id="jubo-issue-no"
                 className="w-full lg:w-auto border border-grey-3 rounded-xl px-4 py-2.5 text-body-5 md:text-body-4"
-                placeholder="예: 제10-8"
+                placeholder="예: 제1-1"
                 value={issueNo}
                 onChange={(e) => setIssueNo(e.target.value)}
               />
