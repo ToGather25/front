@@ -100,7 +100,7 @@ describe("ChurchContext", () => {
 
     await waitFor(() => expect(screen.getByTestId("name").textContent).toBe("부분응답교회"));
     const expectedDescription =
-      "부분응답교회 웹앱 — 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.";
+      "부분응답교회 웹앱 - 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.";
     await waitFor(() =>
       expect(document.querySelector('meta[name="description"]').content).toBe(expectedDescription),
     );
@@ -150,6 +150,47 @@ describe("ChurchContext", () => {
       document.head.removeChild(manifestLink);
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("앱 아이콘만 올리고 파비콘은 안 올리면, 탭 아이콘도 앱 아이콘으로 대체된다", async () => {
+    mockEndpoints({
+      tenant: { id: 1, name: "아이콘교회" },
+      profile: { appIconUrl: "https://img/app-icon.png" },
+    });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    await waitFor(() =>
+      expect(document.querySelector('link[rel="apple-touch-icon"]').href).toBe(
+        "https://img/app-icon.png",
+      ),
+    );
+    expect(document.querySelector('link[rel="icon"]').href).toBe("https://img/app-icon.png");
+  });
+
+  it("파비콘을 앱 아이콘과 따로 올리면, 탭 아이콘(파비콘)과 홈 화면 아이콘(앱 아이콘)이 서로 다른 이미지로 각각 적용된다", async () => {
+    mockEndpoints({
+      tenant: { id: 1, name: "분리교회" },
+      profile: {
+        appIconUrl: "https://img/app-icon.png",
+        faviconUrl: "https://img/favicon.png",
+      },
+    });
+    render(
+      <ChurchProvider>
+        <Probe />
+      </ChurchProvider>,
+    );
+
+    await waitFor(() =>
+      expect(document.querySelector('link[rel="icon"]').href).toBe("https://img/favicon.png"),
+    );
+    expect(document.querySelector('link[rel="apple-touch-icon"]').href).toBe(
+      "https://img/app-icon.png",
+    );
   });
 
   it("tenant 응답에 없는 필드는 defaultConfig 값으로 fallback된다", async () => {

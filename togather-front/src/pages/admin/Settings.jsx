@@ -60,9 +60,16 @@ export default function Settings() {
     note: "",
   });
   const [appIconUrl, setAppIconUrl] = useState(null);
+  const [faviconUrl, setFaviconUrl] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const { isDirty, markLoaded, markSaved } = useFormDirty([form, banner, offering, appIconUrl]);
+  const { isDirty, markLoaded, markSaved } = useFormDirty([
+    form,
+    banner,
+    offering,
+    appIconUrl,
+    faviconUrl,
+  ]);
   const leaveGuardModal = useLeaveGuard(isDirty);
 
   useEffect(() => {
@@ -91,6 +98,7 @@ export default function Settings() {
           note: profile.offeringNote ?? "",
         });
         setAppIconUrl(profile.appIconUrl ?? "");
+        setFaviconUrl(profile.faviconUrl ?? "");
       })
       .catch((err) => {
         console.error("[Settings] 교회 프로필 조회 실패:", err);
@@ -116,6 +124,7 @@ export default function Settings() {
           offeringAccountHolder: offering.accountHolder || null,
           offeringNote: offering.note || null,
           appIconUrl: appIconUrl || null,
+          faviconUrl: faviconUrl || null,
         }),
       ]);
       markLoaded();
@@ -190,17 +199,41 @@ export default function Settings() {
           </div>
         </Section>
 
-        <Section
-          title="앱 아이콘"
-          description="홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면 기본 아이콘이 표시됩니다."
-        >
-          <ImageUploadField
-            id="app-icon"
-            value={appIconUrl}
-            onChange={setAppIconUrl}
-            aspect={1}
-            maxWidthClass="max-w-[15rem]"
-          />
+        <Section title="아이콘" description="용도별로 다른 이미지를 올릴 수 있습니다.">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className={labelCls} htmlFor="app-icon">
+                앱 아이콘(홈 화면 설치용)
+              </label>
+              <p className="text-body-6 text-grey-5 mb-2">
+                홈 화면에 설치했을 때 보이는 아이콘입니다. 정사각형 이미지를 권장하며, 비워두면
+                기본 아이콘이 표시됩니다.
+              </p>
+              <ImageUploadField
+                id="app-icon"
+                value={appIconUrl}
+                onChange={setAppIconUrl}
+                aspect={1}
+                maxWidthClass="max-w-[15rem]"
+              />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="favicon">
+                브라우저 아이콘(파비콘)
+              </label>
+              <p className="text-body-6 text-grey-5 mb-2">
+                브라우저 탭과 구글 검색 결과에 표시되는 작은 아이콘입니다. 세부 디테일 없는
+                단순한 이미지를 권장하며, 비워두면 앱 아이콘을 대신 사용합니다.
+              </p>
+              <ImageUploadField
+                id="favicon"
+                value={faviconUrl}
+                onChange={setFaviconUrl}
+                aspect={1}
+                maxWidthClass="max-w-[15rem]"
+              />
+            </div>
+          </div>
         </Section>
 
         <Section
@@ -282,7 +315,7 @@ export default function Settings() {
         <button
           type="button"
           onClick={handleSave}
-          disabled={saving || !form || appIconUrl === null}
+          disabled={saving || !form || appIconUrl === null || faviconUrl === null}
           className="shrink-0 whitespace-nowrap px-3 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary text-white text-body-5 md:text-body-4 font-semibold disabled:opacity-50 transition-colors"
         >
           {saving ? "저장 중..." : "저장"}

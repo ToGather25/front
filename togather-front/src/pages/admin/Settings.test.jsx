@@ -32,6 +32,7 @@ const PROFILE = {
   offeringAccountHolder: "옥길교회 재정부",
   offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
   appIconUrl: "https://example.com/icon.png",
+  faviconUrl: "https://example.com/favicon.png",
 };
 
 function mockGet({ info = INFO, profile = PROFILE } = {}) {
@@ -62,9 +63,12 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
     expect(
       await screen.findByDisplayValue("함께 걸어가는 믿음의 공동체"),
     ).toBeInTheDocument();
-    // 배너 이미지/앱 아이콘 둘 다 장식용 이미지(alt="")라 역할 쿼리 대신 src로 찾는다.
+    // 배너 이미지/앱 아이콘/파비콘 전부 장식용 이미지(alt="")라 역할 쿼리 대신 src로 찾는다.
     expect(container.querySelector('img[src="https://example.com/hero.jpg"]')).toBeInTheDocument();
     expect(container.querySelector('img[src="https://example.com/icon.png"]')).toBeInTheDocument();
+    expect(
+      container.querySelector('img[src="https://example.com/favicon.png"]'),
+    ).toBeInTheDocument();
     expect(screen.getByDisplayValue("https://www.instagram.com/okgil")).toBeInTheDocument();
     expect(screen.getByDisplayValue("국민은행")).toBeInTheDocument();
     expect(screen.getByDisplayValue("000-000000-00-000")).toBeInTheDocument();
@@ -99,14 +103,15 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
       offeringAccountHolder: "옥길교회 재정부",
       offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
       appIconUrl: "https://example.com/icon.png",
+      faviconUrl: "https://example.com/favicon.png",
     });
     expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 
   it("빈 값으로 저장하면 각 필드를 null로 보낸다(비워두면 해당 영역을 숨기는 백엔드 규칙)", async () => {
-    mockGet({ profile: { appIconUrl: null } });
+    mockGet({ profile: { appIconUrl: null, faviconUrl: null } });
     api.put.mockResolvedValue({ data: { data: INFO } });
-    api.patch.mockResolvedValue({ data: { data: { appIconUrl: null } } });
+    api.patch.mockResolvedValue({ data: { data: { appIconUrl: null, faviconUrl: null } } });
     const user = userEvent.setup();
     renderWithChurch(<Settings />);
 
@@ -123,6 +128,7 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
         offeringAccountHolder: null,
         offeringNote: null,
         appIconUrl: null,
+        faviconUrl: null,
       }),
     );
   });

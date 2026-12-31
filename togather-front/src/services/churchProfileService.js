@@ -7,7 +7,7 @@ import defaultConfig from "@/config/church.config";
  *   offeringBankName: string|null, offeringAccountNumber: string|null,
  *   offeringAccountHolder: string|null, offeringNote: string|null,
  *   instagramUrl: string|null, websiteUrl: string|null,
- *   appIconUrl: string|null }} ChurchProfile
+ *   appIconUrl: string|null, faviconUrl: string|null }} ChurchProfile
  */
 
 /**

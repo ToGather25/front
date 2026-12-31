@@ -157,7 +157,7 @@ export function ChurchProvider({ children, initialChurch }) {
 
     // "{교회명} | ToGather" 같은 브랜드 나열 문구 대신, 이 서비스(SaaS — 교회마다 이름만
     // 바뀜)의 핵심 기능을 드러내는 설명으로 통일한다.
-    const description = `${state.church.name} 웹앱 — 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.`;
+    const description = `${state.church.name} 웹앱 - 스마트 주보, 성경 읽기·쓰기, 예배·공지 안내를 한 곳에서 만나보세요.`;
 
     setMeta('meta[name="description"]', { name: "description" }, description);
     setMeta('meta[property="og:title"]', { property: "og:title" }, state.church.name);
@@ -170,25 +170,30 @@ export function ChurchProvider({ children, initialChurch }) {
   // 특정 교회 전용으로 쓰일 수 없다. 이름은 교회 데이터가 있으면 항상 교체하고(홈 화면에
   // "ToGather" 대신 교회명으로 추가되도록), 아이콘은 교회가 커스텀 이미지를 업로드했을
   // 때만 교체한다(없으면 기본 ToGather 로고를 그대로 둔다).
+  //
+  // appIconUrl(홈 화면 설치 아이콘)과 faviconUrl(브라우저 탭/구글 검색결과 아이콘)은
+  // 서로 다른 값이다 — 홈 화면 아이콘은 192~512px 큰 사이즈+세이프존 여백을 두고
+  // 만드는 게 보통이라, 그 이미지를 그대로 16~48px 파비콘으로 축소하면 잘 안 보인다.
+  // apple-touch-icon(iOS 홈 화면 추가)과 manifest.icons(Android/Chrome 설치)는
+  // appIconUrl에, <link rel="icon">(탭/검색결과)은 faviconUrl에 각각 따로 연결한다.
   const originalManifestHrefRef = useRef(null);
   useEffect(() => {
     const name = state.church?.name;
     if (!name) return;
     const iconUrl = state.church?.profile?.appIconUrl;
+    const faviconUrl = state.church?.profile?.faviconUrl;
 
-    if (iconUrl) {
-      const setLink = (rel, href) => {
-        let el = document.querySelector(`link[rel="${rel}"]`);
-        if (!el) {
-          el = document.createElement("link");
-          el.rel = rel;
-          document.head.appendChild(el);
-        }
-        el.href = href;
-      };
-      setLink("icon", iconUrl);
-      setLink("apple-touch-icon", iconUrl);
-    }
+    const setLink = (rel, href) => {
+      let el = document.querySelector(`link[rel="${rel}"]`);
+      if (!el) {
+        el = document.createElement("link");
+        el.rel = rel;
+        document.head.appendChild(el);
+      }
+      el.href = href;
+    };
+    if (iconUrl) setLink("apple-touch-icon", iconUrl);
+    setLink("icon", faviconUrl || iconUrl || "/icons/192x192.png");
 
     const manifestLink = document.querySelector('link[rel="manifest"]');
     if (!manifestLink) return;
