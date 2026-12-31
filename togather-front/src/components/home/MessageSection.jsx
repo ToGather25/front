@@ -156,7 +156,7 @@ export default function MessageSection() {
               </p>
               {verseText && thisWeekSermon?.scripture && (
                 <p className="text-body-5 text-grey-5 mt-5 w-full text-right">
-                  — {thisWeekSermon.scripture}
+                  -  {thisWeekSermon.scripture}
                 </p>
               )}
             </div>
