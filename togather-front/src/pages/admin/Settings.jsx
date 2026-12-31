@@ -61,6 +61,7 @@ export default function Settings() {
   });
   const [appIconUrl, setAppIconUrl] = useState(null);
   const [faviconUrl, setFaviconUrl] = useState(null);
+  const [devotionUrl, setDevotionUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const { isDirty, markLoaded, markSaved } = useFormDirty([
@@ -69,6 +70,7 @@ export default function Settings() {
     offering,
     appIconUrl,
     faviconUrl,
+    devotionUrl,
   ]);
   const leaveGuardModal = useLeaveGuard(isDirty);
 
@@ -99,6 +101,7 @@ export default function Settings() {
         });
         setAppIconUrl(profile.appIconUrl ?? "");
         setFaviconUrl(profile.faviconUrl ?? "");
+        setDevotionUrl(profile.devotionUrl ?? "");
       })
       .catch((err) => {
         console.error("[Settings] 교회 프로필 조회 실패:", err);
@@ -125,6 +128,7 @@ export default function Settings() {
           offeringNote: offering.note || null,
           appIconUrl: appIconUrl || null,
           faviconUrl: faviconUrl || null,
+          devotionUrl: devotionUrl || null,
         }),
       ]);
       markLoaded();
@@ -304,6 +308,24 @@ export default function Settings() {
               value={banner.instagramUrl}
               onChange={(e) => setBanner((p) => ({ ...p, instagramUrl: e.target.value }))}
               placeholder="https://www.instagram.com/..."
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="오늘의 묵상(QT)"
+          description="양육·훈련 > 오늘의 묵상 화면에 띄울 주소입니다. 비워두면 기본 QT Land 사이트를 보여줍니다."
+        >
+          <div>
+            <label className={labelCls} htmlFor="devotion-url">
+              QT 사이트 URL
+            </label>
+            <input
+              id="devotion-url"
+              className={inputCls}
+              value={devotionUrl}
+              onChange={(e) => setDevotionUrl(e.target.value)}
+              placeholder="https://www.qtland.com/quiet/quiet.php?cate=A"
             />
           </div>
         </Section>

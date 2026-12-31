@@ -33,6 +33,7 @@ const PROFILE = {
   offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
   appIconUrl: "https://example.com/icon.png",
   faviconUrl: "https://example.com/favicon.png",
+  devotionUrl: "https://www.godpia.com/qt/qt.asp",
 };
 
 function mockGet({ info = INFO, profile = PROFILE } = {}) {
@@ -76,6 +77,7 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
     expect(
       screen.getByDisplayValue("헌금은 예배 전후에 안내함을 이용해 주세요."),
     ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("https://www.godpia.com/qt/qt.asp")).toBeInTheDocument();
   });
 
   it("저장을 누르면 교회 기본 정보는 PUT으로, 배너·앱 아이콘·헌금 안내는 PATCH로 함께 전송한다", async () => {
@@ -104,14 +106,17 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
       offeringNote: "헌금은 예배 전후에 안내함을 이용해 주세요.",
       appIconUrl: "https://example.com/icon.png",
       faviconUrl: "https://example.com/favicon.png",
+      devotionUrl: "https://www.godpia.com/qt/qt.asp",
     });
     expect(await screen.findByText("저장되었습니다")).toBeInTheDocument();
   });
 
   it("빈 값으로 저장하면 각 필드를 null로 보낸다(비워두면 해당 영역을 숨기는 백엔드 규칙)", async () => {
-    mockGet({ profile: { appIconUrl: null, faviconUrl: null } });
+    mockGet({ profile: { appIconUrl: null, faviconUrl: null, devotionUrl: null } });
     api.put.mockResolvedValue({ data: { data: INFO } });
-    api.patch.mockResolvedValue({ data: { data: { appIconUrl: null, faviconUrl: null } } });
+    api.patch.mockResolvedValue({
+      data: { data: { appIconUrl: null, faviconUrl: null, devotionUrl: null } },
+    });
     const user = userEvent.setup();
     renderWithChurch(<Settings />);
 
@@ -129,6 +134,7 @@ describe("Settings — 교회 기본 정보 · 홈 배너 · 앱 아이콘 · �
         offeringNote: null,
         appIconUrl: null,
         faviconUrl: null,
+        devotionUrl: null,
       }),
     );
   });

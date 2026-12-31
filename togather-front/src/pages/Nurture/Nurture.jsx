@@ -14,7 +14,9 @@ import ArrowLeft from "@/assets/web-icon/arrow-narrow-left.svg";
 
 const ALL_TABS = NURTURE_TABS;
 
-const QT_URL = "https://www.qtland.com/quiet/quiet.php?cate=A";
+// 교회별로 관리자 설정(church.profile.devotionUrl)에서 바꿀 수 있다 — 안 바꾸면
+// 이 기본값(QT Land)을 그대로 쓴다.
+const DEFAULT_QT_URL = "https://www.qtland.com/quiet/quiet.php?cate=A";
 
 const BOARD_PAGE_SIZE = 10;
 
@@ -49,6 +51,7 @@ export default function Nurture() {
     }
   }, [contentTab, navigate]);
 
+  const qtUrl = church.profile?.devotionUrl || DEFAULT_QT_URL;
   const ZONES = church.districtMeetings ?? [];
   const NURTURE_PROGRAMS = church.nurturePrograms ?? [];
   const DISCIPLE_TRAINING = church.discipleTraining?.courses ?? [];
@@ -166,7 +169,7 @@ export default function Nurture() {
             <div className="hidden md:flex items-center justify-between mb-4">
               <h2 className="text-sub-tit-2 font-bold text-grey-11">오늘의 묵상</h2>
               <a
-                href={QT_URL}
+                href={qtUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-body-4 text-blue-6 hover:underline"
@@ -179,7 +182,7 @@ export default function Nurture() {
               style={{ height: "var(--h-viewport-minus-260)", minHeight: "var(--size-600)" }}
             >
               <iframe
-                src={QT_URL}
+                src={qtUrl}
                 title="오늘의 묵상 - QT Land"
                 className="w-full h-full"
                 loading="lazy"
@@ -201,7 +204,7 @@ export default function Nurture() {
                 </svg>
                 <p className="text-body-3">페이지를 불러올 수 없습니다.</p>
                 <a
-                  href={QT_URL}
+                  href={qtUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-2 rounded-full bg-primary text-white text-body-3 font-semibold hover:bg-blue-8 transition-colors"

@@ -59,6 +59,31 @@ describe("Nurture — 성경읽기/쓰기 탭", () => {
     expect(screen.queryByText("인원")).not.toBeInTheDocument();
   });
 
+  it("오늘의 묵상 iframe은 교회 프로필에 devotionUrl이 없으면 기본 QT Land 주소를 쓴다", () => {
+    renderWithChurch(<Nurture />, {
+      withAuth: true,
+      initialEntries: ["/양육훈련?tab=NURTURE_DEVOTION"],
+    });
+
+    expect(screen.getByTitle("오늘의 묵상 - QT Land")).toHaveAttribute(
+      "src",
+      "https://www.qtland.com/quiet/quiet.php?cate=A",
+    );
+  });
+
+  it("오늘의 묵상 iframe은 교회 프로필의 devotionUrl이 있으면 그 주소를 쓴다(교회별 설정)", () => {
+    renderWithChurch(<Nurture />, {
+      withAuth: true,
+      initialEntries: ["/양육훈련?tab=NURTURE_DEVOTION"],
+      church: { ...churchConfig, profile: { devotionUrl: "https://www.godpia.com/qt/qt.asp" } },
+    });
+
+    expect(screen.getByTitle("오늘의 묵상 - QT Land")).toHaveAttribute(
+      "src",
+      "https://www.godpia.com/qt/qt.asp",
+    );
+  });
+
   it("관리자가 메뉴관리에서 숨긴 탭(공개 메뉴 API 응답에 없는 항목)은 탭 버튼에서도 빠진다", () => {
     renderWithChurch(<Nurture />, {
       withAuth: true,
