@@ -796,7 +796,7 @@ function MemberEditor({ id, onBack, onDeleted }) {
     });
   }
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-20">
       <div className="relative flex items-center justify-between pt-2">
         <button
           type="button"
@@ -820,6 +820,7 @@ function MemberEditor({ id, onBack, onDeleted }) {
           <div className="flex flex-col gap-6">
             <div className="bg-white rounded-2xl border border-grey-2 p-6">
               <form
+                id="member-editor-form"
                 onSubmit={save}
                 className="grid grid-cols-1 lg:grid-cols-2 gap-4"
               >
@@ -973,11 +974,6 @@ function MemberEditor({ id, onBack, onDeleted }) {
                     onChange={set("note")}
                   />
                 </Field>
-                <div className="lg:col-span-2 flex justify-end pt-4">
-                  <button className={button} disabled={action.busy}>
-                    저장
-                  </button>
-                </div>
               </form>
             </div>
             {id && (
@@ -1310,6 +1306,30 @@ function MemberEditor({ id, onBack, onDeleted }) {
         )}
       </Loaded>
       {action.error && <Message error>{action.error}</Message>}
+      {/* 주보 관리 화면(JuboManage)과 같은 fixed 하단 액션 바 패턴 — AdminLayout의
+          <main>이 자체 스크롤 컨테이너라 position:sticky가 뷰포트가 아니라 <main>
+          기준으로 묶여 화면 하단에 안 붙는다. 폼이 아직 안 뜬 로딩 중에는 숨긴다. */}
+      {hydrated && (
+        <div className="fixed bottom-0 left-0 md:left-[var(--size-220)] right-0 z-40 bg-white border-t border-grey-2 shadow-[var(--shadow-sticky-top-md)]">
+          <div className="flex items-center justify-end gap-3 px-4 md:px-8 py-3">
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-3.5 py-2 md:px-5 md:py-2.5 rounded-xl border border-grey-3 text-grey-7 text-body-5 md:text-body-4 font-semibold hover:border-grey-5 transition-colors"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              form="member-editor-form"
+              disabled={action.busy}
+              className={button}
+            >
+              저장
+            </button>
+          </div>
+        </div>
+      )}
       {addressPicker && (
         <KakaoAddressSearchModal
           title="거주지 주소 검색"
