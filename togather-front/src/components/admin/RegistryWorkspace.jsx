@@ -759,6 +759,9 @@ function MemberEditor({ id, onBack, onDeleted }) {
     ["registrationDate", "교회 등록일", "date"],
     ["vehicleText", "차량번호(쉼표로 구분)", "text"],
   ];
+  // 교인 정보/소속 지정/가족 관계 — 전에는 셋이 각자 '저장' 버튼을 따로 가지고 있었는데,
+  // 하단 고정 바 하나로 합쳤다(사용자 요청). 소속은 기존 버튼과 같은 조건(변경 사유를
+  // 적었을 때만)으로, 가족은 추가할 사람/관계를 고른 행이 있을 때만 같이 반영한다.
   async function save(e) {
     e.preventDefault();
     await action.run(async () => {
@@ -792,6 +795,21 @@ function MemberEditor({ id, onBack, onDeleted }) {
         note: form.note || null,
         profile,
       });
+      if (reason.trim()) {
+        await api.assign(id, memberships, reason);
+      }
+      const toAdd = newFamilyRows.filter((r) => r.member && r.relationship);
+      if (toAdd.length) {
+        let familyId = request.data[0].family?.id;
+        if (!familyId) {
+          const created = await api.saveFamily(null, `${form.name} 가족`);
+          familyId = created.id;
+          await api.addFamilyMember(familyId, id, "본인");
+        }
+        for (const row of toAdd) {
+          await api.addFamilyMember(familyId, row.member.id, row.relationship);
+        }
+      }
       onBack();
     });
   }
@@ -1078,45 +1096,6 @@ function MemberEditor({ id, onBack, onDeleted }) {
                       + 가족 구성원 추가
                     </button>
                   </div>
-                  <div className="flex justify-end">
-                    <button
-                      className={button}
-                      disabled={
-                        !newFamilyRows.some(
-                          (r) => r.member && r.relationship,
-                        ) || action.busy
-                      }
-                      onClick={() =>
-                        action.run(async () => {
-                          const toAdd = newFamilyRows.filter(
-                            (r) => r.member && r.relationship,
-                          );
-                          let familyId = request.data[0].family?.id;
-                          if (!familyId) {
-                            const created = await api.saveFamily(
-                              null,
-                              `${form.name} 가족`,
-                            );
-                            familyId = created.id;
-                            await api.addFamilyMember(familyId, id, "본인");
-                          }
-                          for (const row of toAdd) {
-                            await api.addFamilyMember(
-                              familyId,
-                              row.member.id,
-                              row.relationship,
-                            );
-                          }
-                          setNewFamilyRows([
-                            { member: null, relationship: "" },
-                          ]);
-                          await request.refetch();
-                        })
-                      }
-                    >
-                      저장
-                    </button>
-                  </div>
                 </div>
                 <div className="bg-white rounded-2xl border border-grey-2 p-6 space-y-4">
                   <div>
@@ -1212,20 +1191,6 @@ function MemberEditor({ id, onBack, onDeleted }) {
                       onChange={(e) => setReason(e.target.value)}
                     />
                   </Field>
-                  <div className="flex justify-end">
-                    <button
-                      className={button}
-                      disabled={!reason.trim() || action.busy}
-                      onClick={() =>
-                        action.run(async () => {
-                          await api.assign(id, memberships, reason);
-                          await request.refetch();
-                        })
-                      }
-                    >
-                      저장
-                    </button>
-                  </div>
                 </div>
                 <div className="bg-white rounded-2xl border border-grey-2 p-6">
                   <h3 className="text-body-3 font-bold text-grey-10 mb-2">
@@ -1672,7 +1637,7 @@ function ChangeDecisionButtons({
 // 참고) — 별도 섹션으로 두지 않고 프로필 수정 요청과 같은 목록에 합쳐서 보여준다.
 // 다만 이 옛 시스템은 승인 대기 목록만 내려주고 승인/반려 이력 조회가 없어(백엔드
 // listPending()만 존재), "승인 대기"/"전체" 조회일 때만 같이 섞인다.
-export function Changes() {
+export function Changes({ onChanged } = {}) {
   const currentUser = useAuth()?.currentUser;
   const [, setSearchParams] = useSearchParams();
   const [status, setStatus] = useState("PENDING"),
@@ -1766,6 +1731,7 @@ export function Changes() {
         );
       else await api.approve(r.rawId);
       await refetchAll();
+      onChanged?.();
     });
   }
   function reject(r) {
@@ -1780,6 +1746,7 @@ export function Changes() {
         await api.reject(r.rawId, reasons[r.id]);
       }
       await refetchAll();
+      onChanged?.();
     });
   }
 

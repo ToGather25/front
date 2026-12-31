@@ -92,6 +92,29 @@ describe("MembersManage — 교적부 관리 탭 구성", () => {
     expect(tab).toHaveTextContent("2");
   });
 
+  it("교인 변경 요청을 승인하면 새로고침 없이 배지 건수가 바로 줄어든다", async () => {
+    mockGets({ changes: CHANGE_REQUEST_RESPONSE, deptChanges: [] });
+    api.post.mockResolvedValue({ data: { data: {} } });
+    const user = userEvent.setup();
+    renderWithChurch(<MembersManage />, { withRouter: true });
+    await screen.findAllByRole("button", { name: "김은혜" });
+
+    const tab = await screen.findByRole("button", { name: /교인 변경 요청/ });
+    expect(tab).toHaveTextContent("1");
+
+    await user.click(tab);
+    await screen.findAllByText("김은혜");
+
+    // 승인 처리 후에는 배지 집계용 조회도 빈 결과를 내려준다(서버 상태 반영).
+    mockGets({ changes: [], deptChanges: [] });
+    await user.click(screen.getAllByRole("button", { name: "승인" })[0]);
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/church/admin/profile-change-requests/201/approve"),
+    );
+    await waitFor(() => expect(tab).not.toHaveTextContent("1"));
+  });
+
   it("교인 변경 요청 탭은 profile-change-requests 결과를 보여준다", async () => {
     const user = userEvent.setup();
     renderWithChurch(<MembersManage />, { withRouter: true });

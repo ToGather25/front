@@ -174,7 +174,7 @@ export default function MembersManage() {
 
   // "교인 변경 요청" 탭은 프로필 수정 요청과 부서/직책 변경 신청(옛
   // member-change-request)을 합쳐서 보여주므로, 배지 건수도 둘을 합산한다.
-  const { data: pendingChangeCount } = useFetch(
+  const { data: pendingChangeCount, refetch: refetchPendingChangeCount } = useFetch(
     () =>
       Promise.all([
         registryApi.changes("PENDING"),
@@ -279,7 +279,7 @@ export default function MembersManage() {
       )}
 
       {/* ── 교인 변경 요청 탭 ── */}
-      {activeTab === TAB_CHANGES && <Changes />}
+      {activeTab === TAB_CHANGES && <Changes onChanged={refetchPendingChangeCount} />}
 
       {/* ── 가입 승인 대기 탭 ── */}
       {activeTab === TAB_PENDING && (

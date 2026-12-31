@@ -149,7 +149,7 @@ describe("교적부 관리 — 교인 목록", () => {
 describe("교적부 관리 — 교인 수정 화면에서 가족 연결", () => {
   it("가족 이름을 따로 입력하지 않고도 교적부에서 찾은 사람과 바로 연결된다", async () => {
     const otherId = "b2222222-2222-2222-2222-222222222222";
-    api.member.mockResolvedValue({ id, name: "홍길동" });
+    api.member.mockResolvedValue({ id, name: "홍길동", phone: "01012345678" });
     api.families.mockResolvedValue([]);
     api.saveFamily.mockResolvedValue({ id: familyId, name: "홍길동 가족", members: [] });
     getMembers.mockResolvedValue({ members: [{ id: otherId, name: "김영희" }] });
@@ -168,8 +168,8 @@ describe("교적부 관리 — 교인 수정 화면에서 가족 연결", () => 
     await user.click(await screen.findByRole("button", { name: "김영희" }));
 
     await user.selectOptions(screen.getByLabelText("추가할 교인과의 관계"), "배우자");
-    const familyCard = screen.getByRole("heading", { name: "가족 관계" }).closest("div");
-    await user.click(within(familyCard).getByRole("button", { name: "저장" }));
+    // 가족/소속/교인 정보 저장은 하단 고정 바의 저장 버튼 하나로 통일돼 있다.
+    await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() => expect(api.saveFamily).toHaveBeenCalledWith(null, "홍길동 가족"));
     await waitFor(() =>
@@ -187,7 +187,12 @@ describe("교적부 관리 — 교인 수정 화면에서 소속 지정", () => 
       deaconId = "c2222222-2222-2222-2222-222222222222",
       choirId = "c3333333-3333-3333-3333-333333333333",
       bandId = "c4444444-4444-4444-4444-444444444444";
-    api.member.mockResolvedValue({ id, name: "홍길동", affiliations: [{ affiliationId: elderId }] });
+    api.member.mockResolvedValue({
+      id,
+      name: "홍길동",
+      phone: "01012345678",
+      affiliations: [{ affiliationId: elderId }],
+    });
     api.affiliations.mockResolvedValue([
       { id: elderId, type: "POSITION", name: "장로", active: true },
       { id: deaconId, type: "POSITION", name: "집사", active: true },
@@ -214,10 +219,8 @@ describe("교적부 관리 — 교인 수정 화면에서 소속 지정", () => 
     expect(serviceGroup.getByRole("checkbox", { name: "방송팀" })).toBeChecked();
 
     await user.type(screen.getByLabelText("소속 변경 사유"), "직분 변경");
-    const affiliationCard = screen.getByRole("heading", { name: "소속 지정" }).closest(
-      ".space-y-4",
-    );
-    await user.click(within(affiliationCard).getByRole("button", { name: "저장" }));
+    // 가족/소속/교인 정보 저장은 하단 고정 바의 저장 버튼 하나로 통일돼 있다.
+    await user.click(screen.getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
       expect(api.assign).toHaveBeenCalledWith(
